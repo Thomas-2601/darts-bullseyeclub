@@ -48,9 +48,34 @@ export function extractPos(t){
   return {x:Math.round(x*k*10)/10,y:Math.round(y*k*10)/10,unit:norm?'norm':'mm'};
 }
 
+// ---- Diagnose: hält fest, wie die Daten wirklich aussehen (nur Struktur, keine Namen/IDs/Schlüssel) ----
+const SENSITIVE=/token|secret|passw|auth|mail|cookie|credential|session|apikey|api_key|user|account|address|image|frame|\bkey\b/i;
+const SCALAR_OK=/^(x|y|z|number|num|multiplier|mult|bed|name|field|label|type|score|points|segment|status|event|connected|running|numthrows|radius|angle|unit)$/i;
+export function outline(v,prefix='$',out=new Map(),depth=0){
+  if(out.size>400||depth>7)return out;
+  const t=v===null?'null':Array.isArray(v)?'array':typeof v;
+  const key=prefix+' : '+t;out.set(key,(out.get(key)||0)+1);
+  if(t==='array'){for(const it of v.slice(0,5))outline(it,prefix+'[]',out,depth+1);}
+  else if(t==='object'){let n=0;for(const [k,it] of Object.entries(v)){if(n++>=40)break;
+    if(SENSITIVE.test(k)){out.set(prefix+'.(entfernt) : '+typeof it,1);continue;}
+    outline(it,prefix+'.'+String(k).slice(0,40),out,depth+1);}}
+  return out;
+}
+// Wurfobjekt mit Werten, aber ohne alles, was nach Name/ID/Schlüssel aussieht.
+export function redactThrow(v,depth=0){
+  if(depth>5)return '…';
+  if(Array.isArray(v))return v.slice(0,6).map(x=>redactThrow(x,depth+1));
+  if(v&&typeof v==='object'){const o={};let n=0;for(const [k,it] of Object.entries(v)){if(n++>=30)break;
+    if(SENSITIVE.test(k)){o[k]='(entfernt)';continue;}
+    o[k]=redactThrow(it,depth+1);}return o;}
+  if(typeof v==='string')return v.length<=14?v:'(Text '+v.length+' Zeichen)';
+  return v;
+}
+
 export function createAutodartsSource({fetcher=globalThis.fetch,base='http://127.0.0.1:3180',interval=700,timeoutMs=1500,keep=300}={}){
   const epoch=randomUUID().slice(0,8);
   let seq=0,prev=null,timer=null,events=[],unknown=0,lastUnknown='',reachable=false,state='',error='',busy=false,polls=0;
+  const diag={paths:new Map(),samples:[],sampleKeys:new Set(),withThrows:0,topKeys:new Set(),lastScalars:{},firstAt:null};
   const sig=t=>JSON.stringify(t);
   async function pollOnce(){
     if(busy)return;busy=true;
@@ -59,8 +84,14 @@ export function createAutodartsSource({fetcher=globalThis.fetch,base='http://127
       if(!r.ok)throw Error('HTTP '+r.status);
       const d=await r.json();
       reachable=true;error='';polls++;
+      try{
+        outline(d,'$',diag.paths);diag.firstAt??=new Date().toISOString();
+        if(d&&typeof d==='object')for(const k of Object.keys(d).slice(0,40))diag.topKeys.add(SENSITIVE.test(k)?'(entfernt)':k);
+        const sc={};for(const [k,v] of Object.entries(d??{})){if(!SENSITIVE.test(k)&&SCALAR_OK.test(k)&&(typeof v!=='object'))sc[k]=typeof v==='string'?v.slice(0,40):v;}diag.lastScalars=sc;
+      }catch{}
       state=String(d.status??d.event??'');
       const list=Array.isArray(d.throws)?d.throws:[];
+      if(list.length){diag.withThrows++;for(const t of list.slice(0,3)){const r=redactThrow(t),k=JSON.stringify(r);if(!diag.sampleKeys.has(k)&&diag.samples.length<8){diag.sampleKeys.add(k);diag.samples.push(r);}}}
       const sigs=list.map(sig);
       if(prev===null){prev=sigs;return;} // erster Stand = Ausgangslage, nichts buchen
       const same=sigs.length>=prev.length&&prev.every((s,i)=>s===sigs[i]);
@@ -79,6 +110,7 @@ export function createAutodartsSource({fetcher=globalThis.fetch,base='http://127
     start(){if(timer)return;pollOnce();timer=setInterval(pollOnce,interval);timer.unref?.();},
     stop(){clearInterval(timer);timer=null;},
     status(){return {reachable,state,error,seq,unknown,lastUnknown,epoch,polls};},
+    diagnose(){return {schema:'bullseyeclub.autodarts-diagnose.v1',createdAt:new Date().toISOString(),base,reachable,error,polls,pollsWithThrows:diag.withThrows,firstSeen:diag.firstAt,hasThrowsKey:diag.topKeys.has('throws'),topLevelKeys:[...diag.topKeys].sort(),lastScalarValues:diag.lastScalars,recognizedThrows:seq,unrecognizedThrows:unknown,lastUnrecognized:lastUnknown?redactThrow((()=>{try{return JSON.parse(lastUnknown);}catch{return '(abgeschnitten)';}})()):null,throwSamples:diag.samples,structure:[...diag.paths].sort(([a],[b])=>a.localeCompare(b)).map(([k,n])=>k+' ×'+n),hinweis:'Enthält nur Struktur und Wurfdaten. Namen, IDs, Schlüssel und Tokens werden entfernt.'};},
     since(after){return events.filter(e=>e.seq>after);}
   };
 }
@@ -93,6 +125,7 @@ export function autodartsHandler(source){
     if(site&&!['same-origin','none'].includes(site))return reply(403,{error:'Nur gleicher lokaler Ursprung'});
     if(req.headers.origin&&req.headers.origin!=='http://'+host)return reply(403,{error:'Nur gleicher lokaler Ursprung'});
     if(pathname==='/api/autodarts-feed/status')return reply(200,source.status());
+    if(pathname==='/api/autodarts-feed/diagnose')return reply(200,source.diagnose());
     if(pathname==='/api/autodarts-feed/events'){
       const after=Number(new URL(req.url,'http://x').searchParams.get('after')??0);
       return reply(200,{status:source.status(),events:source.since(Number.isFinite(after)?after:0)});

@@ -1,3 +1,7 @@
+# 1.9.1 – 22.12.2026
+- Autodarts-Diagnose (Einstellungen): zeigt live, ob Autodarts erreichbar ist, wie viele Würfe erkannt wurden und ob das Feld „throws“ vorhanden ist. „Diagnose speichern“ legt eine Datei mit dem Aufbau der Daten und Beispiel-Würfen an. Namen, IDs, Schlüssel und Zugangsdaten werden entfernt. Damit lässt sich die Anbindung an ein echtes Autodarts nachbessern.
+- Neue Datei CHECKLISTE-KAMERA-TEST.md: Schritt für Schritt durch den ersten Test mit echten Kameras.
+
 # 1.9.0 – 22.12.2026
 - Wochenziele (Übersicht und Statistik): eigene Ziele setzen, zum Beispiel „D16 treffen: 40 %“, Trainingsdarts pro Woche oder 3-Dart-Average, mit Fortschrittsbalken und Haken bei Erreichen.
 - Matchbericht als Bild: In der Matchanalyse „Matchbericht als Bild teilen“ (Ergebnis, Average, First 9, Checkout, höchste Aufnahme, 180er, Busts).

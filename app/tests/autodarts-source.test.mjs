@@ -65,3 +65,16 @@ test('Position aus Autodarts: mm oder normiert, sonst keine',()=>{
   assert.equal(extractPos({segment:{name:'T20'}}),null);
   assert.equal(extractPos('T20'),null);
 });
+
+test('Diagnose: zeigt Struktur und Wurfbeispiele, entfernt Namen, IDs und Schlüssel',async()=>{
+  const state={connected:true,running:true,status:'Throw detected',apiKey:'GEHEIM-123',user:{email:'a@b.de'},boardId:'xyz',
+    throws:[{segment:{name:'T20',number:20,bed:'Triple',multiplier:3},coords:{x:0.01,y:0.58},playerToken:'GEHEIM-456',id:'abcdefghijklmnopqrstuvwxyz'}]};
+  let n=0;const s=createAutodartsSource({fetcher:async()=>({ok:true,json:async()=>(n++===0?{...state,throws:[]}:state)})});
+  await s.pollOnce();await s.pollOnce();
+  const d=s.diagnose(),txt=JSON.stringify(d);
+  assert.equal(d.hasThrowsKey,true);assert.equal(d.recognizedThrows,1);assert.equal(d.pollsWithThrows,1);
+  assert.deepEqual(d.throwSamples[0].segment,{name:'T20',number:20,bed:'Triple',multiplier:3});
+  assert.equal(d.throwSamples[0].coords.x,0.01);
+  for(const secret of ['GEHEIM-123','GEHEIM-456','a@b.de','xyz','abcdefghijklmnopqrstuvwxyz'])assert.ok(!txt.includes(secret),secret);
+  assert.ok(d.structure.some(x=>x.startsWith('$.throws[].coords.x : number')));
+});
