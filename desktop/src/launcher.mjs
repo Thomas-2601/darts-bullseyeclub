@@ -13,14 +13,14 @@ function listen(server,port){
 }
 async function close(server){if(!server?.listening)return;await new Promise(r=>{server.close(r);server.closeAllConnections();});}
 
-export async function startAll({root,dataDir,appPort=8086,cameraPort=8091,autodartsBase='http://127.0.0.1:3180',autodartsInterval=700,pickFolder=null,fetcher=globalThis.fetch,syncPort=8095}){
+export async function startAll({root,dataDir,appPort=8086,cameraPort=8091,autodartsBase='http://127.0.0.1:3180',autodartsInterval=700,pickFolder=null,fetcher=globalThis.fetch,syncPort=8095,onQuit=null}){
   const [{createLocalServer:appServer},{createLocalServer:cameraServer},{createLiveTicket},{liveHandler},{transferData},{createAutodartsSource,autodartsHandler},{servicesHandler},{createSync,syncLocalHandler}]=await Promise.all([
     load(root,'app/tools/serve.mjs'),load(root,'camera/tools/serve.mjs'),load(root,'tools/live-ticket.mjs'),
     load(root,'tools/live-http.mjs'),load(root,'tools/transfer-session.mjs'),load(root,'app/tools/autodarts-source.mjs'),load(root,'app/tools/desktop-services.mjs'),load(root,'app/tools/sync-server.mjs')
   ]);
   const broker=createLiveTicket();
   const source=createAutodartsSource({base:autodartsBase,interval:autodartsInterval});
-  const ad=autodartsHandler(source),live=liveHandler(broker,'app'),svc=servicesHandler({dataDir,pickFolder,fetcher}),sync=createSync({dataDir,port:syncPort}),syncH=syncLocalHandler(sync);
+  const ad=autodartsHandler(source),live=liveHandler(broker,'app'),svc=servicesHandler({dataDir,pickFolder,fetcher,onQuit}),sync=createSync({dataDir,port:syncPort}),syncH=syncLocalHandler(sync);
   await sync.init();
   const {server:app,inbox}=await appServer({cameraDir:path.join(dataDir,'camera'),cameraPort,live:async(...a)=>(await ad(...a))||(await svc(...a))||(await syncH(...a))||live(...a)});
   let camera;

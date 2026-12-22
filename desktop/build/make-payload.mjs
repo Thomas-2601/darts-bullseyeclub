@@ -13,7 +13,7 @@ const copy=(rel,filter=()=>true)=>{
 };
 const notDocs=n=>!/^(tests?|docs|out|node_modules)$/.test(n)&&!/\.(md|bat|sh|txt)$/i.test(n)&&!/^(CHANGE|MANIFEST|SHA256)/.test(n);
 for(const d of ['app/web','app/engine/src','app/engine-compat/src','app/modules/src','app/legacy'])if(fs.existsSync(path.join(root,d)))copy(d,notDocs);
-copy('app/tools/serve.mjs');copy('app/tools/camera-inbox.mjs');copy('app/tools/autodarts-source.mjs');copy('app/tools/desktop-services.mjs');copy('app/tools/sync-server.mjs');
+copy('app/tools/serve.mjs');copy('app/tools/camera-inbox.mjs');copy('app/tools/autodarts-source.mjs');copy('app/tools/desktop-services.mjs');copy('app/tools/sync-server.mjs');copy('app/tools/update-install.mjs');
 copy('app/package.json');
 for(const d of ['camera/src','camera/web','camera/tools'])copy(d,n=>notDocs(n));
 copy('camera/package.json');

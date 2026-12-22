@@ -47,3 +47,15 @@ test('WM-Aktualisierung: lädt, speichert, bei Fehler bleibt der Stand',async()=
   r=await call(h,'GET','/api/wm-data?refresh=1');assert.equal(r.json.updated,true);assert.equal(r.json.data.results.length,2);
   fail=true;r=await call(h,'GET','/api/wm-data?refresh=1');assert.equal(r.json.updated,false);assert.match(r.json.error,/503/);assert.equal(r.json.data.results.length,2);
 });
+
+import {servicesHandler as svcH} from '../tools/desktop-services.mjs';
+test('Update-Route: nur POST, Fehler werden gemeldet, bei Erfolg wird beendet',async()=>{
+  let quit=0,got=null;
+  const h=svcH({dataDir:'x',installer:async o=>{got=o.url;if(o.url==='bad')throw new Error('nicht erlaubt');},onQuit:()=>{quit++;}});
+  const mk=(method,data)=>({method,url:'/api/update/install',headers:{},[Symbol.asyncIterator]:async function*(){yield Buffer.from(JSON.stringify(data??{}));}});
+  const res=()=>{const r={code:0,body:'',writeHead(c){r.code=c;},end(b){r.body=b;}};return r;};
+  let r=res();await h(mk('GET'),r,'/api/update/install','127.0.0.1:1');assert.equal(r.code,405);
+  r=res();await h(mk('POST',{url:'bad'}),r,'/api/update/install','127.0.0.1:1');assert.equal(r.code,400);assert.match(r.body,/nicht erlaubt/);assert.equal(quit,0);
+  r=res();await h(mk('POST',{url:'ok'}),r,'/api/update/install','127.0.0.1:1');assert.equal(r.code,200);assert.equal(got,'ok');
+  await new Promise(x=>setTimeout(x,1700));assert.equal(quit,1);
+});

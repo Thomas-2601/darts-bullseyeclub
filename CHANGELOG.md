@@ -1,3 +1,7 @@
+# 1.8.1 – 22.12.2026
+- Update-Hinweis bei jedem Start: Ist bei GitHub eine neuere Version da, erscheint oben ein Hinweis mit „Jetzt aktualisieren“ und „Später“. „Später“ blendet ihn bis zum nächsten Start aus. Die Prüfung ist jetzt standardmäßig an (abschaltbar unter Einstellungen → Updates).
+- PC-Programm: „Jetzt aktualisieren“ lädt den Installer, prüft die Signatur gegen das feste BullseyeClub-Zertifikat, startet ihn und schließt das Programm. Ohne gültige Signatur wird nichts gestartet. Android: öffnet den APK-Download. Web-App: lädt sich neu.
+
 # 1.8.0 – 22.12.2026
 - Ansagen: Mit „Ansage“ an liest die App nach jeder Aufnahme die Punkte vor („Einhundertachtzig!“, „Überworfen“), dann Rest und – ab 170 – den Checkout-Weg. Beim Spielende wird der Sieger genannt.
 - Wochen-Rückblick (Übersicht und Statistik): die letzten 7 Tage gegen die Woche davor je Zielfeld, was besser und was schlechter wurde, mit Knopf zum gezielten Üben.

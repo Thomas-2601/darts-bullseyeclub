@@ -346,3 +346,5 @@ main:focus{outline:none}
 input,select,textarea{border-color:color-mix(in srgb,var(--text) 45%,var(--bg))}
 input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
 @media (forced-colors:active){button,input,select,textarea{border:1px solid ButtonText}:focus-visible{outline:2px solid Highlight}}
+
+.upd-banner{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin:0 0 14px;padding:12px 14px;border-radius:12px;border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--surface))}.upd-banner .row{gap:8px}

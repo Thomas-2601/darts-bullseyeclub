@@ -58,7 +58,7 @@ function buildMenu(){
 async function main(){
   const dataDir=path.join(app.getPath('userData'),'daten');
   fs.mkdirSync(dataDir,{recursive:true});
-  servers=await startAll({root,dataDir,appPort:APP_PORT,cameraPort:CAMERA_PORT,pickFolder:async()=>{const r=await dialog.showOpenDialog(win??undefined,{title:'Ordner für automatische Sicherungen',properties:['openDirectory','createDirectory']});return r.canceled?null:r.filePaths[0];}});
+  servers=await startAll({root,dataDir,appPort:APP_PORT,onQuit:()=>app.quit(),cameraPort:CAMERA_PORT,pickFolder:async()=>{const r=await dialog.showOpenDialog(win??undefined,{title:'Ordner für automatische Sicherungen',properties:['openDirectory','createDirectory']});return r.canceled?null:r.filePaths[0];}});
   // Kamera nur für die eigenen lokalen Seiten erlauben.
   session.defaultSession.setPermissionRequestHandler((wc,permission,cb)=>{
     const url=wc.getURL();cb(permission==='media'&&url.startsWith('http://127.0.0.1:'));

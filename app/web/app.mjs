@@ -873,11 +873,36 @@ async function updCheck(manual){
  }catch(e){upd={state:'error',msg:e.message};}
  finally{updBusy=false;if(manual||upd?.state==='new')render();}
 }
-const updAsset=(re)=>(upd?.assets||[]).find(x=>re.test(x.name));
+const updAsset=(re)=>(upd?.assets||[]).find(x=>re.test(x.name)&&!/-ci\./.test(x.name));
+let updLater=false,updRun=null;
+const isDesktopApp=()=>/Electron/i.test(navigator.userAgent);
+function updBanner(){
+ if(upd?.state!=='new'||(updLater&&!updRun))return '';
+ let right;
+ if(updRun?.state==='busy')right='<span>Lade und prüfe den Installer … (rund 120 MB, einen Moment)</span>';
+ else if(updRun?.state==='started')right='<span>Der Installer startet. BullseyeClub schließt sich gleich, dann dem Installer folgen.</span>';
+ else right='<span class="row">'+btn('upd-now','Jetzt aktualisieren','primary')+btn('upd-later','Später')+'</span>'+(updRun?.state==='error'?'<small class="bad">'+esc(updRun.msg)+'</small>':'');
+ return '<div class="upd-banner" role="status"><span><b>Neue Version '+esc(upd.latest)+'</b> ist verfügbar (du hast '+esc(R.APP_VERSION)+').</span>'+right+'</div>';
+}
+async function updNow(){
+ if(!upd||upd.state!=='new')return;
+ if(isDesktopApp()){
+  const a2=updAsset(/Setup.*\.exe$/i);
+  if(!a2){updRun={state:'error',msg:'Kein Installer am Release gefunden. Bitte die Downloadseite öffnen.'};return render();}
+  updRun={state:'busy'};render();
+  try{const r=await fetch('/api/update/install',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:a2.url})}),j=await r.json().catch(()=>({}));
+   if(!r.ok)throw Error(j.error||'Update fehlgeschlagen');updRun={state:'started'};}
+  catch(e){updRun={state:'error',msg:'Update nicht möglich: '+e.message+' – Du kannst den Installer auch unter Einstellungen → Updates laden.'};}
+  render();return;
+ }
+ if(window.BullseyeAndroid){const a2=updAsset(/\.apk$/i);window.open(a2?a2.url:upd.page,'_blank');return;}
+ try{const regs=await navigator.serviceWorker?.getRegistrations?.();for(const r of regs??[])await r.update();}catch(e){}
+ location.reload();
+}
 function updPanel(){
- const on=pref('updAuto',false),isAndroid=!!window.BullseyeAndroid,isDesktop=/Electron/i.test(navigator.userAgent);
+ const on=pref('updAuto',true),isAndroid=!!window.BullseyeAndroid,isDesktop=/Electron/i.test(navigator.userAgent);
  const want=isAndroid?/\.apk$/i:isDesktop?/Setup.*\.exe$/i:null,a2=want?updAsset(want):null;
- let st='<p class="muted">Du hast Version '+esc(R.APP_VERSION)+'. Die Prüfung fragt nur öffentlich bei GitHub nach der neuesten Version, es werden keine Daten von dir gesendet.</p>';
+ let st='<p class="muted">Du hast Version '+esc(R.APP_VERSION)+'. Die Prüfung läuft bei jedem Start und fragt nur öffentlich bei GitHub nach der neuesten Version, es werden keine Daten von dir gesendet.</p>';
  if(upd?.state==='busy')st='<p>Prüfe …</p>';
  else if(upd?.state==='error')st='<p class="bad">Prüfung nicht möglich: '+esc(upd.msg)+'</p>';
  else if(upd?.state==='current')st='<p class="ok">Du hast die neueste Version ('+esc(R.APP_VERSION)+').</p>';
@@ -885,9 +910,7 @@ function updPanel(){
  return card('Updates','<div class="row between"><b>Beim Start nach neuer Version suchen</b>'+btn('upd-auto',on?'an':'aus',on?'primary':'')+'</div>'+st+'<div class="row">'+btn('upd-check','Jetzt prüfen',upd?.state==='new'?'':'primary')+'</div>');
 }
 async function updStartup(){
- if(!pref('updAuto',false))return;
- let last=0;try{last=Number(localStorage.getItem('bullseyeclub.updLast'))||0;}catch(e){}
- if(Date.now()-last<22*3600000)return;
+ if(!pref('updAuto',true))return;
  await updCheck(false);
 }
 function bkPanel(){
@@ -1248,7 +1271,7 @@ function render(){
  CH.installTooltips();queueMicrotask(()=>{FX.afterRender(page);try{applyHelp();}catch(e){}});
  clearTimeout(botTimer);if(document.body.dataset){document.body.dataset.page=page;document.body.dataset.theme=db.uiTheme??'dark';}applyPalette();const primary=['home','play','training','stats','more'],icons={home:'⌂',play:'◎',training:'⊕',stats:'▥',more:'•••'};$('#nav').innerHTML=groups.map(([label,keys])=>'<div class="nav-group"><small class="nav-heading">'+esc(label)+'</small>'+keys.map(p=>'<button data-nav="'+p+'" class="'+(primary.includes(p)?'nav-primary':'nav-secondary')+' '+(p===page||page==='active'&&p==='play'?'selected':'')+'"'+(p===page?' aria-current="page"':'')+'>'+(icons[p]?'<span class="nav-icon" aria-hidden="true">'+icons[p]+'</span>':'')+'<span>'+esc(pages[p])+'</span></button>').join('')+'</div>').join('')+'<button data-nav="more" class="nav-primary '+(!primary.includes(page)&&page!=='active'||page==='more'?'selected':'')+'"><span class="nav-icon">•••</span>Mehr</button>' ;$('#crumb').textContent=page==='active'?'Live / Aufnahme':pages[page];$('#profile').textContent=db.profile.name;
  if(bootError){$('#app').innerHTML=header('Speicher kann nicht gelesen werden',bootError)+'<p>Es wurden keine gespeicherten Daten überschrieben. Lade die Seite neu. Wenn das Problem bleibt, sichere die Originaldaten, bevor du etwas löschst.</p>'+btn('reload','Neu laden','primary')+btn('raw-recovery','Rohdaten sichern');return;}
- try{$('#app').innerHTML=(dataWarning?'<div class="notice" role="alert">'+esc(dataWarning)+' <button data-action="data-warning-ok">Verstanden</button></div>':'')+renderers[page]();const board=$('#dartboard');if(board?.getContext)drawBoard(board);const capture=$('#capture-board');if(page==='camera'&&capture?.getContext)drawCapture(capture,cameraState().report);const labBoard=$('#lab-board');if(page==='lab'&&labBoard?.getContext){const selection=labSelection();if(labDensityMode)drawDensity(labBoard,M.spatialDensity(selection.session,selection.target));else drawCapture(labBoard,selection.report);}const aimBoard=$('#aim-zoom-board');if(page==='lab'&&aimBoard?.getContext){const {session,target}=labSelection();drawAimZoom(aimBoard,M.labFieldDistance(session,target,{zoomMm:aimZoomMm}).zoom);}const longBoard=$('#lablong-board');if(page==='lablong'&&longBoard?.getContext){const rr=labLongReport();if(rr&&!rr.blocked)drawCapture(longBoard,rr);}if(!pendingConflict&&page==='active'&&db.active?.kind==='match'){const m=S.replay(db.active);if(!m.finished&&E.currentPlayer(m).bot!=null&&!E.bullOffDue(m)&&!startBullOpen(db.active,m))botTimer=setTimeout(()=>run(()=>doAction('bot')),850);}else if(!pendingConflict&&page==='active'&&db.active?.kind==='mode'){const m=V.replayMode(db.active);if(!m.finished&&m.players[m.turn].bot!=null)botTimer=setTimeout(()=>run(()=>doAction('bot')),850);}}catch(e){$('#app').innerHTML=header('Ansicht nicht verfügbar',e.message)+nav('home','Übersicht');}
+ try{$('#app').innerHTML=updBanner()+(dataWarning?'<div class="notice" role="alert">'+esc(dataWarning)+' <button data-action="data-warning-ok">Verstanden</button></div>':'')+renderers[page]();const board=$('#dartboard');if(board?.getContext)drawBoard(board);const capture=$('#capture-board');if(page==='camera'&&capture?.getContext)drawCapture(capture,cameraState().report);const labBoard=$('#lab-board');if(page==='lab'&&labBoard?.getContext){const selection=labSelection();if(labDensityMode)drawDensity(labBoard,M.spatialDensity(selection.session,selection.target));else drawCapture(labBoard,selection.report);}const aimBoard=$('#aim-zoom-board');if(page==='lab'&&aimBoard?.getContext){const {session,target}=labSelection();drawAimZoom(aimBoard,M.labFieldDistance(session,target,{zoomMm:aimZoomMm}).zoom);}const longBoard=$('#lablong-board');if(page==='lablong'&&longBoard?.getContext){const rr=labLongReport();if(rr&&!rr.blocked)drawCapture(longBoard,rr);}if(!pendingConflict&&page==='active'&&db.active?.kind==='match'){const m=S.replay(db.active);if(!m.finished&&E.currentPlayer(m).bot!=null&&!E.bullOffDue(m)&&!startBullOpen(db.active,m))botTimer=setTimeout(()=>run(()=>doAction('bot')),850);}else if(!pendingConflict&&page==='active'&&db.active?.kind==='mode'){const m=V.replayMode(db.active);if(!m.finished&&m.players[m.turn].bot!=null)botTimer=setTimeout(()=>run(()=>doAction('bot')),850);}}catch(e){$('#app').innerHTML=header('Ansicht nicht verfügbar',e.message)+nav('home','Übersicht');}
 }
 function doAction(a){
  const [k,v]=a.split(/:(.*)/s),x=db.active,c=Profiles.ownCompetitions(db).find(y=>y.id===careerId);
@@ -1380,8 +1403,10 @@ function doAction(a){
  if(k==='board'){showBoard=!showBoard;return render();}
  if(k==='mult'){mult=v;return render();}
  if(k==='auto-single'){autoSingle=!autoSingle;setPref('autoSingle',autoSingle);if(autoSingle)mult='S';return render();}
+ if(k==='upd-now'){updNow();return;}
+ if(k==='upd-later'){updLater=true;render();return;}
  if(k==='upd-check'){updCheck(true);return;}
- if(k==='upd-auto'){setPref('updAuto',!pref('updAuto',false));if(pref('updAuto',false))updCheck(true);else render();return;}
+ if(k==='upd-auto'){setPref('updAuto',!pref('updAuto',true));if(pref('updAuto',true))updCheck(true);else render();return;}
  if(k==='card-share'){cardShare();return;}
  if(k==='speech'){speechOn=!speechOn;setPref('speech',speechOn);speak('Sprachansagen sind an');return render();}
  if(k==='welcome-done'){setPref('welcomed',true);return render();}
@@ -1539,5 +1564,5 @@ document.addEventListener('keydown',e=>{if(pendingConflict||page!=='active'||!db
 let kbuf='',kt=null;
 FX.init({pages,descriptions,go});
 if(typeof navigator!=='undefined'&&navigator.serviceWorker&&typeof location!=='undefined'&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){navigator.serviceWorker.register('sw.js').catch(()=>{});}
-if(typeof fetch==='function'&&typeof location!=='undefined'&&/^https?:$/.test(location.protocol||'')){setTimeout(updStartup,9000);const t=setTimeout(bkAuto,6000);t?.unref?.();}
+if(typeof fetch==='function'&&typeof location!=='undefined'&&/^https?:$/.test(location.protocol||'')){setTimeout(updStartup,3000);const t=setTimeout(bkAuto,6000);t?.unref?.();}
 page=Object.hasOwn(pages,location.hash.slice(1))||location.hash==='#active'?location.hash.slice(1):'home';render();

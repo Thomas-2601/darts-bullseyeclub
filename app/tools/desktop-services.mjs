@@ -2,6 +2,7 @@
 // Nur lokal erreichbar (gleicher Ursprung). Es werden keine persönlichen Daten ins Netz gesendet.
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import {installUpdate} from './update-install.mjs';
 
 export const WM_URL='https://99darts.com/world-championship-results/';
 const FILE=/^bullseyeclub-backup-\d{8}-\d{6}\.json$/;
@@ -40,7 +41,7 @@ async function body(req,limit){
   return JSON.parse(Buffer.concat(chunks).toString('utf8')||'{}');
 }
 
-export function servicesHandler({dataDir,pickFolder=null,fetcher=globalThis.fetch,now=()=>new Date()}){
+export function servicesHandler({dataDir,pickFolder=null,fetcher=globalThis.fetch,now=()=>new Date(),installer=installUpdate,onQuit=null}){
   const cfgFile=path.join(dataDir,'backup-config.json'),wmFile=path.join(dataDir,'wm-cache.json');
   const defaults={enabled:false,dir:path.join(dataDir,'backups'),keep:14,maxAgeDays:0,everyHours:24};
   const getCfg=async()=>({...defaults,...await readJson(cfgFile,{})});
@@ -55,13 +56,21 @@ export function servicesHandler({dataDir,pickFolder=null,fetcher=globalThis.fetc
     return removed;
   }
   return async(req,res,pathname,host)=>{
-    const isWm=pathname==='/api/wm-data',isBk=pathname.startsWith('/api/backup/');
-    if(!isWm&&!isBk)return false;
+    const isWm=pathname==='/api/wm-data',isBk=pathname.startsWith('/api/backup/'),isUp=pathname==='/api/update/install';
+    if(!isWm&&!isBk&&!isUp)return false;
     const reply=(c,d)=>{res.writeHead(c,{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(d));return true;};
     const site=req.headers['sec-fetch-site'];
     if(site&&!['same-origin','none'].includes(site))return reply(403,{error:'Nur gleicher lokaler Ursprung'});
     if(req.headers.origin&&req.headers.origin!=='http://'+host)return reply(403,{error:'Nur gleicher lokaler Ursprung'});
     try{
+      if(isUp){
+        if(req.method!=='POST')return reply(405,{error:'Nur POST'});
+        const b=await body(req,4096);
+        try{await installer({url:b.url,fetcher});}catch(e){return reply(400,{error:String(e.message||e)});}
+        reply(200,{ok:true});
+        if(onQuit)setTimeout(onQuit,1500);
+        return true;
+      }
       if(isWm){
         if(req.method!=='GET')return reply(405,{error:'Nur lesen'});
         const cache=await readJson(wmFile,null);
