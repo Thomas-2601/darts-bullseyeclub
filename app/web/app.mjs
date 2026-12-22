@@ -624,6 +624,23 @@ function profileCard(){
  let svg='';try{svg=cardSvg(cardFacts());}catch(e){return '';}
  return card('Deine Spielerkarte','<div class="pcard">'+svg+'</div><div class="row">'+btn('card-share','Als Bild teilen oder speichern','primary')+'</div><small class="muted">Das Bild enthält nur deine Zahlen, keinen Verlauf. Teilen öffnet das Teilen-Menü des Geräts.</small>');
 }
+// ---- CSV-Export (Excel, Semikolon, UTF-8 mit BOM) ----
+function csvCell(v){const s=v==null?'':String(v);return /[";\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
+function dartsCsv(){
+ const rows=[['Datum','Quelle','Übung','Ziel','Treffer','Punkte']];
+ for(const r of (db.trainingSessionsV1??[]).filter(x=>x.playerId===db.profile.id))
+  for(const e of r.events??[]){let p='';try{p=M.field(e.hit).points;}catch(err){}rows.push([String(r.startedAt).slice(0,19).replace('T',' '),'Training',r.mode,r.config?.target??'',e.hit,p]);}
+ for(const l of dataset0().legs)for(const pl of l.players??[]){if(pl.playerId!==db.profile.id)continue;
+  for(const v of pl.visits??[])for(const d of v.darts??[]){let p='';try{p=M.field(d.hit).points;}catch(err){}rows.push([String(l.date).slice(0,19).replace('T',' '),'X01','X01 '+(l.mode??''),d.target??'',d.hit??'',p]);}}
+ return '\ufeff'+rows.map(r=>r.map(csvCell).join(';')).join('\r\n');
+}
+const dataset0=()=>data();
+function csvDownload(){
+ const text=dartsCsv(),n=text.split('\r\n').length-1;
+ if(!n){notice('Noch keine Würfe zum Exportieren.');return;}
+ const url=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'})),el=document.createElement('a');el.href=url;el.download='bullseyeclub-wuerfe.csv';el.click();setTimeout(()=>URL.revokeObjectURL(url),4000);notice(n+' Würfe als CSV bereitgestellt (Excel: Semikolon-getrennt).');
+}
+function csvCard(){return card('Daten für Excel','<p class="muted">Alle deine Würfe (Training und X01) als Tabelle: Datum, Übung, Ziel, Treffer, Punkte.</p><div class="row">'+btn('csv-export','Würfe als CSV speichern')+'</div>');}
 function weekCard(legs,playerId){
  const r=M.weeklyReview({legs,trainings:db.trainingSessionsV1??[],playerId,now:Date.now()}),pc=x=>Math.round(x*100)+' %';
  if(!r.thisWeek.attempts&&!r.lastWeek.attempts)return card('Wochen-Rückblick','<p class="muted">Noch keine Würfe mit bekanntem Zielfeld in den letzten 14 Tagen. Trainiere mit festem Ziel, dann siehst du hier, was besser oder schlechter wurde.</p>');
@@ -718,7 +735,7 @@ function stats(){
  const legs=S.getLegs(db),rows=M.summarizeLegs(legs),people=[{id:db.profile.id,name:db.profile.name},...db.friends,...rows.filter(x=>legs.some(l=>l.players.some(p=>p.playerId===x.playerId&&!p.isBot))&&!([db.profile.id,...db.friends.map(f=>f.id)].includes(x.playerId))).map(x=>({id:x.playerId,name:x.name}))];
  const chosen=statPlayer||db.profile.id,r=rows.find(x=>x.playerId===chosen),d=M.dashboardModel(data(),{...opts(),playerId:chosen}),legacy=S.legacyRead(localStorage),archive=db.legacyArchive?S.parseLegacyArchive(db.legacyArchive):null;
  return header('Leistungsanalyse','Echte Dartanzahl und gutgeschriebene Punkte. Unbekannte Zielversuche bleiben unbekannt.')+nav('level','Persönliches Leistungscenter','primary')+
- (chosen===db.profile.id?reviewPanel(data().matches,reviewMatchId)+bestPanel(data()):'')+chartsPanel(legs,chosen)+weekCard(legs,chosen)+(chosen===db.profile.id?profileCard():'')+missPanel(legs,chosen)+card('',`<label>Spieler<select id="stat-player">${choices(people.map(x=>[x.id,x.name]),chosen)}</select></label>`)+
+ (chosen===db.profile.id?reviewPanel(data().matches,reviewMatchId)+bestPanel(data()):'')+chartsPanel(legs,chosen)+weekCard(legs,chosen)+(chosen===db.profile.id?profileCard()+csvCard():'')+missPanel(legs,chosen)+card('',`<label>Spieler<select id="stat-player">${choices(people.map(x=>[x.id,x.name]),chosen)}</select></label>`)+
  `<div class="grid">${metric('Average',fmt(r?.average3))}${metric('First 9',fmt(r?.first9Average))}${metric('Checkout-Darts',pct(r?.checkoutDartPct),(r?.checkoutAttempts??0)+' bekannte Versuche · '+pct(r?.checkoutClassificationCoverage)+' Abdeckung')}${metric('Doppel-Treffer',pct(r?.doubleTargetPct),(r?.knownDoubleTargets??0)+' bekannte Versuche · '+pct(r?.targetCoverage)+' Zielabdeckung')}${metric('Finishbare Aufnahmen',pct(r?.checkoutVisitPct))}${metric('180er',r?.n180??0)}</div>
  <div class="section">${performancePanel(legs,chosen,people)}${referenceCard(legs,chosen)}${card('Zeiträume',`<table><tr><th>Zeitraum</th><th>Average</th><th>Training</th></tr>${d.periods.map(p=>`<tr><td>${p.days} Tage</td><td>${fmt(p.x01?.average3)}</td><td>${p.trainingDarts} Darts</td></tr>`).join('')}</table>`)}${card('Trefferverteilung',r?Object.entries(r.hitCounts).sort((a,b)=>b[1]-a[1]).slice(0,15).map(([k,n])=>`<div class="row between"><span>${esc(k)}</span><b>${n}</b></div>${bar(n,Math.max(...Object.values(r.hitCounts)))}`).join(''):'Noch keine Treffer erfasst.')}${card('Erfolge',d.progress.achievements.map(a=>`<div class="row between"><span>${esc(a.name??a.title??a.id)}</span><small>${a.unlocked?'✓':a.actual+'/'+a.target}</small></div>`).join(''))}${card('Altbestand (getrennt)',legacy?.error?esc(legacy.error):legacy?'<p>'+legacy.legs.length+' alte X01-Legs · '+legacy.issues.length+' nicht auswertbare Datensätze</p>'+M.summarizeLegs(legacy.legs).map(x=>`<p>${esc(x.name)}: Ø ${fmt(x.average3)}</p>`).join(''):'Keine alten Daten auf diesem Browser-Ursprung gefunden.')}${archive?card('Importiertes Altarchiv (nicht zusammengeführt)', '<p>'+archive.legs.length+' X01-Legs · '+archive.issues.length+' Hinweise</p>'+M.summarizeLegs(archive.legs).map(x=>'<p>'+esc(x.name)+': Ø '+fmt(x.average3)+'</p>').join('')):''}</div>`;
 }
@@ -1407,6 +1424,7 @@ function doAction(a){
  if(k==='upd-later'){updLater=true;render();return;}
  if(k==='upd-check'){updCheck(true);return;}
  if(k==='upd-auto'){setPref('updAuto',!pref('updAuto',true));if(pref('updAuto',true))updCheck(true);else render();return;}
+ if(k==='csv-export'){csvDownload();return;}
  if(k==='card-share'){cardShare();return;}
  if(k==='speech'){speechOn=!speechOn;setPref('speech',speechOn);speak('Sprachansagen sind an');return render();}
  if(k==='welcome-done'){setPref('welcomed',true);return render();}
