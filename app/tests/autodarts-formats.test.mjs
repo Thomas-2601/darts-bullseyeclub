@@ -30,7 +30,7 @@ test('Format-Varianten: verschachtelt, Entnahme, doppelte Würfe, unbekanntes Fo
   const T=n=>({segment:{name:n}});
   const s=createAutodartsSource({fetcher:fake([
     {data:{throws:[]}},{data:{throws:[T('T20')]}},{data:{throws:[T('T20'),T('T20')]}},
-    {data:{throws:[]}},{data:{throws:[T('T20')]}},{data:{throws:[{weird:true}]}}
+    {data:{throws:[]}},{data:{throws:[T('T20')]}},{data:{throws:[T('T20'),{weird:true}]}}
   ])});
   for(let i=0;i<6;i++)await s.pollOnce();
   assert.deepEqual(s.since(0).map(e=>e.hit),['T20','T20','T20']);
@@ -57,4 +57,27 @@ test('echter HTTP-Server: normale Würfe, Fehler 500, Abbruch und Wiederverbindu
     throws=[{segment:{name:'D16'}},{segment:{name:'S3'}},{segment:{name:'T1'}}];await s.pollOnce();
     assert.deepEqual(s.since(0).map(e=>e.hit),['D16','T1']);
   }finally{srv.close();}
+});
+
+test('keine Doppelbuchung bei nachgerechneten Koordinaten oder Korrektur in Autodarts',async()=>{
+  const W=(n,x,y,extra={})=>({segment:{name:n},coords:{x,y},...extra});
+  const s=createAutodartsSource({fetcher:fake([
+    {throws:[]},
+    {throws:[W('T20',0.01,0.58,{confidence:0.7})]},
+    {throws:[W('T20',0.012,0.581,{confidence:0.95})]},                          // gleiche Darts, Werte leicht anders
+    {throws:[W('T20',0.012,0.581),W('S1',0.3,0.3)]},
+    {throws:[W('T20',0.012,0.581),W('S5',0.3,0.3)]},                            // in Autodarts korrigiert S1 -> S5
+    {throws:[W('T20',0.012,0.581)]},                                            // einen Dart gelöscht
+    {throws:[]},{throws:[W('D7',0.1,0.1)]}
+  ])});
+  for(let i=0;i<8;i++)await s.pollOnce();
+  assert.deepEqual(s.since(0).map(e=>e.hit),['T20','S1','D7']);
+});
+test('Diagnose gibt keine Namen oder IDs aus',async()=>{
+  const st={name:'Max Mustermann',boardName:'Keller',status:'running',throws:[{segment:{name:'T20'},coords:{x:1,y:2},throwId:'abc12',playerId:'p1',apiKey:'K'}]};
+  const s=createAutodartsSource({fetcher:fake([{...st,throws:[]},st])});
+  await s.pollOnce();await s.pollOnce();
+  const txt=JSON.stringify(s.diagnose());
+  for(const x of ['Max Mustermann','Keller','abc12','"p1"','"K"'])assert.ok(!txt.includes(x),x);
+  assert.ok(txt.includes('T20'));
 });

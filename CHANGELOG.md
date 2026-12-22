@@ -1,3 +1,8 @@
+# 1.9.5 – 22.12.2026
+- Autodarts: Würfe werden nach dem erkannten Feld verglichen statt nach dem ganzen Datensatz. Ändert Autodarts nachträglich Zeit, Sicherheit oder Koordinaten eines Darts, bucht die App ihn nicht mehr doppelt. Korrigiert oder löscht man einen Dart in Autodarts, bucht die App nichts Falsches nach.
+- Autodarts-Diagnose: Namen (zum Beispiel Spieler- oder Boardname) und Kennungen („…Id“, „…Key“) werden jetzt zuverlässig entfernt. Neue Tests dazu.
+- README: Abschnitt „Wo liegt was?“. Die alten Berichtsdateien bleiben bewusst unverändert, weil ihre Prüfsummen aufeinander verweisen.
+
 # 1.9.4 – 22.12.2026
 - Neue Seite „Kameratest“ (Einstellungen → Autodarts-Diagnose → „Kameratest öffnen“): acht Schritte zum Abhaken, Live-Anzeige der ankommenden Würfe mit Feld und Position (ohne sie zu buchen), „stimmt“/„falsch“ je Wurf mit Trefferquote, Hinweis und Knopf bei gespiegelter Höhenachse, Testbericht als Datei.
 - Im Spiel: Liste „Letzte Autodarts-Würfe“ mit Zeit, Feld, Position und Status (gebucht, nicht gebucht, Ausbullen).

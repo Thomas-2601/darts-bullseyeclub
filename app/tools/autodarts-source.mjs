@@ -64,8 +64,8 @@ export function findThrows(d){
 }
 
 // ---- Diagnose: hält fest, wie die Daten wirklich aussehen (nur Struktur, keine Namen/IDs/Schlüssel) ----
-const SENSITIVE=/token|secret|passw|auth|mail|cookie|credential|session|apikey|api_key|user|account|address|image|frame|\bkey\b/i;
-const SCALAR_OK=/^(x|y|z|number|num|multiplier|mult|bed|name|field|label|type|score|points|segment|status|event|connected|running|numthrows|radius|angle|unit)$/i;
+const SENSITIVE=/token|secret|passw|auth|mail|cookie|credential|session|apikey|api_key|user|account|address|image|frame|key$|id$/i;
+const SCALAR_OK=/^(x|y|z|number|num|multiplier|mult|bed|field|type|score|points|segment|status|event|connected|running|numthrows|radius|angle|unit)$/i;
 export function outline(v,prefix='$',out=new Map(),depth=0){
   if(out.size>400||depth>7)return out;
   const t=v===null?'null':Array.isArray(v)?'array':typeof v;
@@ -91,7 +91,8 @@ export function createAutodartsSource({fetcher=globalThis.fetch,base='http://127
   const epoch=randomUUID().slice(0,8);
   let throwsPath=null,seq=0,prev=null,timer=null,events=[],unknown=0,lastUnknown='',reachable=false,state='',error='',busy=false,polls=0;
   const diag={paths:new Map(),samples:[],sampleKeys:new Set(),withThrows:0,topKeys:new Set(),lastScalars:{},firstAt:null};
-  const sig=t=>JSON.stringify(t);
+  // Vergleich nach erkanntem Feld, nicht nach dem ganzen Objekt: Zeit, Konfidenz oder nachgerechnete Koordinaten dürfen keinen Wurf doppelt buchen.
+  const sig=t=>normalizeThrow(t)??JSON.stringify(t);
   async function pollOnce(){
     if(busy)return;busy=true;
     try{
@@ -109,8 +110,9 @@ export function createAutodartsSource({fetcher=globalThis.fetch,base='http://127
       if(list.length){diag.withThrows++;for(const t of list.slice(0,3)){const r=redactThrow(t),k=JSON.stringify(r);if(!diag.sampleKeys.has(k)&&diag.samples.length<8){diag.sampleKeys.add(k);diag.samples.push(r);}}}
       const sigs=list.map(sig);
       if(prev===null){prev=sigs;return;} // erster Stand = Ausgangslage, nichts buchen
-      const same=sigs.length>=prev.length&&prev.every((s,i)=>s===sigs[i]);
-      const fresh=same?list.slice(prev.length):list;
+      const pre=Math.min(prev.length,sigs.length),prefixSame=prev.slice(0,pre).every((s,i)=>s===sigs[i]);
+      // länger: nur das Neue. Gleich lang: Autodarts hat korrigiert, nichts buchen. Kürzer: Entnahme oder gelöscht (Anfang gleich), sonst neue Aufnahme.
+      const fresh=sigs.length>prev.length?list.slice(prev.length):sigs.length===prev.length?[]:prefixSame?[]:list;
       prev=sigs;
       for(const t of fresh){
         const hit=normalizeThrow(t);

@@ -1,6 +1,6 @@
 import {KEY,load} from './store.mjs';
 export const RELEASE='1.0.0-rc.14'; // Datenformat-Kennung, nicht ändern
-export const APP_VERSION='1.9.4';
+export const APP_VERSION='1.9.5';
 export const STALE_MESSAGE='Daten wurden in einem anderen Tab geändert. Bitte neu laden.';
 export class StaleStorageError extends Error {
  constructor(){super(STALE_MESSAGE);this.name='StaleStorageError';}
