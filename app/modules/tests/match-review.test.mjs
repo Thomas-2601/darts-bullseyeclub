@@ -58,3 +58,15 @@ test('reference window is capped at ten and leg IDs preserve opponents separatel
  const r=review(current,history);assert.equal(r.reference.matches,10);assert.equal(r.reference.darts,300);
  assert.equal(r.legs.length,2);assert.equal(r.stats.wins,1);assert.equal(r.opponents[0].wins,1);assert.equal(r.opponents[0].average3,60);
 });
+
+import {finishWeakness} from '../src/index.mjs';
+test('Finish-Schwächen über mehrere Matches: schwächstes Double und Rest, mit startbarer Übung',()=>{
+ const misses=visit(100,['MISS','MISS','MISS'],0);
+ const ms=[match('a',18,[misses,misses,fail,fail,visit(100,['T20','D20'],100,{finish:true})]),match('b',19,[fail,fail,d40,misses]),match('c',20,[score,d40])];
+ const w=finishWeakness(ms,{playerId:'p'});
+ assert.equal(w.matchesUsed,3);assert.ok(w.enough);
+ const d20=w.doubles.find(x=>x.key==='D20');assert.ok(d20&&d20.pct<=60&&d20.opportunities>=3);
+ const rest=w.rests.find(x=>Number(x.key)===100);assert.ok(rest);assert.deepEqual(rest.drill.options,{min:100,max:100,darts:3,attempts:10});
+ for(const x of [...w.doubles,...w.rests])assert.ok(createSession(x.drill.mode,{id:'t',playerId:'p',seed:1,startedAt:date(20),options:x.drill.options}));
+ assert.equal(finishWeakness([],{playerId:'p'}).enough,false);
+});

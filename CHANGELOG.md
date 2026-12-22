@@ -1,3 +1,7 @@
+# 1.9.2 – 22.12.2026
+- Neue Karte „Deine Finish-Schwächen“ (Seite Checkout): wertet deine letzten Double-Out-Matches aus und zeigt die Doubles und Restzahlen mit der niedrigsten Quote. „Üben“ startet sofort das passende Training, „Schwächstes zuerst üben“ nimmt die schlechteste Quote. Ohne genug Daten erklärt die Karte, was dafür nötig ist.
+- Lizenz: Alle Rechte vorbehalten (Datei LICENSE).
+
 # 1.9.1 – 22.12.2026
 - Autodarts-Diagnose (Einstellungen): zeigt live, ob Autodarts erreichbar ist, wie viele Würfe erkannt wurden und ob das Feld „throws“ vorhanden ist. „Diagnose speichern“ legt eine Datei mit dem Aufbau der Daten und Beispiel-Würfen an. Namen, IDs, Schlüssel und Zugangsdaten werden entfernt. Damit lässt sich die Anbindung an ein echtes Autodarts nachbessern.
 - Neue Datei CHECKLISTE-KAMERA-TEST.md: Schritt für Schritt durch den ersten Test mit echten Kameras.

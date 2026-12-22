@@ -48,3 +48,18 @@ export function matchReview(matches,{matchId,playerId}){
   const drill=weakDouble?{mode:'segment',options:{target:weakDouble.key,limit:30},reason:'direct-double',evidence:weakDouble}:r.inRule==='straight'&&r.outRule==='double'&&weakRest?{mode:'checkout-random',options:{min:weakRest.key,max:weakRest.key,darts:3,attempts:10},reason:'finishable-rest',evidence:weakRest}:{mode:'high-score',options:{rounds:10},reason:'baseline',evidence:null};
   return {match:current.match,rules:r,stats,opponents:summarizeLegs(current.legs).filter(p=>p.playerId!==playerId),reference:{matches:comparable.length,darts:ref?.knownDarts??0,average:reliable?ref.average3:null,delta:reliable&&stats?.average3!=null?stats.average3-ref.average3:null},scoring:{visits:scoringVisits,darts:scoringDarts,average:scoringVisits&&!unknownScoringVisits&&scoringDarts?3*scoringPoints/scoringDarts:null},directDoubles:doublesRows,finishableRests:restRows,legs:current.legs.map(l=>({legId:l.legId,setId:l.setId,stats:summary([l],playerId)})),drill};
 }
+
+// Finish-Schwächen über mehrere Matches: schwächste Doubles und Restzahlen (nur Double-Out, die letzten Matches).
+export function finishWeakness(matches,{playerId,limit=20,minDoubles=3,minRests=3,maxPct=60}={}){
+  const list=reviewMatches(matches,playerId).slice(0,limit),doubles=new Map(),rests=new Map();
+  const add=(map,rows)=>{for(const x of rows??[]){const a=map.get(x.key)??{key:x.key,opportunities:0,successes:0};a.opportunities+=x.opportunities;a.successes+=x.successes;map.set(x.key,a);}};
+  let used=0;
+  for(const m of list){
+    const r=matchReview(matches,{matchId:m.match.matchId,playerId});if(!r||r.rules.outRule!=='double')continue;
+    used++;add(doubles,r.directDoubles);add(rests,r.finishableRests);
+  }
+  const fin=(map,min)=>[...map.values()].map(a=>({...a,pct:100*a.successes/a.opportunities})).filter(a=>a.opportunities>=min&&a.pct<=maxPct).sort((a,b)=>a.pct-b.pct||b.opportunities-a.opportunities).slice(0,5);
+  const d=fin(doubles,minDoubles).map(x=>({...x,kind:'double',drill:{mode:'segment',options:{target:x.key,limit:30}}}));
+  const r=fin(rests,minRests).map(x=>({...x,kind:'rest',drill:{mode:'checkout-random',options:{min:Number(x.key),max:Number(x.key),darts:3,attempts:10}}}));
+  return {matchesUsed:used,doubles:d,rests:r,enough:d.length+r.length>0};
+}

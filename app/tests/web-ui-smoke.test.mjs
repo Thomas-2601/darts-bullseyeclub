@@ -97,4 +97,7 @@ test('UI wiring smoke with simulated DOM events (not a browser)',async()=>{
  for(const p of ['home','play','sparring','wm','training','know','stats','career','checkout','recovery','settings','connections','camera','level','lab','lablong','program','club','development','equipment','cups','exam','help','more']){nav(p);assert.ok(!node('#app').innerHTML.includes('Ansicht nicht verfügbar'),'Seite '+p+' zeigt Fehleransicht');assert.ok(node('#app').innerHTML.length>200,'Seite '+p+' ist leer');}
  nav('home');
 
+
+ for(let i=0;i<2;i++){nav('play');submit('match-form',{opponent:'solo',mode:'101',start:'straight',end:'double',legs:'1',sets:'1',starter:'alternate'});for(const h of ['T20','S1','MISS','MISS','MISS','MISS','D20'])act('hit:'+h);has('Match beendet');events.click({target:{closest:()=>({dataset:{action:'finish-match'}})}});}
+ assert.ok(state().matches.length>=3);nav('checkout');has('Deine Finish-Schwächen');has('Schwächstes zuerst üben');act('finish-train:double:D20');assert.equal(state().active.session.config.target,'D20');act('discard');
 });
