@@ -21,6 +21,7 @@ jobs:
           node-version: 24
       - name: Installer bauen (unsigniert)
         working-directory: desktop
+        shell: bash
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
         run: |
@@ -47,6 +48,7 @@ jobs:
           gradle-version: 7.4
       - name: Android-SDK vorbereiten
         run: |
+          export JAVA_HOME="$JAVA_HOME_17_X64"
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-31" "build-tools;30.0.3"
       - name: APK bauen (Debug-Schlüssel)
