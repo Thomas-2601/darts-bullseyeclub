@@ -1,0 +1,22 @@
+[
+  {
+    "id": "IMPORT-ORDER-OUT-OF-RANGE",
+    "accepted": false,
+    "error": "order muss eine Permutation der Spielerindizes sein"
+  },
+  {
+    "id": "IMPORT-INVALID-BOT",
+    "accepted": false,
+    "error": "players[0].bot muss null oder 1–10 sein"
+  },
+  {
+    "id": "IMPORT-INVALID-HISTORY",
+    "accepted": false,
+    "error": "history[0]: Feld „players“ fehlt"
+  },
+  {
+    "id": "IMPORT-BOB-INVALID-SCORE",
+    "accepted": false,
+    "error": "players[0].score außerhalb der Grenzen"
+  }
+]

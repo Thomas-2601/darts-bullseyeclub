@@ -1,0 +1,266 @@
+{
+  "release": "0.27.1 Spielbare Testversion (NICHT freigegeben)",
+  "base": "R8 Windows-Testpaket",
+  "counts": {
+    "neu": 25,
+    "geaendert": 24,
+    "entfernt": 0
+  },
+  "removed": [],
+  "protectedTouched": [],
+  "protectedCheck": "unverändert",
+  "sharedFilesChanged": [
+    "app/web/store.mjs",
+    "app/web/style.css",
+    "app/web/index.html",
+    "app/web/app.mjs",
+    "app/web/handbuch.html"
+  ],
+  "files": [
+    {
+      "path": "GERAETE-CHECKLISTE.md",
+      "status": "neu",
+      "newSha256": "7bc6239430892e051ecf4066cb7cfd8b4fb8529de133223144f19b32bb96aefd"
+    },
+    {
+      "path": "geraete-bericht.txt",
+      "status": "neu",
+      "newSha256": "a6937cfb6435c3a977ddc1495cb59d3e10557487e67b85df9bc58798dbd0039d"
+    },
+    {
+      "path": "SPIELEN-MORGEN.md",
+      "status": "neu",
+      "newSha256": "7b452b3fb117b81c9906d1677049490a6d445b74ea9f1e8d5518f0885e6f4759"
+    },
+    {
+      "path": "app/modules/src/checkout-drill.mjs",
+      "status": "neu",
+      "newSha256": "8f62cab8bc89abab6f47632134cf4362501fe6dfbf0a8c5cbd184aabb849ee49"
+    },
+    {
+      "path": "app/web/favicon.svg",
+      "status": "neu",
+      "newSha256": "69a148c96e3c8af359ac9b8bc20316668cca55b394443ceda4e10f50c4f3c52b"
+    },
+    {
+      "path": "app/tests/p22-027-doppelte-ids.test.mjs",
+      "status": "neu",
+      "newSha256": "2da9d99ab7b771321d7d156f8b472dec0ccfc031c55ff9287692bcbd90cf7926"
+    },
+    {
+      "path": "app/tests/p25-027-zweiter-tab.test.mjs",
+      "status": "neu",
+      "newSha256": "3f86f5a0b90482de45103fbecc9ca5ed4f3a3e8e03092664a2b72d00be0cc7bb"
+    },
+    {
+      "path": "app/tests/p26-027-liga.test.mjs",
+      "status": "neu",
+      "newSha256": "60cdba140a00607e90118ffc06d72296b2b4beb74b315fd9d616bfecbc0deec5"
+    },
+    {
+      "path": "app/tests/p21-027-bullseye-themen.test.mjs",
+      "status": "neu",
+      "newSha256": "3d9ade3d4c98b1fb7c3a30296f3bbca6ca36bded59aae4e0f04c9f2a61e025eb"
+    },
+    {
+      "path": "app/tests/p15-027-checkout-drill.test.mjs",
+      "status": "neu",
+      "newSha256": "e678907f2404e0256439a4901a01904f5c3cd17b9afc857714b1de2cddc650f2"
+    },
+    {
+      "path": "app/tests/p28-027-referenz-teams.test.mjs",
+      "status": "neu",
+      "newSha256": "f7ea5edd6554b852427a3bad8b723e9d5a6ef94421457bd074cc103052e880b0"
+    },
+    {
+      "path": "app/tests/p13-027-spielplan.test.mjs",
+      "status": "neu",
+      "newSha256": "e28e143b4200e0f1642254c7471bf516e98b3af43077b28e487f85ed05d1c3d9"
+    },
+    {
+      "path": "app/tests/p18-027-ko-ui.test.mjs",
+      "status": "neu",
+      "newSha256": "c19c477ef63624300c596a73d3f2daa5a68f411afe9bd63ac6593dd72972cd5a"
+    },
+    {
+      "path": "app/tests/p17-027-gruppen-ui.test.mjs",
+      "status": "neu",
+      "newSha256": "8b351863fd68810e5a53494af20a89aad82a1d317f4699abcbd8fcfa0cdd292d"
+    },
+    {
+      "path": "app/tests/p11-026-programm-verknuepfung.test.mjs",
+      "status": "neu",
+      "newSha256": "28ea9604431d696d65da4d518cdf43b4113f842e7bcbe95e484ee84ef290e491"
+    },
+    {
+      "path": "app/tests/p14-027-speicher.test.mjs",
+      "status": "neu",
+      "newSha256": "c8763cf5e99ec2ed9108212d646f01a5c13f5f0f3dfc64955f574a5d7a2108a7"
+    },
+    {
+      "path": "app/tests/p24-027-plan-schritt.test.mjs",
+      "status": "neu",
+      "newSha256": "838e505c506108ac221e7a14154584c6c4c1e393a0981e1eb385a7f718a92773"
+    },
+    {
+      "path": "app/tests/p12-026-form-konstanz.test.mjs",
+      "status": "neu",
+      "newSha256": "296448bc4a27f71b277bb6ecd7c8b33c5e62c664c1ed73201919f58e327f3ec5"
+    },
+    {
+      "path": "app/tests/p16-027-fehlwurf-ui.test.mjs",
+      "status": "neu",
+      "newSha256": "6888cd6b97384825bde2155b947634241aeaae0efbd9252413d5e7671f2c3178"
+    },
+    {
+      "path": "app/tests/p23-027-trainingsstart.test.mjs",
+      "status": "neu",
+      "newSha256": "62161b535b01ac216ce5112a8edf75d0c55632c474d88136359a8936cf596f2c"
+    },
+    {
+      "path": "app/tests/p19-027-trainingsmodi.test.mjs",
+      "status": "neu",
+      "newSha256": "493967079ece6cdb2863e5517c8bf5c0878024abb2f24adee9c3736a82355940"
+    },
+    {
+      "path": "app/tests/p20-027-halten.test.mjs",
+      "status": "neu",
+      "newSha256": "bfef99584c5b0c8a7e53180ff2792836aa517c4c97c53a7fc6a608dca93ffa86"
+    },
+    {
+      "path": "app/tools/geraete-check.mjs",
+      "status": "neu",
+      "newSha256": "748799fba0cc1d01a5fe3b77c2f5f32c6d059b167dfdfcbd56d65d3e1264ab51"
+    },
+    {
+      "path": "app/tools/simulate-persona-study.mjs",
+      "status": "neu",
+      "newSha256": "79bb9d2bfb378a0c12406728313f1f10c549db8c1ee6f222f5aab919e38438d4"
+    },
+    {
+      "path": "app/tools/analyse-persona-study.mjs",
+      "status": "neu",
+      "newSha256": "4a706e48f00b83c44ce6029f3760880c104d57b84a70bb30711f040611f0d9a0"
+    },
+    {
+      "path": "package.json",
+      "status": "geaendert",
+      "newSha256": "ea14520dba4849dd223e9c7b836994ebbf7a91084b738f1eb3a16c685d5ccadd"
+    },
+    {
+      "path": "HANDOVER-GROSS-R1-0.27.md",
+      "status": "geaendert",
+      "newSha256": "420681b716842cc52b97eee2d62aca562d7385b587b9f1ccd88c11ccf3ca66bd"
+    },
+    {
+      "path": "app/README.md",
+      "status": "geaendert",
+      "newSha256": "ef5eaa3c74e7a459998da062f737183e9e7962352ad47fb35fa52631a70f0e44"
+    },
+    {
+      "path": "app/STAND-R1-0.25.0-INTERIM.md",
+      "status": "geaendert",
+      "newSha256": "191326f4ebf754b4c805e99cca67805484920cc0a7b5998b16e7711212731714"
+    },
+    {
+      "path": "app/CHANGELOG-1.0.0-rc.14.md",
+      "status": "geaendert",
+      "newSha256": "c13fc60650624afb2fb634283405d7f331db9a1703707d11ae2a73dcfa582653"
+    },
+    {
+      "path": "app/modules/src/reports.mjs",
+      "status": "geaendert",
+      "newSha256": "f4af3c7c3ad5ff7e6fb65cc113988655c26eb0d6f4850315b9020416d5b0622b"
+    },
+    {
+      "path": "app/web/store.mjs",
+      "status": "geaendert",
+      "newSha256": "b128b47a58f363a0273fb239f4c29f46aeac14d967bd45bb81b93b10d88a20eb"
+    },
+    {
+      "path": "app/web/style.css",
+      "status": "geaendert",
+      "newSha256": "2cec71df97d6c53b2fa93e303cd76878cfdda60dfa5dcb170be7a80b44448e0e"
+    },
+    {
+      "path": "app/web/index.html",
+      "status": "geaendert",
+      "newSha256": "92d08beae61aba88075fc1ac1a4a6a87a9304eb0e246378eb4bcd8542e88ff9f"
+    },
+    {
+      "path": "app/web/cpu-profile.mjs",
+      "status": "geaendert",
+      "newSha256": "28621ca5fc7571e4398d2427cb45c9ab3a85c81eb05690722796a9d2eef383ec"
+    },
+    {
+      "path": "app/web/app.mjs",
+      "status": "geaendert",
+      "newSha256": "01271b50ef82f193c31549218c8e152c8334a7ccd159990e79bf9d036e0e425a"
+    },
+    {
+      "path": "app/web/release-safety.mjs",
+      "status": "geaendert",
+      "newSha256": "c5df135520b3a42ba15d931c10fabadea0009a04e323bfed0c077c782f2c9aa4"
+    },
+    {
+      "path": "app/web/handbuch.html",
+      "status": "geaendert",
+      "newSha256": "12521177a5ce4d1906974562edf4144796e17b851d7aa44248c035994bbb637c"
+    },
+    {
+      "path": "app/web/full-backup.mjs",
+      "status": "geaendert",
+      "newSha256": "95443c2b060637284132b9977d51733184cc5778ad8a0209272fbd3347aeb85c"
+    },
+    {
+      "path": "app/web/icon-180.png",
+      "status": "geaendert",
+      "newSha256": "9b39879a469d29ddd133dddf936c3222b722c663d634fe79aff6a2555d94571f"
+    },
+    {
+      "path": "app/web/icon-192.png",
+      "status": "geaendert",
+      "newSha256": "9b1c932f4ab782e76517be8bdc628ac4e195e8c58b01dd912315ef9caef4fe85"
+    },
+    {
+      "path": "app/web/verified-backup.mjs",
+      "status": "geaendert",
+      "newSha256": "21ad4313223dd3b357d6ce07c9ff6b57e8a5581f1a77e9b40f6bd51d4b0ae6e2"
+    },
+    {
+      "path": "app/web/manifest.webmanifest",
+      "status": "geaendert",
+      "newSha256": "90800c7b3caec1805b9afa7a61b0450e0cb6e7013454db397609ed2324365351"
+    },
+    {
+      "path": "app/web/icon-512.png",
+      "status": "geaendert",
+      "newSha256": "f10338a91831b1d85d75c331afa187bacf2b7da62287de5fe5e7a09a4dfb2777"
+    },
+    {
+      "path": "app/tests/p8-024-profile-programme.test.mjs",
+      "status": "geaendert",
+      "newSha256": "e058f1e9861acb6fd10034d35ff3a3d22114b9d181d600b4df4ed203d326fc5a"
+    },
+    {
+      "path": "app/tests/p10-025-profile-schema.test.mjs",
+      "status": "geaendert",
+      "newSha256": "60b9036fa7fbad92b76990539ded776bd294d5f2b64df510b5dd05e0b6f3bf84"
+    },
+    {
+      "path": "app/tests/web-ui-smoke.test.mjs",
+      "status": "geaendert",
+      "newSha256": "9b5adfccc3a3225572be1288973da3c882fdc12e816ca8ac054928b0808c155e"
+    },
+    {
+      "path": "app/tests/local-camera-server.test.mjs",
+      "status": "geaendert",
+      "newSha256": "93838378f17b638f7ce319ac2e795fb0eb45730345e40f2391f1a1134726e1b6"
+    },
+    {
+      "path": "app/tests/r4-preset-ui.test.mjs",
+      "status": "geaendert",
+      "newSha256": "75481c7168b7e5ea188b58b3de6393df65dd2b3cb848a134350a6d0fb7fb4996"
+    }
+  ]
+}

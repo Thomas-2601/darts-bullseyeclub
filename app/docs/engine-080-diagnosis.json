@@ -1,0 +1,27 @@
+[
+  {
+    "id": "ENGINE-080-01",
+    "expected": "at most 3 actual darts",
+    "actual": 4,
+    "defect": true
+  },
+  {
+    "id": "ENGINE-080-02",
+    "expected": "reject inconsistent bot",
+    "actual": {
+      "teamBot": 5,
+      "matchBot": null
+    },
+    "defect": true
+  },
+  {
+    "id": "ENGINE-080-03",
+    "expected": "unchanged visit aims retained",
+    "actual": [
+      null,
+      null,
+      null
+    ],
+    "defect": true
+  }
+]

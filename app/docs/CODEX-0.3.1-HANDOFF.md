@@ -1,0 +1,8 @@
+# Codex – nächster Integrationsschritt
+
+1. Dieses Gesamtpaket als Quelle nutzen, aber vorhandene HTML-App, Code und Nutzerdaten separat sichern. Engine- und Module-Verzeichnisse gegen lokale Änderungen abgleichen. Claude-Engine 0.2.1 nicht durch alte Datei ersetzen.
+2. npm test (206 Tests), Browser-E2E zusätzlich auf tatsächlich integrierter App. Vor Freigabe offene Importvalidierung aus REVIEW-0.2.1.md beheben; keine unvalidierten externen Spielstände importieren.
+3. UI für X01, Fortschritt, Training und Akademie gemäß bisherigem PROGRESSION-HANDOFF.md. Statistik immer über adapter + modules, explicit creditedPoints verwenden. Alte Daten read-only migrieren; keine künstlichen Treffer.
+4. Karriere: neue Navigation/Kachel, Division auswählen / Start mit Rookie, eigenen Spielernamen, Hin-/Rückrunde, Gewinnlegs. Zeige Tabelle und Spieltag, nächstes menschliches Match starten, Botmatches simulieren und tatsächliche Resultate buchen. Saisonende mit Auf-/Abstieg und Archiv. Pokalbaum mit Viertelfinale, Halbfinale, Finale und Sieger. Aktiv gespeicherte Karriere-Matches müssen nach Reload korrekt wiederhergestellt werden. Nicht benötigte Bot-Simulationen nicht auf UI-Thread in großen Blöcken laufen lassen.
+5. Tests: 8 Spieler/28 Matches, Doppelte Paarungen, bot-only Sim, menschliches Match, Undo, Reload, nachträglich doppelte Resultat-ID, Auf/Abstieg an Grenzen, Pokalfortschritt und Sieg, Statistik nicht doppelt zählen. Import/Export und Datenschutz auch für careerSeasonsV1/careerCupsV1.
+6. Ergebnis: lauffähige App, Screenshots, echte Browser-E2E, Changelog; bestehende Cricket/ATC/Killer/Archive nicht entfernen.

@@ -1,0 +1,830 @@
+[
+  {
+    "seed": 12345,
+    "target": 45,
+    "scheme": "numeric-0",
+    "actual": [
+      1000,
+      0
+    ],
+    "wins": [
+      438,
+      562
+    ],
+    "starterWins": 438,
+    "aborts": 0,
+    "darts": [
+      31605,
+      29945
+    ],
+    "points": [
+      447275,
+      464694
+    ]
+  },
+  {
+    "seed": 12345,
+    "target": 45,
+    "scheme": "numeric-1",
+    "actual": [
+      1000,
+      0
+    ],
+    "wins": [
+      438,
+      562
+    ],
+    "starterWins": 438,
+    "aborts": 0,
+    "darts": [
+      31605,
+      29945
+    ],
+    "points": [
+      447275,
+      464694
+    ]
+  },
+  {
+    "seed": 12345,
+    "target": 45,
+    "scheme": "fixed-p0",
+    "actual": [
+      1000,
+      0
+    ],
+    "wins": [
+      438,
+      562
+    ],
+    "starterWins": 438,
+    "aborts": 0,
+    "darts": [
+      31605,
+      29945
+    ],
+    "points": [
+      447275,
+      464694
+    ]
+  },
+  {
+    "seed": 12345,
+    "target": 45,
+    "scheme": "fixed-p1",
+    "actual": [
+      0,
+      1000
+    ],
+    "wins": [
+      562,
+      438
+    ],
+    "starterWins": 438,
+    "aborts": 0,
+    "darts": [
+      29945,
+      31605
+    ],
+    "points": [
+      464694,
+      447275
+    ]
+  },
+  {
+    "seed": 12345,
+    "target": 45,
+    "scheme": "fixed-p0-vary",
+    "actual": [
+      1000,
+      0
+    ],
+    "wins": [
+      512,
+      488
+    ],
+    "starterWins": 512,
+    "aborts": 0,
+    "darts": [
+      31180,
+      29861
+    ],
+    "points": [
+      460878,
+      454983
+    ]
+  },
+  {
+    "seed": 12345,
+    "target": 45,
+    "scheme": "fixed-p1-vary",
+    "actual": [
+      0,
+      1000
+    ],
+    "wins": [
+      464,
+      536
+    ],
+    "starterWins": 536,
+    "aborts": 0,
+    "darts": [
+      29402,
+      30773
+    ],
+    "points": [
+      448446,
+      462449
+    ]
+  },
+  {
+    "seed": 12345,
+    "target": 55,
+    "scheme": "numeric-0",
+    "actual": [
+      1000,
+      0
+    ],
+    "wins": [
+      449,
+      551
+    ],
+    "starterWins": 449,
+    "aborts": 0,
+    "darts": [
+      25079,
+      23612
+    ],
+    "points": [
+      452338,
+      460340
+    ]
+  },
+  {
+    "seed": 12345,
+    "target": 55,
+    "scheme": "numeric-1",
+    "actual": [
+      1000,
+      0
+    ],
+    "wins": [
+      449,
+      551
+    ],
+    "starterWins": 449,
+    "aborts": 0,
+    "darts": [
+      25079,
+      23612
+    ],
+    "points": [
+      452338,
+      460340
+    ]
+  },
+  {
+    "seed": 12345,
+    "target": 55,
+    "scheme": "fixed-p0",
+    "actual": [
+      1000,
+      0
+    ],
+    "wins": [
+      449,
+      551
+    ],
+    "starterWins": 449,
+    "aborts": 0,
+    "darts": [
+      25079,
+      23612
+    ],
+    "points": [
+      452338,
+      460340
+    ]
+  },
+  {
+    "seed": 12345,
+    "target": 55,
+    "scheme": "fixed-p1",
+    "actual": [
+      0,
+      1000
+    ],
+    "wins": [
+      551,
+      449
+    ],
+    "starterWins": 449,
+    "aborts": 0,
+    "darts": [
+      23612,
+      25079
+    ],
+    "points": [
+      460340,
+      452338
+    ]
+  },
+  {
+    "seed": 12345,
+    "target": 55,
+    "scheme": "fixed-p0-vary",
+    "actual": [
+      1000,
+      0
+    ],
+    "wins": [
+      548,
+      452
+    ],
+    "starterWins": 548,
+    "aborts": 0,
+    "darts": [
+      24752,
+      23220
+    ],
+    "points": [
+      464619,
+      446902
+    ]
+  },
+  {
+    "seed": 12345,
+    "target": 55,
+    "scheme": "fixed-p1-vary",
+    "actual": [
+      0,
+      1000
+    ],
+    "wins": [
+      463,
+      537
+    ],
+    "starterWins": 537,
+    "aborts": 0,
+    "darts": [
+      23482,
+      24911
+    ],
+    "points": [
+      446343,
+      466459
+    ]
+  },
+  {
+    "seed": 12345,
+    "target": 65,
+    "scheme": "numeric-0",
+    "actual": [
+      1000,
+      0
+    ],
+    "wins": [
+      489,
+      511
+    ],
+    "starterWins": 489,
+    "aborts": 0,
+    "darts": [
+      20830,
+      19223
+    ],
+    "points": [
+      450765,
+      456219
+    ]
+  },
+  {
+    "seed": 12345,
+    "target": 65,
+    "scheme": "numeric-1",
+    "actual": [
+      1000,
+      0
+    ],
+    "wins": [
+      489,
+      511
+    ],
+    "starterWins": 489,
+    "aborts": 0,
+    "darts": [
+      20830,
+      19223
+    ],
+    "points": [
+      450765,
+      456219
+    ]
+  },
+  {
+    "seed": 12345,
+    "target": 65,
+    "scheme": "fixed-p0",
+    "actual": [
+      1000,
+      0
+    ],
+    "wins": [
+      489,
+      511
+    ],
+    "starterWins": 489,
+    "aborts": 0,
+    "darts": [
+      20830,
+      19223
+    ],
+    "points": [
+      450765,
+      456219
+    ]
+  },
+  {
+    "seed": 12345,
+    "target": 65,
+    "scheme": "fixed-p1",
+    "actual": [
+      0,
+      1000
+    ],
+    "wins": [
+      511,
+      489
+    ],
+    "starterWins": 489,
+    "aborts": 0,
+    "darts": [
+      19223,
+      20830
+    ],
+    "points": [
+      456219,
+      450765
+    ]
+  },
+  {
+    "seed": 12345,
+    "target": 65,
+    "scheme": "fixed-p0-vary",
+    "actual": [
+      1000,
+      0
+    ],
+    "wins": [
+      554,
+      446
+    ],
+    "starterWins": 554,
+    "aborts": 0,
+    "darts": [
+      20652,
+      19179
+    ],
+    "points": [
+      467248,
+      442134
+    ]
+  },
+  {
+    "seed": 12345,
+    "target": 65,
+    "scheme": "fixed-p1-vary",
+    "actual": [
+      0,
+      1000
+    ],
+    "wins": [
+      456,
+      544
+    ],
+    "starterWins": 544,
+    "aborts": 0,
+    "darts": [
+      18956,
+      20496
+    ],
+    "points": [
+      443192,
+      463870
+    ]
+  },
+  {
+    "seed": 987654,
+    "target": 45,
+    "scheme": "numeric-0",
+    "actual": [
+      1000,
+      0
+    ],
+    "wins": [
+      598,
+      402
+    ],
+    "starterWins": 598,
+    "aborts": 0,
+    "darts": [
+      31219,
+      29889
+    ],
+    "points": [
+      473278,
+      432508
+    ]
+  },
+  {
+    "seed": 987654,
+    "target": 45,
+    "scheme": "numeric-1",
+    "actual": [
+      1000,
+      0
+    ],
+    "wins": [
+      598,
+      402
+    ],
+    "starterWins": 598,
+    "aborts": 0,
+    "darts": [
+      31219,
+      29889
+    ],
+    "points": [
+      473278,
+      432508
+    ]
+  },
+  {
+    "seed": 987654,
+    "target": 45,
+    "scheme": "fixed-p0",
+    "actual": [
+      1000,
+      0
+    ],
+    "wins": [
+      598,
+      402
+    ],
+    "starterWins": 598,
+    "aborts": 0,
+    "darts": [
+      31219,
+      29889
+    ],
+    "points": [
+      473278,
+      432508
+    ]
+  },
+  {
+    "seed": 987654,
+    "target": 45,
+    "scheme": "fixed-p1",
+    "actual": [
+      0,
+      1000
+    ],
+    "wins": [
+      402,
+      598
+    ],
+    "starterWins": 598,
+    "aborts": 0,
+    "darts": [
+      29889,
+      31219
+    ],
+    "points": [
+      432508,
+      473278
+    ]
+  },
+  {
+    "seed": 987654,
+    "target": 45,
+    "scheme": "fixed-p0-vary",
+    "actual": [
+      1000,
+      0
+    ],
+    "wins": [
+      541,
+      459
+    ],
+    "starterWins": 541,
+    "aborts": 0,
+    "darts": [
+      31595,
+      30110
+    ],
+    "points": [
+      465083,
+      450095
+    ]
+  },
+  {
+    "seed": 987654,
+    "target": 45,
+    "scheme": "fixed-p1-vary",
+    "actual": [
+      0,
+      1000
+    ],
+    "wins": [
+      459,
+      541
+    ],
+    "starterWins": 541,
+    "aborts": 0,
+    "darts": [
+      29872,
+      31279
+    ],
+    "points": [
+      446775,
+      467395
+    ]
+  },
+  {
+    "seed": 987654,
+    "target": 55,
+    "scheme": "numeric-0",
+    "actual": [
+      1000,
+      0
+    ],
+    "wins": [
+      593,
+      407
+    ],
+    "starterWins": 593,
+    "aborts": 0,
+    "darts": [
+      25430,
+      24140
+    ],
+    "points": [
+      470833,
+      434856
+    ]
+  },
+  {
+    "seed": 987654,
+    "target": 55,
+    "scheme": "numeric-1",
+    "actual": [
+      1000,
+      0
+    ],
+    "wins": [
+      593,
+      407
+    ],
+    "starterWins": 593,
+    "aborts": 0,
+    "darts": [
+      25430,
+      24140
+    ],
+    "points": [
+      470833,
+      434856
+    ]
+  },
+  {
+    "seed": 987654,
+    "target": 55,
+    "scheme": "fixed-p0",
+    "actual": [
+      1000,
+      0
+    ],
+    "wins": [
+      593,
+      407
+    ],
+    "starterWins": 593,
+    "aborts": 0,
+    "darts": [
+      25430,
+      24140
+    ],
+    "points": [
+      470833,
+      434856
+    ]
+  },
+  {
+    "seed": 987654,
+    "target": 55,
+    "scheme": "fixed-p1",
+    "actual": [
+      0,
+      1000
+    ],
+    "wins": [
+      407,
+      593
+    ],
+    "starterWins": 593,
+    "aborts": 0,
+    "darts": [
+      24140,
+      25430
+    ],
+    "points": [
+      434856,
+      470833
+    ]
+  },
+  {
+    "seed": 987654,
+    "target": 55,
+    "scheme": "fixed-p0-vary",
+    "actual": [
+      1000,
+      0
+    ],
+    "wins": [
+      558,
+      442
+    ],
+    "starterWins": 558,
+    "aborts": 0,
+    "darts": [
+      25030,
+      23608
+    ],
+    "points": [
+      466107,
+      444821
+    ]
+  },
+  {
+    "seed": 987654,
+    "target": 55,
+    "scheme": "fixed-p1-vary",
+    "actual": [
+      0,
+      1000
+    ],
+    "wins": [
+      437,
+      563
+    ],
+    "starterWins": 563,
+    "aborts": 0,
+    "darts": [
+      23666,
+      25074
+    ],
+    "points": [
+      442125,
+      466363
+    ]
+  },
+  {
+    "seed": 987654,
+    "target": 65,
+    "scheme": "numeric-0",
+    "actual": [
+      1000,
+      0
+    ],
+    "wins": [
+      605,
+      395
+    ],
+    "starterWins": 605,
+    "aborts": 0,
+    "darts": [
+      21402,
+      19966
+    ],
+    "points": [
+      471764,
+      432891
+    ]
+  },
+  {
+    "seed": 987654,
+    "target": 65,
+    "scheme": "numeric-1",
+    "actual": [
+      1000,
+      0
+    ],
+    "wins": [
+      605,
+      395
+    ],
+    "starterWins": 605,
+    "aborts": 0,
+    "darts": [
+      21402,
+      19966
+    ],
+    "points": [
+      471764,
+      432891
+    ]
+  },
+  {
+    "seed": 987654,
+    "target": 65,
+    "scheme": "fixed-p0",
+    "actual": [
+      1000,
+      0
+    ],
+    "wins": [
+      605,
+      395
+    ],
+    "starterWins": 605,
+    "aborts": 0,
+    "darts": [
+      21402,
+      19966
+    ],
+    "points": [
+      471764,
+      432891
+    ]
+  },
+  {
+    "seed": 987654,
+    "target": 65,
+    "scheme": "fixed-p1",
+    "actual": [
+      0,
+      1000
+    ],
+    "wins": [
+      395,
+      605
+    ],
+    "starterWins": 605,
+    "aborts": 0,
+    "darts": [
+      19966,
+      21402
+    ],
+    "points": [
+      432891,
+      471764
+    ]
+  },
+  {
+    "seed": 987654,
+    "target": 65,
+    "scheme": "fixed-p0-vary",
+    "actual": [
+      1000,
+      0
+    ],
+    "wins": [
+      568,
+      432
+    ],
+    "starterWins": 568,
+    "aborts": 0,
+    "darts": [
+      20835,
+      19388
+    ],
+    "points": [
+      468329,
+      441136
+    ]
+  },
+  {
+    "seed": 987654,
+    "target": 65,
+    "scheme": "fixed-p1-vary",
+    "actual": [
+      0,
+      1000
+    ],
+    "wins": [
+      461,
+      539
+    ],
+    "starterWins": 539,
+    "aborts": 0,
+    "darts": [
+      19453,
+      20840
+    ],
+    "points": [
+      442906,
+      465999
+    ]
+  }
+]

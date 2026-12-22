@@ -1,0 +1,289 @@
+{
+  "project": "Darts Tracker PRO – Engine",
+  "version": "0.14.0-interim",
+  "date": "2026-12-21",
+  "baseline": "RC11 Engine (0.13.0-interim, identisch zu Übergabe 0.13)",
+  "appFilesUnchanged": "modules/, web/, tests/ (Root), engine-compat/, legacy/ – siehe Gesamt-Prüfung im Protokoll",
+  "counts": {
+    "neu": 47,
+    "geändert": 6,
+    "entfernt": 0
+  },
+  "removed": [],
+  "files": [
+    {
+      "path": "engine/docs/CALIBRATION-0.14.0.md",
+      "status": "neu",
+      "sha256": "62ec1c865c721ce57f3e72e05da7a9b297fcd702597c6a7d334ab013dd23c5f4"
+    },
+    {
+      "path": "engine/docs/CHANGELOG-0.14.0-INTERIM.md",
+      "status": "neu",
+      "sha256": "bc17df19cdb17b6442cf0b929c38de809d78afca243e02a21e341fc6fe4bc38d"
+    },
+    {
+      "path": "engine/docs/HANDOVER-CHATGPT-CODEX-0.14.0.md",
+      "status": "neu",
+      "sha256": "6d29c6c7f505b46f62b40182d60a78bb8d25fdcd92ce3ff6e259efe9c96d2542"
+    },
+    {
+      "path": "engine/docs/OPEN-ISSUES-0.14.0-INTERIM.md",
+      "status": "neu",
+      "sha256": "e5ab1d92325128a24389a0907a70051a9d1c59c53d50e327cee0d6e42b737f16"
+    },
+    {
+      "path": "engine/docs/REPRODUZIEREN-0.14.0.md",
+      "status": "neu",
+      "sha256": "74e2e44476af694c7e49f3c4061ccd23812d6eb693c993a3ca3161c6064ec4cc"
+    },
+    {
+      "path": "engine/docs/SIMULATION-DUELL-0.14.0.md",
+      "status": "neu",
+      "sha256": "60ee3b1233ba837ed961559a2608c9242d46906140e75597131dddae774dc2e3"
+    },
+    {
+      "path": "engine/docs/SIMULATION-STAERKE-0.14.0.md",
+      "status": "neu",
+      "sha256": "0c70ddb681e2389dd09ab5d07b0ecb3b705a77d5fdc95484cd6dbc45f1d45ebd"
+    },
+    {
+      "path": "engine/docs/STATUS-0.14.0-INTERIM.md",
+      "status": "neu",
+      "sha256": "5d13d11d5e9a5f4b5658f1473edf406aa1322c4f512e52ecd804661a1d2b92db"
+    },
+    {
+      "path": "engine/docs/TEST-REPORT-0.14.0-INTERIM.md",
+      "status": "neu",
+      "sha256": "528555c9eeb60f521f626680f70c41ca1b6d6b941aa4267a770dcd57f7f84ecc"
+    },
+    {
+      "path": "engine/out/s014/calib-log.txt",
+      "status": "neu",
+      "sha256": "00a3386b5932f90275e6554f5b4cbeb5e756b59853aaf6b87f27341d3a7b112e"
+    },
+    {
+      "path": "engine/out/s014/dev-raw-301.jsonl",
+      "status": "neu",
+      "sha256": "7f6f9aa60571c833846c33817560a08679ed845a35ca748894551dee76616d2c"
+    },
+    {
+      "path": "engine/out/s014/dev-raw-301.log",
+      "status": "neu",
+      "sha256": "be3e6b5a7b12ac8510a065a0b46761663dd54ccbeb33b60a09ff760eefdcde29"
+    },
+    {
+      "path": "engine/out/s014/dev-raw-501.jsonl",
+      "status": "neu",
+      "sha256": "86e4801fc3a08d1f8f6a909a775121f1b2ba15a55889fdb2e1ac7e79e1bfa117"
+    },
+    {
+      "path": "engine/out/s014/dev-raw-501.log",
+      "status": "neu",
+      "sha256": "5312205418e8fef4f31aa3aba8f86410ae2e209ad31808fc273457e5378cdde7"
+    },
+    {
+      "path": "engine/out/s014/dev-raw-701.jsonl",
+      "status": "neu",
+      "sha256": "c489ded130de073b433d42321315bc9f115042272ece387dc6830653428ba1a3"
+    },
+    {
+      "path": "engine/out/s014/dev-raw-701.log",
+      "status": "neu",
+      "sha256": "c5fd9c5f9785744365e3fa4701373acc84b52fb17edda76a6e8370be788cbd30"
+    },
+    {
+      "path": "engine/out/s014/dev-raw-901.jsonl",
+      "status": "neu",
+      "sha256": "594ca4bbbde6a907ba2ceb9b9c2dcaa0a6be48045a6d3a7016ac0b3e6b262df5"
+    },
+    {
+      "path": "engine/out/s014/dev-raw-901.log",
+      "status": "neu",
+      "sha256": "d1a48eacff4a05aaf6df5d9c8069403a2ff894c6992d3ebc9754f83fa9705f3c"
+    },
+    {
+      "path": "engine/out/s014/val-duel-301.jsonl",
+      "status": "neu",
+      "sha256": "11af00f35a01bde022e335a1246704706989b92ee8370cc65264c9abcc82a7fe"
+    },
+    {
+      "path": "engine/out/s014/val-duel-301.log",
+      "status": "neu",
+      "sha256": "fc553626c704e3ec73d2aeaf068b008d31d9cd58d268720a5ae1825cc96fbea9"
+    },
+    {
+      "path": "engine/out/s014/val-duel-501.jsonl",
+      "status": "neu",
+      "sha256": "04566b2256d54b5656b039fae9a58133794271d51ba04e5ac33dd310e5163545"
+    },
+    {
+      "path": "engine/out/s014/val-duel-501.log",
+      "status": "neu",
+      "sha256": "6c89c7c4bf9b3c86810c3d42ecbb9138e3f3d1443cecc7233ec55939a890103f"
+    },
+    {
+      "path": "engine/out/s014/val-duel-701.jsonl",
+      "status": "neu",
+      "sha256": "d5489d7aaec730446ab3c07ded9a51c17f66cd6c1967336ca926f74317e5d30c"
+    },
+    {
+      "path": "engine/out/s014/val-duel-701.log",
+      "status": "neu",
+      "sha256": "4a8e4f9456534a7967024f49f1a78894e4356d9fd3b39973eb509579cde64b1f"
+    },
+    {
+      "path": "engine/out/s014/val-duel-901.jsonl",
+      "status": "neu",
+      "sha256": "7a378d4cd0acfc7ba23d6b6f17f225cc3942ce70839982a16d7f34a9c3d5134e"
+    },
+    {
+      "path": "engine/out/s014/val-duel-901.log",
+      "status": "neu",
+      "sha256": "19042e298d51f2c93ccf60076a3e5024f1e3dc08e92bad7eed8c0592a5218ff8"
+    },
+    {
+      "path": "engine/out/s014/val-sim-301.jsonl",
+      "status": "neu",
+      "sha256": "bf9d05aa90321b2bb9ea63f79edfd6d9a0b146dba7e79d99d1ec6bd0dcd51161"
+    },
+    {
+      "path": "engine/out/s014/val-sim-301.log",
+      "status": "neu",
+      "sha256": "73fa95ea181cb39c4dc37383fe389b5361bc77a97035314eaa0a4162e46b2062"
+    },
+    {
+      "path": "engine/out/s014/val-sim-501.jsonl",
+      "status": "neu",
+      "sha256": "c739c5e0830c4e54d4d33c1a1aea55762c1fea879683051e7b4ac6564ae6a0df"
+    },
+    {
+      "path": "engine/out/s014/val-sim-501.log",
+      "status": "neu",
+      "sha256": "d7a17a6be9eece300d5ed67d4cd69beda5443ed452b3a47edd8e08e901259ef3"
+    },
+    {
+      "path": "engine/out/s014/val-sim-701.jsonl",
+      "status": "neu",
+      "sha256": "9545510b81ea994fa3edc51a3ac87583352b52c29cebb24165db086b09941fe8"
+    },
+    {
+      "path": "engine/out/s014/val-sim-701.log",
+      "status": "neu",
+      "sha256": "f98231966c02cb1b9f09182cdcd331ecd0e2e2f830438f5de841c2e09993f5ec"
+    },
+    {
+      "path": "engine/out/s014/val-sim-901.jsonl",
+      "status": "neu",
+      "sha256": "d2bd89766b01f083ad850f12b24029cef75bb7b3ccbaac817e43946cf9269f03"
+    },
+    {
+      "path": "engine/out/s014/val-sim-901.log",
+      "status": "neu",
+      "sha256": "903a4368a931b9c786c500cebc60d5df73f8b61fffa4d53f7e8a024630616995"
+    },
+    {
+      "path": "engine/out/s014/val-table.md",
+      "status": "neu",
+      "sha256": "48c255a7d4a4d8e73d73e6619f77296e76e9a0f12d999133f99f2bfde809fb92"
+    },
+    {
+      "path": "engine/package.json",
+      "status": "geändert",
+      "sha256": "26fc5f671e53dc8d088cbf4dae7b342b0f443a1ce33a7549402f235c29e198a0"
+    },
+    {
+      "path": "engine/src/engine/bot.js",
+      "status": "geändert",
+      "sha256": "25906f402db6d41154d49342bda4d9ed9c78422ac283801d1af1af2b8a700adf"
+    },
+    {
+      "path": "engine/src/engine/import.js",
+      "status": "geändert",
+      "sha256": "03c40ecb80d0fe3c39f9d8e999d8f64c5e19784f9209538fb7fc5fb48f4ad4a4"
+    },
+    {
+      "path": "engine/src/engine/strength-calibration-table.js",
+      "status": "neu",
+      "sha256": "8d2d2b797b7e6c8e7c9ff55313d911d625c9b706f7434fd1661da966024c7363"
+    },
+    {
+      "path": "engine/src/engine/strength-calibration.js",
+      "status": "neu",
+      "sha256": "4fbf0ed953c84ac334a0d16dd391041fc696f135f95f1c17576fc14ac7a9c718"
+    },
+    {
+      "path": "engine/src/engine/strength.js",
+      "status": "geändert",
+      "sha256": "f5d1486d764dea5a2f4d0d599091d2f0945e814c1036fdd6701016bb7a7ca3f8"
+    },
+    {
+      "path": "engine/src/engine/x01.js",
+      "status": "geändert",
+      "sha256": "0cded53ae0a9b026c59b440d6e167a7dad9fa77776785b5451241c811fd96524"
+    },
+    {
+      "path": "engine/tests/ap01-014-stream.test.js",
+      "status": "neu",
+      "sha256": "9cff13ff41d7f2378f254b0bd6be348d2965aaea91722eb2b9da386ba18c3977"
+    },
+    {
+      "path": "engine/tests/ap01-duell-stärke.test.js",
+      "status": "neu",
+      "sha256": "b54ff45730eea4daad1574236a711d8ea8500a7c59a499d1d19842417827fadd"
+    },
+    {
+      "path": "engine/tests/ap01-st01-integration.test.js",
+      "status": "geändert",
+      "sha256": "591457968bac08e5f05d0f9ebc4791f3554c3ed8516c4a1afcaff0cde59dcac3"
+    },
+    {
+      "path": "engine/tests/ap02-014-kalibrierung.test.js",
+      "status": "neu",
+      "sha256": "8a7899dceb975c6765ce8a6ae91587643323e4525d16f6669c6390ffc6cfecda"
+    },
+    {
+      "path": "engine/tests/ap03-014-checkout-fixtures.test.js",
+      "status": "neu",
+      "sha256": "7d7eddf7eb9cc4d56aeec37dc2756daa396aff03ae2970954d62bbf6d3cec66d"
+    },
+    {
+      "path": "engine/tools/build-report-014.py",
+      "status": "neu",
+      "sha256": "0b9479d6c513708b20d3bfec916154104a7394c48fb0ff526ea0eeb4a5685417"
+    },
+    {
+      "path": "engine/tools/lib/strength-run-014.mjs",
+      "status": "neu",
+      "sha256": "269636fdebbbabd6b0fe4694d3b7a3275a73550e4544dcc2cca5b8b5f79b429d"
+    },
+    {
+      "path": "engine/tools/out-calibration-014.json",
+      "status": "neu",
+      "sha256": "8efd400db8347ac6ff61067236ad3770305af9fdceaa67d14cfad3525710a7eb"
+    },
+    {
+      "path": "engine/tools/strength-calibrate-014.mjs",
+      "status": "neu",
+      "sha256": "8a436c211ebdd6354577fb802330184efac30b2ab1e45b9bfd7f51401c7ea0a6"
+    },
+    {
+      "path": "engine/tools/strength-report-014.mjs",
+      "status": "neu",
+      "sha256": "1e9179a6b2bb5f52e3c6bc2a924304c6e845b84592c7cce5a3f4ab008e266408"
+    },
+    {
+      "path": "engine/tools/strength-sim-014.mjs",
+      "status": "neu",
+      "sha256": "480307f2d5303abfdfd9f959405c7e07b1dc7de063b451f07678c36537d586fe"
+    }
+  ],
+  "behaviorChanges": [
+    "createMatch: starter als Zahl wird abgelehnt (TypeError)",
+    "strength version 2 eingeführt; version 3 abgelehnt; Höchstwert je Modus (301: 100)",
+    "levelFromConfig braucht Kontext für v2; v1 unverändert"
+  ],
+  "migration": "Keine Spielstände ändern sich. v1-Stärke bleibt replaybar. v2 ist neu und opt-in.",
+  "notes": [
+    "Im RC11-Paket lag eine fehlerhaft benannte Kopie „ap01-duell-st#U00e4rke.test.js“ im Engine-Testordner. Sie wurde entfernt; die korrekt benannte Datei bleibt erhalten."
+  ]
+}

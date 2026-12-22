@@ -1,0 +1,4 @@
+# Audit 0.10.3
+Basis 0.10.2: 801 Tests. 13 neue automatisierte Modul-Tests plus erweiterter UI-Smoke; npm test auf Node 24.24.0: 814 bestanden, 0 Fehler. Engine und engine-compat unverändert (diff -qr).
+Desktop-Browser lokaler Preview: offene Testpartie beendet, neue Rookie-Saison erstellt, leere Gegnerstatistik, Saisonvergleich und High-Score-Aufwärmstart geprüft. Zwei befüllte Saisons und Stichprobengrenzen über echte Engine-Testpartien in Node geprüft. Kein realer iPhone- oder Kamera-Test. 
+Entscheidungen: feste Stichproben-Grenzen, maximal fünf Einsätze, Schwelle fünf Prozentpunkte zur Übungsreihenfolge; keine empirisch validierten Coaching-Regeln. Saisonvergleich nur gleiche Ligaformate und gleich viele Partien. Gegner können sich zwischen Saisons unterscheiden. Keine Live-Autodarts-Verbindung, keine neue Synchronisation.

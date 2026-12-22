@@ -1,0 +1,10 @@
+# Training longitudinal and target practice
+Import from modules/src/index.mjs.
+trainingLongitudinal(records,{playerId,asOf,timeZone='Europe/Berlin',months=12,retestDays=14}):
+- months 6/12, interval 7–90 days. Volume buckets oldest first with month YYYY-MM, partial, darts, sessions and unique active days. Includes current partial month, counts by local completion date.
+- protocols reuse immutable WEEK_PROTOCOLS. Exact config validation, canonical replay, one latest test per local day (tie resolved by stable ID). Comparison is recent 3 distinct days vs their preceding 3 days; no delta until six days. High score points per 30 dart session; percentages otherwise. Unrounded ratio used for delta, rounded to one decimal. All tests (including older than the volume filter) can inform due state; tests list capped at 12 most recent distinct days.
+- queue missing baseline first, then oldest due. No next if all current. Date uses local calendar days. Default 14 days is a product heuristic not a proven optimal schedule.
+targetPractice(records,{playerId,asOf,timeZone='Europe/Berlin',days=30,group='double'}):
+- days 7/30/90; group single/double/triple/all (includes appropriate bull beds). Only canonical fixed field protocol segment, d16-marathon, d20-marathon, bull-practice. Excludes numeric segment targets, changing-target modes/free scoring, non-owned/draft/future. Replays recorded hit events and cross-checks evaluator counts.
+- Four disjoint failure groups: wrong ring same segment, physically neighboring segment, another field, MISS. Bull has no adjacent numbered segments. Exact target accuracy incl. Wilson interval; empty target returns null. Dominant error shown after 20 attempts and 5 failures, unique highest category only. This is descriptive, not a biomechanics diagnosis.
+- Plan recommends weakest adequately sampled nonperfect field with shrinkage (hits+2)/(attempts+4), ties sample then label; otherwise first under-sampled field, 30 darts. No comparing unmeasured target as 0%. No new storage or engine modifications.

@@ -1,0 +1,15 @@
+{
+  "name": "darts-engine",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "description": "Spiel-Engine für den Darts Tracker: X01 mit Legs und Sets, Computergegner, Bob's 27. Ohne DOM und localStorage.",
+  "scripts": {
+    "test": "node --test tests/engine.test.js tests/regression-0.2.1.test.js tests/regression-0.2.2.test.js tests/modes-*.test.js",
+    "sim": "node tests/simulate.mjs out",
+    "sim:modes": "node tools/simulate-modes.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

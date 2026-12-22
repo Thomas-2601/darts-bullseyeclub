@@ -1,0 +1,16 @@
+# Audit 0.9.2 – 20.12.2026
+Basis: ChatGPT 0.9.1 (660 Tests), Claude Darts_Engine_0.9.1_Zwischenstand.zip.
+Engine-Quelltext übernommen, keine eigene Änderung an Claudes Dateien. Engine package.json meldet weiterhin 0.8.0; die tatsächliche Lieferung ist durch CHANGELOG-0.9.1-ENGINE.md identifiziert. Web-Aktionsversionen bleiben unverändert, insbesondere Shootout, da die Web-Funktion bereits seit 0.9.0 bei visitDarts===0 stoppt.
+## Befunde für Claude
+* C091-01: playBotShootoutVisit begrenzt auf 3 Darts, beendet aber bei Solo/nur noch einem aktiven Spieler einen frühzeitig beendeten Besuch nicht immer. Reproduktion: createShootout({players:[{name:'B',bot:10}],slots:9,seed:0}); zweimal playBotShootoutVisit. Zweiter Aufruf protokolliert T20 (Versuch 1, Dart 1), DB (Versuch 1, Dart 2), Fehl (Versuch 2, Dart 1). Erwartet: Stopp nach DB. Web wrapper prüft visitDarts===0 und ist nicht betroffen. Änderung nur in Claudes danach versionierter Engine.
+* C091-02: createDoubleElim akzeptiert explizites order, ohne dessen Mitgliedschaft gegen players oder die Seed-Auslosung zu prüfen. Die Web-Hülle erstellt order ausschließlich aus Teilnehmern und verifiziert rekonstruierte Config beim Lesen. Für direkten Engine-Import bitte dieselbe Prüfung ergänzen.
+* Platzierungen 3+ folgen der tatsächlichen Abschlussreihenfolge, nicht einem gemeinsamen Rang derselben Turnierrunde. Dies ist vorläufig die Engine-Regel und wird in der UI angezeigt.
+* AP03 Profi-Bot und AP04 neue Kalibrierung stehen weiterhin aus. Keine erneute Massensimulation alter Modi durchgeführt; keine Aussage über neue Bot-Werte.
+## Schnittstelle
+web/double-cup.mjs: createCup({id,name,players:[{id,name}],seed,randomDraw,gfReset,legs,createdAt}); cupState(c) prüft Engine-Snapshot + Konfiguration + Link-Reihenfolge; cupView(c) liefert rows, champion, finished, placements, completed; cupFixture(c,matchId) liefert X01-Optionen und playerIds. recordCupMatch(c,matchId,active,replayedMatch) akzeptiert nur beendete Matchdaten mit passenden Optionen und IDs; von web/store.finishMatch atomar zusammen mit dem normalen Match gespeichert. Keine eigenständige API für manuelle Wertung.
+LocalStorage-Schlüssel bleibt darts-tracker-next-v1. Optionale db.doubleCups-Liste, alte Datenbanken brauchen keine Migration. Links referenzieren reguläre Match-IDs, keine doppelte Leg-Erfassung. Ein abgeschlossener Turnierdatensatz ist vor einem erneuten Spiel geschützt.
+## Tests und Grenzen
+* 686 Tests Gesamtpaket, davon 313 Engine-Tests, 4 zusätzliche Integrationstests; bestehender simulierter DOM-Test um Turnierbedienung erweitert.
+* Komplettes 4er-Turnier über tatsächliche Dart-Eingaben und JSON-Roundtrip; Statistik einmal je Partie; Abwehr falscher Fixture, Konfiguration, Link-Reihenfolge und Namen; alte DB ohne optionale Liste.
+* Keine echten iPhone-, Kamera- oder Browser-Tests. Kein Server, Online-Turnier oder Synchronisierung; 4–64 lokale Menschen, keine Turnierbots. Turnierpartien sind reguläre 501-Partien und zählen in normale Statistik; keine gesonderten Turnier-XP.
+* Vollbackup enthält die neue Liste; selektive Wiederherstellung überspringt Turniere und reguläre Partien bewusst. Kein vollständiger Import; Linkprüfung ist Konsistenzprüfung, keine kryptografische Manipulationssicherheit.

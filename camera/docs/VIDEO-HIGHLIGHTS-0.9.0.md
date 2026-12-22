@@ -1,0 +1,23 @@
+# Video-Highlights – Camera Lab 0.9.0-alpha
+Stand: 21.12.2026.
+
+## Einrichtung
+1. Windows-Starter öffnen, Gerätecheck und Kalibrierung wie bisher durchführen.
+2. Unter „Video-Highlights“ eine der verbundenen Kameras auswählen. Die Software filmt nur den ausgewählten bestehenden Videostream, nicht mehrere zusammen. Kein Mikrofon.
+3. Punktgrenze 100 bedeutet 100 oder mehr, 101 bedeutet strikt über 100. Bereich 1–180. Schwellenwert und Kameranummer bleiben nach Möglichkeit als lokale Browser-Einstellung erhalten.
+4. Über „Speicherordner auswählen“ den gewünschten Windows-Ordner wählen, z. B. D:\Darts\Highlights (ggf. vorher im Explorer anlegen). Browser muss das File System Access API unterstützen. Kein frei eingegebener Pfad wird vom Server verarbeitet. Ordnerfreigabe gilt für die aktuelle Seite und ist beim nächsten Start neu zu erteilen.
+5. „Highlights automatisch im gewählten Ordner speichern“ aktivieren, falls gewünscht. Danach „Videoaufnahme aktivieren“, freiwillige Bestätigung. Nicht ohne Zustimmung anderer Personen filmen. Der gewählte Kameraausschnitt kann Umgebung und Personen enthalten.
+6. Erst werfen, wenn „Aufnahme läuft“ angezeigt wird. Aufnahme startet mit bestätigtem leerem Board (oder beim Aktivieren vor dem ersten bestätigten Dart). Wenn eine neue Aufnahme beginnt, auf diese Anzeige warten; bei langsamer Recorder-Finalisierung beginnt sie ggf. verzögert. Kein Rückgriff auf ungefilmte Würfe.
+7. Drei Darts wie gewohnt einzeln bestätigen. Der Clip endet nach drittem bestätigten Dart. Score ist Summe der tatsächlichen bestätigten Felder, nicht der Kamera-Vorschläge und nicht X01-Restpunkte. Teilaufnahme (Entnahme, Ende oder manuelles Stoppen) bleibt gegebenenfalls manuell speicherbar. Bei >= Schwelle, drei Darts, normalem Clipabschluss und aktiviertem Autosave wird direkt in den gewählten Ordner geschrieben.
+8. Clip-Liste: Vorschau, Speichern, Entfernen; darunter auch alle verfügbaren niedrigeren Scores. Ohne gewählten Ordner manuelle Browserdownloads. Der Browser entscheidet über Pfad/Download-Dialog. Wenn gewählter Ordner nicht verfügbar ist, ordnerbezogener Fehler; kein automatischer Fallback. Datei im Zielordner prüfen. Dateiname enthält UTC-Datum, Score, gekürzte Session-ID, Aufnahme und zufällige Kennung; WebM oder MP4 abhängig von Browser.
+9. „Gespeicherte Clips aus Speicher entfernen“ entfernt nur bestätigte Ordner-Schreibvorgänge aus dem Arbeitsspeicher, keine lokalen Dateien. Download-Auslösung allein ist kein Schreibnachweis. Manuell heruntergeladene Clips erst nach Dateiprüfung einzeln entfernen.
+
+## Grenzen und Entscheidungen
+- 2 Minuten Laufzeit, max. 32 MiB je Clip; bei Überschreiten Zeitgrenze wird ein Teilclip abgeschlossen, Bytegrenze verwirft den zu großen Clip (kein möglicherweise kaputtes Video speichern). Bei Recorder-/Formatfehler Clip möglicherweise nicht verfügbar. Kein Eingriff in Spiel, Score oder Kalibrierung. Maximal 12 Clips bzw. 128 MiB im Arbeitsspeicher, konservative volle Clip-Reserve vor Aufnahmestart. Bei Limits muss Anwender Platz schaffen; keine unbemerkte Verdrängung alter Clips.
+- Kein Pre-Roll vor Aktivierung/bestätigtem Leerboard. Kein Ton, kein automatisches Rendern von Score-Overlays, keine KI-Videoanalyse. Separate Vorschau der vollständigen gewählten Kamera. Format und Qualität liegen beim Browser/MediaRecorder. Keine Garantien für Hardware oder Codec.
+- Scorekorrekturen ändern den angezeigten Score des noch verfügbaren Clips. Bereits gespeicherte Dateien bleiben unverändert, auch bei späterer Korrektur. Ein erneutes manuelles Speichern erzeugt einen neuen eindeutigen Namen. Keine automatische Löschung, Umbenennung oder Nachspeicherung allein durch Korrektur.
+- Browser-Storage enthält auf Wunsch nur den Schwellenwert und die Kameranummer. Keine automatisch wieder aktivierte Aufnahme und keine Ordnerfreigabe über Reload. Rohvideos nur im laufenden Tab oder ausdrücklich exportierte Dateien. Verlassen der Seite mit nicht gespeicherten Clips kann eine Warnung auslösen, soweit Browser dies zulassen.
+- Kein Video in den bestehenden Diagnose-, Messsitzungs- oder Lernbildexporten. Keine Autodarts-Änderung, keine App-Integration. Kalibrierungs-Wiederherstellung weiterhin offen.
+
+## Tests
+128/128 Node-Tests, 10 neu: bestätigte Scores, Schwellenwerte, Namensbildung, Ordner-Schreiben inklusive Fehler/Kollision, Recorder-Simulation inklusive Limits und Abbruch, simulierte UI mit automatischem 100er-Clip, manuellem 60er-Clip, Schreibfehler und Scorekorrektur. Bestehende 118 Tests bleiben erhalten. Die Test-Blobs sind künstliche Bytes, keine abspielbaren Kameravideos. Kein Windows/Chromium- oder Hardwaretest.

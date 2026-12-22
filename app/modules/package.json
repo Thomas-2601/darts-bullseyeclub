@@ -1,0 +1,14 @@
+{
+  "name": "darts-tracker-training-statistics",
+  "version": "0.8.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "demo": "node examples/demo.mjs",
+    "demo:progression": "node examples/progression-demo.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

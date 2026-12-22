@@ -1,0 +1,37 @@
+{
+  "base": "Windows Test R2",
+  "added": [
+    "app/tests/r3-live-backup.test.mjs",
+    "app/web/full-backup.mjs",
+    "app/web/live-camera.mjs",
+    "docs/LIVE-UND-BACKUP-R3.md",
+    "docs/R2-SHA256-HISTORISCH.json",
+    "docs/TEST-REPORT-R3.md",
+    "docs/test-r3-final-focused.log",
+    "docs/test-r3-focused.log",
+    "tests/live-ticket.test.mjs",
+    "tests/live-ui.test.mjs",
+    "tools/live-http.mjs",
+    "tools/live-ticket.mjs"
+  ],
+  "removed": [
+    "R2-SHA256.json"
+  ],
+  "changed": [
+    "CHANGELOG.md",
+    "START-HERE.md",
+    "app/tools/serve.mjs",
+    "app/web/app.mjs",
+    "app/web/handbuch.html",
+    "camera/tools/serve.mjs",
+    "camera/web/app.mjs",
+    "camera/web/index.html",
+    "docs/PRAXISTEST.md",
+    "docs/RELEASE-GATE.md",
+    "docs/test-app.log",
+    "docs/test-camera.log",
+    "docs/test-integration.log",
+    "package.json",
+    "tools/start-test.mjs"
+  ]
+}

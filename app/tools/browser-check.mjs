@@ -1,0 +1,30 @@
+import {createRequire} from 'node:module'; const {chromium}=createRequire(import.meta.url)('playwright');
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+const server=spawn('python3',['-m','http.server','8765','--bind','127.0.0.1'],{cwd:new URL('..',import.meta.url),stdio:'ignore'});
+let browser;
+try{
+ await new Promise(r=>setTimeout(r,700));
+ browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
+ const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ const base='http://127.0.0.1:8765/web/';
+ const click=async(s)=>page.locator(s).click();
+ const nav=async(p)=>click('nav [data-nav="'+p+'"]');
+ const action=async(a)=>click('[data-action="'+a+'"]');
+ const check=async(t)=>assert.ok((await page.locator('#app').innerText()).includes(t),t+' missing: '+await page.locator('#app').innerText());
+ const log=t=>console.log('PASS '+t);
+ await page.goto(base);await check('Bereit fürs Board');await page.screenshot({path:'out/ui-desktop.png',fullPage:true});log('desktop overview');
+ await nav('settings');await page.locator('#profile-form input').fill('Thomas');await click('#profile-form button');await check('Thomas');await page.locator('#friend-form input').fill('Vanessa');await click('#friend-form button');await check('Vanessa');log('profile and friend');
+ await nav('play');await page.selectOption('[name=opponent]','solo');await page.selectOption('[name=mode]','101');await click('#match-form button');await check('101');await action('mult:T');await action('hit:T20');await check('41');await page.reload();await check('41');await action('mult:S');await action('hit:S1');await action('mult:D');await page.locator('#aim').fill('D20');await action('hit:D20');await check('Match beendet');await action('finish-match');await check('101,0');await check('100,0 %');log('X01 101 in three darts, reload, targeted checkout, statistics');
+ await nav('training');await action('train-setup:segment');await page.locator('#training-form [name=target]').fill('D20');await page.locator('#training-form [name=limit]').fill('2');await click('#training-form button');await action('mult:D');await action('hit:D20');await page.reload();await check('40');await action('hit:S20');await check('Training beendet');await action('undo');await check('1 Darts');await action('hit:S20');await action('finish-training');await check('2');log('training, reload, undo, save');
+ await nav('training');await check('35 Übungen');await action('plan');await check('Min.');await action('four-week');await check('Vier Wochen');log('coach plan');
+ await nav('stats');await check('86 Kennzahlen');await check('Feldbezogene Trefferkarte');await check('128 neue Meilensteine');log('performance and motivation');
+ await nav('academy');await action('lesson:board');await check('Wie viele Punkte zählt T20?');await action('answer:2');await check('Richtig!');await action('next-question');await check('Wie viele Punkte zählt DB?');log('academy feedback and next question');
+ await nav('checkout');await click('#checkout-form button');await check('T20');log('checkout calculator');
+ await nav('career');await click('#career-form button');await check('Rookie League');await check('Virtueller Saisonkalender');await action('simulate');await check('Spieltag 1');await action('fixture');await check('501');await page.waitForTimeout(1000);await page.reload();await check('501');await nav('home');await check('Laufende Einheit fortsetzen');log('career bot simulation, human fixture, resume');
+ const before=await page.evaluate(()=>JSON.parse(localStorage.getItem('darts-tracker-next-v1')));
+ assert.equal(before.matches.length,1);assert.equal(before.trainingSessionsV1.length,1);assert.equal(before.academyAnswersV1.length,1);assert.equal(before.competitions[0].fixtures.filter(f=>f.result).length,3);assert.ok(before.active.fixture);log('persisted data counts and career linkage');
+ await page.setViewportSize({width:390,height:844});await page.reload();await page.screenshot({path:'out/ui-mobile.png',fullPage:true});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await nav('career');assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await page.screenshot({path:'out/ui-career-mobile.png',fullPage:true});log('mobile widths');
+ assert.deepEqual(errors,[]);log('no uncaught browser errors');
+}finally{await browser?.close();server.kill();}

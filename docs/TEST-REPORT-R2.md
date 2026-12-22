@@ -1,0 +1,4 @@
+# Testbericht Windows Test R2 – 21.12.2026
+Node v24.24.0, Linux. App-Suite 1286/1286, Camera Lab 155/155, Integration 6/6; alle mit Exitcode 0. Summe 1447 Testfälle. Gegenüber R1 sechs neue Fälle: fünf App (Profile, Einstellungen, Konflikt, Profil-trennende Karriere/Messungen inkl. simulierter UI) und ein Integrationstest (HTTP-Transfer, Same-Origin-Abweisung, Demo-Ablehnung, Idempotenz).
+Die App-Suite lief vor dem letzten rein textlichen Handbuch-Link / Kennzahl-Label; danach wurden die fokussierten simulierten App-UI-Tests erneut ausgeführt. Siehe die Logs im docs-Ordner.
+Chromium-Start konkret geprüft: Wrapper vorhanden, tatsächliches Binary /usr/lib/chromium/chromium fehlt. Keine Browser-Screenshots, keine realen Geräte, kein Windows-/iPhone-Test. Video-/Media-Tests sind simuliert. Keine Aussage über echte Erkennungsgenauigkeit oder Gleichwertigkeit mit Autodarts.

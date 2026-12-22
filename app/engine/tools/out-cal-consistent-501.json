@@ -1,0 +1,263 @@
+{
+  "version": 1,
+  "styles": {
+    "consistent": {
+      "501": {
+        "points": [
+          [
+            20,
+            22.256
+          ],
+          [
+            25,
+            26.691
+          ],
+          [
+            30,
+            31.366
+          ],
+          [
+            35,
+            35.8
+          ],
+          [
+            40,
+            40.275
+          ],
+          [
+            45,
+            45.217
+          ],
+          [
+            50,
+            49.956
+          ],
+          [
+            55,
+            54.624
+          ],
+          [
+            60,
+            59.201
+          ],
+          [
+            65,
+            63.612
+          ],
+          [
+            70,
+            67.927
+          ],
+          [
+            75,
+            75.265
+          ],
+          [
+            80,
+            82.666
+          ],
+          [
+            85,
+            88.478
+          ],
+          [
+            90,
+            93.369
+          ],
+          [
+            95,
+            98.174
+          ],
+          [
+            100,
+            103.571
+          ],
+          [
+            105,
+            109.11
+          ]
+        ],
+        "maxTarget": 105
+      }
+    }
+  },
+  "log": [
+    {
+      "style": "consistent",
+      "mode": 501,
+      "target": 20,
+      "effective": 22.256,
+      "reachable": true,
+      "residualDev": -0.019,
+      "iterations": 2
+    },
+    {
+      "style": "consistent",
+      "mode": 501,
+      "target": 25,
+      "effective": 26.691,
+      "reachable": true,
+      "residualDev": -0.007,
+      "iterations": 2
+    },
+    {
+      "style": "consistent",
+      "mode": 501,
+      "target": 30,
+      "effective": 31.366,
+      "reachable": true,
+      "residualDev": 0.094,
+      "iterations": 1
+    },
+    {
+      "style": "consistent",
+      "mode": 501,
+      "target": 35,
+      "effective": 35.8,
+      "reachable": true,
+      "residualDev": 0.072,
+      "iterations": 1
+    },
+    {
+      "style": "consistent",
+      "mode": 501,
+      "target": 40,
+      "effective": 40.275,
+      "reachable": true,
+      "residualDev": 0.101,
+      "iterations": 1
+    },
+    {
+      "style": "consistent",
+      "mode": 501,
+      "target": 45,
+      "effective": 45.217,
+      "reachable": true,
+      "residualDev": 0.006,
+      "iterations": 1
+    },
+    {
+      "style": "consistent",
+      "mode": 501,
+      "target": 50,
+      "effective": 49.956,
+      "reachable": true,
+      "residualDev": 0.049,
+      "iterations": 1
+    },
+    {
+      "style": "consistent",
+      "mode": 501,
+      "target": 55,
+      "effective": 54.624,
+      "reachable": true,
+      "residualDev": -0.02,
+      "iterations": 2
+    },
+    {
+      "style": "consistent",
+      "mode": 501,
+      "target": 60,
+      "effective": 59.201,
+      "reachable": true,
+      "residualDev": 0.088,
+      "iterations": 1
+    },
+    {
+      "style": "consistent",
+      "mode": 501,
+      "target": 65,
+      "effective": 63.612,
+      "reachable": true,
+      "residualDev": -0.093,
+      "iterations": 1
+    },
+    {
+      "style": "consistent",
+      "mode": 501,
+      "target": 70,
+      "effective": 67.927,
+      "reachable": true,
+      "residualDev": -0.096,
+      "iterations": 3
+    },
+    {
+      "style": "consistent",
+      "mode": 501,
+      "target": 75,
+      "effective": 75.265,
+      "reachable": true,
+      "residualDev": -0.112,
+      "iterations": 1
+    },
+    {
+      "style": "consistent",
+      "mode": 501,
+      "target": 80,
+      "effective": 82.666,
+      "reachable": true,
+      "residualDev": -0.013,
+      "iterations": 1
+    },
+    {
+      "style": "consistent",
+      "mode": 501,
+      "target": 85,
+      "effective": 88.478,
+      "reachable": true,
+      "residualDev": -0.027,
+      "iterations": 5
+    },
+    {
+      "style": "consistent",
+      "mode": 501,
+      "target": 90,
+      "effective": 93.369,
+      "reachable": true,
+      "residualDev": 0.01,
+      "iterations": 2
+    },
+    {
+      "style": "consistent",
+      "mode": 501,
+      "target": 95,
+      "effective": 98.174,
+      "reachable": true,
+      "residualDev": -0.092,
+      "iterations": 2
+    },
+    {
+      "style": "consistent",
+      "mode": 501,
+      "target": 100,
+      "effective": 103.571,
+      "reachable": true,
+      "residualDev": -0.059,
+      "iterations": 2
+    },
+    {
+      "style": "consistent",
+      "mode": 501,
+      "target": 105,
+      "effective": 109.11,
+      "reachable": true,
+      "residualDev": -0.097,
+      "iterations": 2
+    },
+    {
+      "style": "consistent",
+      "mode": 501,
+      "target": 110,
+      "effective": 114.108,
+      "reachable": false,
+      "residualDev": -4.108,
+      "iterations": 1
+    }
+  ],
+  "devSeeds": [
+    101,
+    102
+  ],
+  "legsPerSeed": 1000,
+  "engineHash": "edb06ca9f97910d8"
+}

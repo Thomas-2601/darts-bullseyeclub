@@ -1,0 +1,5 @@
+# Audit 0.10.9
+- Basis 0.10.8. engine und engine-compat per diff -qr identisch; keine Änderung an Speicherformat oder Spielregeln.
+- npm test tatsächlich durchgeführt: 884 bestanden, 0 fehlgeschlagen; 10 neue Tests. 16.384 eigene W/L-Folgen bei Doppelrunde, exakte Punkte-Rangextrema für offene Bot-Partien anhand Teilmengenbedingungen. Exhaustiver Vergleich aller 256 Ergebnisse der letzten zwei Spieltage in 12 Testlagen.
+- Browser-Vorschau: vorhandene Rookie-Liga mit sieben offenen Partien unverändert geöffnet; Restprogramm/Punktemaxima geprüft; nach Präzisierung neu geladen und Szenariotabelle geprüft (z.B. 2 Siege Platzgrenzen 4–8, 5 Siege 1–5, 6 Siege 1–3, 7 Siege Platz 1). Keine Partien oder persönlichen Daten geändert.
+- Vor Saisonabschluss Gleichstände optimistisch und pessimistisch; tatsächliche Leg-Differenz kann Korridor verengen. Keine Gewinnwahrscheinlichkeit. Nur acht Teilnehmer, vorhandene zwei Ligaformate. Exportknopf vorhanden, Download nicht im Browser ausgeführt. Kein physischer iPhone-Test oder Kameraanschluss.

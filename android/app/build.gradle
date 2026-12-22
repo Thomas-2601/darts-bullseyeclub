@@ -1,0 +1,35 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'de.bullseyeclub.app'
+    compileSdk 31
+    defaultConfig {
+        applicationId "de.bullseyeclub.app"
+        minSdk 24
+        targetSdk 31
+        versionCode 10700
+        versionName "1.7.0"
+    }
+    signingConfigs {
+        release {
+            def ks = System.getenv("BC_KEYSTORE")
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv("BC_STOREPASS")
+                keyAlias "bullseyeclub"
+                keyPassword System.getenv("BC_STOREPASS")
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (System.getenv("BC_KEYSTORE")) signingConfig signingConfigs.release
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    lint { abortOnError false; checkReleaseBuilds false }
+}

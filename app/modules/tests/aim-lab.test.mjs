@@ -1,0 +1,20 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {aimExperiment} from '../src/aim-lab.mjs';
+import {normalizeLabSession,LAB_SCHEMA} from '../src/performance-lab.mjs';
+import {fieldAtPoint} from '../src/camera-analysis.mjs';
+const session=(day,position,target='T20',n=30,patch={})=>{
+ const startedAt='2026-12-'+day+'T10:00:00Z',endedAt='2026-12-'+day+'T11:00:00Z';
+ return normalizeLabSession({schema:LAB_SCHEMA,source:'measurement',boardId:'b',calibrationId:'c',equipmentId:'e',sessionId:day,revision:1,coordinates:'board-mm-x-right-y-down',startedAt,endedAt,darts:Array.from({length:n},(_,i)=>({id:day+'-'+i,visitId:'v'+Math.floor(i/3),dartNo:i%3+1,capturedAt:startedAt,target,hit:fieldAtPoint(position),position,targetPosition:{x:0,y:target==='T20'?-103:-166}})),...patch},{playerId:'p'});
+};
+const a=session('17',{x:0,y:-109}),b=session('18',{x:0,y:-109}),c=session('19',{x:0,y:-109});
+const run=(xs,extra={})=>aimExperiment(xs,{reference:a,target:'T20',asOf:'2026-12-20T12:00:00Z',...extra});
+test('fit on earlier sessions, holdout verifies hypothetical scoring improvement',()=>{const r=run([a,b,c]);assert.equal(r.eligible,true);assert.equal(r.trainingDarts,60);assert.equal(r.holdoutDarts,30);assert.equal(r.holdout.delta,120);assert.equal(r.suggestRetest,true);assert.equal(r.offset.y,4);assert.equal(r.offset.x,0);});
+test('holdout does not influence candidate, can disprove improvement',()=>{const d=session('19',{x:0,y:-100});const r=run([a,b,d]);assert.deepEqual(r.offset,run([a,b,c]).offset);assert.equal(r.holdout.delta,-120);assert.equal(r.suggestRetest,false);});
+test('no change when baseline best; tie favors zero',()=>{const xs=['17','18','19'].map(d=>session(d,{x:0,y:-103}));const r=run(xs);assert.deepEqual(r.offset,{x:0,y:0});assert.equal(r.suggestRetest,false)});
+test('insufficient sessions or darts block; newest holdout must be adequate',()=>{assert.equal(run([a,b]).eligible,false);assert.equal(run([a,b,session('19',{x:0,y:-109},'T20',29)]).eligible,false);});
+test('reject mixed target coordinates, bad geometry, missing positions',()=>{for(const patch of [{targetPosition:{x:0,y:-104}},{geometryMatches:false},{position:null}])assert.equal(run([a,b,{...c,darts:[{...c.darts[0],...patch},...c.darts.slice(1)]}]).eligible,false);});
+test('isolates cohort and latest revision, excludes future',()=>{const revised={...a,revision:2};const other={...c,boardId:'other'},future=session('21',{x:0,y:-109});const r=run([a,revised,b,c,other,future]);assert.equal(r.attempts,90);assert.equal(r.holdoutSession,'19');});
+test('duplicate event or overlapping sessions stop experiment',()=>{assert.equal(run([a,b,{...c,startedAt:b.startedAt}]).eligible,false);assert.equal(run([a,b,{...c,darts:[{...c.darts[0],id:a.darts[0].id},...c.darts.slice(1)]}]).eligible,false);});
+test('double target optimizes hit rate, not points',()=>{const xs=['17','18','19'].map(d=>session(d,{x:0,y:-172},'D20'));const r=run(xs,{reference:xs[0],target:'D20'});assert.equal(r.objective,'hit');assert.equal(r.holdout.delta,100);});
+test('missing or invalid target rejected',()=>{assert.throws(()=>run([],{target:'MISS'}));assert.throws(()=>run([],{days:8}));});

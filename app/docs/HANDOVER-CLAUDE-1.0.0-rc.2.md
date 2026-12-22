@@ -1,0 +1,24 @@
+# Mega-Auftrag an Claude: Engine 0.12.0 / Sparring, Checkout, Autodarts
+Nutze deine Engine 0.11.3 als Engine-Basis und dieses RC2-ZIP als aktuelle App-Basis. Nicht die ältere App aus deinem Gesamtpaket überschreiben. Engine, Engine-Tests und Engine-Dokumentation isoliert bearbeiten; gemeinsame Schnittstellen dokumentieren. Live-App bleibt vorerst RC1.
+
+## A. P0 Schweizer System
+Unabhängige Prüfung: Engine 441/441; RC1-Integration 977/977. Dennoch reproduzierbar: doppelte IDs in Setzung, vollständig entfernte Runde, manipulierte rematches, nach Trim doppelte Namen, vermeidbare Wiederholung bei 5 Spielern, seed=1, Runde 3 (in jeder vorherigen Paarung gewinnt a 1:0). Import durch Replay, vollständige Runden und eindeutige Freilose prüfen; Paarung optimieren und begrenzen; Regressionen und Massentests.
+
+## B. Persönlicher CPU-Gegner PRO
+RC2 hat web/sparring.mjs mit einer Auswahl der vorhandenen Bot-Stufen nach eigenen 501-Daten. Erweitere die ENGINE separat um eine opt-in, versionierte kontinuierliche Zielstärke (Dart-Mittelwerte inklusive vorzeitig beendeter Aufnahmen). Kalibriere auf Ziel-Averages zwischen den Stufen, keine Ergebnismanipulation. Analyse der echten Treffer, Double/Triple/Single-Verteilung, konstante/schwankende Form, First-9, Checkout-Chancen, Siegquote, Druck. Adapter für Profile mit unvollständigen Daten, Mindeststichprobe, Unsicherheit, manuelle Wahl, drei Modi gleichauf / +5 / +10, sanfte Anpassung zwischen Matches, nicht währenddessen. Alte Replay-Hashes für V1/V2/V3 beibehalten, neue Version opt-in. Simuliere wenigstens 20,30,40,50,60,70,80,90,100,110 Ziele und Zwischenwerte, zwei Seeds, 1000 Legs pro Ziel, 301/501/701/901; zusätzlich echte direkte Duelle mit vergleichbarer Modellstärke. Bericht über Zielband, Siegquoten, Dartanzahl, Checkouts, Abbrüche, Unsicherheit. Kein Behaupten exakter Stärke ohne Messdaten.
+
+## C. Checkout PRO
+RC2 web/tactical-checkout.mjs ist unabhängige UI-Heuristik. Engine-Modul separat: übliche Finishwege; 1/2/3 vorhandene Darts, Straight/Double/Master, Bogeys, Setup auch oberhalb Finishgrenze, bevorzugte Doppel, Ring- und Nachbarfehler, Bull-Ring, nach jedem Dart neue Wahl. Beispiel 82 mit 3 Darts DB D16, bei SB bleiben 57 (S17 D20); 40 D20 bei S20 bleibt D10; 62 T10 D16; 70 T18 D8. Nicht erzwingen, wenn Spielerprofil andere Strategie begünstigt. Nie ungültige Wege, Bust oder unmögliche Versuche als Finish anzeigen. Teste alle Reste 1–180 und 1–3 Darts je Regel; für Setup 181–350. Für echte Trefferquoten erst kalibrierte Messdaten, bis dahin transparent heuristisch. Vergleich mit RC2, klare Schnittstelle und geeignete Tests.
+
+## D. Windows / Autodarts / eigene Kamera
+Nutzer hat Kameras auf Windows-PC. Zunächst Autodarts weiterverwenden, später eigene Erkennung als Option. Recherchiere aktuelle offizielle Dokumentation (docs.autodarts.com, bisherige autodarts.io-Domain), Versionen, zulässige Schnittstellen und tatsächliche Event-Felder. Board Manager localhost:3180 ist dokumentiert, aber kein belegter aktueller Dart-Stream. Community-APIs als unbestätigt kennzeichnen. Keine Zugangsdaten/Token aus Browserprofilen extrahieren, keine privaten APIs erfinden, kein Öffnen von Ports ins Internet. 
+- Versionsdiagnose, erlaubter Adapter, zunächst Nur-Analyse, optional bestätigte automatische Eingabe.
+- Identität von Board/Spieler/Match/Aufnahme/Dart; Ereignis-IDs, Korrektur, Takeout, Bounce-out, Duplikate, Reihenfolge, Wiederverbindung, eindeutige Zuordnung eines Wurfs.
+- RC2 tools/camera-journal-windows.mjs und modules/src/capture-bridge.mjs als kanonischen Vertrag erhalten. Adapter muss Wurf-, Korrektur- und Checkpoint-Ereignisse emitieren. Reale Koordinaten nur nach Prüfung von Einheit, Kalibrierung und Orientierung. Keine Punkt-Mittelpunkte als Kamera-Messung darstellen.
+- Für eigene CV: separate lokale Experimentalpipeline mit Kamera-Enumeration, ausdrücklicher Kamerafreigabe, Kalibrierung und geometrischer Fusion mehrerer Ansichten; Fehlwurf/Verdeckung/Entfernung/Korrektur; Messung von Genauigkeit anhand gelabelter realer Bilder. Keine behauptete echte Erkennung ohne Geräte-/Datenprüfung. Testfixtures synthetisch markieren. Keine Videoübertragung ohne Auftrag.
+- Windows-Installationsanleitung, Datensparsamkeit, Fehlerdiagnose, Fallback-Import. Reale Geräteabnahme ausdrücklich offen markieren.
+
+## E. Übrige 0.12.0-Aufgaben
+Ligen, KO/Doppel-KO/Schweizer/Gruppen/Teamturniere, 21 Modi, Persistenz, Undo und Replay-Format, Teamstatistiken/Simulationen, dynamische Regeln. Priorität nach stabilen Release-Gates. 
+## F. Lieferung
+Engine separat, Gesamtpaket mit RC2 unverändert außerhalb Engine, vollständige Tests aus frischem ZIP, CSVs + Checkpoints, API, Migrationsleitfaden, Audit, Handbuch, Changelog, Backlog, Nachweis der unveränderten App-Module. Bei Restaufgaben Zwischenversion explizit kennzeichnen. Bereits abgearbeitete Tests und tatsächliche Ergebnisse nicht erfinden.

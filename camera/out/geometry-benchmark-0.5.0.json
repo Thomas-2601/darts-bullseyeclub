@@ -1,0 +1,7240 @@
+{
+  "schema": "darts-tracker.synthetic-geometry.v1",
+  "note": "Ideal circular grayscale outlines with known rough angle/center; not real board detection or calibration accuracy. Hints require operator approval.",
+  "summary": [
+    {
+      "profile": "bright-inside",
+      "cases": 200,
+      "hints": 200,
+      "within2px": 200,
+      "over2px": 0,
+      "noHint": 0
+    },
+    {
+      "profile": "dark-inside",
+      "cases": 200,
+      "hints": 200,
+      "within2px": 200,
+      "over2px": 0,
+      "noHint": 0
+    },
+    {
+      "profile": "low-contrast",
+      "cases": 200,
+      "hints": 0,
+      "within2px": 0,
+      "over2px": 0,
+      "noHint": 200
+    },
+    {
+      "profile": "competing-rings",
+      "cases": 200,
+      "hints": 49,
+      "within2px": 49,
+      "over2px": 0,
+      "noHint": 151
+    }
+  ],
+  "records": [
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 0,
+      "roughErrorPx": 5.801425821147859,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.19857417885215511
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 1,
+      "roughErrorPx": 1.618848673067987,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.618848673067987
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 2,
+      "roughErrorPx": 4.650459970347583,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.6504599703475691
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 3,
+      "roughErrorPx": 0.5801861314103007,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.41981386858968506
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 4,
+      "roughErrorPx": 3.4014049926772714,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.4014049926772856
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 5,
+      "roughErrorPx": 2.9256146689876914,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.9256146689876914
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 6,
+      "roughErrorPx": 5.115989509038627,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.11598950903858452
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 7,
+      "roughErrorPx": 0.4764699088409543,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.4764699088409543
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 8,
+      "roughErrorPx": 5.514255442656577,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.5142554426565766
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 9,
+      "roughErrorPx": 5.433169878087938,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.43316987808795204
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 10,
+      "roughErrorPx": 1.9644068079069257,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.03559319209303169
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 11,
+      "roughErrorPx": 0.000904393382370472,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.000904393382370472
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 12,
+      "roughErrorPx": 0.9203711142763495,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.9203711142763211
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 13,
+      "roughErrorPx": 4.13635587785393,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.13635587785393
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 14,
+      "roughErrorPx": 4.232231360860169,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.23223136086016893
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 15,
+      "roughErrorPx": 5.915152539499104,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.08484746050089598
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 16,
+      "roughErrorPx": 2.4998638993129134,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.49986389931292763
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 17,
+      "roughErrorPx": 5.547321519814432,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.5473215198144459
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 18,
+      "roughErrorPx": 3.3570627020671964,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.3570627020672106
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 19,
+      "roughErrorPx": 2.146376517601311,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.14637651760133963
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 20,
+      "roughErrorPx": 0.5619327882304788,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.561932788230493
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 21,
+      "roughErrorPx": 1.8835779866203666,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.11642201337963343
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 22,
+      "roughErrorPx": 4.065006944350898,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.06500694435089827
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 23,
+      "roughErrorPx": 3.2090720487758517,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.20907204877585173
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 24,
+      "roughErrorPx": 2.7081570709124207,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.29184292908757925
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 25,
+      "roughErrorPx": 2.5518187349662185,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.5518187349662185
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 26,
+      "roughErrorPx": 3.137065817601979,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.13706581760197878
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 27,
+      "roughErrorPx": 3.5284104170277715,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.5284104170277715
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 28,
+      "roughErrorPx": 2.0623669931665063,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.0623669931665205
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 29,
+      "roughErrorPx": 4.472415774129331,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.4724157741293453
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 30,
+      "roughErrorPx": 5.107713055796921,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.10771305579693546
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 31,
+      "roughErrorPx": 4.285741944797337,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 1.285741944797337
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 32,
+      "roughErrorPx": 1.7980219786986709,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.20197802130131493
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 33,
+      "roughErrorPx": 3.5176454102620482,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.5176454102620625
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 34,
+      "roughErrorPx": 3.886806990019977,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.11319300998002291
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 35,
+      "roughErrorPx": 1.1512175174430013,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.1512175174430297
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 36,
+      "roughErrorPx": 2.681700543500483,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.681700543500483
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 37,
+      "roughErrorPx": 3.0273742536082864,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.02737425360828638
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 38,
+      "roughErrorPx": 4.4400275917723775,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.4400275917723775
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 39,
+      "roughErrorPx": 1.5385715709999204,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.5385715709999062
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 40,
+      "roughErrorPx": 2.3069773698225617,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.30697736982256174
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 41,
+      "roughErrorPx": 4.746254182420671,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.746254182420671
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 42,
+      "roughErrorPx": 5.043439884670079,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.043439884670092965
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 43,
+      "roughErrorPx": 3.3989595053717494,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.3989595053717494
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 44,
+      "roughErrorPx": 4.842578767798841,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.842578767798841
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 45,
+      "roughErrorPx": 1.332144915126264,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.3321449151262641
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 46,
+      "roughErrorPx": 0.9457916440442204,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.05420835595579376
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 47,
+      "roughErrorPx": 4.895425130613148,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.895425130613134
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 48,
+      "roughErrorPx": 3.3602522844448686,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.36025228444484014
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 49,
+      "roughErrorPx": 1.4804335618391633,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.4804335618391917
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 50,
+      "roughErrorPx": 2.6149792028591037,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.6149792028591037
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 51,
+      "roughErrorPx": 1.2961532743647695,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.29615327436475525
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 52,
+      "roughErrorPx": 2.613735602237284,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.6137356022372842
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 53,
+      "roughErrorPx": 2.8543790420517325,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.14562095794825325
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 54,
+      "roughErrorPx": 0.7130789430812001,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.2869210569187999
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 55,
+      "roughErrorPx": 4.840657825581729,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.8406578255817294
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 56,
+      "roughErrorPx": 3.5393813168630004,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.4606186831369996
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 57,
+      "roughErrorPx": 3.8499723142012954,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.15002768579870462
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 58,
+      "roughErrorPx": 5.955631147138774,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.9556311471387744
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 59,
+      "roughErrorPx": 5.736861032433808,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.26313896756619215
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 60,
+      "roughErrorPx": 4.688431053422391,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.6884310534224056
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 61,
+      "roughErrorPx": 4.948202638886869,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.051797361113116835
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 62,
+      "roughErrorPx": 2.3458180306479335,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.34581803064790506
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 63,
+      "roughErrorPx": 5.1596064968034625,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.15960649680347672
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 64,
+      "roughErrorPx": 3.781388766132295,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.7813887661322951
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 65,
+      "roughErrorPx": 1.230330697260797,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.23033069726081123
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 66,
+      "roughErrorPx": 1.8728640927001834,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.8728640927001692
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 67,
+      "roughErrorPx": 3.2444998053833842,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.24449980538342686
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 68,
+      "roughErrorPx": 0.6014346918091178,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.6014346918091178
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 69,
+      "roughErrorPx": 0.12204103264957666,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.12204103264957666
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 70,
+      "roughErrorPx": 1.7443880466744304,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.7443880466744162
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 71,
+      "roughErrorPx": 1.405681167729199,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.4056811677291847
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 72,
+      "roughErrorPx": 1.5064833546057343,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.5064833546057343
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 73,
+      "roughErrorPx": 0.6160307759419084,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.6160307759418941
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 74,
+      "roughErrorPx": 4.311807434074581,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.31180743407458067
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 75,
+      "roughErrorPx": 1.2335615633055568,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.23356156330552835
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 76,
+      "roughErrorPx": 1.659087480045855,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.6590874800458693
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 77,
+      "roughErrorPx": 0.4865399608388543,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.4865399608388543
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 78,
+      "roughErrorPx": 1.6719011245295405,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.6719011245295405
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 79,
+      "roughErrorPx": 4.529338468797505,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.5293384687975049
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 80,
+      "roughErrorPx": 3.791792786680162,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.7917927866801335
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 81,
+      "roughErrorPx": 5.985315718688071,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.014684281311929226
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 82,
+      "roughErrorPx": 4.481628184206784,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.481628184206798
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 83,
+      "roughErrorPx": 4.98392531555146,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.01607468444855442
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 84,
+      "roughErrorPx": 1.735782994888723,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.2642170051113055
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 85,
+      "roughErrorPx": 5.920013383962214,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.07998661603780022
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 86,
+      "roughErrorPx": 4.243408533744514,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.243408533744514
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 87,
+      "roughErrorPx": 3.3425299571827054,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.3425299571827054
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 88,
+      "roughErrorPx": 2.030526272021234,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 1.0305262720212198
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 89,
+      "roughErrorPx": 1.4432589942589402,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.44325899425895443
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 90,
+      "roughErrorPx": 2.71075086761266,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.7107508676126741
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 91,
+      "roughErrorPx": 4.832839113660157,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.16716088633981485
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 92,
+      "roughErrorPx": 4.478245823644102,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.4782458236441016
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 93,
+      "roughErrorPx": 5.091711790300906,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.0917117903009057
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 94,
+      "roughErrorPx": 3.2502572061493993,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.25025720614938507
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 95,
+      "roughErrorPx": 0.31654856633394957,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.3165485663339638
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 96,
+      "roughErrorPx": 1.052307433448732,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.0523074334487319
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 97,
+      "roughErrorPx": 2.9248732840642333,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.9248732840642191
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 98,
+      "roughErrorPx": 1.7780874716117978,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.7780874716117978
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 12345,
+      "index": 99,
+      "roughErrorPx": 4.877193150110543,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.8771931501105712
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 0,
+      "roughErrorPx": 3.4194551780819893,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 1.419455178081975
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 1,
+      "roughErrorPx": 5.643320130184293,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.6433201301842928
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 2,
+      "roughErrorPx": 2.9936536364257336,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.006346363574280645
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 3,
+      "roughErrorPx": 3.32825262285769,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.32825262285768986
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 4,
+      "roughErrorPx": 3.794949397444725,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.7949493974447392
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 5,
+      "roughErrorPx": 3.4047278109937906,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 1.4047278109937906
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 6,
+      "roughErrorPx": 1.5913438685238361,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.5913438685238361
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 7,
+      "roughErrorPx": 2.071586726233363,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.07158672623334894
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 8,
+      "roughErrorPx": 5.522155858576298,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.5221558585762978
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 9,
+      "roughErrorPx": 3.867607058957219,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.8676070589572191
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 10,
+      "roughErrorPx": 2.328921440988779,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.32892144098877907
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 11,
+      "roughErrorPx": 1.9230235274881124,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.07697647251187334
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 12,
+      "roughErrorPx": 3.0311995446681976,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.031199544668197632
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 13,
+      "roughErrorPx": 0.24467302300035954,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.24467302300035954
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 14,
+      "roughErrorPx": 5.951094623655081,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.9510946236550666
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 15,
+      "roughErrorPx": 3.6928012501448393,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.6928012501448393
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 16,
+      "roughErrorPx": 2.2997533455491066,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.2997533455491066
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 17,
+      "roughErrorPx": 1.055525617673993,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 1.055525617673979
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 18,
+      "roughErrorPx": 4.154397379606962,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.15439737960697641
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 19,
+      "roughErrorPx": 5.716545620933175,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.7165456209331893
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 20,
+      "roughErrorPx": 5.491218253970146,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.49121825397011776
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 21,
+      "roughErrorPx": 3.946962023153901,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.0530379768460989
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 22,
+      "roughErrorPx": 4.336534481495619,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.33653448149567566
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 23,
+      "roughErrorPx": 1.9786209147423506,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.9786209147423364
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 24,
+      "roughErrorPx": 2.7202047631144524,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.7202047631144666
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 25,
+      "roughErrorPx": 4.236710814759135,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.2367108147590926
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 26,
+      "roughErrorPx": 1.6188288666307926,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.6188288666308068
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 27,
+      "roughErrorPx": 4.6383548732846975,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.6383548732846975
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 28,
+      "roughErrorPx": 4.328029096126556,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.3280290961265564
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 29,
+      "roughErrorPx": 2.8666363153606653,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.8666363153606795
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 30,
+      "roughErrorPx": 4.374538455158472,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.37453845515847206
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 31,
+      "roughErrorPx": 3.855561213567853,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.8555612135678246
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 32,
+      "roughErrorPx": 3.9218733832240105,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.07812661677596111
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 33,
+      "roughErrorPx": 0.29273260943591595,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.29273260943591595
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 34,
+      "roughErrorPx": 3.6446328945457935,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.6446328945457793
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 35,
+      "roughErrorPx": 4.90430379845202,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.09569620154795189
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 36,
+      "roughErrorPx": 4.663864329457283,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.663864329457283
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 37,
+      "roughErrorPx": 0.3561063464730978,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.3561063464730978
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 38,
+      "roughErrorPx": 3.686955403536558,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.6869554035365439
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 39,
+      "roughErrorPx": 4.246695818379521,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.24669581837953558
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 40,
+      "roughErrorPx": 3.466353379189968,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.4663533791899539
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 41,
+      "roughErrorPx": 4.013986112549901,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.013986112549886798
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 42,
+      "roughErrorPx": 2.3973588310182095,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.39735883101819525
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 43,
+      "roughErrorPx": 5.236105805262923,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.23610580526292324
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 44,
+      "roughErrorPx": 5.437738448381424,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.43773844838142395
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 45,
+      "roughErrorPx": 1.4540880415588617,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.4540880415588475
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 46,
+      "roughErrorPx": 5.9486893974244595,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.05131060257555475
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 47,
+      "roughErrorPx": 1.0340773332864046,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.0340773332863904
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 48,
+      "roughErrorPx": 2.981625773012638,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.018374226987333486
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 49,
+      "roughErrorPx": 5.470127480104566,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.4701274801045372
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 50,
+      "roughErrorPx": 5.393926095217466,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.39392609521748057
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 51,
+      "roughErrorPx": 1.6371326241642237,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.3628673758357621
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 52,
+      "roughErrorPx": 4.7843353897333145,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.7843353897333429
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 53,
+      "roughErrorPx": 1.742270266637206,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.2577297333627797
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 54,
+      "roughErrorPx": 2.853069383651018,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.14693061634898186
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 55,
+      "roughErrorPx": 5.209343941882253,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.2093439418822527
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 56,
+      "roughErrorPx": 2.0254092290997505,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.025409229099736308
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 57,
+      "roughErrorPx": 3.227470127865672,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.22747012786570053
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 58,
+      "roughErrorPx": 0.9517450667917728,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.04825493320824137
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 59,
+      "roughErrorPx": 4.24807914532721,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.24807914532722464
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 60,
+      "roughErrorPx": 2.8045763969421387,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.8045763969421387
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 61,
+      "roughErrorPx": 1.0504852328449488,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.05048523284496298
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 62,
+      "roughErrorPx": 5.076539900153875,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.07653990015386114
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 63,
+      "roughErrorPx": 1.3335224222391844,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.3335224222391986
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 64,
+      "roughErrorPx": 1.2998015955090523,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.2998015955090807
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 65,
+      "roughErrorPx": 4.778187917545438,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.7781879175454236
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 66,
+      "roughErrorPx": 2.129937630146742,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.12993763014675608
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 67,
+      "roughErrorPx": 5.098137566819787,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.09813756681980124
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 68,
+      "roughErrorPx": 4.701794877648354,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.2982051223516464
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 69,
+      "roughErrorPx": 3.8868227060884237,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.11317729391156206
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 70,
+      "roughErrorPx": 1.65902816131711,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.6590281613171243
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 71,
+      "roughErrorPx": 3.9518039245158434,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.04819607548417082
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 72,
+      "roughErrorPx": 4.4342822805047035,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.4342822805046893
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 73,
+      "roughErrorPx": 3.2457475047558546,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.2457475047558546
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 74,
+      "roughErrorPx": 5.2750272788107395,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.2750272788107395
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 75,
+      "roughErrorPx": 4.2160554472357035,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.21605544723571768
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 76,
+      "roughErrorPx": 4.186058968305588,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.18605896830558777
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 77,
+      "roughErrorPx": 4.738215079531074,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.7382150795310736
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 78,
+      "roughErrorPx": 1.8977252282202244,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.8977252282202244
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 79,
+      "roughErrorPx": 1.986007584258914,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.013992415741086006
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 80,
+      "roughErrorPx": 1.384704865515232,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.3847048655152179
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 81,
+      "roughErrorPx": 2.6280307341367006,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.37196926586329937
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 82,
+      "roughErrorPx": 1.514235008507967,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.485764991492033
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 83,
+      "roughErrorPx": 3.0920759048312902,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.09207590483129025
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 84,
+      "roughErrorPx": 2.7399309128522873,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.2600690871477269
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 85,
+      "roughErrorPx": 2.0974433664232492,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.09744336642323503
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 86,
+      "roughErrorPx": 2.1689092107117176,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 1.1689092107117176
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 87,
+      "roughErrorPx": 5.9540562350302935,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.045943764969692324
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 88,
+      "roughErrorPx": 1.623035006225109,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.6230350062251091
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 89,
+      "roughErrorPx": 2.7630139868706465,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.7630139868706323
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 90,
+      "roughErrorPx": 0.8811254762113094,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.11887452378870478
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 91,
+      "roughErrorPx": 4.492821430787444,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.4928214307874299
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 92,
+      "roughErrorPx": 0.06673961877822876,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.06673961877821455
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 93,
+      "roughErrorPx": 2.2564441356807947,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 1.2564441356807947
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 94,
+      "roughErrorPx": 3.0566557310521603,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.056655731052174474
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 95,
+      "roughErrorPx": 2.7753523159772158,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.7753523159772158
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 96,
+      "roughErrorPx": 2.3491136357188225,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.34911363571876564
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 97,
+      "roughErrorPx": 1.421262038871646,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.4212620388716175
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 98,
+      "roughErrorPx": 0.5537285394966602,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.553728539496646
+    },
+    {
+      "profile": "bright-inside",
+      "seed": 987654,
+      "index": 99,
+      "roughErrorPx": 3.124597677960992,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.12459767796100607
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 0,
+      "roughErrorPx": 5.801425821147859,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.19857417885215511
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 1,
+      "roughErrorPx": 1.618848673067987,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.618848673067987
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 2,
+      "roughErrorPx": 4.650459970347583,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.6504599703475691
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 3,
+      "roughErrorPx": 0.5801861314103007,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.41981386858968506
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 4,
+      "roughErrorPx": 3.4014049926772714,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.4014049926772856
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 5,
+      "roughErrorPx": 2.9256146689876914,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.9256146689876914
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 6,
+      "roughErrorPx": 5.115989509038627,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.11598950903858452
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 7,
+      "roughErrorPx": 0.4764699088409543,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.4764699088409543
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 8,
+      "roughErrorPx": 5.514255442656577,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.5142554426565766
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 9,
+      "roughErrorPx": 5.433169878087938,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.43316987808795204
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 10,
+      "roughErrorPx": 1.9644068079069257,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.03559319209303169
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 11,
+      "roughErrorPx": 0.000904393382370472,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.000904393382370472
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 12,
+      "roughErrorPx": 0.9203711142763495,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.9203711142763211
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 13,
+      "roughErrorPx": 4.13635587785393,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.13635587785393
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 14,
+      "roughErrorPx": 4.232231360860169,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.23223136086016893
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 15,
+      "roughErrorPx": 5.915152539499104,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.08484746050089598
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 16,
+      "roughErrorPx": 2.4998638993129134,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.49986389931292763
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 17,
+      "roughErrorPx": 5.547321519814432,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.5473215198144459
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 18,
+      "roughErrorPx": 3.3570627020671964,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.3570627020672106
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 19,
+      "roughErrorPx": 2.146376517601311,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.14637651760133963
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 20,
+      "roughErrorPx": 0.5619327882304788,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.561932788230493
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 21,
+      "roughErrorPx": 1.8835779866203666,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.11642201337963343
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 22,
+      "roughErrorPx": 4.065006944350898,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.06500694435089827
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 23,
+      "roughErrorPx": 3.2090720487758517,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.20907204877585173
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 24,
+      "roughErrorPx": 2.7081570709124207,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.7081570709124207
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 25,
+      "roughErrorPx": 2.5518187349662185,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.5518187349662185
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 26,
+      "roughErrorPx": 3.137065817601979,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.13706581760197878
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 27,
+      "roughErrorPx": 3.5284104170277715,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.5284104170277715
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 28,
+      "roughErrorPx": 2.0623669931665063,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.0623669931665205
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 29,
+      "roughErrorPx": 4.472415774129331,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.4724157741293453
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 30,
+      "roughErrorPx": 5.107713055796921,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.10771305579693546
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 31,
+      "roughErrorPx": 4.285741944797337,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 1.285741944797337
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 32,
+      "roughErrorPx": 1.7980219786986709,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.20197802130131493
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 33,
+      "roughErrorPx": 3.5176454102620482,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.5176454102620625
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 34,
+      "roughErrorPx": 3.886806990019977,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.11319300998002291
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 35,
+      "roughErrorPx": 1.1512175174430013,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.1512175174430297
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 36,
+      "roughErrorPx": 2.681700543500483,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.681700543500483
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 37,
+      "roughErrorPx": 3.0273742536082864,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.02737425360828638
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 38,
+      "roughErrorPx": 4.4400275917723775,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.4400275917723775
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 39,
+      "roughErrorPx": 1.5385715709999204,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.5385715709999062
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 40,
+      "roughErrorPx": 2.3069773698225617,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.30697736982256174
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 41,
+      "roughErrorPx": 4.746254182420671,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.746254182420671
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 42,
+      "roughErrorPx": 5.043439884670079,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.043439884670092965
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 43,
+      "roughErrorPx": 3.3989595053717494,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.3989595053717494
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 44,
+      "roughErrorPx": 4.842578767798841,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.842578767798841
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 45,
+      "roughErrorPx": 1.332144915126264,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.3321449151262641
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 46,
+      "roughErrorPx": 0.9457916440442204,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.05420835595579376
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 47,
+      "roughErrorPx": 4.895425130613148,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.10457486938688021
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 48,
+      "roughErrorPx": 3.3602522844448686,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.36025228444484014
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 49,
+      "roughErrorPx": 1.4804335618391633,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.4804335618391917
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 50,
+      "roughErrorPx": 2.6149792028591037,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.6149792028591037
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 51,
+      "roughErrorPx": 1.2961532743647695,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.29615327436475525
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 52,
+      "roughErrorPx": 2.613735602237284,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.6137356022372842
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 53,
+      "roughErrorPx": 2.8543790420517325,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.14562095794825325
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 54,
+      "roughErrorPx": 0.7130789430812001,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.7130789430812001
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 55,
+      "roughErrorPx": 4.840657825581729,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.8406578255817294
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 56,
+      "roughErrorPx": 3.5393813168630004,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.5393813168629862
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 57,
+      "roughErrorPx": 3.8499723142012954,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.15002768579870462
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 58,
+      "roughErrorPx": 5.955631147138774,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.9556311471387744
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 59,
+      "roughErrorPx": 5.736861032433808,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.26313896756619215
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 60,
+      "roughErrorPx": 4.688431053422391,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.6884310534224056
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 61,
+      "roughErrorPx": 4.948202638886869,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.051797361113116835
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 62,
+      "roughErrorPx": 2.3458180306479335,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.34581803064790506
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 63,
+      "roughErrorPx": 5.1596064968034625,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.15960649680347672
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 64,
+      "roughErrorPx": 3.781388766132295,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.21861123386769066
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 65,
+      "roughErrorPx": 1.230330697260797,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.23033069726081123
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 66,
+      "roughErrorPx": 1.8728640927001834,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.8728640927001692
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 67,
+      "roughErrorPx": 3.2444998053833842,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.24449980538342686
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 68,
+      "roughErrorPx": 0.6014346918091178,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.6014346918091178
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 69,
+      "roughErrorPx": 0.12204103264957666,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.12204103264957666
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 70,
+      "roughErrorPx": 1.7443880466744304,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.7443880466744162
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 71,
+      "roughErrorPx": 1.405681167729199,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.4056811677291847
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 72,
+      "roughErrorPx": 1.5064833546057343,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.5064833546057343
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 73,
+      "roughErrorPx": 0.6160307759419084,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.6160307759418941
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 74,
+      "roughErrorPx": 4.311807434074581,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.31180743407458067
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 75,
+      "roughErrorPx": 1.2335615633055568,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.23356156330552835
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 76,
+      "roughErrorPx": 1.659087480045855,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.6590874800458693
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 77,
+      "roughErrorPx": 0.4865399608388543,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.4865399608388543
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 78,
+      "roughErrorPx": 1.6719011245295405,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.6719011245295405
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 79,
+      "roughErrorPx": 4.529338468797505,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.5293384687975049
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 80,
+      "roughErrorPx": 3.791792786680162,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.7917927866801335
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 81,
+      "roughErrorPx": 5.985315718688071,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.014684281311929226
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 82,
+      "roughErrorPx": 4.481628184206784,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.481628184206798
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 83,
+      "roughErrorPx": 4.98392531555146,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.01607468444855442
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 84,
+      "roughErrorPx": 1.735782994888723,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.2642170051113055
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 85,
+      "roughErrorPx": 5.920013383962214,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.07998661603780022
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 86,
+      "roughErrorPx": 4.243408533744514,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.243408533744514
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 87,
+      "roughErrorPx": 3.3425299571827054,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.3425299571827054
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 88,
+      "roughErrorPx": 2.030526272021234,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 1.0305262720212198
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 89,
+      "roughErrorPx": 1.4432589942589402,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.44325899425895443
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 90,
+      "roughErrorPx": 2.71075086761266,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.7107508676126741
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 91,
+      "roughErrorPx": 4.832839113660157,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.16716088633981485
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 92,
+      "roughErrorPx": 4.478245823644102,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.4782458236441016
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 93,
+      "roughErrorPx": 5.091711790300906,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.0917117903009057
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 94,
+      "roughErrorPx": 3.2502572061493993,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.25025720614938507
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 95,
+      "roughErrorPx": 0.31654856633394957,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.3165485663339638
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 96,
+      "roughErrorPx": 1.052307433448732,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.0523074334487319
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 97,
+      "roughErrorPx": 2.9248732840642333,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.9248732840642191
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 98,
+      "roughErrorPx": 1.7780874716117978,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.7780874716117978
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 12345,
+      "index": 99,
+      "roughErrorPx": 4.877193150110543,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.8771931501105712
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 0,
+      "roughErrorPx": 3.4194551780819893,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 1.419455178081975
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 1,
+      "roughErrorPx": 5.643320130184293,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.6433201301842928
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 2,
+      "roughErrorPx": 2.9936536364257336,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.006346363574280645
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 3,
+      "roughErrorPx": 3.32825262285769,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.32825262285768986
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 4,
+      "roughErrorPx": 3.794949397444725,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.7949493974447392
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 5,
+      "roughErrorPx": 3.4047278109937906,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 1.4047278109937906
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 6,
+      "roughErrorPx": 1.5913438685238361,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.5913438685238361
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 7,
+      "roughErrorPx": 2.071586726233363,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.07158672623334894
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 8,
+      "roughErrorPx": 5.522155858576298,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.5221558585762978
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 9,
+      "roughErrorPx": 3.867607058957219,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.8676070589572191
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 10,
+      "roughErrorPx": 2.328921440988779,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.32892144098877907
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 11,
+      "roughErrorPx": 1.9230235274881124,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.07697647251187334
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 12,
+      "roughErrorPx": 3.0311995446681976,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.031199544668197632
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 13,
+      "roughErrorPx": 0.24467302300035954,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.24467302300035954
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 14,
+      "roughErrorPx": 5.951094623655081,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.9510946236550666
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 15,
+      "roughErrorPx": 3.6928012501448393,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.6928012501448393
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 16,
+      "roughErrorPx": 2.2997533455491066,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.2997533455491066
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 17,
+      "roughErrorPx": 1.055525617673993,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 1.055525617673979
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 18,
+      "roughErrorPx": 4.154397379606962,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.15439737960697641
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 19,
+      "roughErrorPx": 5.716545620933175,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.7165456209331893
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 20,
+      "roughErrorPx": 5.491218253970146,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.49121825397011776
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 21,
+      "roughErrorPx": 3.946962023153901,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.0530379768460989
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 22,
+      "roughErrorPx": 4.336534481495619,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.33653448149567566
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 23,
+      "roughErrorPx": 1.9786209147423506,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.9786209147423364
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 24,
+      "roughErrorPx": 2.7202047631144524,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.7202047631144666
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 25,
+      "roughErrorPx": 4.236710814759135,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.2367108147590926
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 26,
+      "roughErrorPx": 1.6188288666307926,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.6188288666308068
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 27,
+      "roughErrorPx": 4.6383548732846975,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.6383548732846975
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 28,
+      "roughErrorPx": 4.328029096126556,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.3280290961265564
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 29,
+      "roughErrorPx": 2.8666363153606653,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.8666363153606795
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 30,
+      "roughErrorPx": 4.374538455158472,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.37453845515847206
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 31,
+      "roughErrorPx": 3.855561213567853,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.8555612135678246
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 32,
+      "roughErrorPx": 3.9218733832240105,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.07812661677596111
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 33,
+      "roughErrorPx": 0.29273260943591595,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.29273260943591595
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 34,
+      "roughErrorPx": 3.6446328945457935,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.6446328945457793
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 35,
+      "roughErrorPx": 4.90430379845202,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.09569620154795189
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 36,
+      "roughErrorPx": 4.663864329457283,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.663864329457283
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 37,
+      "roughErrorPx": 0.3561063464730978,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.3561063464730978
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 38,
+      "roughErrorPx": 3.686955403536558,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.31304459646347027
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 39,
+      "roughErrorPx": 4.246695818379521,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.24669581837953558
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 40,
+      "roughErrorPx": 3.466353379189968,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.4663533791899539
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 41,
+      "roughErrorPx": 4.013986112549901,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.013986112549886798
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 42,
+      "roughErrorPx": 2.3973588310182095,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.39735883101819525
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 43,
+      "roughErrorPx": 5.236105805262923,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.23610580526292324
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 44,
+      "roughErrorPx": 5.437738448381424,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.43773844838142395
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 45,
+      "roughErrorPx": 1.4540880415588617,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.4540880415588475
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 46,
+      "roughErrorPx": 5.9486893974244595,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.05131060257555475
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 47,
+      "roughErrorPx": 1.0340773332864046,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.0340773332863904
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 48,
+      "roughErrorPx": 2.981625773012638,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.9816257730126523
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 49,
+      "roughErrorPx": 5.470127480104566,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.4701274801045372
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 50,
+      "roughErrorPx": 5.393926095217466,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.39392609521748057
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 51,
+      "roughErrorPx": 1.6371326241642237,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.3628673758357621
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 52,
+      "roughErrorPx": 4.7843353897333145,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.7843353897333429
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 53,
+      "roughErrorPx": 1.742270266637206,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.2577297333627797
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 54,
+      "roughErrorPx": 2.853069383651018,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.14693061634898186
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 55,
+      "roughErrorPx": 5.209343941882253,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.2093439418822527
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 56,
+      "roughErrorPx": 2.0254092290997505,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.025409229099736308
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 57,
+      "roughErrorPx": 3.227470127865672,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.22747012786570053
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 58,
+      "roughErrorPx": 0.9517450667917728,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.04825493320824137
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 59,
+      "roughErrorPx": 4.24807914532721,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.24807914532722464
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 60,
+      "roughErrorPx": 2.8045763969421387,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.8045763969421387
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 61,
+      "roughErrorPx": 1.0504852328449488,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.05048523284496298
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 62,
+      "roughErrorPx": 5.076539900153875,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.07653990015386114
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 63,
+      "roughErrorPx": 1.3335224222391844,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.3335224222391986
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 64,
+      "roughErrorPx": 1.2998015955090523,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.2998015955090807
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 65,
+      "roughErrorPx": 4.778187917545438,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.2218120824545764
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 66,
+      "roughErrorPx": 2.129937630146742,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.12993763014675608
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 67,
+      "roughErrorPx": 5.098137566819787,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.09813756681980124
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 68,
+      "roughErrorPx": 4.701794877648354,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.2982051223516464
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 69,
+      "roughErrorPx": 3.8868227060884237,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.11317729391156206
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 70,
+      "roughErrorPx": 1.65902816131711,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.6590281613171243
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 71,
+      "roughErrorPx": 3.9518039245158434,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.04819607548417082
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 72,
+      "roughErrorPx": 4.4342822805047035,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.4342822805046893
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 73,
+      "roughErrorPx": 3.2457475047558546,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.2457475047558546
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 74,
+      "roughErrorPx": 5.2750272788107395,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.2750272788107395
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 75,
+      "roughErrorPx": 4.2160554472357035,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.21605544723571768
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 76,
+      "roughErrorPx": 4.186058968305588,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.18605896830558777
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 77,
+      "roughErrorPx": 4.738215079531074,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.7382150795310736
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 78,
+      "roughErrorPx": 1.8977252282202244,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.8977252282202244
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 79,
+      "roughErrorPx": 1.986007584258914,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.013992415741086006
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 80,
+      "roughErrorPx": 1.384704865515232,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.3847048655152179
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 81,
+      "roughErrorPx": 2.6280307341367006,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.6280307341367148
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 82,
+      "roughErrorPx": 1.514235008507967,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.485764991492033
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 83,
+      "roughErrorPx": 3.0920759048312902,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.09207590483129025
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 84,
+      "roughErrorPx": 2.7399309128522873,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.2600690871477269
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 85,
+      "roughErrorPx": 2.0974433664232492,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.09744336642323503
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 86,
+      "roughErrorPx": 2.1689092107117176,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 1.1689092107117176
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 87,
+      "roughErrorPx": 5.9540562350302935,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.045943764969692324
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 88,
+      "roughErrorPx": 1.623035006225109,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.6230350062251091
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 89,
+      "roughErrorPx": 2.7630139868706465,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.7630139868706323
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 90,
+      "roughErrorPx": 0.8811254762113094,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.11887452378870478
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 91,
+      "roughErrorPx": 4.492821430787444,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.4928214307874299
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 92,
+      "roughErrorPx": 0.06673961877822876,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.06673961877821455
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 93,
+      "roughErrorPx": 2.2564441356807947,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 1.2564441356807947
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 94,
+      "roughErrorPx": 3.0566557310521603,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.056655731052174474
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 95,
+      "roughErrorPx": 2.7753523159772158,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.7753523159772158
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 96,
+      "roughErrorPx": 2.3491136357188225,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.34911363571876564
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 97,
+      "roughErrorPx": 1.421262038871646,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.4212620388716175
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 98,
+      "roughErrorPx": 0.5537285394966602,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.446271460503354
+    },
+    {
+      "profile": "dark-inside",
+      "seed": 987654,
+      "index": 99,
+      "roughErrorPx": 3.124597677960992,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.12459767796100607
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 0,
+      "roughErrorPx": 5.801425821147859,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 1,
+      "roughErrorPx": 1.618848673067987,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 2,
+      "roughErrorPx": 4.650459970347583,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 3,
+      "roughErrorPx": 0.5801861314103007,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 4,
+      "roughErrorPx": 3.4014049926772714,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 5,
+      "roughErrorPx": 2.9256146689876914,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 6,
+      "roughErrorPx": 5.115989509038627,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 7,
+      "roughErrorPx": 0.4764699088409543,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 8,
+      "roughErrorPx": 5.514255442656577,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 9,
+      "roughErrorPx": 5.433169878087938,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 10,
+      "roughErrorPx": 1.9644068079069257,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 11,
+      "roughErrorPx": 0.000904393382370472,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 12,
+      "roughErrorPx": 0.9203711142763495,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 13,
+      "roughErrorPx": 4.13635587785393,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 14,
+      "roughErrorPx": 4.232231360860169,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 15,
+      "roughErrorPx": 5.915152539499104,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 16,
+      "roughErrorPx": 2.4998638993129134,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 17,
+      "roughErrorPx": 5.547321519814432,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 18,
+      "roughErrorPx": 3.3570627020671964,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 19,
+      "roughErrorPx": 2.146376517601311,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 20,
+      "roughErrorPx": 0.5619327882304788,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 21,
+      "roughErrorPx": 1.8835779866203666,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 22,
+      "roughErrorPx": 4.065006944350898,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 23,
+      "roughErrorPx": 3.2090720487758517,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 24,
+      "roughErrorPx": 2.7081570709124207,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 25,
+      "roughErrorPx": 2.5518187349662185,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 26,
+      "roughErrorPx": 3.137065817601979,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 27,
+      "roughErrorPx": 3.5284104170277715,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 28,
+      "roughErrorPx": 2.0623669931665063,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 29,
+      "roughErrorPx": 4.472415774129331,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 30,
+      "roughErrorPx": 5.107713055796921,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 31,
+      "roughErrorPx": 4.285741944797337,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 32,
+      "roughErrorPx": 1.7980219786986709,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 33,
+      "roughErrorPx": 3.5176454102620482,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 34,
+      "roughErrorPx": 3.886806990019977,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 35,
+      "roughErrorPx": 1.1512175174430013,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 36,
+      "roughErrorPx": 2.681700543500483,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 37,
+      "roughErrorPx": 3.0273742536082864,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 38,
+      "roughErrorPx": 4.4400275917723775,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 39,
+      "roughErrorPx": 1.5385715709999204,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 40,
+      "roughErrorPx": 2.3069773698225617,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 41,
+      "roughErrorPx": 4.746254182420671,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 42,
+      "roughErrorPx": 5.043439884670079,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 43,
+      "roughErrorPx": 3.3989595053717494,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 44,
+      "roughErrorPx": 4.842578767798841,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 45,
+      "roughErrorPx": 1.332144915126264,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 46,
+      "roughErrorPx": 0.9457916440442204,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 47,
+      "roughErrorPx": 4.895425130613148,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 48,
+      "roughErrorPx": 3.3602522844448686,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 49,
+      "roughErrorPx": 1.4804335618391633,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 50,
+      "roughErrorPx": 2.6149792028591037,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 51,
+      "roughErrorPx": 1.2961532743647695,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 52,
+      "roughErrorPx": 2.613735602237284,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 53,
+      "roughErrorPx": 2.8543790420517325,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 54,
+      "roughErrorPx": 0.7130789430812001,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 55,
+      "roughErrorPx": 4.840657825581729,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 56,
+      "roughErrorPx": 3.5393813168630004,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 57,
+      "roughErrorPx": 3.8499723142012954,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 58,
+      "roughErrorPx": 5.955631147138774,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 59,
+      "roughErrorPx": 5.736861032433808,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 60,
+      "roughErrorPx": 4.688431053422391,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 61,
+      "roughErrorPx": 4.948202638886869,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 62,
+      "roughErrorPx": 2.3458180306479335,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 63,
+      "roughErrorPx": 5.1596064968034625,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 64,
+      "roughErrorPx": 3.781388766132295,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 65,
+      "roughErrorPx": 1.230330697260797,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 66,
+      "roughErrorPx": 1.8728640927001834,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 67,
+      "roughErrorPx": 3.2444998053833842,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 68,
+      "roughErrorPx": 0.6014346918091178,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 69,
+      "roughErrorPx": 0.12204103264957666,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 70,
+      "roughErrorPx": 1.7443880466744304,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 71,
+      "roughErrorPx": 1.405681167729199,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 72,
+      "roughErrorPx": 1.5064833546057343,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 73,
+      "roughErrorPx": 0.6160307759419084,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 74,
+      "roughErrorPx": 4.311807434074581,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 75,
+      "roughErrorPx": 1.2335615633055568,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 76,
+      "roughErrorPx": 1.659087480045855,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 77,
+      "roughErrorPx": 0.4865399608388543,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 78,
+      "roughErrorPx": 1.6719011245295405,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 79,
+      "roughErrorPx": 4.529338468797505,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 80,
+      "roughErrorPx": 3.791792786680162,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 81,
+      "roughErrorPx": 5.985315718688071,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 82,
+      "roughErrorPx": 4.481628184206784,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 83,
+      "roughErrorPx": 4.98392531555146,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 84,
+      "roughErrorPx": 1.735782994888723,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 85,
+      "roughErrorPx": 5.920013383962214,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 86,
+      "roughErrorPx": 4.243408533744514,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 87,
+      "roughErrorPx": 3.3425299571827054,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 88,
+      "roughErrorPx": 2.030526272021234,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 89,
+      "roughErrorPx": 1.4432589942589402,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 90,
+      "roughErrorPx": 2.71075086761266,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 91,
+      "roughErrorPx": 4.832839113660157,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 92,
+      "roughErrorPx": 4.478245823644102,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 93,
+      "roughErrorPx": 5.091711790300906,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 94,
+      "roughErrorPx": 3.2502572061493993,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 95,
+      "roughErrorPx": 0.31654856633394957,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 96,
+      "roughErrorPx": 1.052307433448732,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 97,
+      "roughErrorPx": 2.9248732840642333,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 98,
+      "roughErrorPx": 1.7780874716117978,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 12345,
+      "index": 99,
+      "roughErrorPx": 4.877193150110543,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 0,
+      "roughErrorPx": 3.4194551780819893,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 1,
+      "roughErrorPx": 5.643320130184293,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 2,
+      "roughErrorPx": 2.9936536364257336,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 3,
+      "roughErrorPx": 3.32825262285769,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 4,
+      "roughErrorPx": 3.794949397444725,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 5,
+      "roughErrorPx": 3.4047278109937906,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 6,
+      "roughErrorPx": 1.5913438685238361,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 7,
+      "roughErrorPx": 2.071586726233363,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 8,
+      "roughErrorPx": 5.522155858576298,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 9,
+      "roughErrorPx": 3.867607058957219,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 10,
+      "roughErrorPx": 2.328921440988779,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 11,
+      "roughErrorPx": 1.9230235274881124,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 12,
+      "roughErrorPx": 3.0311995446681976,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 13,
+      "roughErrorPx": 0.24467302300035954,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 14,
+      "roughErrorPx": 5.951094623655081,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 15,
+      "roughErrorPx": 3.6928012501448393,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 16,
+      "roughErrorPx": 2.2997533455491066,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 17,
+      "roughErrorPx": 1.055525617673993,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 18,
+      "roughErrorPx": 4.154397379606962,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 19,
+      "roughErrorPx": 5.716545620933175,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 20,
+      "roughErrorPx": 5.491218253970146,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 21,
+      "roughErrorPx": 3.946962023153901,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 22,
+      "roughErrorPx": 4.336534481495619,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 23,
+      "roughErrorPx": 1.9786209147423506,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 24,
+      "roughErrorPx": 2.7202047631144524,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 25,
+      "roughErrorPx": 4.236710814759135,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 26,
+      "roughErrorPx": 1.6188288666307926,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 27,
+      "roughErrorPx": 4.6383548732846975,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 28,
+      "roughErrorPx": 4.328029096126556,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 29,
+      "roughErrorPx": 2.8666363153606653,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 30,
+      "roughErrorPx": 4.374538455158472,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 31,
+      "roughErrorPx": 3.855561213567853,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 32,
+      "roughErrorPx": 3.9218733832240105,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 33,
+      "roughErrorPx": 0.29273260943591595,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 34,
+      "roughErrorPx": 3.6446328945457935,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 35,
+      "roughErrorPx": 4.90430379845202,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 36,
+      "roughErrorPx": 4.663864329457283,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 37,
+      "roughErrorPx": 0.3561063464730978,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 38,
+      "roughErrorPx": 3.686955403536558,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 39,
+      "roughErrorPx": 4.246695818379521,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 40,
+      "roughErrorPx": 3.466353379189968,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 41,
+      "roughErrorPx": 4.013986112549901,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 42,
+      "roughErrorPx": 2.3973588310182095,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 43,
+      "roughErrorPx": 5.236105805262923,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 44,
+      "roughErrorPx": 5.437738448381424,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 45,
+      "roughErrorPx": 1.4540880415588617,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 46,
+      "roughErrorPx": 5.9486893974244595,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 47,
+      "roughErrorPx": 1.0340773332864046,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 48,
+      "roughErrorPx": 2.981625773012638,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 49,
+      "roughErrorPx": 5.470127480104566,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 50,
+      "roughErrorPx": 5.393926095217466,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 51,
+      "roughErrorPx": 1.6371326241642237,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 52,
+      "roughErrorPx": 4.7843353897333145,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 53,
+      "roughErrorPx": 1.742270266637206,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 54,
+      "roughErrorPx": 2.853069383651018,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 55,
+      "roughErrorPx": 5.209343941882253,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 56,
+      "roughErrorPx": 2.0254092290997505,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 57,
+      "roughErrorPx": 3.227470127865672,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 58,
+      "roughErrorPx": 0.9517450667917728,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 59,
+      "roughErrorPx": 4.24807914532721,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 60,
+      "roughErrorPx": 2.8045763969421387,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 61,
+      "roughErrorPx": 1.0504852328449488,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 62,
+      "roughErrorPx": 5.076539900153875,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 63,
+      "roughErrorPx": 1.3335224222391844,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 64,
+      "roughErrorPx": 1.2998015955090523,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 65,
+      "roughErrorPx": 4.778187917545438,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 66,
+      "roughErrorPx": 2.129937630146742,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 67,
+      "roughErrorPx": 5.098137566819787,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 68,
+      "roughErrorPx": 4.701794877648354,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 69,
+      "roughErrorPx": 3.8868227060884237,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 70,
+      "roughErrorPx": 1.65902816131711,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 71,
+      "roughErrorPx": 3.9518039245158434,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 72,
+      "roughErrorPx": 4.4342822805047035,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 73,
+      "roughErrorPx": 3.2457475047558546,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 74,
+      "roughErrorPx": 5.2750272788107395,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 75,
+      "roughErrorPx": 4.2160554472357035,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 76,
+      "roughErrorPx": 4.186058968305588,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 77,
+      "roughErrorPx": 4.738215079531074,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 78,
+      "roughErrorPx": 1.8977252282202244,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 79,
+      "roughErrorPx": 1.986007584258914,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 80,
+      "roughErrorPx": 1.384704865515232,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 81,
+      "roughErrorPx": 2.6280307341367006,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 82,
+      "roughErrorPx": 1.514235008507967,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 83,
+      "roughErrorPx": 3.0920759048312902,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 84,
+      "roughErrorPx": 2.7399309128522873,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 85,
+      "roughErrorPx": 2.0974433664232492,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 86,
+      "roughErrorPx": 2.1689092107117176,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 87,
+      "roughErrorPx": 5.9540562350302935,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 88,
+      "roughErrorPx": 1.623035006225109,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 89,
+      "roughErrorPx": 2.7630139868706465,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 90,
+      "roughErrorPx": 0.8811254762113094,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 91,
+      "roughErrorPx": 4.492821430787444,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 92,
+      "roughErrorPx": 0.06673961877822876,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 93,
+      "roughErrorPx": 2.2564441356807947,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 94,
+      "roughErrorPx": 3.0566557310521603,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 95,
+      "roughErrorPx": 2.7753523159772158,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 96,
+      "roughErrorPx": 2.3491136357188225,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 97,
+      "roughErrorPx": 1.421262038871646,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 98,
+      "roughErrorPx": 0.5537285394966602,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "low-contrast",
+      "seed": 987654,
+      "index": 99,
+      "roughErrorPx": 3.124597677960992,
+      "status": "none",
+      "reason": "weak-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 0,
+      "roughErrorPx": 5.801425821147859,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 1,
+      "roughErrorPx": 1.618848673067987,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 2,
+      "roughErrorPx": 4.650459970347583,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 3,
+      "roughErrorPx": 0.5801861314103007,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 4,
+      "roughErrorPx": 3.4014049926772714,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.4014049926772856
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 5,
+      "roughErrorPx": 2.9256146689876914,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 6,
+      "roughErrorPx": 5.115989509038627,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 7,
+      "roughErrorPx": 0.4764699088409543,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 8,
+      "roughErrorPx": 5.514255442656577,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.5142554426565766
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 9,
+      "roughErrorPx": 5.433169878087938,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.43316987808795204
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 10,
+      "roughErrorPx": 1.9644068079069257,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 11,
+      "roughErrorPx": 0.000904393382370472,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 12,
+      "roughErrorPx": 0.9203711142763495,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 13,
+      "roughErrorPx": 4.13635587785393,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 14,
+      "roughErrorPx": 4.232231360860169,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.23223136086016893
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 15,
+      "roughErrorPx": 5.915152539499104,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 16,
+      "roughErrorPx": 2.4998638993129134,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 17,
+      "roughErrorPx": 5.547321519814432,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.5473215198144459
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 18,
+      "roughErrorPx": 3.3570627020671964,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.3570627020672106
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 19,
+      "roughErrorPx": 2.146376517601311,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 20,
+      "roughErrorPx": 0.5619327882304788,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 21,
+      "roughErrorPx": 1.8835779866203666,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 22,
+      "roughErrorPx": 4.065006944350898,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 23,
+      "roughErrorPx": 3.2090720487758517,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 24,
+      "roughErrorPx": 2.7081570709124207,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 25,
+      "roughErrorPx": 2.5518187349662185,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 26,
+      "roughErrorPx": 3.137065817601979,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 27,
+      "roughErrorPx": 3.5284104170277715,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 28,
+      "roughErrorPx": 2.0623669931665063,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 29,
+      "roughErrorPx": 4.472415774129331,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.4724157741293453
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 30,
+      "roughErrorPx": 5.107713055796921,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.10771305579693546
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 31,
+      "roughErrorPx": 4.285741944797337,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 32,
+      "roughErrorPx": 1.7980219786986709,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 33,
+      "roughErrorPx": 3.5176454102620482,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.5176454102620625
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 34,
+      "roughErrorPx": 3.886806990019977,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 35,
+      "roughErrorPx": 1.1512175174430013,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 36,
+      "roughErrorPx": 2.681700543500483,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 37,
+      "roughErrorPx": 3.0273742536082864,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 38,
+      "roughErrorPx": 4.4400275917723775,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.4400275917723775
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 39,
+      "roughErrorPx": 1.5385715709999204,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 40,
+      "roughErrorPx": 2.3069773698225617,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 41,
+      "roughErrorPx": 4.746254182420671,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.746254182420671
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 42,
+      "roughErrorPx": 5.043439884670079,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.043439884670092965
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 43,
+      "roughErrorPx": 3.3989595053717494,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.3989595053717494
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 44,
+      "roughErrorPx": 4.842578767798841,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 45,
+      "roughErrorPx": 1.332144915126264,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 46,
+      "roughErrorPx": 0.9457916440442204,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 47,
+      "roughErrorPx": 4.895425130613148,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 48,
+      "roughErrorPx": 3.3602522844448686,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.36025228444484014
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 49,
+      "roughErrorPx": 1.4804335618391633,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 50,
+      "roughErrorPx": 2.6149792028591037,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 51,
+      "roughErrorPx": 1.2961532743647695,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 52,
+      "roughErrorPx": 2.613735602237284,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 53,
+      "roughErrorPx": 2.8543790420517325,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 54,
+      "roughErrorPx": 0.7130789430812001,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 55,
+      "roughErrorPx": 4.840657825581729,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.8406578255817294
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 56,
+      "roughErrorPx": 3.5393813168630004,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 57,
+      "roughErrorPx": 3.8499723142012954,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.15002768579870462
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 58,
+      "roughErrorPx": 5.955631147138774,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 59,
+      "roughErrorPx": 5.736861032433808,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 60,
+      "roughErrorPx": 4.688431053422391,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 61,
+      "roughErrorPx": 4.948202638886869,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.051797361113116835
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 62,
+      "roughErrorPx": 2.3458180306479335,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 63,
+      "roughErrorPx": 5.1596064968034625,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.15960649680347672
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 64,
+      "roughErrorPx": 3.781388766132295,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 65,
+      "roughErrorPx": 1.230330697260797,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 66,
+      "roughErrorPx": 1.8728640927001834,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 67,
+      "roughErrorPx": 3.2444998053833842,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 68,
+      "roughErrorPx": 0.6014346918091178,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 69,
+      "roughErrorPx": 0.12204103264957666,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 70,
+      "roughErrorPx": 1.7443880466744304,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 71,
+      "roughErrorPx": 1.405681167729199,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 72,
+      "roughErrorPx": 1.5064833546057343,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 73,
+      "roughErrorPx": 0.6160307759419084,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 74,
+      "roughErrorPx": 4.311807434074581,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 75,
+      "roughErrorPx": 1.2335615633055568,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 76,
+      "roughErrorPx": 1.659087480045855,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 77,
+      "roughErrorPx": 0.4865399608388543,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 78,
+      "roughErrorPx": 1.6719011245295405,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 79,
+      "roughErrorPx": 4.529338468797505,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 80,
+      "roughErrorPx": 3.791792786680162,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 81,
+      "roughErrorPx": 5.985315718688071,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 82,
+      "roughErrorPx": 4.481628184206784,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.481628184206798
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 83,
+      "roughErrorPx": 4.98392531555146,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.01607468444855442
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 84,
+      "roughErrorPx": 1.735782994888723,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 85,
+      "roughErrorPx": 5.920013383962214,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 86,
+      "roughErrorPx": 4.243408533744514,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 87,
+      "roughErrorPx": 3.3425299571827054,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 88,
+      "roughErrorPx": 2.030526272021234,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 89,
+      "roughErrorPx": 1.4432589942589402,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 90,
+      "roughErrorPx": 2.71075086761266,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 91,
+      "roughErrorPx": 4.832839113660157,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 92,
+      "roughErrorPx": 4.478245823644102,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 93,
+      "roughErrorPx": 5.091711790300906,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 94,
+      "roughErrorPx": 3.2502572061493993,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 95,
+      "roughErrorPx": 0.31654856633394957,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 96,
+      "roughErrorPx": 1.052307433448732,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 97,
+      "roughErrorPx": 2.9248732840642333,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 98,
+      "roughErrorPx": 1.7780874716117978,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 12345,
+      "index": 99,
+      "roughErrorPx": 4.877193150110543,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 0,
+      "roughErrorPx": 3.4194551780819893,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 1,
+      "roughErrorPx": 5.643320130184293,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 2,
+      "roughErrorPx": 2.9936536364257336,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 3,
+      "roughErrorPx": 3.32825262285769,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 4,
+      "roughErrorPx": 3.794949397444725,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.7949493974447392
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 5,
+      "roughErrorPx": 3.4047278109937906,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 6,
+      "roughErrorPx": 1.5913438685238361,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 7,
+      "roughErrorPx": 2.071586726233363,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 8,
+      "roughErrorPx": 5.522155858576298,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.5221558585762978
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 9,
+      "roughErrorPx": 3.867607058957219,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 10,
+      "roughErrorPx": 2.328921440988779,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 11,
+      "roughErrorPx": 1.9230235274881124,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 12,
+      "roughErrorPx": 3.0311995446681976,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 13,
+      "roughErrorPx": 0.24467302300035954,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 14,
+      "roughErrorPx": 5.951094623655081,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.9510946236550666
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 15,
+      "roughErrorPx": 3.6928012501448393,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 16,
+      "roughErrorPx": 2.2997533455491066,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 17,
+      "roughErrorPx": 1.055525617673993,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 18,
+      "roughErrorPx": 4.154397379606962,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 19,
+      "roughErrorPx": 5.716545620933175,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.7165456209331893
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 20,
+      "roughErrorPx": 5.491218253970146,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 21,
+      "roughErrorPx": 3.946962023153901,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 22,
+      "roughErrorPx": 4.336534481495619,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.33653448149567566
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 23,
+      "roughErrorPx": 1.9786209147423506,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 24,
+      "roughErrorPx": 2.7202047631144524,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 25,
+      "roughErrorPx": 4.236710814759135,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.2367108147590926
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 26,
+      "roughErrorPx": 1.6188288666307926,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 27,
+      "roughErrorPx": 4.6383548732846975,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 28,
+      "roughErrorPx": 4.328029096126556,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 29,
+      "roughErrorPx": 2.8666363153606653,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 30,
+      "roughErrorPx": 4.374538455158472,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 31,
+      "roughErrorPx": 3.855561213567853,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.8555612135678246
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 32,
+      "roughErrorPx": 3.9218733832240105,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.07812661677596111
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 33,
+      "roughErrorPx": 0.29273260943591595,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 34,
+      "roughErrorPx": 3.6446328945457935,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.6446328945457793
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 35,
+      "roughErrorPx": 4.90430379845202,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.09569620154795189
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 36,
+      "roughErrorPx": 4.663864329457283,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 37,
+      "roughErrorPx": 0.3561063464730978,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 38,
+      "roughErrorPx": 3.686955403536558,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.31304459646347027
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 39,
+      "roughErrorPx": 4.246695818379521,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.24669581837953558
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 40,
+      "roughErrorPx": 3.466353379189968,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 41,
+      "roughErrorPx": 4.013986112549901,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 42,
+      "roughErrorPx": 2.3973588310182095,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 43,
+      "roughErrorPx": 5.236105805262923,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 44,
+      "roughErrorPx": 5.437738448381424,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.43773844838142395
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 45,
+      "roughErrorPx": 1.4540880415588617,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 46,
+      "roughErrorPx": 5.9486893974244595,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.05131060257555475
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 47,
+      "roughErrorPx": 1.0340773332864046,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 48,
+      "roughErrorPx": 2.981625773012638,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 49,
+      "roughErrorPx": 5.470127480104566,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 50,
+      "roughErrorPx": 5.393926095217466,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 51,
+      "roughErrorPx": 1.6371326241642237,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 52,
+      "roughErrorPx": 4.7843353897333145,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.7843353897333429
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 53,
+      "roughErrorPx": 1.742270266637206,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 54,
+      "roughErrorPx": 2.853069383651018,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 55,
+      "roughErrorPx": 5.209343941882253,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.2093439418822527
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 56,
+      "roughErrorPx": 2.0254092290997505,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 57,
+      "roughErrorPx": 3.227470127865672,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.22747012786570053
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 58,
+      "roughErrorPx": 0.9517450667917728,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 59,
+      "roughErrorPx": 4.24807914532721,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.24807914532722464
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 60,
+      "roughErrorPx": 2.8045763969421387,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 61,
+      "roughErrorPx": 1.0504852328449488,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 62,
+      "roughErrorPx": 5.076539900153875,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.07653990015386114
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 63,
+      "roughErrorPx": 1.3335224222391844,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 64,
+      "roughErrorPx": 1.2998015955090523,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 65,
+      "roughErrorPx": 4.778187917545438,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 66,
+      "roughErrorPx": 2.129937630146742,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 67,
+      "roughErrorPx": 5.098137566819787,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.09813756681980124
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 68,
+      "roughErrorPx": 4.701794877648354,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 69,
+      "roughErrorPx": 3.8868227060884237,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.11317729391156206
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 70,
+      "roughErrorPx": 1.65902816131711,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 71,
+      "roughErrorPx": 3.9518039245158434,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.04819607548417082
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 72,
+      "roughErrorPx": 4.4342822805047035,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.4342822805046893
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 73,
+      "roughErrorPx": 3.2457475047558546,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.2457475047558546
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 74,
+      "roughErrorPx": 5.2750272788107395,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.2750272788107395
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 75,
+      "roughErrorPx": 4.2160554472357035,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.21605544723571768
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 76,
+      "roughErrorPx": 4.186058968305588,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.18605896830558777
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 77,
+      "roughErrorPx": 4.738215079531074,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.7382150795310736
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 78,
+      "roughErrorPx": 1.8977252282202244,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 79,
+      "roughErrorPx": 1.986007584258914,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 80,
+      "roughErrorPx": 1.384704865515232,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 81,
+      "roughErrorPx": 2.6280307341367006,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 82,
+      "roughErrorPx": 1.514235008507967,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 83,
+      "roughErrorPx": 3.0920759048312902,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 84,
+      "roughErrorPx": 2.7399309128522873,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 85,
+      "roughErrorPx": 2.0974433664232492,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 86,
+      "roughErrorPx": 2.1689092107117176,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 87,
+      "roughErrorPx": 5.9540562350302935,
+      "status": "suggestion",
+      "reason": null,
+      "errorPx": 0.045943764969692324
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 88,
+      "roughErrorPx": 1.623035006225109,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 89,
+      "roughErrorPx": 2.7630139868706465,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 90,
+      "roughErrorPx": 0.8811254762113094,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 91,
+      "roughErrorPx": 4.492821430787444,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 92,
+      "roughErrorPx": 0.06673961877822876,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 93,
+      "roughErrorPx": 2.2564441356807947,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 94,
+      "roughErrorPx": 3.0566557310521603,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 95,
+      "roughErrorPx": 2.7753523159772158,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 96,
+      "roughErrorPx": 2.3491136357188225,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 97,
+      "roughErrorPx": 1.421262038871646,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 98,
+      "roughErrorPx": 0.5537285394966602,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    },
+    {
+      "profile": "competing-rings",
+      "seed": 987654,
+      "index": 99,
+      "roughErrorPx": 3.124597677960992,
+      "status": "none",
+      "reason": "ambiguous-edge",
+      "errorPx": null
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+[
+ {
+  "level": 1,
+  "seed": 11,
+  "darts": 23,
+  "winner": 1,
+  "sha256": "d50073dd5cef45cc4b2c904907f7436f450c72c43d72191e48bc4a0fedcea0f8"
+ },
+ {
+  "level": 1,
+  "seed": 4242,
+  "darts": 43,
+  "winner": 1,
+  "sha256": "a27b78c6a8ea11f903b4443e7ba64576356cd89bf1a7ff111807878783d3648b"
+ },
+ {
+  "level": 3,
+  "seed": 11,
+  "darts": 24,
+  "winner": 1,
+  "sha256": "f0e52cb3677902b5b1def46d3f4ac04c5f2438ba601d4e5df5ef3165983e2c96"
+ },
+ {
+  "level": 3,
+  "seed": 4242,
+  "darts": 34,
+  "winner": 1,
+  "sha256": "aadc41902829a774be3641bc06305da2fcd266aa13b6c90a48dafc3d91283379"
+ },
+ {
+  "level": 5,
+  "seed": 11,
+  "darts": 48,
+  "winner": 1,
+  "sha256": "96bd1a23a9d95174ec8b2ae39fde0ba22edbb4e6c75f2f7665f3e8db42cba5ec"
+ },
+ {
+  "level": 5,
+  "seed": 4242,
+  "darts": 35,
+  "winner": 1,
+  "sha256": "f3d5ac57ae28294bb4a21cdf5bf70261412409ddedbced8bbc823babf1e7cb7c"
+ },
+ {
+  "level": 7,
+  "seed": 11,
+  "darts": 42,
+  "winner": 0,
+  "sha256": "9153b47058fdc2b75715c2babb575fe090bc30967b39c35d8b944b947cefcdc4"
+ },
+ {
+  "level": 7,
+  "seed": 4242,
+  "darts": 39,
+  "winner": 0,
+  "sha256": "367e51f897596fc5c7d99985a46a9f76b9934fba0a2d30c2b7b1a954539e6557"
+ },
+ {
+  "level": 10,
+  "seed": 11,
+  "darts": 20,
+  "winner": 0,
+  "sha256": "f4c822ff350ead1acffe68424c74122476b893a3e0fde6c58aaca7d1e5566896"
+ },
+ {
+  "level": 10,
+  "seed": 4242,
+  "darts": 21,
+  "winner": 0,
+  "sha256": "61b27aace6dd2be20e31afa8c7eb52efc5d486c940d6aa5574e5ede76510a8de"
+ }
+]

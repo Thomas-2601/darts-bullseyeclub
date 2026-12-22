@@ -1,0 +1,21 @@
+{
+  "node": "v22.23.5",
+  "cpus": 2,
+  "sampleCounts": {
+    "recommend": 3042,
+    "missAlternatives": 676
+  },
+  "ms": {
+    "recommend": {
+      "p50": 0.0529,
+      "p95": 6.7399,
+      "max": 375.7771
+    },
+    "missAlternatives": {
+      "p50": 0.0186,
+      "p95": 0.0694,
+      "max": 1.4875
+    }
+  },
+  "totalMs": 12400
+}

@@ -1,0 +1,22 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {cameraProfile,cameraJournalStatus} from '../src/camera-profile.mjs';
+import {normalizeLabSession,LAB_SCHEMA} from '../src/performance-lab.mjs';
+const date='2026-12-20T12:00:00Z',profile='p';
+const session=(id,day,targets,patch={})=>{const startedAt='2026-12-'+day+'T10:00:00Z',endedAt='2026-12-'+day+'T11:00:00Z';return normalizeLabSession({schema:LAB_SCHEMA,source:'measurement',boardId:'b',calibrationId:'c',equipmentId:'e',sessionId:id,revision:1,coordinates:'board-mm-x-right-y-down',startedAt,endedAt,darts:targets.map(([target,hit],i)=>({id:id+'-'+i,visitId:'v'+Math.floor(i/3),dartNo:i%3+1,capturedAt:startedAt,target,hit})),...patch},{playerId:profile,allowDemo:patch.source==='demo'});};
+const shots=(a,b,n)=>Array.from({length:n},()=>[a,b]);
+const s1=session('a','18',[...shots('T20','T20',15),...shots('T20','S20',15),...shots('D20','S1',30),...shots(null,'S20',3)]);
+const s2=session('b','19',[...shots('T20','T20',30),...shots('D20','D5',30),...shots('T19','T19',30)]);
+const s3=session('c','20',shots('T19','T19',30));
+const run=(xs,ref=s1,extra={})=>cameraProfile(xs,{reference:ref,asOf:date,...extra});
+test('targeted averages, missing targets and disjoint miss counts',()=>{const p=run([s1,s2,s3]);assert.equal(p.unknownTargets,3);const x=p.rows.find(r=>r.target==='T20');assert.equal(x.attempts,60);assert.equal(x.hits,45);assert.equal(x.average3,150);assert.equal(x.miss.sameSegment,15);const d=p.rows.find(r=>r.target==='D20');assert.equal(d.miss.clockwise,30);assert.equal(d.miss.counterClockwise,30);assert.equal(d.hitPct,0);assert.equal(d.bias,null)});
+test('benchmark compares only sufficiently sampled fields, scoring is descriptive',()=>{const p=run([s1,s2,s3]);assert.equal(p.scoringComparison.leader,'T19');assert.equal(p.scoringComparison.delta,21);assert.equal(run([s1,s2]).scoringComparison,null)});
+test('evidence-based practice and baseline distinct',()=>{const p=run([s1]);assert.ok(p.blocks.every(b=>b.phase==='baseline'));const q=run([s1,s2,s3]);assert.equal(q.blocks.find(b=>b.group==='double').target,'D20');assert.equal(q.blocks.find(b=>b.group==='double').phase,'practice');assert.equal(q.blocks.find(b=>b.group==='double').options.limit,30)});
+test('latest revision only, ignore foreign board, player, future and demo',()=>{const revised={...s1,revision:2,darts:s1.darts.slice(0,30)};const f=session('f','19',shots('T20','T20',30),{boardId:'other'});const future=session('g','21',shots('T20','T20',30));const demo=session('h','17',shots('T20','T20',30),{source:'demo'});const p=run([s1,revised,s2,f,future,demo,{...s3,playerId:'other'}]);assert.equal(p.sessions,2);assert.equal(p.darts,120)});
+test('overlap and duplicate identity stop aggregation',()=>{const overlap=session('o','18',shots('T20','T20',30));assert.equal(run([s1,overlap]).blocked,true);const duplicate={...s2,darts:[{...s2.darts[0],id:s1.darts[0].id},...s2.darts.slice(1)]};assert.equal(run([s1,duplicate]).blocked,true)});
+test('invalid inputs',()=>{assert.throws(()=>run([s1],s1,{days:8}));assert.throws(()=>cameraProfile([],{}))});
+test('journal status indicates open events, no false live state',()=>{const rows=cameraJournalStatus([{playerId:profile,source:'measurement',boardId:'b',calibrationId:'c',sessionId:'s',events:[{seq:1,type:'throw',at:'a'},{seq:2,type:'checkpoint',at:'b'},{seq:3,type:'correct',at:'c'}]},{playerId:'other',source:'measurement',events:[]}],profile);assert.equal(rows.length,1);assert.equal(rows[0].cursor,3);assert.equal(rows[0].unconfirmed,1);assert.equal(rows[0].corrections,1);assert.equal(rows[0].lastCheckpoint,'b')});
+test('spatial bias requires full cohort with identical explicit target point',()=>{
+ const s=session('spatial','19',[],{darts:Array.from({length:30},(_,i)=>({id:'s-'+i,visitId:'v'+Math.floor(i/3),dartNo:i%3+1,capturedAt:'2026-12-19T10:00:00Z',target:'T20',hit:'T20',position:{x:1,y:-103},targetPosition:{x:0,y:-103}}))});
+ const p=run([s],s);assert.deepEqual(p.rows[0].bias,{x:1,y:0});assert.equal(p.rows[0].positionCoveragePct,100);
+ const partial={...s,darts:[{...s.darts[0],position:null},...s.darts.slice(1)]};assert.equal(run([partial],s).rows[0].bias,null);
+});

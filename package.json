@@ -1,0 +1,16 @@
+{
+  "name": "darts-tracker-windows-test-r8",
+  "private": true,
+  "type": "module",
+  "version": "0.8.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node tools/start-test.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:app": "npm --prefix app test",
+    "test:camera": "npm --prefix camera test",
+    "test:geraet": "node app/tools/geraete-check.mjs"
+  }
+}

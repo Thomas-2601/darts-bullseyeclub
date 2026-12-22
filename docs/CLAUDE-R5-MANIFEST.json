@@ -1,0 +1,47 @@
+{
+  "base": "R4 (Darts_Tracker_PRO_Windows_Test_R4.zip)",
+  "baseSha256Archive": "be4e850dea219aa3a78b3ddec3a2f2a90ab16a775a157bc26f1ce1c9174b5d54",
+  "counts": {
+    "neu": 3,
+    "geaendert": 2,
+    "entfernt": 0
+  },
+  "removed": [],
+  "protectedTouched": [],
+  "protectedCheck": "unver\u00e4ndert",
+  "sharedFilesChanged": [
+    "app/web/app.mjs"
+  ],
+  "files": [
+    {
+      "path": "CHECKPOINT-R5.md",
+      "status": "neu",
+      "oldSha256": null,
+      "newSha256": "f66e337ff4091e4e57df4e27bec827ce299893b6514205407a1c57c104f0e176"
+    },
+    {
+      "path": "app/STAND-R5-AP01-TEIL.md",
+      "status": "neu",
+      "oldSha256": null,
+      "newSha256": "3ce5f0ea508c8c37bc40d3c5b2ec1f2e188426d92cb03a42e6fc40c85355bc2a"
+    },
+    {
+      "path": "app/tests/p8-024-profile-programme.test.mjs",
+      "status": "neu",
+      "oldSha256": null,
+      "newSha256": "e3ea1e19f14a2ea2288d4235e5c695e4ae8e308c5ef69b3762027c5bd8335c60"
+    },
+    {
+      "path": "app/web/app.mjs",
+      "status": "ge\u00e4ndert",
+      "oldSha256": "2957cd52b13d88e8a61dfd2fd4f57f3cebbb5fd3eddeaad040f9ced02fcd2a43",
+      "newSha256": "5c06f094cdab35a501bed579fb8bc5ea84369a5ebb4998fd97c5a08e96f68fde"
+    },
+    {
+      "path": "app/web/verified-backup.mjs",
+      "status": "ge\u00e4ndert",
+      "oldSha256": "5c04480c9eb16375a4e1e95f687b5c9346cc8af1f6183313c71acf16c665a810",
+      "newSha256": "40060be40f323a1c126a62fc3f9b746977247faf75e12a020cd1d17d92fd4951"
+    }
+  ]
+}

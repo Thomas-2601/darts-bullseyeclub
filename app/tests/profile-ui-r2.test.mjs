@@ -1,0 +1,27 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {KEY} from '../web/store.mjs';
+test('R2 profile UI preserves defaults, creates opponents, and uses conflict dialog',async()=>{
+ const nodes=new Map(),events={},memory=new Map();
+ const node=k=>{if(!nodes.has(k))nodes.set(k,{innerHTML:'',textContent:'',value:'',showModal(){this.open=true;},close(){this.open=false;}});return nodes.get(k);};
+ globalThis.document={querySelector:node,addEventListener:(k,fn)=>events[k]=fn,body:{dataset:{}}};
+ globalThis.window={addEventListener(){},scrollTo(){}};
+ globalThis.location={hash:''};
+ globalThis.localStorage={getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v)};
+ globalThis.FormData=class{constructor(el){this.entries=el.values;}*[Symbol.iterator](){yield* Object.entries(this.entries)}};
+ const act=(kind,value)=>events.click({target:{closest:()=>({dataset:{[kind]:value}})}});
+ const nav=p=>act('nav',p),action=p=>act('action',p),submit=(id,values)=>events.submit({preventDefault(){},target:{id,values,dataset:{}}}),state=()=>JSON.parse(memory.get(KEY));
+ await import('../web/app.mjs');
+ assert.match(node('#nav').innerHTML,/Kamera &amp; Hilfe/);
+ nav('settings');submit('profile-form',{name:'Thomas'});submit('friend-form',{name:'Vanessa'});
+ const friend=state().friends[0].id;
+ submit('match-defaults-form',{mode:'301',start:'straight',end:'double',legs:'2',sets:'1',starter:'fixed'});
+ assert.equal(state().matchDefaults.mode,301);
+ nav('play');assert.match(node('#app').innerHTML,/Vanessa/);
+ submit('match-form',{opponent:'friend:'+friend,opponent2:'solo',opponent3:'solo',mode:'301',start:'straight',end:'double',legs:'2',sets:'1',starter:'fixed'});
+ assert.deepEqual(state().active.playerIds,['local-player',friend]);
+ nav('settings');action('profile-switch:'+friend);assert.equal(node('#active-conflict').open,true);assert.equal(state().profile.name,'Thomas');
+ action('conflict-discard');assert.equal(state().profile.name,'Vanessa');assert.equal(state().active,null);assert.equal(state().matchDefaults,undefined);
+ nav('settings');action('profile-switch:local-player');assert.equal(state().profile.name,'Thomas');assert.equal(state().matchDefaults.mode,301);
+ nav('connections');submit('camera-source-form',{source:'own'});assert.equal(state().cameraSourcePreference,'own');
+});

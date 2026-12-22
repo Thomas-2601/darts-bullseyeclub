@@ -1,0 +1,174 @@
+{
+  "base": "ChatGPT Windows Test R5 (ohne Claude R5 Delta)",
+  "appUnchanged": true,
+  "files": [
+    {
+      "path": "CHANGELOG.md",
+      "oldSha256": "cd73242c30a48c3f63022ae76b521d4663b4ff1ea1119c09bbbb89668fb7f11b",
+      "newSha256": "03bb1d85e2039efa0f62861536b520d4268e9ca39391a998f3418a175ca5ef27",
+      "status": "ge\u00e4ndert"
+    },
+    {
+      "path": "R5-SHA256.json",
+      "oldSha256": "11cb897e12c91b41552b4fd47a8e3f387536d4d670e36688a0911c0170341544",
+      "newSha256": null,
+      "status": "entfernt"
+    },
+    {
+      "path": "START-HERE.md",
+      "oldSha256": "29f55f53be5ca90afd233e5a787f04f2516b630c778255cf13d2db444590faec",
+      "newSha256": "bb07da04938d33a9d56c51053f15feb12086359c5ee1012725f3f2fa07526551",
+      "status": "ge\u00e4ndert"
+    },
+    {
+      "path": "camera/CHANGELOG.md",
+      "oldSha256": "3c1d6368af1361318dc3d3394c38e4647cab29fde329193bd94ffd488c49f3e6",
+      "newSha256": "9a5290ee9ce2df8f6de29b55916d1842ff3bf717528f4ca3978ad846019d15fa",
+      "status": "ge\u00e4ndert"
+    },
+    {
+      "path": "camera/MANIFEST.json",
+      "oldSha256": "c16cea344cf929867219e323a8bf9854dedc73bbe6a884d046524b2cebe1b8ad",
+      "newSha256": "3bf72d756af37f8d8b1dc2fbb48f5dc004144d1680eca548a5f4aaa0ba454147",
+      "status": "ge\u00e4ndert"
+    },
+    {
+      "path": "camera/README.md",
+      "oldSha256": "619fd3ea0bfef5c52de8c5a66e68b641d2d58fca872a899959810e948914a34c",
+      "newSha256": "42ec131355602bd38701e91946572f64c7fe361291c02f34a87762f8a0f3c3be",
+      "status": "ge\u00e4ndert"
+    },
+    {
+      "path": "camera/docs/AUTODARTS-MONITOR-R6.md",
+      "oldSha256": null,
+      "newSha256": "7bba437cd28b6cb7624e542ba9956caa6b534fa7f15b23b87ca45947d1aeac71",
+      "status": "neu"
+    },
+    {
+      "path": "camera/package.json",
+      "oldSha256": "8138d1f390e38f7d651b87cfa9af3a50422306052dd86576a999ac3ec3b2c73a",
+      "newSha256": "4dd385293518f9ec7cab86f8bbf5034a0c69b7fd82f19c5ec7bca11b1907a4e7",
+      "status": "ge\u00e4ndert"
+    },
+    {
+      "path": "camera/src/autodarts-review.mjs",
+      "oldSha256": null,
+      "newSha256": "d98dca8c293cfc8e63a2c8568ec63a96deac02a06d9c94e948fb6ef5e81b73cd",
+      "status": "neu"
+    },
+    {
+      "path": "camera/tests/autodarts-monitor.test.mjs",
+      "oldSha256": null,
+      "newSha256": "33c7ef84a00e8f4f4db2dc10fbf430ab950219d0524ee378ae38c8843ce0de34",
+      "status": "neu"
+    },
+    {
+      "path": "camera/tests/autodarts-review.test.mjs",
+      "oldSha256": null,
+      "newSha256": "2564f8e0635aa4d777d54975bf8112ed7d1e2298596df1e9b635552d878dedd8",
+      "status": "neu"
+    },
+    {
+      "path": "camera/tests/autodarts-ui.test.mjs",
+      "oldSha256": null,
+      "newSha256": "e05e666797ca6be873594a177e6a9a12506826690754eb8b2d1196b1a4dfdc35",
+      "status": "neu"
+    },
+    {
+      "path": "camera/tools/autodarts-browser-test.mjs",
+      "oldSha256": null,
+      "newSha256": "fbd3e8065e8a717db9df67d59e00b4bead174d344613fc149ba88637e9fba18a",
+      "status": "neu"
+    },
+    {
+      "path": "camera/tools/autodarts-monitor.mjs",
+      "oldSha256": null,
+      "newSha256": "2035752d4cd061071f1d0a9be05bc7a952e72f48d787045979ffb7be8ecfdde9",
+      "status": "neu"
+    },
+    {
+      "path": "camera/tools/serve.mjs",
+      "oldSha256": "f47823cfe63f7a419981b35cbeed2c7bc618da24c34cde55601cfd0be3b6da9d",
+      "newSha256": "82c67b611ef9249f9be82951b91717200e4b9d3faf6542beef8778a68b5a5336",
+      "status": "ge\u00e4ndert"
+    },
+    {
+      "path": "camera/web/autodarts.html",
+      "oldSha256": null,
+      "newSha256": "044c0e0946831e597586b775d51592faba0240bf80de6890c2484562b9ae82f7",
+      "status": "neu"
+    },
+    {
+      "path": "camera/web/autodarts.mjs",
+      "oldSha256": null,
+      "newSha256": "e3852b582f44f72e05a7b6dce537ed00486b2a6522ac6073c7e431af201544e0",
+      "status": "neu"
+    },
+    {
+      "path": "camera/web/index.html",
+      "oldSha256": "b1482c1c836164ecc5c7c49dbfe23ead3b3be5b227e492cecf7359aab0319ca6",
+      "newSha256": "5743a6fc6163d20d45413add946ff484e0ac30ef32c48b1e8b98393028dc3e60",
+      "status": "ge\u00e4ndert"
+    },
+    {
+      "path": "camera/web/rig.html",
+      "oldSha256": "bd2411531a605c39b21f32888362de5e81404b9cca72fb923fcc2afc59c9d228",
+      "newSha256": "fb8bd57b7743db0d637353fc27719dd42197ec2475159cfdd18e8062f473099e",
+      "status": "ge\u00e4ndert"
+    },
+    {
+      "path": "docs/R5-SHA256-HISTORISCH.json",
+      "oldSha256": null,
+      "newSha256": "11cb897e12c91b41552b4fd47a8e3f387536d4d670e36688a0911c0170341544",
+      "status": "neu"
+    },
+    {
+      "path": "docs/TEST-REPORT-R6.md",
+      "oldSha256": null,
+      "newSha256": "b4c81d63af882e7536e674a352ab6fe3fdb11b145520548417006a6bde9b1c37",
+      "status": "neu"
+    },
+    {
+      "path": "docs/test-r6-app.log",
+      "oldSha256": null,
+      "newSha256": "e41ce3fbf4c49ae3265887953de7ccbb3e1aecd57d484c8ded4b32952717fa5f",
+      "status": "neu"
+    },
+    {
+      "path": "docs/test-r6-browser.log",
+      "oldSha256": null,
+      "newSha256": "40c37cdeb0b9e08eff443a7f17764de317adde13ce32fd6bbbd84e6266a9bf29",
+      "status": "neu"
+    },
+    {
+      "path": "docs/test-r6-camera.log",
+      "oldSha256": null,
+      "newSha256": "7c5672777a4e93979bbf29df0c6086d11859be9f2688716706d939426c89d5e4",
+      "status": "neu"
+    },
+    {
+      "path": "docs/test-r6-integration.log",
+      "oldSha256": null,
+      "newSha256": "d80e774418078d536861356b33f314ab21b123dee4de31184b4959260be8c317",
+      "status": "neu"
+    },
+    {
+      "path": "package.json",
+      "oldSha256": "67d2f8092c4381fc421e1753e6f2cb33fdbc598e5c4e08f1b5546a86dd999c95",
+      "newSha256": "ac0a8c046445fcdb813ecac65c0fa587765afdda52d1534294f26138d77d7622",
+      "status": "ge\u00e4ndert"
+    },
+    {
+      "path": "tests/autodarts-import.test.mjs",
+      "oldSha256": null,
+      "newSha256": "dcc6b5e7cc86f191276c1bf66fa3d520ce0240480c1346c5f83f792ac814ca52",
+      "status": "neu"
+    },
+    {
+      "path": "tools/start-test.mjs",
+      "oldSha256": "d02c76cec729337ee42305d4eb372ab4f2689da225345f28f966d033ebdf39ea",
+      "newSha256": "20f9d4cfec48e5fc91b5b39ccea41a4ff91554a85c58f394751cea7c8f52b611",
+      "status": "ge\u00e4ndert"
+    }
+  ]
+}

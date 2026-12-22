@@ -1,0 +1,137 @@
+[
+  {
+    "path": "CHANGELOG.md",
+    "sha256": "0cf2b76a13346fce1d3b3269ff2630900a03a09c88391b32e5cb4efa6b2b3c85",
+    "change": "modified"
+  },
+  {
+    "path": "START-HERE.md",
+    "sha256": "7c48d1dd1e3c98474bf526815034ad3e93c0d8ac0aff5d364b7f3332b483ad93",
+    "change": "modified"
+  },
+  {
+    "path": "app/tests/player-profiles.test.mjs",
+    "sha256": "f3b774b335b25a1261869d2dad7e58bfb1556ba3d49ffd240bfb8d5728ad4446",
+    "change": "added"
+  },
+  {
+    "path": "app/tests/profile-ui-r2.test.mjs",
+    "sha256": "779b215eb301a03f456ba548d343dab6cee4adb18890c19896db628ace70ce1a",
+    "change": "added"
+  },
+  {
+    "path": "app/tools/serve.mjs",
+    "sha256": "d33d8503ed06c6f3dca6bb3ac6aeb4b715d1a4d47220a8392c423497985c7a00",
+    "change": "modified"
+  },
+  {
+    "path": "app/web/app.mjs",
+    "sha256": "1270e498afc3b310137c7e2c6e99b974facf9341a3f12675bd2e16682da84bf3",
+    "change": "modified"
+  },
+  {
+    "path": "app/web/handbuch.html",
+    "sha256": "2e5d434f07ad7a986430102717030b711aeaaa8c6b5020ab46ae619042fd222e",
+    "change": "added"
+  },
+  {
+    "path": "app/web/navigation.mjs",
+    "sha256": "3d52b0f1dfff4cdaec144a71ff9398546af62c879ea75ef527d37d64130192ed",
+    "change": "added"
+  },
+  {
+    "path": "app/web/player-profiles.mjs",
+    "sha256": "0365531b70d6777a4872c6217844de4963a36e5a004c326f7f020fc094fe2ded",
+    "change": "added"
+  },
+  {
+    "path": "app/web/style.css",
+    "sha256": "21d98f3429cb1ea243092511a71d3bd29791c119bef5f99ed9c397035694d29e",
+    "change": "modified"
+  },
+  {
+    "path": "camera/tools/serve.mjs",
+    "sha256": "7b6c772fcdbd66256514feda993e284c27ed9e9709c43386390f6a458d42083a",
+    "change": "modified"
+  },
+  {
+    "path": "camera/web/app.mjs",
+    "sha256": "1f357aff01d7c7b091b1d391187349f04ddc9cb477abc6cf25bb83aceb71a5d0",
+    "change": "modified"
+  },
+  {
+    "path": "camera/web/index.html",
+    "sha256": "73d246880141efddb2176b28a49c70162d444df4dd88aac9e3eed2715004a587",
+    "change": "modified"
+  },
+  {
+    "path": "docs/INTEGRATION.md",
+    "sha256": "8602f9d0735ab39394fa96fac2ab282b3d5d31a3c0738d7d5464bca25b93da55",
+    "change": "modified"
+  },
+  {
+    "path": "docs/PRAXISTEST-WUERFE.csv",
+    "sha256": "c2496f64d7c8857a05a9a9c6ab9ba15b64f014de1c7ca82c612e3db26125b7d4",
+    "change": "added"
+  },
+  {
+    "path": "docs/PRAXISTEST.md",
+    "sha256": "f2330d92897b23b549267ad0c102c0481807267e67966ee6c93a521dd8004719",
+    "change": "added"
+  },
+  {
+    "path": "docs/R1-SHA256-HISTORISCH.json",
+    "sha256": "741b793abd79f0812f48c99889c0b14c7d6e06ae932f915428ec2a4f1fba0626",
+    "change": "added"
+  },
+  {
+    "path": "docs/RELEASE-GATE.md",
+    "sha256": "61a8e62082a77dbd593a990835fc9421d42021e672b4edb7f71ae5f108cd2fc9",
+    "change": "modified"
+  },
+  {
+    "path": "docs/TEST-REPORT-R2.md",
+    "sha256": "0eb15f8bb14d19374e1c3d9b464697a2ab76e51baa7fb9a89f5b3517467d9d00",
+    "change": "added"
+  },
+  {
+    "path": "docs/test-app.log",
+    "sha256": "2c811890e6b430ccf7e557379d85cf81408e184121a835ab5fd1a5eec5211f80",
+    "change": "modified"
+  },
+  {
+    "path": "docs/test-camera.log",
+    "sha256": "6b4e608a9de58b3b67a988f9f448d607b554e337bab9dc7549b7a7ba414d2e28",
+    "change": "modified"
+  },
+  {
+    "path": "docs/test-integration.log",
+    "sha256": "864cd83fae8e3c2c3d6c18bbcde935c1b343a2a4402ffd79b04b1f6c3eca000d",
+    "change": "modified"
+  },
+  {
+    "path": "docs/test-ui-final.log",
+    "sha256": "6e93c817c41830167791790dd5841217579a25602772f5132bcaa3b44cd48711",
+    "change": "added"
+  },
+  {
+    "path": "package.json",
+    "sha256": "c55af1fe44c0d81bb9b2a8db32ba1ed4e479c0833b8270eec20efb1b9164c572",
+    "change": "modified"
+  },
+  {
+    "path": "tests/integration.test.mjs",
+    "sha256": "73f943765120c46d4c4db89462ecf34f7a0cc3fd3e6a163045ed53494e159892",
+    "change": "modified"
+  },
+  {
+    "path": "tools/start-test.mjs",
+    "sha256": "67853944875cd5e8b1a7b3006a690dbd1bd95d652139b789025bfee117e854af",
+    "change": "modified"
+  },
+  {
+    "path": "tools/transfer-session.mjs",
+    "sha256": "a1a5fd0182bbef5dcabd5aff8fd01b67adfaec55f720a17a2d8b451ace10cb02",
+    "change": "modified"
+  }
+]

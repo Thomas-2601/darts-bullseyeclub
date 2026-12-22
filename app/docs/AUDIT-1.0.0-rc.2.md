@@ -1,0 +1,7 @@
+# RC2 Audit
+Unveränderte stabile Engine und Speicherstruktur (optionale sparringEstimate-Eigenschaft hinzugefügt). Neue Module sind UI-orientiert, beeinflussen keine historische Engine-Entscheidung.
+Kamera: eigene lokale Journal-Dateiverarbeitung ist implementiert und automatisiert geprüft. Kein direkter Autodarts-Client, keine hardwarebasierte Kameraverifikation. Offizielle Desktop-Dokumentation beschreibt lokalen Board Manager: https://docs.autodarts.com/getting-started/detection/autodarts-desktop/ . Community-Quelle berichtet ab v2 keinen throw-Stream aus lokalem state; muss für konkrete installierte Version überprüft werden. https://www.npmjs.com/package/iobroker.autodarts?activeTab=code . Keine Cloud-Authentifizierung implementiert.
+Sparring: Zielband statt exakter Leistungsnachbildung. Schätzwerte bei kleinen Stichproben, keine Profile aus Trainingsdaten oder anderen Regeln. Modell-Zielwerte der vorhandenen Engine gelten nicht als reale Leistungsdaten. 
+Checkout: nur drei Darts, erste-Dart-Fallbacks, heuristische Gewichtung, kein empirisches Wurfmodell. Nächster Dart nach Eingabe neu berechnet. Keine Setup-Strategie oberhalb 180; klassischer Vorschlag kann vom taktischen abweichen. 
+Keine native Windows- oder iPhone-Geräteprüfung. Kein neues Live-Deployment; aktuelle private Site bleibt RC1 bis zur Browser- und Geräteabnahme.
+- Node 24.24: 903/903 Tests bestanden, keine Fehler (inkl. simuliertem DOM-Smoke). Kein echter Browser-Test in diesem Durchgang.

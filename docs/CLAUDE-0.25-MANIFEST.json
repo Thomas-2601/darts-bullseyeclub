@@ -1,0 +1,38 @@
+{
+  "release": "1.0 Interim 0.25.0 (NICHT freigegeben)",
+  "base": "Darts_Tracker_Claude_R5_Gesamtpaket.zip",
+  "counts": {
+    "neu": 2,
+    "geaendert": 2,
+    "entfernt": 0
+  },
+  "removed": [],
+  "protectedTouched": [],
+  "protectedCheck": "unver\u00e4ndert",
+  "files": [
+    {
+      "path": "app/STAND-R1-0.25.0-INTERIM.md",
+      "status": "neu",
+      "oldSha256": null,
+      "newSha256": "1bd33f362a7c1974c4a0dddc18ced5a5d59ab4605064ac57486f68772d72865c"
+    },
+    {
+      "path": "app/tests/p10-025-profile-schema.test.mjs",
+      "status": "neu",
+      "oldSha256": null,
+      "newSha256": "cf73c97750293b93626aca4ce78dfce78e594a9b5365fb170a28cb9b1b413329"
+    },
+    {
+      "path": "app/tests/p8-024-profile-programme.test.mjs",
+      "status": "geaendert",
+      "oldSha256": "e3ea1e19f14a2ea2288d4235e5c695e4ae8e308c5ef69b3762027c5bd8335c60",
+      "newSha256": "67976abd67669f7fee9da18cca5402a1936e02f81033e06eaf36516faf9e6335"
+    },
+    {
+      "path": "app/web/verified-backup.mjs",
+      "status": "geaendert",
+      "oldSha256": "40060be40f323a1c126a62fc3f9b746977247faf75e12a020cd1d17d92fd4951",
+      "newSha256": "3991de22009a65e5645b79f2f713fe7e2db6a37c318345307004e2a44f60bbec"
+    }
+  ]
+}

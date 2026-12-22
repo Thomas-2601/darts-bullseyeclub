@@ -1,0 +1,33 @@
+appId: de.bullseyeclub.app
+productName: BullseyeClub
+copyright: BullseyeClub
+asar: false
+directories:
+  output: dist
+  buildResources: build-res
+files:
+  - src/**
+  - package.json
+extraResources:
+  - from: payload
+    to: payload
+win:
+  target:
+    - nsis
+    - dir
+  icon: build-res/icon.ico
+  signAndEditExecutable: true
+  signExecutable: true
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  shortcutName: BullseyeClub
+  deleteAppDataOnUninstall: false
+  language: "1031"
+  include: build-res/installer.nsh
+  installerIcon: build-res/icon.ico
+  uninstallerIcon: build-res/icon.ico
+  artifactName: BullseyeClub-Setup-${version}.${ext}

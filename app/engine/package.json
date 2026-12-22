@@ -1,0 +1,15 @@
+{
+  "name": "darts-engine",
+  "version": "0.14.0-interim",
+  "private": true,
+  "type": "module",
+  "description": "Spiel-Engine für den Darts Tracker: X01 mit Legs und Sets, Computergegner, Bob's 27, 170 Shootout, Turniere, Ligen, Teams, Persistenz. Ohne DOM und localStorage.",
+  "scripts": {
+    "test": "node --test tests/engine.test.js tests/regression-0.2.1.test.js tests/regression-0.2.2.test.js tests/modes-*.test.js tests/entry-ap02.test.js tests/tuning-ap03.test.js tests/competition-ap07.test.js tests/lesson-ap06.test.js tests/c*.test.js tests/ap01-stabilisierung.test.js tests/ap02-doppel-ko.test.js tests/ap03-computergegner.test.js tests/c04-fehlerkorrektur.test.js tests/c05-turnier.test.js tests/c06-kompatibilitaet.test.js tests/ap02-checkout-tactik.test.js tests/ap08-events.test.js tests/ap09-korrekturen.test.js tests/ap04-adaptiv2.test.js tests/ap03-teams-gemischt.test.js tests/ap04-teams-pro.test.js tests/ap05-schweizer.test.js tests/ap09-grenzen.test.js tests/c10-kompatibilitaet-v2.test.js tests/ap05-regression-0.12.test.js tests/ap02-liga.test.js tests/checkout-pro.test.js tests/ap03-strength-continuous.test.js tests/checkout-pro-vollstaendig.test.js tests/strength-zufall-validierung.test.js tests/ap01-st01-integration.test.js tests/ap01-duell-stärke.test.js tests/ap01-014-stream.test.js tests/ap02-014-kalibrierung.test.js tests/ap03-014-checkout-fixtures.test.js",
+    "sim": "node tests/simulate.mjs out",
+    "sim:modes": "node tools/simulate-modes.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

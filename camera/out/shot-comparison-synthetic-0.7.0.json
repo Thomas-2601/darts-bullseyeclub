@@ -1,0 +1,329 @@
+{
+  "reports": [
+    {
+      "schema": "darts-tracker.shot-analysis.v1",
+      "sessionId": "earlier",
+      "boardId": "fixture-board",
+      "equipmentId": "fixture-setup",
+      "calibrationId": "fixture-cal",
+      "phase": "finished",
+      "confirmed": 12,
+      "measured": 12,
+      "withoutPosition": 0,
+      "coverage": 1,
+      "corrected": null,
+      "fixedTarget": "T20",
+      "singleRegion": "unspecified",
+      "targetHits": 12,
+      "targetRate": 1,
+      "group": {
+        "center": {
+          "x": 0,
+          "y": -103
+        },
+        "count": 12,
+        "rmsRadiusMm": 3,
+        "medianRadiusMm": 3,
+        "r80Mm": 3,
+        "maxRadiusMm": 3,
+        "sdHorizontalMm": 3,
+        "sdVerticalMm": 0,
+        "ellipse": {
+          "majorMm": 3,
+          "minorMm": 0,
+          "angleRad": 0,
+          "definition": "population covariance, 1 SD axes, not confidence interval"
+        }
+      },
+      "targetStats": {
+        "aim": {
+          "x": 0,
+          "y": -103,
+          "definition": "triple-center"
+        },
+        "bias": {
+          "xMm": 0,
+          "yMm": 0,
+          "distanceMm": 0
+        },
+        "meanErrorMm": 3,
+        "rmsErrorMm": 3,
+        "medianErrorMm": 3
+      },
+      "completeMeasuredVisits": 4,
+      "meanVisitRmsRadiusMm": 2.8284271247461903,
+      "hints": [
+        "Mittlere Position innerhalb 5 mm des nominellen Punkts. Gruppierung und Einzelabweichungen separat beobachten."
+      ],
+      "points": [
+        {
+          "id": "earlier:d1",
+          "visitId": "v1",
+          "dartNo": 1,
+          "hit": "T20",
+          "x": -3,
+          "y": -103
+        },
+        {
+          "id": "earlier:d2",
+          "visitId": "v1",
+          "dartNo": 2,
+          "hit": "T20",
+          "x": 3,
+          "y": -103
+        },
+        {
+          "id": "earlier:d3",
+          "visitId": "v1",
+          "dartNo": 3,
+          "hit": "T20",
+          "x": -3,
+          "y": -103
+        },
+        {
+          "id": "earlier:d4",
+          "visitId": "v2",
+          "dartNo": 1,
+          "hit": "T20",
+          "x": 3,
+          "y": -103
+        },
+        {
+          "id": "earlier:d5",
+          "visitId": "v2",
+          "dartNo": 2,
+          "hit": "T20",
+          "x": -3,
+          "y": -103
+        },
+        {
+          "id": "earlier:d6",
+          "visitId": "v2",
+          "dartNo": 3,
+          "hit": "T20",
+          "x": 3,
+          "y": -103
+        },
+        {
+          "id": "earlier:d7",
+          "visitId": "v3",
+          "dartNo": 1,
+          "hit": "T20",
+          "x": -3,
+          "y": -103
+        },
+        {
+          "id": "earlier:d8",
+          "visitId": "v3",
+          "dartNo": 2,
+          "hit": "T20",
+          "x": 3,
+          "y": -103
+        },
+        {
+          "id": "earlier:d9",
+          "visitId": "v3",
+          "dartNo": 3,
+          "hit": "T20",
+          "x": -3,
+          "y": -103
+        },
+        {
+          "id": "earlier:d10",
+          "visitId": "v4",
+          "dartNo": 1,
+          "hit": "T20",
+          "x": 3,
+          "y": -103
+        },
+        {
+          "id": "earlier:d11",
+          "visitId": "v4",
+          "dartNo": 2,
+          "hit": "T20",
+          "x": -3,
+          "y": -103
+        },
+        {
+          "id": "earlier:d12",
+          "visitId": "v4",
+          "dartNo": 3,
+          "hit": "T20",
+          "x": 3,
+          "y": -103
+        }
+      ]
+    },
+    {
+      "schema": "darts-tracker.shot-analysis.v1",
+      "sessionId": "later",
+      "boardId": "fixture-board",
+      "equipmentId": "fixture-setup",
+      "calibrationId": "fixture-cal",
+      "phase": "finished",
+      "confirmed": 12,
+      "measured": 12,
+      "withoutPosition": 0,
+      "coverage": 1,
+      "corrected": null,
+      "fixedTarget": "T20",
+      "singleRegion": "unspecified",
+      "targetHits": 12,
+      "targetRate": 1,
+      "group": {
+        "center": {
+          "x": 0,
+          "y": -103
+        },
+        "count": 12,
+        "rmsRadiusMm": 1,
+        "medianRadiusMm": 1,
+        "r80Mm": 1,
+        "maxRadiusMm": 1,
+        "sdHorizontalMm": 1,
+        "sdVerticalMm": 0,
+        "ellipse": {
+          "majorMm": 1,
+          "minorMm": 0,
+          "angleRad": 0,
+          "definition": "population covariance, 1 SD axes, not confidence interval"
+        }
+      },
+      "targetStats": {
+        "aim": {
+          "x": 0,
+          "y": -103,
+          "definition": "triple-center"
+        },
+        "bias": {
+          "xMm": 0,
+          "yMm": 0,
+          "distanceMm": 0
+        },
+        "meanErrorMm": 1,
+        "rmsErrorMm": 1,
+        "medianErrorMm": 1
+      },
+      "completeMeasuredVisits": 4,
+      "meanVisitRmsRadiusMm": 0.9428090415820634,
+      "hints": [
+        "Mittlere Position innerhalb 5 mm des nominellen Punkts. Gruppierung und Einzelabweichungen separat beobachten."
+      ],
+      "points": [
+        {
+          "id": "later:d1",
+          "visitId": "v1",
+          "dartNo": 1,
+          "hit": "T20",
+          "x": -1,
+          "y": -103
+        },
+        {
+          "id": "later:d2",
+          "visitId": "v1",
+          "dartNo": 2,
+          "hit": "T20",
+          "x": 1,
+          "y": -103
+        },
+        {
+          "id": "later:d3",
+          "visitId": "v1",
+          "dartNo": 3,
+          "hit": "T20",
+          "x": -1,
+          "y": -103
+        },
+        {
+          "id": "later:d4",
+          "visitId": "v2",
+          "dartNo": 1,
+          "hit": "T20",
+          "x": 1,
+          "y": -103
+        },
+        {
+          "id": "later:d5",
+          "visitId": "v2",
+          "dartNo": 2,
+          "hit": "T20",
+          "x": -1,
+          "y": -103
+        },
+        {
+          "id": "later:d6",
+          "visitId": "v2",
+          "dartNo": 3,
+          "hit": "T20",
+          "x": 1,
+          "y": -103
+        },
+        {
+          "id": "later:d7",
+          "visitId": "v3",
+          "dartNo": 1,
+          "hit": "T20",
+          "x": -1,
+          "y": -103
+        },
+        {
+          "id": "later:d8",
+          "visitId": "v3",
+          "dartNo": 2,
+          "hit": "T20",
+          "x": 1,
+          "y": -103
+        },
+        {
+          "id": "later:d9",
+          "visitId": "v3",
+          "dartNo": 3,
+          "hit": "T20",
+          "x": -1,
+          "y": -103
+        },
+        {
+          "id": "later:d10",
+          "visitId": "v4",
+          "dartNo": 1,
+          "hit": "T20",
+          "x": 1,
+          "y": -103
+        },
+        {
+          "id": "later:d11",
+          "visitId": "v4",
+          "dartNo": 2,
+          "hit": "T20",
+          "x": -1,
+          "y": -103
+        },
+        {
+          "id": "later:d12",
+          "visitId": "v4",
+          "dartNo": 3,
+          "hit": "T20",
+          "x": 1,
+          "y": -103
+        }
+      ]
+    }
+  ],
+  "comparison": {
+    "schema": "darts-tracker.shot-comparison.v1",
+    "a": "earlier",
+    "b": "later",
+    "coverageA": 1,
+    "coverageB": 1,
+    "measuredA": 12,
+    "measuredB": 12,
+    "deltaRmsRadiusMm": -2,
+    "deltaTargetRate": 0,
+    "deltaRmsErrorMm": -2,
+    "warnings": [
+      "Deskriptiver Vergleich, keine statistische Signifikanz oder kausale Trainingsbewertung."
+    ]
+  },
+  "fixtureOnly": true,
+  "note": "Artificial deterministic coordinates, not physical measurements."
+}

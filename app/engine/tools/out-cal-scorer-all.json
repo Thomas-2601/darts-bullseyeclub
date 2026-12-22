@@ -1,0 +1,1015 @@
+{
+  "version": 1,
+  "styles": {
+    "scorer": {
+      "301": {
+        "points": [
+          [
+            20,
+            25.115
+          ],
+          [
+            25,
+            29.424
+          ],
+          [
+            30,
+            34.171
+          ],
+          [
+            35,
+            38.549
+          ],
+          [
+            40,
+            43.136
+          ],
+          [
+            45,
+            47.462
+          ],
+          [
+            50,
+            52.228
+          ],
+          [
+            55,
+            56.956
+          ],
+          [
+            60,
+            61.314
+          ],
+          [
+            65,
+            66.178
+          ],
+          [
+            70,
+            70.957
+          ],
+          [
+            75,
+            78.73
+          ],
+          [
+            80,
+            85.089
+          ],
+          [
+            85,
+            90.655
+          ],
+          [
+            90,
+            95.854
+          ],
+          [
+            95,
+            100.592
+          ],
+          [
+            100,
+            106.523
+          ]
+        ],
+        "maxTarget": 100
+      },
+      "501": {
+        "points": [
+          [
+            20,
+            23.671
+          ],
+          [
+            25,
+            27.845
+          ],
+          [
+            30,
+            31.952
+          ],
+          [
+            35,
+            36.436
+          ],
+          [
+            40,
+            40.674
+          ],
+          [
+            45,
+            44.883
+          ],
+          [
+            50,
+            49.578
+          ],
+          [
+            55,
+            53.923
+          ],
+          [
+            60,
+            58.195
+          ],
+          [
+            65,
+            62.792
+          ],
+          [
+            70,
+            66.959
+          ],
+          [
+            75,
+            72.214
+          ],
+          [
+            80,
+            79.432
+          ],
+          [
+            85,
+            85.429
+          ],
+          [
+            90,
+            90.651
+          ],
+          [
+            95,
+            94.904
+          ],
+          [
+            100,
+            99.709
+          ],
+          [
+            105,
+            104.782
+          ],
+          [
+            110,
+            110
+          ]
+        ],
+        "maxTarget": 110
+      },
+      "701": {
+        "points": [
+          [
+            20,
+            22.923
+          ],
+          [
+            25,
+            26.938
+          ],
+          [
+            30,
+            31.184
+          ],
+          [
+            35,
+            35.396
+          ],
+          [
+            40,
+            39.532
+          ],
+          [
+            45,
+            43.851
+          ],
+          [
+            50,
+            48.325
+          ],
+          [
+            55,
+            52.625
+          ],
+          [
+            60,
+            56.599
+          ],
+          [
+            65,
+            61.135
+          ],
+          [
+            70,
+            65.507
+          ],
+          [
+            75,
+            69.226
+          ],
+          [
+            80,
+            76.533
+          ],
+          [
+            85,
+            82.926
+          ],
+          [
+            90,
+            88.308
+          ],
+          [
+            95,
+            92.795
+          ],
+          [
+            100,
+            97.118
+          ],
+          [
+            105,
+            101.678
+          ],
+          [
+            110,
+            106.935
+          ]
+        ],
+        "maxTarget": 110
+      },
+      "901": {
+        "points": [
+          [
+            20,
+            22.519
+          ],
+          [
+            25,
+            26.588
+          ],
+          [
+            30,
+            30.65
+          ],
+          [
+            35,
+            34.816
+          ],
+          [
+            40,
+            38.912
+          ],
+          [
+            45,
+            43.231
+          ],
+          [
+            50,
+            47.535
+          ],
+          [
+            55,
+            51.665
+          ],
+          [
+            60,
+            56.018
+          ],
+          [
+            65,
+            60.252
+          ],
+          [
+            70,
+            64.404
+          ],
+          [
+            75,
+            68.503
+          ],
+          [
+            80,
+            75.062
+          ],
+          [
+            85,
+            81.738
+          ],
+          [
+            90,
+            86.898
+          ],
+          [
+            95,
+            91.681
+          ],
+          [
+            100,
+            95.812
+          ],
+          [
+            105,
+            100.174
+          ],
+          [
+            110,
+            105.406
+          ]
+        ],
+        "maxTarget": 110
+      }
+    }
+  },
+  "log": [
+    {
+      "style": "scorer",
+      "mode": 301,
+      "target": 20,
+      "effective": 25.115,
+      "reachable": true,
+      "residualDev": 0.025,
+      "iterations": 2
+    },
+    {
+      "style": "scorer",
+      "mode": 301,
+      "target": 25,
+      "effective": 29.424,
+      "reachable": true,
+      "residualDev": -0.08,
+      "iterations": 2
+    },
+    {
+      "style": "scorer",
+      "mode": 301,
+      "target": 30,
+      "effective": 34.171,
+      "reachable": true,
+      "residualDev": -0.065,
+      "iterations": 2
+    },
+    {
+      "style": "scorer",
+      "mode": 301,
+      "target": 35,
+      "effective": 38.549,
+      "reachable": true,
+      "residualDev": 0.041,
+      "iterations": 4
+    },
+    {
+      "style": "scorer",
+      "mode": 301,
+      "target": 40,
+      "effective": 43.136,
+      "reachable": true,
+      "residualDev": 0.035,
+      "iterations": 2
+    },
+    {
+      "style": "scorer",
+      "mode": 301,
+      "target": 45,
+      "effective": 47.462,
+      "reachable": true,
+      "residualDev": 0.062,
+      "iterations": 2
+    },
+    {
+      "style": "scorer",
+      "mode": 301,
+      "target": 50,
+      "effective": 52.228,
+      "reachable": true,
+      "residualDev": -0.061,
+      "iterations": 3
+    },
+    {
+      "style": "scorer",
+      "mode": 301,
+      "target": 55,
+      "effective": 56.956,
+      "reachable": true,
+      "residualDev": -0.003,
+      "iterations": 2
+    },
+    {
+      "style": "scorer",
+      "mode": 301,
+      "target": 60,
+      "effective": 61.314,
+      "reachable": true,
+      "residualDev": 0.045,
+      "iterations": 1
+    },
+    {
+      "style": "scorer",
+      "mode": 301,
+      "target": 65,
+      "effective": 66.178,
+      "reachable": true,
+      "residualDev": -0.065,
+      "iterations": 2
+    },
+    {
+      "style": "scorer",
+      "mode": 301,
+      "target": 70,
+      "effective": 70.957,
+      "reachable": true,
+      "residualDev": 0.039,
+      "iterations": 2
+    },
+    {
+      "style": "scorer",
+      "mode": 301,
+      "target": 75,
+      "effective": 78.73,
+      "reachable": true,
+      "residualDev": 0.063,
+      "iterations": 3
+    },
+    {
+      "style": "scorer",
+      "mode": 301,
+      "target": 80,
+      "effective": 85.089,
+      "reachable": true,
+      "residualDev": -0.011,
+      "iterations": 2
+    },
+    {
+      "style": "scorer",
+      "mode": 301,
+      "target": 85,
+      "effective": 90.655,
+      "reachable": true,
+      "residualDev": 0.006,
+      "iterations": 2
+    },
+    {
+      "style": "scorer",
+      "mode": 301,
+      "target": 90,
+      "effective": 95.854,
+      "reachable": true,
+      "residualDev": 0.008,
+      "iterations": 3
+    },
+    {
+      "style": "scorer",
+      "mode": 301,
+      "target": 95,
+      "effective": 100.592,
+      "reachable": true,
+      "residualDev": -0.009,
+      "iterations": 3
+    },
+    {
+      "style": "scorer",
+      "mode": 301,
+      "target": 100,
+      "effective": 106.523,
+      "reachable": true,
+      "residualDev": 0.026,
+      "iterations": 3
+    },
+    {
+      "style": "scorer",
+      "mode": 301,
+      "target": 105,
+      "effective": 115.06,
+      "reachable": false,
+      "residualDev": -2.383,
+      "iterations": 2
+    },
+    {
+      "style": "scorer",
+      "mode": 301,
+      "target": 110,
+      "effective": 117.383,
+      "reachable": false,
+      "residualDev": -7.383,
+      "iterations": 1
+    },
+    {
+      "style": "scorer",
+      "mode": 501,
+      "target": 20,
+      "effective": 23.671,
+      "reachable": true,
+      "residualDev": 0.039,
+      "iterations": 2
+    },
+    {
+      "style": "scorer",
+      "mode": 501,
+      "target": 25,
+      "effective": 27.845,
+      "reachable": true,
+      "residualDev": 0.068,
+      "iterations": 2
+    },
+    {
+      "style": "scorer",
+      "mode": 501,
+      "target": 30,
+      "effective": 31.952,
+      "reachable": true,
+      "residualDev": -0.073,
+      "iterations": 3
+    },
+    {
+      "style": "scorer",
+      "mode": 501,
+      "target": 35,
+      "effective": 36.436,
+      "reachable": true,
+      "residualDev": 0.047,
+      "iterations": 2
+    },
+    {
+      "style": "scorer",
+      "mode": 501,
+      "target": 40,
+      "effective": 40.674,
+      "reachable": true,
+      "residualDev": -0.047,
+      "iterations": 2
+    },
+    {
+      "style": "scorer",
+      "mode": 501,
+      "target": 45,
+      "effective": 44.883,
+      "reachable": true,
+      "residualDev": -0.036,
+      "iterations": 1
+    },
+    {
+      "style": "scorer",
+      "mode": 501,
+      "target": 50,
+      "effective": 49.578,
+      "reachable": true,
+      "residualDev": -0.045,
+      "iterations": 1
+    },
+    {
+      "style": "scorer",
+      "mode": 501,
+      "target": 55,
+      "effective": 53.923,
+      "reachable": true,
+      "residualDev": -0.059,
+      "iterations": 1
+    },
+    {
+      "style": "scorer",
+      "mode": 501,
+      "target": 60,
+      "effective": 58.195,
+      "reachable": true,
+      "residualDev": -0.053,
+      "iterations": 1
+    },
+    {
+      "style": "scorer",
+      "mode": 501,
+      "target": 65,
+      "effective": 62.792,
+      "reachable": true,
+      "residualDev": -0.044,
+      "iterations": 2
+    },
+    {
+      "style": "scorer",
+      "mode": 501,
+      "target": 70,
+      "effective": 66.959,
+      "reachable": true,
+      "residualDev": 0.085,
+      "iterations": 2
+    },
+    {
+      "style": "scorer",
+      "mode": 501,
+      "target": 75,
+      "effective": 72.214,
+      "reachable": true,
+      "residualDev": -0.044,
+      "iterations": 3
+    },
+    {
+      "style": "scorer",
+      "mode": 501,
+      "target": 80,
+      "effective": 79.432,
+      "reachable": true,
+      "residualDev": -0.037,
+      "iterations": 2
+    },
+    {
+      "style": "scorer",
+      "mode": 501,
+      "target": 85,
+      "effective": 85.429,
+      "reachable": true,
+      "residualDev": -0.108,
+      "iterations": 1
+    },
+    {
+      "style": "scorer",
+      "mode": 501,
+      "target": 90,
+      "effective": 90.651,
+      "reachable": true,
+      "residualDev": 0.091,
+      "iterations": 1
+    },
+    {
+      "style": "scorer",
+      "mode": 501,
+      "target": 95,
+      "effective": 94.904,
+      "reachable": true,
+      "residualDev": 0.055,
+      "iterations": 1
+    },
+    {
+      "style": "scorer",
+      "mode": 501,
+      "target": 100,
+      "effective": 99.709,
+      "reachable": true,
+      "residualDev": -0.067,
+      "iterations": 1
+    },
+    {
+      "style": "scorer",
+      "mode": 501,
+      "target": 105,
+      "effective": 104.782,
+      "reachable": true,
+      "residualDev": -0.009,
+      "iterations": 2
+    },
+    {
+      "style": "scorer",
+      "mode": 501,
+      "target": 110,
+      "effective": 110.133,
+      "reachable": true,
+      "residualDev": -0.133,
+      "iterations": 1
+    },
+    {
+      "style": "scorer",
+      "mode": 701,
+      "target": 20,
+      "effective": 22.923,
+      "reachable": true,
+      "residualDev": -0.005,
+      "iterations": 2
+    },
+    {
+      "style": "scorer",
+      "mode": 701,
+      "target": 25,
+      "effective": 26.938,
+      "reachable": true,
+      "residualDev": 0.027,
+      "iterations": 2
+    },
+    {
+      "style": "scorer",
+      "mode": 701,
+      "target": 30,
+      "effective": 31.184,
+      "reachable": true,
+      "residualDev": 0.058,
+      "iterations": 2
+    },
+    {
+      "style": "scorer",
+      "mode": 701,
+      "target": 35,
+      "effective": 35.396,
+      "reachable": true,
+      "residualDev": 0.027,
+      "iterations": 2
+    },
+    {
+      "style": "scorer",
+      "mode": 701,
+      "target": 40,
+      "effective": 39.532,
+      "reachable": true,
+      "residualDev": -0.056,
+      "iterations": 1
+    },
+    {
+      "style": "scorer",
+      "mode": 701,
+      "target": 45,
+      "effective": 43.851,
+      "reachable": true,
+      "residualDev": -0.014,
+      "iterations": 2
+    },
+    {
+      "style": "scorer",
+      "mode": 701,
+      "target": 50,
+      "effective": 48.325,
+      "reachable": true,
+      "residualDev": -0.007,
+      "iterations": 2
+    },
+    {
+      "style": "scorer",
+      "mode": 701,
+      "target": 55,
+      "effective": 52.625,
+      "reachable": true,
+      "residualDev": 0.053,
+      "iterations": 2
+    },
+    {
+      "style": "scorer",
+      "mode": 701,
+      "target": 60,
+      "effective": 56.599,
+      "reachable": true,
+      "residualDev": -0.014,
+      "iterations": 3
+    },
+    {
+      "style": "scorer",
+      "mode": 701,
+      "target": 65,
+      "effective": 61.135,
+      "reachable": true,
+      "residualDev": -0.067,
+      "iterations": 2
+    },
+    {
+      "style": "scorer",
+      "mode": 701,
+      "target": 70,
+      "effective": 65.507,
+      "reachable": true,
+      "residualDev": 0.003,
+      "iterations": 3
+    },
+    {
+      "style": "scorer",
+      "mode": 701,
+      "target": 75,
+      "effective": 69.226,
+      "reachable": true,
+      "residualDev": 0.003,
+      "iterations": 4
+    },
+    {
+      "style": "scorer",
+      "mode": 701,
+      "target": 80,
+      "effective": 76.533,
+      "reachable": true,
+      "residualDev": -0.029,
+      "iterations": 2
+    },
+    {
+      "style": "scorer",
+      "mode": 701,
+      "target": 85,
+      "effective": 82.926,
+      "reachable": true,
+      "residualDev": -0.041,
+      "iterations": 1
+    },
+    {
+      "style": "scorer",
+      "mode": 701,
+      "target": 90,
+      "effective": 88.308,
+      "reachable": true,
+      "residualDev": 0.006,
+      "iterations": 2
+    },
+    {
+      "style": "scorer",
+      "mode": 701,
+      "target": 95,
+      "effective": 92.795,
+      "reachable": true,
+      "residualDev": 0.011,
+      "iterations": 2
+    },
+    {
+      "style": "scorer",
+      "mode": 701,
+      "target": 100,
+      "effective": 97.118,
+      "reachable": true,
+      "residualDev": -0.103,
+      "iterations": 2
+    },
+    {
+      "style": "scorer",
+      "mode": 701,
+      "target": 105,
+      "effective": 101.678,
+      "reachable": true,
+      "residualDev": 0.108,
+      "iterations": 1
+    },
+    {
+      "style": "scorer",
+      "mode": 701,
+      "target": 110,
+      "effective": 106.935,
+      "reachable": true,
+      "residualDev": 0.05,
+      "iterations": 1
+    },
+    {
+      "style": "scorer",
+      "mode": 901,
+      "target": 20,
+      "effective": 22.519,
+      "reachable": true,
+      "residualDev": -0.047,
+      "iterations": 2
+    },
+    {
+      "style": "scorer",
+      "mode": 901,
+      "target": 25,
+      "effective": 26.588,
+      "reachable": true,
+      "residualDev": 0.039,
+      "iterations": 2
+    },
+    {
+      "style": "scorer",
+      "mode": 901,
+      "target": 30,
+      "effective": 30.65,
+      "reachable": true,
+      "residualDev": -0.076,
+      "iterations": 2
+    },
+    {
+      "style": "scorer",
+      "mode": 901,
+      "target": 35,
+      "effective": 34.816,
+      "reachable": true,
+      "residualDev": -0.101,
+      "iterations": 1
+    },
+    {
+      "style": "scorer",
+      "mode": 901,
+      "target": 40,
+      "effective": 38.912,
+      "reachable": true,
+      "residualDev": -0.096,
+      "iterations": 2
+    },
+    {
+      "style": "scorer",
+      "mode": 901,
+      "target": 45,
+      "effective": 43.231,
+      "reachable": true,
+      "residualDev": 0.036,
+      "iterations": 2
+    },
+    {
+      "style": "scorer",
+      "mode": 901,
+      "target": 50,
+      "effective": 47.535,
+      "reachable": true,
+      "residualDev": 0,
+      "iterations": 2
+    },
+    {
+      "style": "scorer",
+      "mode": 901,
+      "target": 55,
+      "effective": 51.665,
+      "reachable": true,
+      "residualDev": 0.018,
+      "iterations": 2
+    },
+    {
+      "style": "scorer",
+      "mode": 901,
+      "target": 60,
+      "effective": 56.018,
+      "reachable": true,
+      "residualDev": 0.054,
+      "iterations": 2
+    },
+    {
+      "style": "scorer",
+      "mode": 901,
+      "target": 65,
+      "effective": 60.252,
+      "reachable": true,
+      "residualDev": -0.016,
+      "iterations": 2
+    },
+    {
+      "style": "scorer",
+      "mode": 901,
+      "target": 70,
+      "effective": 64.404,
+      "reachable": true,
+      "residualDev": -0.118,
+      "iterations": 2
+    },
+    {
+      "style": "scorer",
+      "mode": 901,
+      "target": 75,
+      "effective": 68.503,
+      "reachable": true,
+      "residualDev": -0.055,
+      "iterations": 3
+    },
+    {
+      "style": "scorer",
+      "mode": 901,
+      "target": 80,
+      "effective": 75.062,
+      "reachable": true,
+      "residualDev": 0.002,
+      "iterations": 2
+    },
+    {
+      "style": "scorer",
+      "mode": 901,
+      "target": 85,
+      "effective": 81.738,
+      "reachable": true,
+      "residualDev": 0.11,
+      "iterations": 1
+    },
+    {
+      "style": "scorer",
+      "mode": 901,
+      "target": 90,
+      "effective": 86.898,
+      "reachable": true,
+      "residualDev": 0.04,
+      "iterations": 1
+    },
+    {
+      "style": "scorer",
+      "mode": 901,
+      "target": 95,
+      "effective": 91.681,
+      "reachable": true,
+      "residualDev": -0.071,
+      "iterations": 2
+    },
+    {
+      "style": "scorer",
+      "mode": 901,
+      "target": 100,
+      "effective": 95.812,
+      "reachable": true,
+      "residualDev": 0.027,
+      "iterations": 2
+    },
+    {
+      "style": "scorer",
+      "mode": 901,
+      "target": 105,
+      "effective": 100.174,
+      "reachable": true,
+      "residualDev": -0.068,
+      "iterations": 2
+    },
+    {
+      "style": "scorer",
+      "mode": 901,
+      "target": 110,
+      "effective": 105.406,
+      "reachable": true,
+      "residualDev": -0.116,
+      "iterations": 2
+    }
+  ],
+  "devSeeds": [
+    101,
+    102
+  ],
+  "legsPerSeed": 1000,
+  "engineHash": "edb06ca9f97910d8"
+}

@@ -1,0 +1,14 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {openLocalSession,rawRecovery,StaleStorageError,RELEASE} from '../web/release-safety.mjs';
+import {KEY,fresh} from '../web/store.mjs';
+const store=(raw=null)=>({raw,getItem(k){assert.equal(k,KEY);return this.raw},setItem(k,v){assert.equal(k,KEY);this.raw=v}});
+test('release label',()=>assert.equal(RELEASE,'1.0.0-rc.14'));
+test('fresh start and repeated commits',()=>{const s=store(),a=openLocalSession(s);assert.deepEqual(a.initial,fresh());const d={...a.initial,active:{kind:'training'}};a.commit(d);assert.deepEqual(JSON.parse(s.raw),d);a.commit({...d,active:null});assert.equal(JSON.parse(s.raw).active,null)});
+test('existing raw database remains intact when opened',()=>{const d={...fresh(),future:{a:1}};const raw=JSON.stringify(d,null,2);const s=store(raw),a=openLocalSession(s);assert.equal(s.raw,raw);assert.deepEqual(a.initial,d)});
+test('second tab cannot overwrite newer commit before storage event',()=>{const s=store(),a=openLocalSession(s),b=openLocalSession(s);const next={...a.initial,friends:[{id:'one',name:'A'}]};a.commit(next);assert.throws(()=>b.commit({...b.initial,active:null}),StaleStorageError);assert.deepEqual(JSON.parse(s.raw),next)});
+test('external removal blocks stale commit',()=>{const s=store(JSON.stringify(fresh())),a=openLocalSession(s);s.raw=null;assert.throws(()=>a.commit(a.initial),StaleStorageError);assert.equal(s.raw,null)});
+test('quota failure does not advance baseline',()=>{const s=store(),a=openLocalSession(s),original=s.setItem;s.setItem=()=>{throw Error('quota')};assert.throws(()=>a.commit(a.initial),/quota/);assert.equal(s.raw,null);s.setItem=original;a.commit(a.initial);assert.deepEqual(JSON.parse(s.raw),a.initial)});
+test('invalid JSON can be exported exactly without mutating original',()=>{const s=store('broken{');assert.throws(()=>openLocalSession(s));assert.equal(rawRecovery(s),'broken{');assert.equal(s.raw,'broken{')});
+test('unknown schema is rejected without replacing its bytes',()=>{const s=store('{"version":99}');assert.throws(()=>openLocalSession(s));assert.equal(rawRecovery(s),'{"version":99}')});
+test('missing or inaccessible data cannot produce fake backup',()=>{assert.throws(()=>rawRecovery(store()),/Keine gespeicherten/);assert.throws(()=>rawRecovery({getItem(){throw Error('denied')}}),/denied/)});

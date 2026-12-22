@@ -1,0 +1,376 @@
+{
+  "project": "darts-tracker-integration",
+  "version": "0.19.0-interim",
+  "basis": "1.0.0-rc.14",
+  "counts": {
+    "neu": 50,
+    "geändert": 10,
+    "entfernt": 0
+  },
+  "removed": [],
+  "reservedTouched": [],
+  "reservedCheck": "unverändert",
+  "files": [
+    {
+      "path": "AUDIT-0.18.0.md",
+      "status": "neu",
+      "oldSha256": null,
+      "newSha256": "ac36b619e234af5ffe5d599b1788f17d87683eacc6e307626c33df67ecc8cdb8"
+    },
+    {
+      "path": "AUDIT-0.19.0.md",
+      "status": "neu",
+      "oldSha256": null,
+      "newSha256": "28bc1d13ca1db3871bf243efb6b0f498feb3e9db07211b7356c17e691313e0d1"
+    },
+    {
+      "path": "CHANGELOG-015.md",
+      "status": "neu",
+      "oldSha256": null,
+      "newSha256": "ffb8d95f9018d89dd23c9b6ffd8a1a6dc3f8cedfa9383ddfe574ef175a40131d"
+    },
+    {
+      "path": "CHANGELOG-016.md",
+      "status": "neu",
+      "oldSha256": null,
+      "newSha256": "4de70806ec0cf9f3e1e2bca7f18930ce3b2e17febdca5b68bcf39ab8ade1e7c0"
+    },
+    {
+      "path": "CHANGELOG-017.md",
+      "status": "neu",
+      "oldSha256": null,
+      "newSha256": "ba75d111dee072a3c7e6cd7c7d104e61eba17cb77e957b1d4fe6873b466b0e5e"
+    },
+    {
+      "path": "CHANGELOG-018.md",
+      "status": "neu",
+      "oldSha256": null,
+      "newSha256": "686fc2bbb9348c7df7d0e519e3da7f5ca950130df20302197e0d1e496cc54bed"
+    },
+    {
+      "path": "CHANGELOG-019.md",
+      "status": "neu",
+      "oldSha256": null,
+      "newSha256": "da39fdf743a4bebe3a22afc88260c7f2530e7350e078c31d1694bf0eff7c5105"
+    },
+    {
+      "path": "HANDOVER-CHATGPT-CODEX.md",
+      "status": "neu",
+      "oldSha256": null,
+      "newSha256": "433bd06d4a2cc037d4f3d2f597b05a0e11a804c21ad7c4e12cc542b9d586ec3d"
+    },
+    {
+      "path": "START-HERE.md",
+      "status": "neu",
+      "oldSha256": null,
+      "newSha256": "92775f1bd924007135765287a5ae3415cd372d98b7f6d814f01469a029173e8b"
+    },
+    {
+      "path": "STATUS-MATRIX.md",
+      "status": "neu",
+      "oldSha256": null,
+      "newSha256": "3f4aa95363c59ff024e1c99ff7a6c260a5ae27d12c82e9dbab53d3be37e386f1"
+    },
+    {
+      "path": "TEST-REPORT.md",
+      "status": "neu",
+      "oldSha256": null,
+      "newSha256": "25b1714d05aaeed72867441614589790a2811b8dda35aec0b0e81f0384f500e7"
+    },
+    {
+      "path": "UEBERGABE-GROSS-0.19.0.md",
+      "status": "neu",
+      "oldSha256": null,
+      "newSha256": "afcf4a33033eb237f29f0be340c5ef89a20c7e6fa3f158fc96a92d6286bd0d27"
+    },
+    {
+      "path": "engine/out-bench-checkout-015.json",
+      "status": "neu",
+      "oldSha256": null,
+      "newSha256": "57c88467648ab3a7d3c08c082501748ff50cf4ef419571533ae903a46aeec42e"
+    },
+    {
+      "path": "engine/src/engine/strength-calibration-v3-table.js",
+      "status": "neu",
+      "oldSha256": null,
+      "newSha256": "47bc5912a32deb6a5e2a1298fe3a58dc7cf4eb76bb92bdc4152a3cca473b0a73"
+    },
+    {
+      "path": "engine/src/engine/styles.js",
+      "status": "neu",
+      "oldSha256": null,
+      "newSha256": "b2198d6dff6d326828ef5844ba58996d7d46ecc74272b1a4ad2aa575cc0dbee4"
+    },
+    {
+      "path": "engine/tests/ap02-015-stile.test.js",
+      "status": "neu",
+      "oldSha256": null,
+      "newSha256": "e6f65a91696a293b131ad60f76299a0cd39fc7a5b74f7d40bd0e653a8967a16d"
+    },
+    {
+      "path": "engine/tests/ap03-015-fehlwurf.test.js",
+      "status": "neu",
+      "oldSha256": null,
+      "newSha256": "60288fbfbb1106e8a466324596c2907eb69904b0d53b8fc6fe21120e45e20409"
+    },
+    {
+      "path": "engine/tools/bench-checkout-015.mjs",
+      "status": "neu",
+      "oldSha256": null,
+      "newSha256": "8b9f10e735317709c6dadb22abf74cd773949710ae4f0c504d615d5f31e0932d"
+    },
+    {
+      "path": "engine/tools/merge-cal-015.mjs",
+      "status": "neu",
+      "oldSha256": null,
+      "newSha256": "4f97f3b895b2c2bc8d720b2fa2bbd60e91ae6cf6b38f0c8cf58866b0e0abbb0d"
+    },
+    {
+      "path": "engine/tools/out-cal-balanced-501.json",
+      "status": "neu",
+      "oldSha256": null,
+      "newSha256": "6fa922d1a167cbe715c351ffa3dadf2c34737fef4c6e5a8fbc60db51bbcfb2b2"
+    },
+    {
+      "path": "engine/tools/out-cal-balanced-all.json",
+      "status": "neu",
+      "oldSha256": null,
+      "newSha256": "10bc9207d88454283d8aa034ad53e2b842c93d8fc4d4ada0aba04afacb7028a1"
+    },
+    {
+      "path": "engine/tools/out-cal-consistent-501.json",
+      "status": "neu",
+      "oldSha256": null,
+      "newSha256": "65b7c0b68e7cbd99455f264eb19a56ad92cadce87a190280e06c62f5433a64ca"
+    },
+    {
+      "path": "engine/tools/out-cal-consistent-all.json",
+      "status": "neu",
+      "oldSha256": null,
+      "newSha256": "164905d1ea73d62b7d8f9aba2169f536621402057051ddd01c0229a68671ee13"
+    },
+    {
+      "path": "engine/tools/out-cal-doubles-501.json",
+      "status": "neu",
+      "oldSha256": null,
+      "newSha256": "1c8c00a2c43e2d8a96b6c91f692702d4259d3becbb9d85a5125127a313ae6c47"
+    },
+    {
+      "path": "engine/tools/out-cal-doubles-all.json",
+      "status": "neu",
+      "oldSha256": null,
+      "newSha256": "f68ef5dcdbfe44166ee1bcf2dcdfc998dfb11cc22a5f470c1b7032992c1d4e75"
+    },
+    {
+      "path": "engine/tools/out-cal-scorer-501.json",
+      "status": "neu",
+      "oldSha256": null,
+      "newSha256": "c9f9806f185d2e3cba228197779207432acf655caecbcb4778ff6c15f653245a"
+    },
+    {
+      "path": "engine/tools/out-cal-scorer-all.json",
+      "status": "neu",
+      "oldSha256": null,
+      "newSha256": "0d7fec66db2987efb2fb33c5870605381df92ab659857c72af777e8687326c71"
+    },
+    {
+      "path": "engine/tools/out-cal-streaky-501.json",
+      "status": "neu",
+      "oldSha256": null,
+      "newSha256": "77cb9e4cda330ec2a81b8c9a06ef2d1e23e2fe1e0b10982b6e8c77f24caf1345"
+    },
+    {
+      "path": "engine/tools/out-cal-streaky-all.json",
+      "status": "neu",
+      "oldSha256": null,
+      "newSha256": "e00cc066007929864d8451b02d9c6daf12d53d5e65ece9936a713a6134c34731"
+    },
+    {
+      "path": "engine/tools/out-calibration-015.json",
+      "status": "neu",
+      "oldSha256": null,
+      "newSha256": "39fb21d77a7bc21243be94822e61c1e9de129f3ede7bc3e1e308992f13d3b4d2"
+    },
+    {
+      "path": "engine/tools/out-validation-015.jsonl",
+      "status": "neu",
+      "oldSha256": null,
+      "newSha256": "47f72546c7e5142da7302b689eac4a3757d823939ba7c8e7ebc124cfca140d1a"
+    },
+    {
+      "path": "engine/tools/strength-calibrate-015.mjs",
+      "status": "neu",
+      "oldSha256": null,
+      "newSha256": "3bd2aac1c24106b62caba44a41b6e87ca2654a0f1f9c40a4d02dbf32855814f5"
+    },
+    {
+      "path": "engine/tools/validate-015.mjs",
+      "status": "neu",
+      "oldSha256": null,
+      "newSha256": "adfa6f1046281f5eeb8cd43e84d3ad2040fbf0fb78be5d128b0d4c662d9d4fc6"
+    },
+    {
+      "path": "out/baseline-rc14.log",
+      "status": "neu",
+      "oldSha256": null,
+      "newSha256": "bf3ff812e8a840d1285740cc4012e2ecc2cc0180711a65b748e65f476d4fb4f7"
+    },
+    {
+      "path": "out/test-full-015.log",
+      "status": "neu",
+      "oldSha256": null,
+      "newSha256": "88e709ace050da02c12dd3333c92c04be353f00f4cc4021ba2ca2c115358a6f2"
+    },
+    {
+      "path": "out/test-full-016a.log",
+      "status": "neu",
+      "oldSha256": null,
+      "newSha256": "4d5b5cb1e01562f40c621b73eeb5f8110aed711e71e2e887ee1af7e4881b5b6e"
+    },
+    {
+      "path": "out/test-full-017a.log",
+      "status": "neu",
+      "oldSha256": null,
+      "newSha256": "6ba4457653417f1fdcfd97403053d19519aac37fde1c4340b7932f7153d75e06"
+    },
+    {
+      "path": "out/test-full-018b.log",
+      "status": "neu",
+      "oldSha256": null,
+      "newSha256": "39632d9ac209783c4ba4e6d5d2480abe3a319f07be02697a9339cecb42f110c3"
+    },
+    {
+      "path": "out/test-full-019.log",
+      "status": "neu",
+      "oldSha256": null,
+      "newSha256": "dfd8a28c98fdc4981fe669be803376720e36686e509030dd6c5a2db3fe672078"
+    },
+    {
+      "path": "tests/ap02-015-host.test.mjs",
+      "status": "neu",
+      "oldSha256": null,
+      "newSha256": "4fcd8e0ba831d0ee7f864ab6e6b7bc351377988c389561947dd2a7f7d51116f5"
+    },
+    {
+      "path": "tests/ap03-016-checkout-view.test.mjs",
+      "status": "neu",
+      "oldSha256": null,
+      "newSha256": "40fe10bf9517ee14c26d82f9e732e769be117a73a17b3eef8d14df712f76990e"
+    },
+    {
+      "path": "tests/ap04-016-doppelklick.test.mjs",
+      "status": "neu",
+      "oldSha256": null,
+      "newSha256": "945fe632726c6e868dedb5adf043b5c1282e0dfc8950c41cbf4424fbb98b4533"
+    },
+    {
+      "path": "tests/ap05-016-schweiz.test.mjs",
+      "status": "neu",
+      "oldSha256": null,
+      "newSha256": "1247c765e663bd69ddeb768049aab2095cc8a72b1ed8a8bda1b05660d272932b"
+    },
+    {
+      "path": "tests/p0-019-eingabe.test.mjs",
+      "status": "neu",
+      "oldSha256": null,
+      "newSha256": "0e732aa4e0057d6d7a2245a41a5d5bf9cb01efebdea2bf2a8ba0fbe67e95b56f"
+    },
+    {
+      "path": "tests/p0-019-schweiz-backup.test.mjs",
+      "status": "neu",
+      "oldSha256": null,
+      "newSha256": "22c43e85d859407dcb069ce9c83c2a03165b2963cf8a79823415e1f52d506925"
+    },
+    {
+      "path": "tests/p1-019-cpu-profil.test.mjs",
+      "status": "neu",
+      "oldSha256": null,
+      "newSha256": "e1f1215c845cb6533a8ae33a61d8691dc689792d3507be9d483a18dbece06a3f"
+    },
+    {
+      "path": "web/checkout-view.mjs",
+      "status": "neu",
+      "oldSha256": null,
+      "newSha256": "555a3d256fa7c29fb9c3277f6dd6abdbb49c7f55af761d107692236b8d30e5cf"
+    },
+    {
+      "path": "web/cpu-profile.mjs",
+      "status": "neu",
+      "oldSha256": null,
+      "newSha256": "f2ad6e12b25a93437ca9bdfb2e70e5e5a33d63426d76294dcae7cb4766c0f389"
+    },
+    {
+      "path": "web/input-guard.mjs",
+      "status": "neu",
+      "oldSha256": null,
+      "newSha256": "3e763bcb0f77df4c58e8ca8720322d561b3e0fd00ffff9ccf041057a784fe471"
+    },
+    {
+      "path": "web/swiss-view.mjs",
+      "status": "neu",
+      "oldSha256": null,
+      "newSha256": "f4e5bd098503b64156264796c90246d3d0e0d8ee6c01fb4a87fbee49b6a5f2e3"
+    },
+    {
+      "path": "engine/src/engine/bot.js",
+      "status": "geändert",
+      "oldSha256": "25906f402db6d41154d49342bda4d9ed9c78422ac283801d1af1af2b8a700adf",
+      "newSha256": "232f75b19f64815fc686f3c4b304a157c1e5d6df0aa561bbb34aaedaeec25425"
+    },
+    {
+      "path": "engine/src/engine/checkout-pro.js",
+      "status": "geändert",
+      "oldSha256": "08cf3cb6d2fdeaa560997cc99a9006c9a28e0e44c9d6c4d46cfc55d43ae8e9e5",
+      "newSha256": "04cde6f9059f0c0df0b0ae0eb6a36faecb110d2f6fa3056c41d45c5563830e13"
+    },
+    {
+      "path": "engine/src/engine/import.js",
+      "status": "geändert",
+      "oldSha256": "03c40ecb80d0fe3c39f9d8e999d8f64c5e19784f9209538fb7fc5fb48f4ad4a4",
+      "newSha256": "671b53247356bf836458fa910a2296c6eb37139642a190b36e26b19e07b8bbaf"
+    },
+    {
+      "path": "engine/src/engine/strength-calibration.js",
+      "status": "geändert",
+      "oldSha256": "4fbf0ed953c84ac334a0d16dd391041fc696f135f95f1c17576fc14ac7a9c718",
+      "newSha256": "619deb84c3f64c49e9b8186a34a2bc85ad3b10e0bda4184f47a34452045d7717"
+    },
+    {
+      "path": "engine/src/engine/strength.js",
+      "status": "geändert",
+      "oldSha256": "f5d1486d764dea5a2f4d0d599091d2f0945e814c1036fdd6701016bb7a7ca3f8",
+      "newSha256": "ffc335cd826dd712941fb2e0fc4d0b243b137884d2f2e26164447105132e3699"
+    },
+    {
+      "path": "engine/src/engine/x01.js",
+      "status": "geändert",
+      "oldSha256": "0cded53ae0a9b026c59b440d6e167a7dad9fa77776785b5451241c811fd96524",
+      "newSha256": "f0c3267e45e3432c60f4909564378df561d3cd4fd71d238ac3f451784a82d61d"
+    },
+    {
+      "path": "engine/tools/lib/strength-run-014.mjs",
+      "status": "geändert",
+      "oldSha256": "269636fdebbbabd6b0fe4694d3b7a3275a73550e4544dcc2cca5b8b5f79b429d",
+      "newSha256": "8e4d1d4b6f791b59f4b26b404a8e34ee07b7a3ad8c3a5f75656fa13a09d15ef4"
+    },
+    {
+      "path": "web/app.mjs",
+      "status": "geändert",
+      "oldSha256": "54093f6fa34b070bfee32e9bbe30ca7d6d800b8af43cbae3d6608fa7ca17eeb2",
+      "newSha256": "3b79adef459b1c12c595f4e6ddaae14d83e6bd06da8d940667908154f11ae9f1"
+    },
+    {
+      "path": "web/store.mjs",
+      "status": "geändert",
+      "oldSha256": "90e0eac181ce215caecf3e996abcc4cf98c3933f58cda210cb3c82ee8eb37c60",
+      "newSha256": "255b14df4d8a6a5257cabbdc52fa830c0515e06cd792f7c06dd3f8b16cd4d9a7"
+    },
+    {
+      "path": "web/verified-backup.mjs",
+      "status": "geändert",
+      "oldSha256": "b94a2be2a8b2e6232f8fe452c674c47244dbd01b7bcf9a931a430ce37619bc03",
+      "newSha256": "30acb36d4cdca2aea06eda02dfba20e3f845effc581a70ddd512314c17524f9d"
+    }
+  ],
+  "notes": "Zwischenstand. Siehe UEBERGABE-GROSS-0.19.0.md."
+}

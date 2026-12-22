@@ -1,0 +1,9 @@
+# Karriere-Saisonrechner
+`careerOutlook(competition,{playerId,asOf})` in modules/src/career-outlook.mjs.
+Reine, lesende Funktion, Liga mit acht Teilnehmern und Ein-/Doppelrunde, vorhandenes Schema. Ignoriert Ergebnisse nach Stichtag, validiert Spielplan und Ergebnisfelder, ist kein Engine-Replay-Validator.
+- rows: je Anzahl weiterer eigener Siege, exakte Endpunktzahl und konservative Ranggrenzen. Bis 2^14 eigene Ergebnisfolgen; Szenarien sind Anzahl, keine Wahrscheinlichkeiten.
+- Für jede Folge: Gegnerpunkte aus bisherigen Punkten plus festgelegten Ergebnissen gegen den Menschen. Für eine Gegnerteilmenge: Mindestbedarf an Siegen muss in die Anzahl inzidenter offener Partien passen; zum Einhalten von Obergrenzen muss die Kapazität jeder Teilmenge die internen Partien aufnehmen können. Alle Teilmengen geprüft (Hall-/Zuteilungsbedingungen); jeder Bot-gegen-Bot-Sieg wird nur einmal vergeben. Minimumzahl strikt punktbesserer Gegner und Maximumzahl mindestens punktgleicher Gegner ergeben exakte Punktgrenzen bei optimistischen bzw. pessimistischen Gleichständen. Die tatsächliche Leg-Differenz kann die Grenzen verengen; kein Wahrscheinlichkeitsmodell.
+- topTwo/topSix: garantiert, ausgeschlossen oder offen; garantierte Siegzahl nur wenn alle Folgen mit mindestens dieser Siegzahl die jeweilige Grenze sicher erreichen. Null bedeutet keine Garantie ableitbar. Bei Saisonende exakte Rangfolge aus standings inklusive Leg-Diff.
+- timeline: Rang, Punkte, Legs-Diff nach vollständig abgeschlossenen zusammenhängenden Spieltagen; kein Zwischenrang bei halbem Spieltag.
+- Restprogramm und individuelle maximale Punktzahl je Spieler. Aufstieg/Abstieg an bestehende fünf- bzw. neun-Divisionsleiter gebunden.
+- UI im Karrierecenter, JSON-Export; keine Migration, keine Änderungen an Karriere-/Engine-Logik.

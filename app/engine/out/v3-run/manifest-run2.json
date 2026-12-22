@@ -1,0 +1,21 @@
+{
+  "runId": "c3aa47e050e4c7f1",
+  "engine": "claude-0.11.1-wip",
+  "botVersion": 3,
+  "legs": 1000,
+  "seeds": [
+    987654
+  ],
+  "personas": [
+    "tactician",
+    "finisher",
+    "safe",
+    "pressure",
+    "fast"
+  ],
+  "levels": [
+    1,
+    10
+  ],
+  "dartLimit": 5000
+}

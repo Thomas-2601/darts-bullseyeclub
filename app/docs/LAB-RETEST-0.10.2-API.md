@@ -1,0 +1,8 @@
+# API: Wiederholungstest
+`labRetest(history, {reference, target, asOf, allowDemo=false})` aus modules/src/index.mjs.
+History enthält kanonische Sitzungen nach LAB_SCHEMA v2. reference ist eine ausgewählte Sitzung; die aktuelle Revision wird aus history ermittelt. asOf ist ein parsebarer Zeitpunkt; spätere Sitzungen werden ausgeschlossen. Ziel muss ein gültiges Feld außer MISS sein.
+Status: baseline-required (keine reine Zielsitzung mit 30/60/90 Darts), blocked (Überlappung oder doppelte IDs in der Quellen-/Setup-Gruppe), waiting (kein Test verfügbar), compared.
+plan enthält empfohlenen Messumfang, manuelle 30-Dart-Übung und vier Durchführungshinweise. baseline und retest enthalten Session-ID, Revision, Zeiten, Treffer, Quote, Wilson-Intervall, Fehlermuster und optional R50/R90. comparison enthält Differenzen (Retest minus Baseline). Erstes passendes späteres Ergebnis nach UTC-Kalendertag der Ausgangstest-Endzeit, nicht das beste Ergebnis. Andere Datenquelle/Spieler/Board/Kalibrierung/Setup werden ausgeschlossen. Der Zielpunkt muss nicht für die Trefferquote vorliegen; räumlicher Vergleich nur bei vollständiger, geometrisch konsistenter Messung und exakt gleichem expliziten Zielpunkt.
+Keine Speicherung oder Mutation, keine zusätzlichen Match-Ergebnisse, keine native Autodarts-Schnittstelle. Korrekturen können die abgeleiteten Resultate ändern.
+## Bedienung
+Performance Lab: importiere zwei reine Zielsitzungen über CSV/JSON; wähle die ältere als Ausgangstest. Eine spätere passende Sitzung wird automatisch gezeigt. Manuelles Üben ist unabhängig, kein Ersatz für gemessene Koordinaten.

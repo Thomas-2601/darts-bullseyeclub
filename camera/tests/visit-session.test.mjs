@@ -1,0 +1,40 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {assessScene,frameDifference,stablePair} from '../src/scene-state.mjs';
+import {createVisitSession,confirmEmpty,flagRemoval,confirmDart,correctDart,finishSession,exportLabSession,sessionStats} from '../src/visit-session.mjs';
+import {makeViews,blank} from '../tools/synthetic.mjs';
+const date=i=>new Date(Date.UTC(2026,11,23,12,0,i)).toISOString();
+const create=()=>createVisitSession({sessionId:'fixture-session',boardId:'b',calibrationId:'c',equipmentId:'e',startedAt:date(0),target:'T20'});
+const begin=()=>confirmEmpty(create(),{at:date(1),scene:{kind:'empty-board'},operatorConfirmed:true});
+const views=p=>makeViews(p).map(v=>({...v,empty:v.before}));
+const scene=()=>assessScene(views({x:0,y:-103}));
+const dart=(s,i,actual='T20',observed=scene())=>confirmDart(s,{at:date(i),scene:observed,actual,operatorConfirmed:true});
+test('new dart is proposed but never auto-committed',()=>{const r=scene();assert.equal(r.kind,'candidate');assert.equal(r.report.field,'T20');assert.equal(r.autoCommit,false);});
+test('unchanged board does not propose a dart',()=>{const v=views({x:0,y:-103});for(const x of v)x.after=x.settled=x.before;assert.equal(assessScene(v).kind,'unchanged');});
+test('full removal distinguished from new dart',()=>{const v=views({x:0,y:-103});for(const x of v){x.before=x.after;x.after=x.settled=x.empty;}assert.equal(assessScene(v).kind,'empty-board');});
+test('not all darts removed blocks empty confirmation',()=>{const v=views({x:0,y:-103});assert.equal(assessScene(v,{awaitingRemoval:true}).kind,'not-empty');});
+test('partial removal returns review instead of throwing a phantom dart',()=>{const v=views({x:0,y:-103});v[0].before=v[0].after;v[0].after=v[0].settled=v[0].empty;assert.equal(assessScene(v).kind,'possible-removal');});
+test('motion between later frames blocks recognition',()=>{const v=views({x:0,y:-103});v[0].settled=blank(240);assert.equal(assessScene(v).kind,'motion');});
+test('unchanged empty board can confirm removal after 3 bounceouts',()=>{const v=views({x:0,y:-103});for(const x of v)x.after=x.settled=x.before;assert.equal(assessScene(v,{awaitingRemoval:true}).kind,'empty-board');});
+test('frame displacement and size incompatibility',()=>{assert.equal(frameDifference(blank(),blank()).changed,0);assert.equal(stablePair(blank(),blank(240)),false);assert.throws(()=>frameDifference(blank(),{...blank(),width:300}));});
+test('three darts require removal before next visit',()=>{let s=begin();for(let i=2;i<=4;i++)s=dart(s,i);assert.equal(s.phase,'await-removal');assert.throws(()=>dart(s,5));s=confirmEmpty(s,{at:date(5),scene:{kind:'empty-board'},operatorConfirmed:true});assert.equal(s.visitNo,2);assert.equal(s.dartNo,0);s=dart(s,6);assert.deepEqual(s.entries.map(e=>[e.visitId,e.dartNo]),[['v1',1],['v1',2],['v1',3],['v2',1]]);});
+test('early removal creates partial visit without fabricated misses',()=>{let s=dart(begin(),2);s=flagRemoval(s,{at:date(3),scene:{kind:'possible-removal'}});assert.throws(()=>dart(s,4));s=confirmEmpty(s,{at:date(4),scene:{kind:'empty-board'},operatorConfirmed:true});assert.equal(s.entries.length,1);assert.equal(s.visitNo,2);});
+test('confirmed disagreement counts actual field, drops estimated coordinates',()=>{const s=dart(begin(),2,'S20');assert.equal(s.entries[0].hit,'S20');assert.equal(s.entries[0].position,null);assert.equal(s.entries[0].observation.corrected,true);assert.equal(s.entries[0].target,'T20');});
+test('explicit manual miss uses unknown position, not fabricated field center',()=>{const s=dart(begin(),2,'MISS',{kind:'unchanged',report:null});assert.equal(s.entries[0].position,null);assert.equal(s.entries[0].hit,'MISS');});
+test('near-wire recognition never stores estimated position even confirmed',()=>{const r=assessScene(views({x:0,y:-99}));const s=dart(begin(),2,r.report.field,r);assert.equal(s.entries[0].position,null);});
+test('exact unambiguous measured positions retained',()=>{const s=dart(begin(),2);assert.ok(s.entries[0].position);assert.equal(s.entries[0].observation.measured,true);assert.equal(s.entries[0].targetPosition,null);});
+test('explicit correction removes ambiguous coordinate, audit preserves history',()=>{const s=dart(begin(),2),c=correctDart(s,{at:date(3),eventId:s.entries[0].id,actual:'D20',operatorConfirmed:true});assert.ok(s.entries[0].position);assert.equal(c.entries[0].position,null);assert.equal(c.audit.at(-1).previousHit,'T20');assert.equal(c.entries[0].id,s.entries[0].id);const s2=correctDart(c,{at:date(4),eventId:c.entries[0].id,actual:'T20',operatorConfirmed:true});assert.equal(s2.entries[0].position,null);});
+test('invalid inputs and time travel do not mutate',()=>{const s=begin(),before=JSON.stringify(s);assert.throws(()=>dart(s,0));assert.throws(()=>dart(s,2,'T25'));assert.throws(()=>confirmDart(s,{at:date(2),scene:scene(),actual:'T20',operatorConfirmed:false}));assert.throws(()=>confirmDart(s,{at:date(2),scene:scene(),actual:'T20',operatorConfirmed:true,source:'demo'}));assert.equal(JSON.stringify(s),before);});
+test('cannot export open session; finalized canonical v2 result immutable',()=>{let s=dart(begin(),2);assert.throws(()=>exportLabSession(s));s=finishSession(s,{at:date(3),operatorConfirmed:true});const r=exportLabSession(s);assert.equal(r.schema,'darts-tracker.capture-session.v2');assert.equal(r.darts.length,1);assert.equal(r.darts[0].observation,undefined);assert.throws(()=>correctDart(s,{at:date(4),eventId:s.entries[0].id,actual:'S20',operatorConfirmed:true}));});
+test('empty confirmation requires positive evidence and explicit operator approval',()=>{const s=begin();assert.throws(()=>confirmEmpty(s,{at:date(2),scene:{kind:'not-empty'},operatorConfirmed:true}));assert.throws(()=>confirmEmpty(s,{at:date(2),scene:{kind:'empty-board'},operatorConfirmed:false}));});
+test('stats distinguish actual field and estimated position',()=>{let s=dart(begin(),2);s=dart(s,3,'S20');s=dart(s,4,'MISS',{kind:'unchanged'});assert.deepEqual(sessionStats(s),{darts:3,visits:1,proposals:2,agrees:1,corrected:1,measured:1,proposalAgreement:50});});
+test('synthetic image sequence adds three different darts then returns to empty reference',()=>{
+ let s=begin(),prev=[blank(),blank(),blank()],empty=prev.map(f=>({...f,data:f.data.slice()})),last;
+ const aim=[{x:0,y:-103},{x:0,y:103},{x:103,y:0}],expected=['T20','T3','T6'];
+ for(let i=0;i<3;i++){
+  const v=makeViews(aim[i]).map((v,j)=>{const a={...prev[j],data:prev[j].data.slice()};for(let k=0;k<a.data.length;k++)a.data[k]=Math.max(a.data[k],v.after.data[k]);return {...v,before:prev[j],empty:empty[j],after:a,settled:a};});
+  const r=assessScene(v);assert.equal(r.kind,'candidate');assert.equal(r.report.field,expected[i]);s=dart(s,i+2,expected[i],r);last=v;prev=v.map(f=>f.settled);
+ }
+ assert.equal(s.phase,'await-removal');const r=assessScene(last.map((v,i)=>({...v,empty:empty[i],before:prev[i],after:empty[i],settled:empty[i]})),{awaitingRemoval:true});assert.equal(r.kind,'empty-board');
+ s=confirmEmpty(s,{at:date(5),scene:r,operatorConfirmed:true});assert.equal(s.visitNo,2);assert.equal(s.entries.length,3);
+});

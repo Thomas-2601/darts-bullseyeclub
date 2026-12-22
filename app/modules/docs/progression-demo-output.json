@@ -1,0 +1,515 @@
+{
+  "fixture": "Illustrative synthetic session, not real player data",
+  "plan": {
+    "schemaVersion": 1,
+    "playerId": "demo-thomas",
+    "day": "2026-12-20",
+    "timeZone": "Europe/Berlin",
+    "goal": "balanced",
+    "estimatedMinutes": 20,
+    "dartsPerMinute": 6,
+    "blocks": [
+      {
+        "id": "block-1",
+        "goal": "scoring",
+        "estimatedMinutes": 8,
+        "mode": "segment",
+        "options": {
+          "target": 20,
+          "limit": 42
+        },
+        "evidence": null,
+        "reason": "Scoring-Grundlage: alle Treffer auf Segment 20."
+      },
+      {
+        "id": "block-2",
+        "goal": "doubles",
+        "estimatedMinutes": 6,
+        "mode": "segment",
+        "options": {
+          "target": "D20",
+          "limit": 30
+        },
+        "evidence": {
+          "target": "D20",
+          "attempts": 15,
+          "hits": 4,
+          "rate": 0.26666666666666666,
+          "smoothedRate": 0.3157894736842105
+        },
+        "reason": "Zielfeld mit schwächster geglätteter beobachteter Quote."
+      },
+      {
+        "id": "block-3",
+        "goal": "checkout",
+        "estimatedMinutes": 6,
+        "mode": "checkout-random",
+        "options": {
+          "min": 2,
+          "max": 40,
+          "darts": 3,
+          "attempts": 10
+        },
+        "evidence": null,
+        "reason": "Grundlagen: Finish-Reste bis 40."
+      }
+    ],
+    "assessment": {
+      "playerId": "demo-thomas",
+      "from": "2026-11-21",
+      "to": "2026-12-20",
+      "sessions": 1,
+      "darts": 15,
+      "targets": [
+        {
+          "target": "D20",
+          "attempts": 15,
+          "hits": 4,
+          "rate": 0.26666666666666666,
+          "smoothedRate": 0.3157894736842105
+        }
+      ],
+      "groups": {
+        "doubles": [
+          {
+            "target": "D20",
+            "attempts": 15,
+            "hits": 4,
+            "rate": 0.26666666666666666,
+            "smoothedRate": 0.3157894736842105
+          }
+        ],
+        "triples": []
+      },
+      "checkouts": [
+        {
+          "min": 2,
+          "max": 40,
+          "attempts": 0,
+          "successes": 0,
+          "rate": null
+        },
+        {
+          "min": 41,
+          "max": 80,
+          "attempts": 0,
+          "successes": 0,
+          "rate": null
+        },
+        {
+          "min": 81,
+          "max": 120,
+          "attempts": 0,
+          "successes": 0,
+          "rate": null
+        },
+        {
+          "min": 121,
+          "max": 170,
+          "attempts": 0,
+          "successes": 0,
+          "rate": null
+        }
+      ],
+      "minAttempts": 10,
+      "method": "Observed exact target hits; Laplace-style shrinkage (hits+2)/(attempts+4); checkout tasks use only 3-dart configs."
+    },
+    "estimateOnly": true
+  },
+  "weekly": [
+    {
+      "day": "2026-12-21",
+      "minutes": 20
+    },
+    {
+      "day": "2026-12-23",
+      "minutes": 20
+    },
+    {
+      "day": "2026-12-25",
+      "minutes": 20
+    }
+  ],
+  "progress": {
+    "playerId": "demo-thomas",
+    "asOf": "2026-12-20T12:00:00Z",
+    "timeZone": "Europe/Berlin",
+    "xp": 20,
+    "level": 1,
+    "rank": "Einsteiger",
+    "levelStart": 0,
+    "nextLevelXP": 100,
+    "levelProgress": 0.2,
+    "trainingSessions": 1,
+    "trainingDarts": 15,
+    "trainingFinishes": 0,
+    "streak": {
+      "current": 1,
+      "longest": 1
+    },
+    "achievements": [
+      {
+        "id": "first-training",
+        "title": "Erstes Training",
+        "actual": 1,
+        "target": 1,
+        "unlocked": true
+      },
+      {
+        "id": "training-10",
+        "title": "10 Trainingseinheiten",
+        "actual": 1,
+        "target": 10,
+        "unlocked": false
+      },
+      {
+        "id": "training-50",
+        "title": "50 Trainingseinheiten",
+        "actual": 1,
+        "target": 50,
+        "unlocked": false
+      },
+      {
+        "id": "darts-100",
+        "title": "100 Trainingsdarts",
+        "actual": 15,
+        "target": 100,
+        "unlocked": false
+      },
+      {
+        "id": "darts-1000",
+        "title": "1.000 Trainingsdarts",
+        "actual": 15,
+        "target": 1000,
+        "unlocked": false
+      },
+      {
+        "id": "darts-5000",
+        "title": "5.000 Trainingsdarts",
+        "actual": 15,
+        "target": 5000,
+        "unlocked": false
+      },
+      {
+        "id": "checkout-10",
+        "title": "10 Trainingsfinishes",
+        "actual": 0,
+        "target": 10,
+        "unlocked": false
+      },
+      {
+        "id": "checkout-100",
+        "title": "100 Trainingsfinishes",
+        "actual": 0,
+        "target": 100,
+        "unlocked": false
+      },
+      {
+        "id": "streak-3",
+        "title": "3 Tage am Stück",
+        "actual": 1,
+        "target": 3,
+        "unlocked": false
+      },
+      {
+        "id": "streak-7",
+        "title": "7 Tage am Stück",
+        "actual": 1,
+        "target": 7,
+        "unlocked": false
+      },
+      {
+        "id": "lesson-1",
+        "title": "Erste Lektion bestanden",
+        "actual": 0,
+        "target": 1,
+        "unlocked": false
+      },
+      {
+        "id": "academy",
+        "title": "Akademie-Grundlagen",
+        "actual": 0,
+        "target": 8,
+        "unlocked": false
+      },
+      {
+        "id": "first-180",
+        "title": "Erste 180 in X01",
+        "actual": 0,
+        "target": 1,
+        "unlocked": false
+      },
+      {
+        "id": "finish-100",
+        "title": "100+ Finish in X01",
+        "actual": 0,
+        "target": 100,
+        "unlocked": false
+      },
+      {
+        "id": "leg-10",
+        "title": "10 X01-Legs gewonnen",
+        "actual": 0,
+        "target": 10,
+        "unlocked": false
+      }
+    ],
+    "records": [
+      {
+        "mode": "segment",
+        "config": {
+          "limit": 15,
+          "target": "D20"
+        },
+        "sessionId": "demo-session",
+        "date": "2026-12-20T09:05:00Z",
+        "value": 160,
+        "metric": "score",
+        "reason": "complete"
+      }
+    ],
+    "academy": {
+      "playerId": "demo-thomas",
+      "answers": 1,
+      "correct": 1,
+      "uniqueCorrect": 1,
+      "lessons": [
+        {
+          "id": "board",
+          "title": "Dartboard & Punkte",
+          "required": 2,
+          "passed": 0,
+          "complete": false
+        },
+        {
+          "id": "x01",
+          "title": "X01 verstehen",
+          "required": 2,
+          "passed": 0,
+          "complete": false
+        },
+        {
+          "id": "doubles",
+          "title": "Doppel sicher treffen",
+          "required": 2,
+          "passed": 0,
+          "complete": false
+        },
+        {
+          "id": "counting",
+          "title": "Restpunkte rechnen",
+          "required": 2,
+          "passed": 0,
+          "complete": false
+        },
+        {
+          "id": "finish",
+          "title": "Checkout mit 1–3 Darts",
+          "required": 1,
+          "passed": 0,
+          "complete": false
+        },
+        {
+          "id": "setup",
+          "title": "Setup und Bogey Numbers",
+          "required": 1,
+          "passed": 0,
+          "complete": false
+        },
+        {
+          "id": "pressure",
+          "title": "Konstanz unter Druck",
+          "required": 2,
+          "passed": 0,
+          "complete": false
+        },
+        {
+          "id": "analytics",
+          "title": "Statistik richtig lesen",
+          "required": 2,
+          "passed": 0,
+          "complete": false
+        }
+      ],
+      "due": [],
+      "questions": [
+        {
+          "questionId": "finish-62-3",
+          "attempts": 1,
+          "correctCount": 1,
+          "consecutive": 1,
+          "lastCorrect": true,
+          "lastDay": "2026-12-20",
+          "due": "2026-12-21"
+        }
+      ]
+    },
+    "x01": null,
+    "xpByDay": [
+      {
+        "day": "2026-12-20",
+        "training": 15,
+        "academy": 5,
+        "total": 20
+      }
+    ]
+  },
+  "challenges": {
+    "today": "2026-12-20",
+    "weekStart": "2026-12-14",
+    "daily": [
+      {
+        "id": "daily-darts:2026-12-20",
+        "name": "30 Darts trainieren",
+        "target": 30,
+        "actual": 15,
+        "done": false
+      },
+      {
+        "id": "daily-doubles:2026-12-20",
+        "name": "15 gezielte Doppelwürfe",
+        "target": 15,
+        "actual": 15,
+        "done": true
+      }
+    ],
+    "weekly": [
+      {
+        "id": "weekly-days:2026-12-14",
+        "name": "An 3 Tagen mindestens 5 Darts trainieren",
+        "target": 3,
+        "actual": 1,
+        "done": false
+      },
+      {
+        "id": "weekly-darts:2026-12-14",
+        "name": "150 Trainingsdarts",
+        "target": 150,
+        "actual": 15,
+        "done": false
+      }
+    ]
+  },
+  "queue": [
+    {
+      "id": "board-t20",
+      "lesson": "board",
+      "prompt": "Wie viele Punkte zählt T20?",
+      "kind": "choice",
+      "options": [
+        {
+          "id": "0",
+          "text": "20"
+        },
+        {
+          "id": "1",
+          "text": "40"
+        },
+        {
+          "id": "2",
+          "text": "60"
+        },
+        {
+          "id": "3",
+          "text": "80"
+        }
+      ]
+    },
+    {
+      "id": "board-bull",
+      "lesson": "board",
+      "prompt": "Wie viele Punkte zählt DB?",
+      "kind": "choice",
+      "options": [
+        {
+          "id": "0",
+          "text": "25"
+        },
+        {
+          "id": "1",
+          "text": "50"
+        },
+        {
+          "id": "2",
+          "text": "75"
+        },
+        {
+          "id": "3",
+          "text": "100"
+        }
+      ]
+    },
+    {
+      "id": "x01-bust",
+      "lesson": "x01",
+      "prompt": "Rest 40, Double-Out, Treffer S20 und S20. Was geschieht?",
+      "kind": "choice",
+      "options": [
+        {
+          "id": "0",
+          "text": "Finish"
+        },
+        {
+          "id": "1",
+          "text": "Rest 20"
+        },
+        {
+          "id": "2",
+          "text": "Bust, Rest 40"
+        },
+        {
+          "id": "3",
+          "text": "Rest 0 ohne Finish"
+        }
+      ]
+    },
+    {
+      "id": "x01-one",
+      "lesson": "x01",
+      "prompt": "Welcher Rest ist im Double-Out unzulässig?",
+      "kind": "choice",
+      "options": [
+        {
+          "id": "0",
+          "text": "2"
+        },
+        {
+          "id": "1",
+          "text": "4"
+        },
+        {
+          "id": "2",
+          "text": "1"
+        },
+        {
+          "id": "3",
+          "text": "50"
+        }
+      ]
+    },
+    {
+      "id": "doubles-32",
+      "lesson": "doubles",
+      "prompt": "Welches Doppel ergibt 32 Punkte?",
+      "kind": "choice",
+      "options": [
+        {
+          "id": "0",
+          "text": "D12"
+        },
+        {
+          "id": "1",
+          "text": "D16"
+        },
+        {
+          "id": "2",
+          "text": "D18"
+        },
+        {
+          "id": "3",
+          "text": "D20"
+        }
+      ]
+    }
+  ]
+}

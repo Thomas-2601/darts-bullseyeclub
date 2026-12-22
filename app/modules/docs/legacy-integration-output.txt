@@ -1,0 +1,1 @@
+PASS: production X01 -> matchRecord -> legacy adapter -> statistics; early finish, early visit, miss, data unchanged

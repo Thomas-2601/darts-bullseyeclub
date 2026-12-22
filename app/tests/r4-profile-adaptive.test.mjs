@@ -1,0 +1,33 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import * as S from '../web/store.mjs';
+import * as C from '../web/cpu-profile.mjs';
+import * as P from '../web/player-profiles.mjs';
+import * as F from '../web/full-backup.mjs';
+const base={...S.fresh(),profile:{id:'local-player',name:'Thomas'},friends:[{id:'friend',name:'Vanessa'}],cpuAdaptive:{target:20}};
+const date='2026-12-21T11:00:00Z';
+test('Adaptive CPU ignores unowned legacy state, scopes by player, preset and style',()=>{
+ const key=C.adaptiveKey('local-player','equal','');
+ const d={...base,cpuAdaptiveByProfile:{[key]:60}};
+ assert.equal(C.profileTarget(d,{target:80},'equal').target,65);
+ assert.equal(C.profileTarget(d,{target:80},'plus10').target,90);
+ assert.equal(C.profileTarget(d,{target:80},'equal','balanced').target,80);
+ assert.equal(C.profileTarget(P.switchPlayer(d,'friend'),{target:40},'equal').target,40);
+ assert.equal(C.profileTarget(base,{target:80},'equal').target,80);
+});
+test('No profile data is not a fabricated sparring target',()=>assert.throws(()=>C.profileTarget(base,{target:null},'equal'),/Messdaten/));
+test('Only completed sparring is saved and full backup restores the adaptation',async()=>{
+ let a=S.newMatch({mode:501,start:'straight',end:'double',legs:{type:'firstTo',n:1},sets:{type:'firstTo',n:1},starter:{policy:'fixed',first:0},botVersion:1,strength:{version:2,target:60,seed:42},players:[{name:'Thomas',bot:null},{name:'CPU',bot:5}],seed:7},['local-player','cpu-strength']);
+ a={...a,cpuPreset:'equal'};
+ assert.throws(()=>S.finishMatch({...base,active:a},date),/offen/);
+ for(const hit of ['T20','T20','T20'])a=S.matchAction(a,{type:'dart',hit});
+ a=S.matchAction(a,{type:'bot'});
+ for(const hit of ['T20','T20','T20'])a=S.matchAction(a,{type:'dart',hit});
+ a=S.matchAction(a,{type:'bot'});
+ for(const hit of ['T20','T19','D12'])a=S.matchAction(a,{type:'dart',hit});
+ const d=S.finishMatch({...base,active:a},date);
+ const key=C.adaptiveKey('local-player','equal','');
+ assert.equal(d.cpuAdaptiveByProfile[key],60);
+ const env=await F.makeSnapshot(d),parsed=await F.inspectSnapshot(JSON.stringify(env));
+ assert.equal(F.restoreSnapshot(S.fresh(),parsed).cpuAdaptiveByProfile[key],60);
+});

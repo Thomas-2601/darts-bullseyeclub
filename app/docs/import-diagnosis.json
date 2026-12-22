@@ -1,0 +1,26 @@
+[
+  {
+    "id": "IMPORT-ORDER-OUT-OF-RANGE",
+    "accepted": true,
+    "result": null
+  },
+  {
+    "id": "IMPORT-INVALID-BOT",
+    "accepted": true,
+    "result": 99
+  },
+  {
+    "id": "IMPORT-INVALID-HISTORY",
+    "accepted": true,
+    "result": {
+      "keys": [
+        "history"
+      ]
+    }
+  },
+  {
+    "id": "IMPORT-BOB-INVALID-SCORE",
+    "accepted": true,
+    "result": "invalid"
+  }
+]

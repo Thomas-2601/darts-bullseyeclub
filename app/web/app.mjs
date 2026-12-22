@@ -1,0 +1,1439 @@
+import * as Full from './full-backup.mjs';
+import * as Live from './live-camera.mjs';
+import * as Profiles from './player-profiles.mjs';
+import {groups,descriptions} from './navigation.mjs';
+import * as E from '../engine/src/engine/index.js';
+import * as M from '../modules/src/index.mjs';
+import * as S from './store.mjs';
+import * as P from './bot-preferences.mjs';
+import * as C from './double-cup.mjs';
+import * as B from './verified-backup.mjs';
+import * as CP from './cup-performance.mjs';
+import * as V from './modes.mjs';
+import * as T from './team-match.mjs';
+import * as Shoot from '../engine/src/engine/modes/shootout170.js';
+import * as I from './visit-input.mjs';
+import * as Q from './quick-entry.mjs';
+import * as A from './active-conflict.mjs';
+import {STYLES} from '../engine/src/engine/styles.js';
+import {maxTargetForStyle} from '../engine/src/engine/strength-calibration.js';
+import * as R from './release-safety.mjs';
+import * as SC from './sparring-center.mjs';
+import * as TC from './tactical-checkout.mjs';
+import * as CV from './checkout-view.mjs';
+import {createRepeatGuard} from './input-guard.mjs';
+import * as SV from './swiss-view.mjs';
+import * as CPR from './cpu-profile.mjs';
+// 0.27.1 AP03: Fehlwurftraining auf Basis der Checkout-Engine.
+import * as CD from '../modules/src/checkout-drill.mjs';
+// 0.27.1 AP04: Gruppenturnier-Oberfläche auf Basis der Engine.
+import * as CS from '../engine/src/engine/competition-store.js';
+import * as CPRO from '../engine/src/engine/checkout-pro.js';
+const repeatBlocked=createRepeatGuard();
+import {recoverySuggestion} from './recovery-route.mjs';
+import * as LC from './local-camera-client.mjs';
+import * as WM from './wm-data.mjs';
+import * as CH from './charts.mjs';
+import * as FX from './fx.mjs';
+import {applyHelp} from './help.mjs';
+import './android-shim.mjs';
+import * as KN from './know.mjs';
+import {drawCapture,drawDensity,drawAimZoom} from './camera-view.mjs';
+import {boardHit,drawBoard,SIZE} from './board-input.mjs';
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(n,d=1)=>n==null?'–':Number(n).toLocaleString('de-DE',{maximumFractionDigits:d,minimumFractionDigits:d});
+const pct=n=>n==null?'–':fmt(n,1)+' %';
+const btn=(a,t,cls='',extra='')=>`<button data-action="${esc(a)}" class="${cls}" ${extra}>${esc(t)}</button>`;
+const nav=(p,t,cls='')=>`<button data-nav="${p}" class="${cls}">${esc(t)}</button>`;
+const card=(t,b,cls='')=>`<section class="card ${cls}">${t?'<h2>'+esc(t)+'</h2>':''}${b}</section>`;
+const metric=(t,v,sub='')=>card('',`<small>${esc(t)}</small><div class="metric">${esc(v)}</div>${sub?'<small>'+esc(sub)+'</small>':''}`);
+const bar=(a,b)=>`<div class="bar"><span style="width:${Math.max(0,Math.min(100,a/b*100))}%"></span></div>`;
+const opts=()=>({playerId:db.profile.id,asOf:S.now()});
+const data=()=>{const matches=S.getAdaptedMatches(db);return {training:db.trainingSessionsV1,academy:db.academyAnswersV1,legs:matches.flatMap(m=>m.legs),matches,competitions:db.competitions};};
+const pages={home:'Übersicht',play:'Spielen',sparring:'Sparringscenter',wm:'WM-Challenge',training:'Training',know:'Nice to know',stats:'Statistik',career:'Karriere',checkout:'Checkout',recovery:'Checkout-Trainer PRO',settings:'Einstellungen',connections:'Kamera-Verbindung',camera:'Trefferbild',level:'Leistungscenter',lab:'Performance Lab',lablong:'Langzeit-Messlabor',program:'Trainingsprogramm',club:'Freunde-Rangliste',development:'Entwicklungsplan',equipment:'Dart-Setups',cups:'Turniere',exam:'Checkout-Prüfung',help:'Hilfe & Version',more:'Mehr'};
+let cupId='',reviewMatchId='',followupMatchId='',swissId='',swissNotice='';
+let recoverySettings={source:'training',days:90,preferred:'auto'},recoveryVisit=M.createRecoveryVisit(80),recoveryQuiz=null;
+let sparSettings={type:'balanced',estimate:null,legs:3,starter:'alternate',engineStyle:'',preset:''};
+const engineStyleLabels={balanced:'Ausgeglichen',scorer:'Scoring-Spezialist',doubles:'Doppel-Spezialist',consistent:'Konstanter Spieler',streaky:'Formabhängiger Spieler'};
+let precisionDays=30, aimZoomMm=40, labLongWeeks=8;
+const botName=(l,n,total)=>'Computer '+l.id+' · '+l.name+(total>1?' #'+n:'');
+const cupBots=()=>E.LEVELS.map(l=>({id:'cup-bot:'+l.id,name:'Computer '+l.id+' · '+l.name,bot:l.id}));
+const tb=(a,t)=>btn(a,t,'quiet','type="button"');
+function pickPanel(fid){
+ const known=[db.profile,...db.friends];
+ return '<div class="picker"><small class="muted">Aus deiner Spielerliste hinzufügen:</small><div class="picker-chips">'+known.map(p=>tb('tp-add:'+fid+'|'+p.name,'+ '+p.name)).join('')+tb('tp-add:'+fid+'|*all','Alle')+'</div><div class="picker-row"><label>Gast<input class="tp-guest" maxlength="40" placeholder="Name eines Gastes"></label>'+tb('tp-guest:'+fid,'Gast hinzufügen')+'</div><div class="picker-row"><label>Computer-Stufe<select class="tp-level">'+E.LEVELS.map(l=>'<option value="'+l.id+'">'+l.id+' · '+esc(l.name)+'</option>').join('')+'</select></label><label>Anzahl<input class="tp-count" type="number" min="1" max="16" value="2"></label>'+tb('tp-bots:'+fid,'Computer hinzufügen')+'</div></div>';
+}
+function tpAppend(fid,names){
+ const ta=document.querySelector('#'+fid+' textarea');if(!ta)return;
+ const have=new Set(ta.value.split(/\r?\n/).map(x=>x.trim().toLowerCase()).filter(Boolean));
+ const add=names.filter(n=>n&&!have.has(n.toLowerCase()));
+ ta.value=(ta.value.trim()?ta.value.replace(/\s+$/,'')+'\n':'')+add.join('\n')+(add.length?'\n':'');
+ notice(add.length?add.length+' hinzugefügt.':'Schon in der Liste.');
+}
+const pref=(k,d)=>{try{const v=localStorage.getItem('bullseyeclub.'+k);return v===null?d:v==='1';}catch(e){return d;}};
+const setPref=(k,v)=>{try{localStorage.setItem('bullseyeclub.'+k,v?'1':'0');}catch(e){}};
+let autoSingle=pref('autoSingle',false),soundOn=pref('sound',false),audioCtx=null;
+let speechOn=pref('speech',false);
+const SAY={S:'',D:'Double ',T:'Triple '};
+function speak(t){if(!speechOn||typeof speechSynthesis==='undefined'||typeof SpeechSynthesisUtterance==='undefined')return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';u.rate=1.05;speechSynthesis.speak(u);}catch(e){}}
+const sayHit=h=>h==='MISS'?'Kein Treffer':h==='DB'?'Bullseye':h==='SB'?'Bull':(SAY[h[0]]??'')+h.slice(1);
+function ding(hit){if(speechOn)speak(sayHit(hit));if(!soundOn)return;try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();const f=hit==='MISS'?180:hit==='DB'||hit==='SB'?880:hit[0]==='T'?780:hit[0]==='D'?660:520;const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(.12,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+.14);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+.15);}catch(e){}}
+let db,page='home',mult='S',aim='',question=null,answerFeedback=null,lesson='',careerId='',statPlayer='',wmRound='all',chartTab='avg',spreadTarget='*',spreadRange='all',spreadView='board',startBull='',botTimer=null,coachPlan=null,bootError=null,showBoard=(typeof innerWidth!=='undefined'&&innerWidth>=1000),plan4=null,reportDays=30,reportMode='all',duelOpponent='',cameraGroup='',cameraTarget='',cameraDemo=false,cameraPending=null,cameraImportSeq=0,levelDays=30,quickTotal=null,labPending=null,labDemoMode=false,labIndex=0,labTarget='',labImportSeq=0,programId='',clubDays=30,replanPending=null,replanGoal='auto',labDensityMode=false,backupPending=null,backupImportSeq=0,bridgePending=null,bridgeImportSeq=0;
+let fullPending=null,fullSeq=0,fullBusy=false;
+let localSession,localScan=null,localScanError='',localScanBusy=false,localScanSeq=0,localScanTimer=null,localScanAuto=false;
+try{localSession=R.openLocalSession(localStorage);db=localSession.initial;}catch(e){bootError=e.message;db=S.fresh();}
+/* 0.27.1 AP01: Doppelte Kennungen blockieren den Start nicht; die Daten bleiben unverändert. */
+let dataWarning=null;try{const dup=S.duplicateIds(db);if(dup.count)dataWarning='Im gespeicherten Datenbestand gibt es '+dup.count+' doppelte Kennung(en) ('+dup.examples.join('; ')+'). Die Daten wurden nicht verändert. Bitte eine Vollsicherung exportieren, bevor du weiterspielst.';}catch(e){}
+function commit(next){if(liveLocal)cancelLive();if(bootError)throw Error('Speicher gesperrt: '+bootError);try{db=localSession.commit(next);}catch(e){if(e instanceof R.StaleStorageError){bootError=e.message;clearTimeout(botTimer);render();}throw e;}}
+function notice(t=''){ $('#notice').textContent=t;}
+function stopLocalCamera(){clearTimeout(localScanTimer);localScanAuto=false;localScanSeq++;localScanBusy=false;bridgeImportSeq++;}
+function go(p){ if(p!=='active')cancelLive();if(p!=='lab')stopLocalCamera(); closeConflict();if(!Object.hasOwn(pages,p)&&p!=='active')p='home';page=p;location.hash=p;render();if(p==='connections'&&LC.localCameraAllowed(location))refreshLocalCamera();window.scrollTo(0,0);}
+function active(){A.requireIdle(db);}
+function updateActive(a){quickTotal=null;commit({...db,active:a});}
+function header(title,desc=''){return `<h1>${esc(title)}</h1>${desc?'<p class="muted">'+esc(desc)+'</p>':''}`;}
+function welcomeCard(){
+ if(pref('welcomed',false))return '';
+ return card('Willkommen bei BullseyeClub','<ol class="steps"><li><b>Name:</b> Dein Profilname steht unter Einstellungen (jetzt: '+esc(db.profile.name)+').</li><li><b>Autodarts (PC-Programm):</b> Starte Autodarts Desktop. Im Spiel zeigt „Autodarts · Würfe übernehmen“, ob Würfe ankommen. Menü Werkzeuge → „Autodarts-Verbindung prüfen“ testet es vorab.</li><li><b>Sicherung und Handy:</b> Unter Einstellungen legst du die automatische Sicherung fest (PC) und gleichst Daten zwischen PC und Handy ab.</li><li><b>Loslegen:</b> „Match starten“ oder ein Training. Mit der Suche oben (Taste /) findest du jede Seite.</li></ol><div class="row">'+nav('settings','Einstellungen öffnen')+btn('welcome-done','Verstanden, ausblenden','primary')+'</div>');
+}
+function nextStepCard(dataset){
+ try{
+  const r=M.analyzeMisses({legs:dataset.legs,trainings:db.trainingSessionsV1??[],playerId:db.profile.id}),w=r.rows.filter(x=>x.enough).sort((p,q)=>p.rate-q.rate)[0];
+  if(!w)return card('Dein nächster Schritt','<p class="muted">Trainiere ein paar Runden mit festem Ziel (zum Beispiel Doubles). Dann sagt dir die App hier, was du als Nächstes üben solltest.</p><div class="row">'+nav('training','Training öffnen')+'</div>');
+  return card('Dein nächster Schritt','<p><b>'+esc(w.target)+'</b> ist dein schwächstes Feld: '+Math.round(w.rate*100)+' % Trefferquote bei '+w.attempts+' Versuchen'+(w.tendency?', meist '+esc(M.MISS_LABEL[w.tendency]):'')+'.</p><div class="row">'+btn('practice-next:'+w.target,'Jetzt '+w.target+' üben','primary')+nav('stats','Alle Statistiken')+'</div>');
+ }catch(e){return '';}
+}
+function home(){
+ const dataset=data(),d=M.dashboardModel(dataset,opts()),p=d.progress,m=M.motivationModel(dataset,opts());
+ const timeline=M.performanceTimeline(dataset.legs,{...opts(),mode:501,outRule:'double',bucket:'week'}).filter(x=>x.average3!=null).slice(-8),max=Math.max(100,...timeline.map(x=>x.average3));
+ const trend=timeline.length?'<div class="trend">'+timeline.map(x=>'<div class="trend-col"><b>'+fmt(x.average3)+'</b><div class="trend-track"><div style="height:'+Math.max(1,100*x.average3/max)+'%"></div></div><small>'+esc(x.day.slice(5))+'</small></div>').join('')+'</div>':'<p class="muted">Spiele ein 501 Double-Out-Leg, um deinen Verlauf zu sehen.</p>';
+
+ return `<div class="hero"><span class="pill">LEVEL ${p.level} · ${esc(p.rank)}</span><h1 style="margin-top:15px">Bereit fürs Board, ${esc(db.profile.name)}?</h1><p class="muted">Dein Training und deine Matches auf einen Blick.</p><div class="row">${nav('play','Match starten','primary')}${nav('training','Trainieren')}${nav('camera','Trefferbild')}${db.active?nav('active','Laufende Einheit fortsetzen'):''}</div></div>
+ ${welcomeCard()}${nextStepCard(dataset)}${card('Nice to know · '+esc(KN.todayItem().t),'<p><b>'+esc(KN.todayItem().s)+'</b></p><p class="muted">'+esc(KN.todayItem().x)+'</p><div class="row">'+nav('know','Alle Begriffe')+'</div>')}
+ <div class="grid dashboard-grid">${metric('3-Dart-Average',fmt(p.x01?.average3),'Abgeschlossene X01-Legs')}${metric('Trainingsdarts',p.trainingDarts)}${metric('Trainingsserie',p.streak.current+' Tage')}${metric('First 9',fmt(p.x01?.first9Average),'Nur auswertbare Legs')}${metric('Checkout-Quote',pct(p.x01?.checkoutDartPct),'Bekannte Finishversuche')}${metric('Gewonnene Legs',(p.x01?.wins??0)+' / '+(p.x01?.legs??0))}</div>
+ <div class="section"><div class="grid two dashboard-actions">${nav('sparring','Passenden CPU wählen','tile')}${nav('wm','WM-Challenge','tile')}${nav('checkout','Checkout-Rechner','tile')}${nav('connections','Kamera & Video','tile')}${nav('settings','Spielerprofile & Einstellungen','tile')}</div></div>
+ <div class="section">${dailyPanel(true)}${card('Average-Verlauf · 501 Double-Out',trend)}</div>
+ <div class="grid two section">${card('Dein Fortschritt',`<div class="row between"><b>${p.xp} XP</b><small>${p.nextLevelXP} XP bis zum nächsten Level</small></div>${bar(p.xp-p.levelStart,p.nextLevelXP-p.levelStart)}<small>${m.unlocked} / ${m.total} Erfolge</small>`)}
+ ${card('Tagesziele',d.challenges.daily.map(g=>`<div class="row between"><span>${esc(g.name)}</span><b>${g.actual}/${g.target}</b></div>${bar(g.actual,g.target)}`).join(''))}</div>
+ <div class="section">${card('Wochenziele',m.challenges.weekly.map(g=>'<div class="row between"><span>'+esc(g.name)+'</span><b>'+g.actual+'/'+g.target+'</b></div>'+bar(g.actual,g.target)).join(''))}${card('Monatsziele',m.challenges.monthly.map(g=>'<div class="row between"><span>'+esc(g.title)+'</span><b>'+g.actual+'/'+g.target+'</b></div>'+bar(g.actual,g.target)).join(''))}${card('Letzte 30 Tage',`<div class="calendar">${d.calendar.map(x=>`<div class="day ${x.trainingDarts?'on':''}" title="${x.day}: ${x.trainingDarts} Darts"></div>`).join('')}</div><small>Grün = Training erfasst</small>`)}${card('Letzte Trainings',d.recentTraining.length?d.recentTraining.map(x=>`<div class="row between"><span>${esc(M.MODES[x.mode])}</span><b>${x.darts} Darts · ${x.score} Score</b></div>`).join(''):'<p class="muted">Noch kein abgeschlossenes Training.</p>')}</div>`;
+}
+const choices=(arr,selected)=>arr.map(([v,t])=>`<option value="${esc(v)}" ${String(v)===String(selected)?'selected':''}>${esc(t)}</option>`).join('');
+const select=(name,label,arr,selected)=>`<label>${label}<select name="${name}">${choices(arr,selected)}</select></label>`;
+const rules=[['straight','Straight'],['double','Double'],['master','Master']];
+function teamSetup(){
+ const friends=db.friends.map(f=>[f.id,f.name]);
+ return card('Lokales Doppel · 2 gegen 2',friends.length<3?'<p>Für ein Doppel benötigst du drei gespeicherte Freunde.</p>'+nav('settings','Freunde hinzufügen'):'<form id="team-form"><div class="form">'+select('partner','Dein Partner',friends,friends[0][0])+select('opponentA','Gegner 1',friends,friends[1][0])+select('opponentB','Gegner 2',friends,friends[2][0])+select('mode','Startpunkte',E.X01_MODES.map(x=>[x,x]),501)+select('legs','Gewinnlegs',[1,2,3,4,5].map(x=>[x,x]),1)+'</div><button class="primary full">Doppel starten</button></form>')+card('Letzte Doppel',(db.teamMatches??[]).slice(-5).reverse().map(r=>'<p>'+esc(r.teams[r.winner].name)+' · '+esc(r.date.slice(0,10))+'</p>').join('')||'Noch keine Doppel.');
+}
+const sparTypeLabels={balanced:'Ausgewogen',scorer:'Scorer',doubles:'Doppel-Spezialist',consistent:'Konstant',streaky:'Schwankende Tagesform'};
+function sparReport(settings=sparSettings){return SC.sparringCenter(db.matches,{...opts(),type:settings.type,estimate:settings.estimate??db.sparringEstimate??40});}
+function profileCardHtml(){
+ let ps;
+ try{ps=CPR.cpuProfiles(S.getLegs(db),{playerId:db.profile.id,asOf:S.now()});}catch(e){return card('Leistungsprofil','<p>Profil nicht verfügbar: '+esc(e.message)+'</p>');}
+ const rows=ps.map(p=>'<div class="row between spacer"><div><b>'+p.days+' Tage</b><br><small>'+esc(p.reason)+'</small></div><b>'+(p.target==null?'–':fmt(p.target))+'</b></div>').join('');
+ const base=ps.find(p=>p.days===30)??ps[0],pr=CPR.opponentPresets(base.target);
+ const presets=pr?'<small>Gleich stark '+fmt(pr.equal)+' · +5 '+fmt(pr.plus5)+' · +10 '+fmt(pr.plus10)+' · leichter Trainingsgegner '+fmt(pr.training)+'</small>':'<small>Noch kein Zielwert: mehr Partien nötig.</small>';
+ const re=sparSettings.engineStyle&&pr?CPR.reachability(pr.equal,sparSettings.engineStyle,501).text:'';
+ return card('Leistungsprofil (7, 30, 90 Tage)',rows+'<div class="spacer">'+presets+'</div>'+(re?'<p class="muted">'+esc(re)+'</p>':''));
+}
+function currentPreset(){return CPR.profileTarget(db,CPR.cpuProfiles(S.getLegs(db),{playerId:db.profile.id,asOf:S.now()}).find(p=>p.days===30),sparSettings.preset,sparSettings.engineStyle);}
+function presetCard(){if(!sparSettings.preset)return '';try{const p=currentPreset();return card('Gewählte Profil-Vorgabe','<p>Gewünschter Average '+fmt(p.goal)+' · nächste Partie '+fmt(p.target)+'</p><p>'+esc(p.text)+'</p><small>Pro Profil, Vorgabe und Stil. Anpassung höchstens 5 Punkte nach abgeschlossenen Partien.</small>'+(p.ok?btn('sparring-continuous:preset','Mit Profil-Vorgabe starten','primary full'):''));}catch(e){return card('Gewählte Profil-Vorgabe','<p>'+esc(e.message)+'</p>');}}
+const fmtAvg=n=>n.toFixed(1).replace('.',',');
+function wmBot(avg){const refs=SC.referenceLevels('balanced');return [...refs].sort((p,q)=>Math.abs(p.average-avg)-Math.abs(q.average-avg))[0];}
+const wmFavs=()=>{try{return JSON.parse(localStorage.getItem('bullseyeclub.wmFavs')||'[]');}catch(e){return [];}};
+const setWmFavs=v=>{try{localStorage.setItem('bullseyeclub.wmFavs',JSON.stringify(v));}catch(e){}};
+let wmLive=null,wmLoading=false,wmTried=false,wmStatus='';
+const wmSet=()=>wmLive?.results?.length?{results:wmLive.results,upcoming:wmLive.upcoming??[],live:true,stamp:wmLive.fetchedAt}:{results:WM.WM_RESULTS,upcoming:WM.WM_UPCOMING,live:false,stamp:WM.WM_INFO.asOf};
+async function wmLoad(refresh){
+ if(wmLoading||typeof fetch!=='function')return;wmLoading=true;
+ try{const r=await fetch('/api/wm-data'+(refresh?'?refresh=1':''),{cache:'no-store'});if(r.ok){const j=await r.json();if(j.data)wmLive=j.data;wmStatus=j.error?'Aktualisierung nicht möglich: '+j.error:j.updated?'Ergebnisse aktualisiert.':'';}}catch(e){wmStatus='';}
+ wmLoading=false;if(page==='wm')render();
+}
+const wmKey=r=>r.round+'|'+r.winner+'|'+r.loser;
+const wmRecords=()=>{try{return JSON.parse(localStorage.getItem('bullseyeclub.wmRecord')||'{}');}catch(e){return {};}};
+function wmRecordResult(x){
+ try{const act=JSON.parse(localStorage.getItem('bullseyeclub.wmActive')||'null');if(!act||act.id!==x.id)return;
+  const m=S.replay(x);if(!m.finished)return;const rec=wmRecords(),e=rec[act.key]??{w:0,l:0};if(m.winner===0)e.w++;else e.l++;e.at=S.now();rec[act.key]=e;
+  localStorage.setItem('bullseyeclub.wmRecord',JSON.stringify(rec));localStorage.removeItem('bullseyeclub.wmActive');}catch(e){}
+}
+function wm(){
+ const favs=wmFavs(),W=wmSet(),I=WM.WM_INFO,rec=wmRecords();
+ if(!wmTried){wmTried=true;wmLoad(true);}
+ const rows=W.results.map((r,i)=>({...r,i})).filter(r=>(wmRound==='all'||wmRound==='fav'||wmRound==='won'||r.round===wmRound)&&(wmRound!=='fav'||favs.includes(r.winner))&&(wmRound!=='won'||(rec[wmKey(r)]?.w>0))).reverse();
+ const rounds=[...new Set(W.results.map(r=>r.round))];
+ const played=Object.values(rec).reduce((n,e)=>n+e.w+e.l,0),won=Object.values(rec).reduce((n,e)=>n+e.w,0),beaten=Object.values(rec).filter(e=>e.w>0).length;
+ const stamp=String(W.stamp??'').slice(0,10).split('-').reverse().join('.');
+ let h=header('WM-Challenge','Spiele gegen den Sieger eines WM-Matches und prüfe, ob du an dem Tag bestanden hättest.');
+ h+=card('So funktioniert es','<p>Du wählst ein WM-Match. Dein Gegner ist der <b>Sieger</b> mit seinem WM-Average aus diesem Match. Gespielt wird 501, Double-Out, im WM-Format der Runde (Sätze, jeder Satz first to 3 Legs). Der Computergegner wird nach Average gewählt; das ist eine Annäherung an die Stärke, kein exaktes Abbild des Spielers.</p><div class="row between"><small class="muted">'+esc(I.title)+' · Stand '+esc(stamp)+' · Quelle: '+(W.live?'99darts.com (automatisch geladen)':'in der App gespeichert')+(wmLoading?' · lade …':'')+'</small>'+btn('wm-refresh','Jetzt aktualisieren','quiet')+'</div>'+(wmStatus?'<small class="muted">'+esc(wmStatus)+'</small>':''));
+ h+=card('Deine WM-Bilanz','<div class="kpis"><div class="kpi"><small>Gespielt</small><b>'+played+'</b></div><div class="kpi"><small>Gewonnen</small><b>'+won+'</b><small>'+(played?Math.round(100*won/played)+' %':'–')+'</small></div><div class="kpi"><small>Sieger besiegt</small><b>'+beaten+'</b><small>von '+W.results.length+' Matches</small></div></div>');
+ h+=card('',`<label>Anzeige<select id="wm-round">${choices([['all','Alle Runden'],['fav','♥ Nur Favoriten'],['won','✓ Schon besiegt'],...rounds.map(r=>[r,I.roundName[r]??r])],wmRound)}</select></label>`);
+ h+=card('Ergebnisse – Gegner ist der Sieger','<div class="wm-list">'+rows.map(r=>{const b=wmBot(r.winnerAvg||85),e=rec[wmKey(r)],fav=favs.includes(r.winner);return '<article class="wm-row"><div class="wm-main"><small class="muted">'+esc(I.roundName[r.round]??r.round)+'</small><b>'+esc(r.winner)+'</b><small class="muted">gegen '+esc(r.loser)+'</small></div><div class="wm-score"><b>'+r.winnerSets+':'+r.loserSets+'</b><small class="muted">Ø '+(r.winnerAvg?fmtAvg(r.winnerAvg):'–')+' / '+(r.loserAvg?fmtAvg(r.loserAvg):'–')+'</small></div><div class="wm-meta"><small>Computer: Stufe '+b.level+' (Ø '+fmtAvg(b.average)+')</small><small>Du: '+(e?'<b class="'+(e.w?'win':'')+'">'+e.w+' : '+e.l+'</b>':'<span class="muted">noch nicht gespielt</span>')+'</small></div><div class="wm-act"><button class="heart-btn" data-action="wm-fav:'+esc(r.winner)+'" aria-label="Favorit: '+esc(r.winner)+'" aria-pressed="'+fav+'">'+FX.heartSvg(fav)+'</button>'+btn('wm-start:'+r.i,'Spielen','primary')+'</div></article>';}).join('')+'</div>');
+ if(W.upcoming.length)h+=card('Noch offen','<p class="muted">Diese Matches sind noch nicht gespielt. Sobald ein Sieger feststeht, kann er hier herausgefordert werden.</p><ul>'+W.upcoming.map(u=>'<li>'+esc(I.roundName[u.round]??u.round)+': '+esc(u.a)+' – '+esc(u.b)+' <small class="muted">('+esc(u.day)+')</small></li>').join('')+'</ul>');
+ return h;
+}
+function sparring(){
+ const r=sparReport(),form=M.formReport(data(),{...opts(),days:30}),source={'30d':'Eigene letzte 30 Tage','90d':'Eigene letzte 90 Tage',estimate:'Einstiegsschätzung (noch zu wenig Messdaten)'}[r.source];
+ const title={equal:'Auf Augenhöhe',challenge:'Herausforderung',hard:'Deutlich stärker'};
+ const summary=(name,v)=>'<div class="row between spacer"><div><b>'+name+'</b><br><small>'+v.matches+' Matches · '+v.days+' Spieltage · '+v.darts+' Darts</small></div><b>'+fmt(v.average)+'</b></div><small>Typischer Spieltag: '+fmt(v.medianDay)+(v.sufficient?' · ausreichende Stichprobe':' · noch kleine Stichprobe')+'</small>';
+ const config=card('Gegner konfigurieren','<form id="sparring-config"><div class="form">'+select('type','Spielstil',Object.entries(sparTypeLabels),r.type)+'<label>Einstiegsschätzung (Average)<input name="estimate" type="number" min="10" max="150" step="1" value="'+r.estimate+'" required></label>'+select('legs','Gewinnlegs',[1,2,3,4,5].map(x=>[x,x]),sparSettings.legs)+select('starter','Anwurf',[['alternate','Wechselnd'],['random','Zufällig'],['fixed','Fest (du beginnst)']],sparSettings.starter)+select('engineStyle','Computerstil (Stärke 3)',[['','Klassisch (Stärke 2)'],...STYLES.map(s=>[s,engineStyleLabels[s]])],sparSettings.engineStyle)+select('preset','Gegner nach Profil (30 Tage)',[['','Keine Vorgabe (Empfehlung)'],['equal','Gleich stark'],['plus5','+5'],['plus10','+10'],['training','Leichter Trainingsgegner (−15)']],sparSettings.preset)+'</div><button class="full">Empfehlungen aktualisieren</button></form>');
+ return header('Sparringscenter PRO','501 · Straight-In / Double-Out · persönlicher Gegner auf Basis deiner Leistung.')+
+ (db.active?card('Laufende Einheit',nav('active','Fortsetzen','primary')):'')+
+ '<div class="grid two">'+metric('Deine Ausgangsstärke',fmt(r.base),source)+metric('Referenz je Stufe und Stil','40 Legs','Kleine Stichprobe · CPU v2')+'</div>'+profileCardHtml()+
+ card('Deine Form',summary('Letzte 30 Tage',r.recent)+summary('Letzte 90 Tage',r.long)+
+ '<div class="grid two spacer">'+metric('First 9 · 30 Tage',fmt(form.metrics.first9.current.value),form.metrics.first9.current.sample+' auswertbare Legs')+metric('Checkout · 30 Tage',pct(form.metrics.checkout.current.value),form.metrics.checkout.current.sample+' bekannte Versuche · '+fmt(form.metrics.checkout.current.coverage,0)+' % Abdeckung')+'</div><small>First 9 und Checkout sind Zusatzinformationen, nicht Bestandteil der Stufenauswahl.</small>')+
+ config+presetCard()+card('Feine CPU-Zielstärke · Testversion','<p>501 Double-Out · kalibriertes Rechenmodell. Die gewählte Stärke und der Stil bleiben im Match fest. Ziele außerhalb 20–110 werden nicht angeboten. Diese Werte wurden simuliert, nicht mit echten Spielern kalibriert.</p><div class="grid three">'+r.recommendations.map(x=>'<div><b>'+esc(title[x.challenge])+'</b><div class="metric">'+fmt(x.target)+'</div>'+ (x.target>=20&&x.target<=110?btn('sparring-continuous:'+x.challenge,'Mit Zielstärke starten','primary full'):'<small>Ziel außerhalb 20–110</small>')+'</div>').join('')+'</div>')+'<div class="grid three">'+r.recommendations.map(x=>card(title[x.challenge],'<div class="metric accent">'+fmt(x.target)+'</div><small>gewünschter Ziel-Average</small><p><b>Stufe '+x.selected.level+' · '+esc(E.LEVELS.find(l=>l.id===x.selected.level).name)+'</b><br>Simulierter Average '+fmt(x.selected.average)+' (Abstand zum Ziel '+fmt(x.delta)+')'+(x.outside?'<br><small>Ziel außerhalb der simulierten Stufen.</small>':'')+'</p><p class="muted">Deine Duelle gegen diesen Stil und diese Stufe: '+x.history.matches+(x.history.matches?' · '+x.history.wins+' Siege · Ø du '+fmt(x.history.playerAverage)+' / CPU '+fmt(x.history.botAverage):' · noch keine')+'</p>'+btn('sparring-start:'+x.challenge,'Duell starten','primary full'))).join('')+'</div>'+
+ card('Wie die Empfehlung entsteht','<p>'+esc(r.note)+'</p><p class="muted">Mindestens 3 abgeschlossene eigene Matches, 90 Darts und 2 Spieltage. Wenn 30 Tage genügen, wird die aktuelle Form genutzt; sonst 90 Tage. Teilaufnahmen zählen mit tatsächlicher Dartanzahl. Keine Schätzung aus Trainingswerten. Manuelle Stufen unter Spielen bleiben verfügbar.</p>'+btn('sparring-report','Sparringbericht sichern')+nav('play','Manuelle Gegnerwahl'));
+}
+
+function play(){
+ const defaults=db.matchDefaults??{};
+ const recommendation=P.botRecommendation(db.matches,db.profile.id,S.now()),spar=SC.sparringCenter(db.matches,{...opts(),estimate:db.sparringEstimate??40});
+ const players=[['solo','Solo'],...E.LEVELS.map(l=>['bot:'+l.id,'Computer · '+l.id+' '+l.name]),...db.friends.map(f=>['friend:'+f.id,f.name])];
+ return header('Ein Spiel. Ein Ziel.','X01 solo, gegen Computer oder mit bis zu drei Freunden am selben Gerät.')+(db.active?card('Laufende Einheit','<div class="row">'+nav('active','Fortsetzen','primary')+btn('discard','Einheit verwerfen (halten)','danger hold','data-hold="1"')+'</div><small class="muted">Eine laufende Einheit verwerfen, um sofort ein neues Spiel zu starten.</small>'):'')+card('Persönlicher Gegner',nav('sparring','Sparringscenter PRO','primary'))+card('X01 konfigurieren',`<form id="match-form"><div class="form">${select('opponent','Gegner 1',[...players,['adaptive','Empfohlen · Stufe '+recommendation.level],['spar-equal','Sparring · auf Augenhöhe'],['spar-challenge','Sparring · Herausforderung'],['spar-hard','Sparring · stärker']],defaults.mode&&defaults.mode!==501||defaults.start&&defaults.start!=='straight'||defaults.end&&defaults.end!=='double'?'solo':'spar-challenge')}<label>Dein geschätzter Average (für den Einstieg)<input name="sparEstimate" type="number" min="10" max="150" step="1" value="${db.sparringEstimate??40}"></label>${select('x01BotType','X01-Computer-Spielstil',[['balanced','Ausgewogen'],['scorer','Scorer'],['doubles','Doppel-Spezialist'],['consistent','Konstant'],['streaky','Schwankende Tagesform']],'balanced')}${select('opponent2','Gegner 2 (optional)',[['solo','Keiner'],...players.slice(1)],'solo')}${select('opponent3','Gegner 3 (optional)',[['solo','Keiner'],...players.slice(1)],'solo')}${select('mode','Startpunkte',E.X01_MODES.map(x=>[x,x]),defaults.mode??501)}${select('start','In-Regel',rules,defaults.start??'straight')}${select('end','Out-Regel',rules,defaults.end??'double')}${select('legs','Gewinnlegs pro Set',[1,2,3,4,5].map(x=>[x,x]),defaults.legs??1)}${select('sets','Gewinnsets',[1,2,3,4,5].map(x=>[x,x]),defaults.sets??1)}${select('starter','Anwurf',[['alternate','Wechselnd'],['bull','Ausbullen (näher am Bull beginnt)'],['random','Zufällig'],['fixed','Fest'],['loser','Verlierer'],['winner','Gewinner']],defaults.starter??'alternate')}${select('bulloff','Ausbullen im Leg',[[0,'Aus'],[21,'Nach mehr als 20 Darts'],[30,'Nach 30 Darts'],[45,'Nach 45 Darts']],0)}</div><p class="muted">Neue X01-Computer: Version 2. Empfehlung: Stufe ${recommendation.level} (Basis ${recommendation.base}). ${esc(recommendation.reason)}. Nur für 501 Straight-In / Double-Out gegen einen Computer; manuelle Stufen bleiben frei wählbar.</p><p class="muted">Persönliches Sparring: ${spar.recent.matches} eigene abgeschlossene 501-Matches in 30 Tagen · ${spar.recent.darts} Darts · gemessener Ø ${fmt(spar.recent.average)}. Ziel: gleichauf, +5 oder +10 Punkte. Die nächste passende Bot-Stufe wird vor jedem neuen Match gewählt; währenddessen bleibt sie fest. Bei zu kleiner 30-/90-Tage-Stichprobe wird die Einstiegsschätzung genutzt. Details im Sparringscenter.</p><button class="primary full" type="submit">Spiel starten</button></form>`)+card('Weitere Spiele',`<form id="mode-form"><div class="form">${select('game','Spiel',Object.entries(V.GAMES).map(([k,a])=>[k,a[0]]),'atc-standard')}${select('slots','170 Shootout · Darts je Versuch',[[3,'3 Darts'],[6,'6 Darts'],[9,'9 Darts']],9)}${select('botType','Computer-Spielstil',[['balanced','Ausgewogen'],['scorer','Scorer'],['doubles','Doppel-Spezialist'],['consistent','Konstant'],['streaky','Schwankende Tagesform']],'balanced')}${select('opponent','Gegner 1',players,'bot:3')}${select('opponent2','Gegner 2 (optional)',[['solo','Keiner'],...players.slice(1)],'solo')}${select('opponent3','Gegner 3 (optional)',[['solo','Keiner'],...players.slice(1)],'solo')}</div><button class="primary full">Spiel starten</button></form><p class="muted spacer">13 Varianten · fünf Computer-Spielstile · Ergebnisse separat.</p><details><summary>Letzte Spiele</summary>${(db.modeMatches??[]).slice(-10).reverse().map(r=>'<p>'+esc(V.GAMES[r.game]?.[0]??r.game)+' · '+esc(r.winner==null?(r.winners?.length?r.winners.map(i=>r.players[i].name).join(' / ')+' (geteilt)':'Unentschieden'):r.players[r.winner].name)+' · '+r.darts+' Darts</p>').join('')||'Noch keine Spiele.'}</details><a href="../legacy/index.html">Bisherige App öffnen</a>`)+teamSetup()+card('Turniere',nav('cups','Doppel-K.o. spielen','primary'));
+}
+function keypad(disabled=false){
+ const lock=disabled?'disabled':'';
+ const mulOf={S:1,D:2,T:3},mu=mulOf[mult];
+ const key=(hit,big,sub,label,cls='')=>'<button data-action="hit:'+hit+'" class="'+cls+'" '+lock+' aria-label="'+label+'"><b>'+big+'</b><small>'+sub+'</small></button>';
+ const board=showBoard?'<div class="entry-board"><canvas id="dartboard" width="800" height="800" aria-label="Dartboard: alternativ Tasten nutzen"></canvas><small class="muted">Aufs Board tippen: Ring und Feld ergeben Single, Double oder Triple.</small></div>':'';
+ const mulBtn=(m,l)=>'<button data-action="mult:'+m+'" class="'+(m===mult?'selected':'')+'" aria-pressed="'+(m===mult)+'" '+lock+'><b>'+l+'</b><small>×'+mulOf[m]+'</small></button>';
+ return '<div class="row between entry-head"><small>Trefferfeld wählen</small><span class="entry-toggles">'+btn('auto-single','Single nach Dart: '+(autoSingle?'an':'aus'),'quiet'+(autoSingle?' on':''))+btn('sound','Ton: '+(soundOn?'an':'aus'),'quiet'+(soundOn?' on':''))+btn('speech','Ansage: '+(speechOn?'an':'aus'),'quiet'+(speechOn?' on':''))+btn('board',showBoard?'Board ausblenden':'Dartboard anzeigen','quiet')+'</span></div><div class="entry">'+board+'<div class="entry-keys"><div class="mult">'+mulBtn('S','Single')+mulBtn('D','Double')+mulBtn('T','Triple')+'</div><div class="keypad">'+Array.from({length:20},(_,i)=>20-i).map(n=>key(mult+n,n,mult==='S'?'':mult+' · '+n*mu,mult+n)).join('')+'</div><div class="keypad-extra">'+key('MISS','0','Fehlwurf','Fehlwurf','miss')+key('SB','25','Bull','Single Bull')+key('DB','50','Bullseye','Double Bull')+btn('undo','Korrigieren','quiet')+'</div><small class="muted kbd-hint">Tastatur: S / D / T, Zahl, B = Bull, 0 = Fehl, Enter = Aufnahme beenden, Rücktaste = Korrigieren</small></div></div>';
+}
+function quick3Row(){const q=(l,h,t)=>'<button data-action="quick3:'+h+'" class="quiet" title="'+t+'"><b>'+l+'</b><small>'+t+'</small></button>';return '<div class="quick3"><small class="muted">Ganze Aufnahme in einem Tipp (nur wenn genau so geworfen):</small><div class="quick3-row">'+q('180','T20,T20,T20','3× T20')+q('140','T20,T20,S20','2× T20 · S20')+q('100','T20,S20,S20','T20 · 2× S20')+q('60','S20,S20,S20','3× S20')+q('26','S20,S5,S1','S20 · S5 · S1')+q('0','MISS,MISS,MISS','3× Fehl')+'</div></div>';}
+function liveAverage(m,i){const ds=m.log.filter(d=>d.player===i);return ds.length?3*ds.reduce((n,d)=>n+(d.creditedPoints??d.points??0),0)/ds.length:null;}
+function quickPanel(a){
+ const options=quickTotal==null?[]:Q.quickSuggestions(a,quickTotal);
+ return '<div class="quick-combos"><small>Aufnahmesumme wählen, danach tatsächliche Würfe bestätigen:</small><div class="row wrap">'+Q.QUICK_TOTALS.map(n=>btn('quick:'+n,n,quickTotal===n?'selected':'')).join('')+'</div>'+
+ (quickTotal==null?'':options.length?'<div class="grid two spacer">'+options.map(h=>btn('combo:'+h.join(','),h.join(' · '))).join('')+'</div><small>Auswahl enthält nur Vorschläge. Weitere Wege oder kürzere Aufnahmen manuell eingeben.</small>':'<p class="muted">Kein passender Vorschlag. Tatsächliche Darts manuell eingeben.</p>')+'</div>';
+}
+let liveLocal=null,liveTimer=null,liveBusy=false,liveGeneration=0,liveMessage='';
+function livePanel(a){
+ if(!LC.localCameraAllowed(location)||!Live.eligible(a))return '';
+ return card('Eigene Kamera · Live-Test','<p class="muted">Nur bestätigter einzelner Dart. Vor jedem Wurf hier freigeben, im Camera Lab koppeln und Feld bestätigen. Nicht gleichzeitig manuell eingeben.</p>'+ (liveMessage?'<p>'+esc(liveMessage)+'</p>':'')+(liveLocal?'<p>Warte auf '+esc(liveLocal.context.playerName)+' · Dart '+liveLocal.context.dartNo+'</p>'+btn('live-cancel','Kamera-Anfrage abbrechen') :btn('live-arm',liveBusy?'Verbindung …':'Nächsten Kameradart freigeben','primary',liveBusy?'disabled':'')));
+}
+let adOn=false,adTimer=null,adAfter=0,adMsg='',adGen=0;
+function adPanel(a){
+ if(!LC.localCameraAllowed(location)||!(Live.eligible(a)||(a?.kind==='training'&&!M.evaluate(a.session).done)))return '';
+ return card('Autodarts · Würfe übernehmen','<p class="muted">Die Darts kommen direkt aus der installierten Autodarts-App (Board Manager, Port 3180) und werden gebucht. Autodarts muss laufen. Nicht gleichzeitig manuell eingeben. Fehlwürfe lassen sich mit Zurück korrigieren.</p>'+(adMsg?'<p>'+esc(adMsg)+'</p>':'')+(adOn?btn('ad-off','Autodarts ausschalten'):btn('ad-on','Autodarts einschalten','primary')));
+}
+function adStop(msg){adOn=false;adGen++;clearTimeout(adTimer);adTimer=null;if(msg!==undefined)adMsg=msg;}
+async function adStart(){
+ if(adOn)return;
+ const g=++adGen;adMsg='Verbinde mit Autodarts …';render();
+ try{
+  const r=await Live.autodartsFeed(Number.MAX_SAFE_INTEGER);
+  if(g!==adGen)return;
+  if(!r.status.reachable){adMsg='Autodarts nicht erreichbar'+(r.status.error?' ('+r.status.error+')':'')+'. Läuft Autodarts Desktop?';render();return;}
+  adAfter=r.status.seq;adOn=true;adMsg='Verbunden. Neue Würfe aus Autodarts werden übernommen.';render();adTimer=setTimeout(adPoll,500);
+ }catch(e){if(g===adGen){adMsg=e.message;render();}}
+}
+async function adTraining(d,ev){
+ const key=JSON.stringify(['autodarts',ev.id]),used=d.liveCameraConsumed??[];
+ if(used.includes(key))throw Error('bereits verwendet');
+ M.field(ev.hit);
+ return {...d,active:{...d.active,session:M.recordDart(d.active.session,ev.hit)},liveCameraConsumed:[...used,key]};
+}
+const POSKEY='bullseyeclub.dartPos';
+const dartPos=()=>{try{return JSON.parse(localStorage.getItem(POSKEY)||'[]');}catch(e){return [];}};
+function saveDartPos(rec){try{const l=dartPos();l.push(rec);localStorage.setItem(POSKEY,JSON.stringify(l.slice(-3000)));}catch(e){}}
+const adPosMm=p=>p?{x:p.x,y:pref('adInvertY',false)?-p.y:p.y}:null;
+async function adPoll(){
+ if(!adOn)return;const g=adGen;
+ try{
+  if(page!=='active'){adStop('');return;}
+  const r=await Live.autodartsFeed(adAfter);
+  if(g!==adGen)return;
+  for(const ev of r.events){
+   if(g!==adGen||pendingConflict)break;
+   adAfter=ev.seq;
+   const pm=adPosMm(ev.pos),am=db.active?.kind==='match'?S.replay(db.active):null;
+   if(am&&(E.bullOffDue(am)||startBullOpen(db.active,am))){
+    const humans=am.players.map((p,i)=>p.bot==null?i:-1).filter(i=>i>=0),who=humans.find(i=>!bullPad.pos[i]);
+    if(!pm){adMsg='Ausbullen: Autodarts liefert keine Position. Bitte am Board antippen.';}
+    else if(who!==undefined){bullPad.pos[who]={x:pm.x,y:pm.y};am.players.forEach((p,i)=>{if(p.bot!=null&&!bullPad.pos[i]&&humans.every(h=>bullPad.pos[h]))bullPad.pos[i]=bullSample(p.bot);});adMsg='Ausbullen gemessen: '+Math.round(Math.hypot(pm.x,pm.y))+' mm';}
+    render();continue;
+   }
+   if(pm&&db.active?.kind==='training'&&db.active.session?.config?.target)saveDartPos({t:db.active.session.config.target,h:ev.hit,x:pm.x,y:pm.y,at:ev.at});
+   try{const next=db.active?.kind==='training'?await adTraining(db,ev):await Live.applyAutodarts(db,ev);if(g!==adGen)return;commit(next);adMsg='Autodarts: '+ev.hit;}
+   catch(e){adMsg='Autodarts-Dart '+ev.hit+' nicht gebucht: '+e.message;}
+   render();
+  }
+  if(!r.status.reachable&&adOn&&!r.events.length){adMsg='Autodarts nicht erreichbar. Warte auf Verbindung …';render();}
+ }catch(e){if(g===adGen){adMsg='Autodarts: '+e.message;render();}}
+ if(g===adGen&&adOn)adTimer=setTimeout(adPoll,500);
+}
+function cancelLive(){
+ liveGeneration++;clearTimeout(liveTimer);const old=liveLocal;liveLocal=null;liveBusy=false;
+ if(old)Live.request('cancel',{ticketId:old.id}).catch(()=>{});
+}
+async function armLive(){
+ if(liveBusy||liveLocal)return;
+ if(db.cameraSourcePreference!=='own'){notice('Bitte unter Kamera-Verbindung Eigene Kamera als Eingabepräferenz wählen.');return;}
+ const snapshot=db,g=++liveGeneration;liveBusy=true;liveMessage='';render();
+ try{
+  const c=await Live.context(snapshot);
+  const t=await Live.request('arm',c);
+  if(g!==liveGeneration||snapshot!==db||page!=='active'||pendingConflict){await Live.request('cancel',{ticketId:t.id});return;}
+  liveLocal=t;liveMessage='Im Camera Lab „Nächsten Live-Dart koppeln“ drücken.';liveTimer=setTimeout(pollLive,400);
+ }catch(e){if(g===liveGeneration)liveMessage=e.message;}
+ finally{if(g===liveGeneration){liveBusy=false;render();}}
+}
+async function pollLive(){
+ const t=liveLocal,snapshot=db,g=liveGeneration;if(!t)return;
+ try{
+  const r=await Live.request('status');
+  if(g!==liveGeneration||snapshot!==db||page!=='active'||pendingConflict)return;
+  if(!r||r.id!==t.id){cancelLive();liveMessage='Anfrage abgelaufen oder Verbindung neu gestartet. Keine Buchung.';render();return;}
+  if(r.state==='ready'){
+   const next=await Live.applyConfirmed(snapshot,r);
+   if(g!==liveGeneration||snapshot!==db||page!=='active'||pendingConflict)return;
+   // Stop polling before committing. Consumed ID and score are persisted together.
+   cancelLive();commit(next);liveMessage='Kameradart übernommen: '+r.event.hit;render();return;
+  }
+  liveTimer=setTimeout(pollLive,500);
+ }catch(e){if(g===liveGeneration){cancelLive();liveMessage='Keine automatische Wiederholung: '+e.message;render();}}
+}
+const startBullOpen=(a,m)=>startBull!==''&&startBull===a.id&&m.log.length===0&&m.visitNo===1&&a.actions.length===0;
+function bullCategory(bot){ // 0 Bullseye, 1 Single Bull, 2 daneben; Computer je nach Stufe
+ const l=(bot??5)/10,r=Math.random();
+ return r<0.03+0.12*l?0:r<0.15+0.37*l?1:2;
+}
+function bullResult(m,humanIdx,humanCat){
+ const cats=m.players.map((p,i)=>p.bot==null?(i===humanIdx?humanCat:2):bullCategory(p.bot));
+ const best=Math.min(...cats),tied=cats.map((c,i)=>c===best?i:-1).filter(i=>i>=0);
+ return {cats,winner:tied[Math.floor(Math.random()*tied.length)],tie:tied.length>1};
+}
+const BULL_NAMES=['Bullseye','Single Bull','daneben'];
+let bullPad={key:'',pos:{},result:null};
+const BULL_R=60,BULL_SB=15.9,BULL_DB=6.35;
+function bullBoardSvg(m){
+ const S=160/BULL_R;let s='<svg id="bullpad" viewBox="0 0 320 320" role="img" aria-label="Bull-Fläche: tippe, wo der Dart steckt">';
+ [45,30].forEach(r=>{s+='<circle cx="160" cy="160" r="'+r*S+'" fill="none" stroke="var(--line)" stroke-dasharray="3 5"/><text x="'+(160+r*S*0.71+2)+'" y="'+(160-r*S*0.71)+'" class="ch-axis">'+r+' mm</text>';});
+ s+='<circle cx="160" cy="160" r="'+BULL_SB*S+'" fill="var(--accent-soft)" stroke="var(--accent)"/><circle cx="160" cy="160" r="'+BULL_DB*S+'" fill="var(--accent)" opacity=".7"/><path d="M160 150v20M150 160h20" stroke="var(--bg)" stroke-width="1"/>';
+ m.players.forEach((p,i)=>{const q=bullPad.pos[i];if(q)s+='<circle cx="'+(160+q.x*S).toFixed(1)+'" cy="'+(160+q.y*S).toFixed(1)+'" r="6" fill="'+(i?'var(--series-2)':'var(--text)')+'" stroke="var(--bg)" stroke-width="2"/><text x="'+(160+q.x*S+9).toFixed(1)+'" y="'+(160+q.y*S-8).toFixed(1)+'" class="ch-axis">'+esc(p.name.slice(0,10))+'</text>';});
+ return s+'</svg>';
+}
+function bullSample(level){const sigma=Math.max(12,62-4.8*level),d=sigma*Math.sqrt(-2*Math.log(1-Math.random())),ang=Math.random()*Math.PI*2;return {x:d*Math.cos(ang),y:d*Math.sin(ang)};}
+const bullMm=q=>Math.hypot(q.x,q.y);
+function bullEval(m){
+ if(Object.keys(bullPad.pos).length<m.players.length)return null;
+ const d=m.players.map((_,i)=>bullMm(bullPad.pos[i])),best=Math.min(...d),tied=d.map((x,i)=>Math.abs(x-best)<0.5?i:-1).filter(i=>i>=0);
+ return {d,winner:tied.length===1?tied[0]:-1};
+}
+function bullPadHtml(m){
+ const humans=m.players.map((p,i)=>p.bot==null?i:-1).filter(i=>i>=0),next=humans.find(i=>!bullPad.pos[i]),res=bullEval(m);
+ let h='<p>Tippe auf die Fläche, wo dein Dart am Board steckt (Mitte = Bull-Mitte). Die App misst den Abstand zur Mitte in Millimetern.</p>'+bullBoardSvg(m);
+ if(res){h+='<div class="bull-info">'+m.players.map((p,i)=>'<span><b>'+esc(p.name)+'</b>: '+res.d[i].toFixed(1).replace('.',',')+' mm'+(p.bot!=null?' (Computer)':'')+'</span>').join('')+'</div>'+(res.winner<0?'<p class="muted">Gleichstand (unter 0,5 mm). Bitte neu messen.</p><div class="row">'+btn('bull-reset','Neu messen','primary')+'</div>':'<p><b>'+esc(m.players[res.winner].name)+'</b> ist näher dran.</p><div class="row">'+btn('bull-confirm','Ergebnis übernehmen','primary')+btn('bull-reset','Neu messen')+'</div>');}
+ else if(next!==undefined)h+='<p class="muted">Jetzt dran: <b>'+esc(m.players[next].name)+'</b></p>';
+ return h;
+}
+function bullCard(a,m,why){
+ const key=a.id+':'+m.legNo+':'+why+':'+a.actions.length;if(bullPad.key!==key)bullPad={key,pos:{},result:null};
+ const humans=m.players.map((p,i)=>p.bot==null?i:-1).filter(i=>i>=0);
+ let h='<p>'+(why==='start'?'Jeder wirft einen Dart auf das Bull. Wer näher dran ist, beginnt.':'Nach '+m.config.bullOffAfter+' Darts je Spieler entscheidet das Ausbullen das Leg: jeder wirft einen Dart auf das Bull, wer näher dran ist, gewinnt das Leg.')+'</p>';
+ if(m.players.length===2&&humans.length===2)h+='<p class="muted">Oder ohne Messen:</p><div class="row">'+m.players.map((p,i)=>btn('bull-win:'+i,esc(p.name)+' war näher dran')).join('')+'</div>';
+ else if(humans.length===1)h+='<p>Dein Wurf:</p><div class="row">'+[0,1,2].map(c=>btn('bull-me:'+humans[0]+':'+c,BULL_NAMES[c])).join('')+'</div><small class="muted">Ohne Messen: der Computer wirft passend zu seiner Stufe mit, bei Gleichstand entscheidet das Los.</small>';
+ else h+='<div class="row">'+btn('bull-sim','Computer werfen lassen','primary')+m.players.map((p,i)=>btn('bull-win:'+i,esc(p.name)+' war näher dran')).join('')+'</div>';
+ return card(why==='start'?'Ausbullen – wer beginnt?':'Ausbullen – Leg entscheiden',(humans.length?'<div class="wide">'+bullPadHtml(m)+'</div><hr>':'')+h);
+}
+function bullApply(a,m,winner,why){
+ if(why==='start'){const o={...a.options,starter:{...a.options.starter,first:winner}};const next=S.newMatch(o,a.playerIds,a.fixture);startBull='';updateActive({...next,id:a.id});notice(m.players[winner].name+' beginnt.');return;}
+ updateActive(S.matchAction(a,{type:'bulloff',winner}));notice('Ausbullen: '+m.players[winner].name+' gewinnt das Leg.');
+}
+function matchView(a){
+ const m=S.replay(a),p=E.currentPlayer(m),bot=!m.finished&&p.bot!=null,last=m.log.at(-1),route=!m.finished&&(p.opened||m.config.start==='straight')?E.bestRoute(p.remaining,m.config.end,3-m.visitDarts):null;
+ const planOk=!bot&&!m.finished&&(p.opened||m.config.start==='straight')&&3-m.visitDarts>=1&&p.remaining>=1&&p.remaining<=350;
+ const plan=planOk?CV.checkoutPlan(p.remaining,3-m.visitDarts,m.config.end):null;
+ const draftMode=a.inputMode==='visit',draft=a.pendingVisit??[],preview=draftMode&&!bot&&!m.finished?I.previewDraft(a):null;
+ let h=header(m.finished?'Match beendet':m.config.mode+' · '+m.config.end.toUpperCase()+' OUT',`Set ${m.setNo} · Leg ${m.legNo}`);
+ h+='<div class="match-layout"><div class="ml-left">';
+ h+=`<div class="scoreboard">${m.players.map((x,i)=>card('',`<small>${esc(x.name)}${x.bot?(m.config.strength?' · Ziel '+fmt(m.config.strength.target):' · BOT '+x.bot)+(m.config.botVersion===2?' · '+esc(x.type):''):''}</small><div class="big">${m.finished&&m.winner===i?0:x.remaining}</div><small>Legs ${x.legsInSet} · Sets ${x.setsWon}</small><div class="score-meta">Ø ${fmt(liveAverage(m,i))}</div>`,!m.finished&&i===E.currentIndex(m)?'active':'')).join('')}</div>`;
+ if(last)h+=`<p class="muted">Letzter Dart: ${esc(m.players[last.player].name)} · ${esc(last.hit.label)} ${last.bust?' · BUST':last.checkout?' · CHECKOUT':''}</p>`;
+ if(m.finished)return h+'</div></div>'+card('Sieger',`<div class="metric accent">${esc(m.players[m.winner].name)}</div><p>Ergebnis übernehmen, um es in deiner Statistik zu erfassen.</p><div class="row">${btn('finish-match','Ergebnis speichern','primary')}${btn('undo','Korrigieren')}</div>`)+reviewPanel([...S.getAdaptedMatches(db),M.adaptEngineMatch(E.toRecord(m),{matchId:a.id,date:S.now(),playerIds:a.playerIds})],a.id,false);
+ const bullWhy=E.bullOffDue(m)?'leg':startBullOpen(a,m)?'start':'';
+ if(bullWhy)return h+'</div><div class="ml-right">'+bullCard(a,m,bullWhy)+'<div class="row">'+btn('undo','Korrigieren')+'</div></div></div>';
+ const current=m.log.filter(x=>x.visit===m.visitNo);
+ const chipLabels=[...current.map(x=>x.hit.label),...draft.map(x=>x.hit)];
+ const draftScore=draft.reduce((n,x)=>n+M.field(x.hit).points,0);
+ const fallback=plan?.misses?.find(v=>v.kind.startsWith('Single statt')&&v.status==='possible');
+ const inputTools=(fallback?'<small>Falls '+esc(fallback.hit)+': '+esc(fallback.route.join(' → '))+'</small>':'')+btn('input-mode',draftMode?'Einzeldart-Modus':'Aufnahme-Modus','quiet',draft.length?'disabled':'')+(draftMode?'<small>Würfe zuerst prüfen, dann bestätigen.</small>':'');
+ const draftStatus=preview&&draft.length?'<div class="draft-status">Entwurf: '+draftScore+' Punkte · '+(preview.state.log.at(-1)?.bust?'BUST':preview.state.log.at(-1)?.checkout?'CHECKOUT':'Rest '+preview.state.players[E.currentIndex(m)].remaining)+'</div>':'';
+ h+=card(bot?'Computer am Zug':p.name+' am Wurf',`<div class="row between"><div><small>Aufnahme</small><div class="metric">${m.visitPoints}</div></div><div><small>Checkout</small><div class="route">${planHtml(plan,route)}</div></div></div><div class="chips">${[0,1,2].map(i=>'<span class="'+(chipLabels[i]?'f'+(i===chipLabels.length-1?' new':''):'')+'">'+esc(chipLabels[i]??'–')+'</span>').join('')}</div>`);
+ h+=recentVisitsList(m,E.currentIndex(m)).replace('class="rounds"','class="rounds card"');
+ h+=adBadge()+fixPanel(a);
+ h+='</div><div class="ml-right">';
+ h+=card(bot?'Computer':'Eingabe',`${bot?'<p class="muted">Computer wirft automatisch …</p>'+btn('bot','Computer jetzt werfen'): `<div class="row between">${inputTools}</div>${draftStatus}<details class="aim-detail" ${aim?'open':''}><summary>Ziel erfassen (optional)</summary><label>Zielfeld<input id="aim" value="${esc(aim)}" placeholder="D20, T19 oder DB" maxlength="4" autocapitalize="characters"></label></details><div class="spacer">${(!draftMode&&m.visitDarts===0&&a.kind==='match')?quick3Row():''}${keypad(preview?.terminal)}</div>${draftMode?btn('confirm-draft','Aufnahme bestätigen','full primary',draft.length?'':'disabled')+ (m.visitDarts===0&&!draft.length?'<div class="quick-combos"><small>Exakte Kombinationen übernehmen, nur wenn so geworfen:</small><div class="row">'+btn('combo:S20,S20,S20','60 · 3× S20')+btn('combo:T20,T20,T20','180 · 3× T20')+btn('combo:MISS,MISS,MISS','0 · 3× Fehl')+'</div></div>'+quickPanel(a):''):btn('end','Aufnahme beenden','full',''+(!m.visitDarts?'disabled':''))}`}`);
+ return h+(!bot?livePanel(a)+adPanel(a):'')+'</div></div>'+`<div class="row">${nav('home','Pausieren')}${btn('discard','Verwerfen (halten)','danger hold','data-hold="1"')}</div>`;
+}
+function shootoutView(a){
+ const m=V.replayMode(a),p=m.players[m.turn],rows=Shoot.standings(m).rows;
+ let h=header('170 Shootout','10 Versuche · '+m.config.slots+' Darts je Versuch · Double-Out');
+ h+= '<div class="scoreboard">'+m.players.map((x,i)=>card('', '<small>'+esc(x.name)+'</small><div class="big">'+x.rem+'</div><small>'+x.results.filter(r=>r.ok).length+' Treffer · '+x.results.length+'/10 Versuche</small>',!m.finished&&i===m.turn?'active':'')).join('')+'</div>';
+ if(m.finished)return h+card('Ergebnis','<div class="metric accent">'+esc(m.winners.map(i=>m.players[i].name).join(' / '))+'</div>'+(m.winners.length>1?'<p>Geteilter Platz</p>':'')+rows.map(r=>'<p>'+esc(r.name)+' · '+r.successes+'/10 · '+r.dartsInSuccesses+' Darts in erfolgreichen Versuchen</p>').join('')+btn('finish-mode','Ergebnis speichern','primary')+btn('undo','Korrigieren'));
+ const route=E.bestRoute(p.rem,'double',Math.min(3-m.visitDarts,m.config.slots-p.attemptDarts));
+ return h+card(p.name+' am Wurf','<div class="row between"><b>Versuch '+(p.attempt+1)+'/10</b><b>'+p.attemptDarts+'/'+m.config.slots+' Darts</b></div><p>Checkout: '+esc(route?E.routeLabel(route):'–')+'</p>'+(m.log.at(-1)?.bust?'<p class="notice">Bust: Rest auf Aufnahmestart zurückgesetzt, Darts zählen.</p>':'')+(p.bot?btn('bot','Computer jetzt werfen'):keypad()))+'<div class="row">'+nav('home','Pausieren')+btn('discard','Verwerfen (halten)','danger hold','data-hold="1"')+'</div>';
+}
+function teamMatchView(a){
+ const t=T.teamView(a),m=t.match,p=m.players[t.active];
+ let h=header('Doppel · '+m.config.mode,'Leg '+m.legNo+' · Teamrotation pro Aufnahme');
+ h+='<div class="scoreboard">'+m.players.map((x,i)=>card('', '<small>'+esc(x.name)+'</small><div class="big">'+x.remaining+'</div><small>Legs '+x.legsInSet+' · Sets '+x.setsWon+'</small>',!m.finished&&i===t.active?'active':'')).join('')+'</div>';
+ h+=card('Einzelstatistik · abgeschlossene Aufnahmen',t.rows.map(r=>'<p>'+esc(r.name)+' · '+r.darts+' Darts · Ø '+fmt(r.average)+'</p>').join(''));
+ if(m.finished)return h+card('Sieger','<div class="metric accent">'+esc(m.players[m.winner].name)+'</div>'+btn('finish-team','Ergebnis speichern','primary')+btn('undo','Korrigieren'));
+ const route=E.bestRoute(p.remaining,m.config.end,3-m.visitDarts);
+ return h+card(t.thrower+' am Wurf','<p>Checkout: '+esc(route?E.routeLabel(route):'–')+' · '+m.visitDarts+'/3 Darts</p>'+keypad()+btn('end','Aufnahme beenden','full',m.visitDarts?'':'disabled'))+'<div class="row">'+nav('home','Pausieren')+btn('discard','Verwerfen (halten)','danger hold','data-hold="1"')+'</div>';
+}
+function modeView(a){
+ if(a.game==='shootout170')return shootoutView(a);
+ const m=V.replayMode(a),[title,family,variant]=V.GAMES[a.game],p=m.players[m.turn],bot=!m.finished&&p.bot!=null;
+ const target=family==='atc'?E.ATC_TARGETS[p.targetIdx]:family==='rounds'?(a.game==='shanghai'?m.round+1:a.game==='halveit'?[15,16,17,18,19,20,25][m.round]:null):null;
+ const rules=family==='atc'?(variant==='standard'?'Zahlen 1–20, danach Bull. Jeder Ring zählt.':variant==='double'?'Nur Doppel 1–20, am Ende Bull 50.':'Nur Triple 1–20, am Ende Bull 50.'):family==='killer'?'Eigenes Doppel aktiviert Killer, gegnerisches Doppel kostet ein Leben. Start mit fünf Leben.':family==='cricket'?(variant==='tactics'?'15–20 und Bull. Der schließende Dart punktet nicht.':'15–20 und Bull. Drei Marks schließen das Feld.'):'Drei Darts je Aufnahme.';
+ let h=header(title,rules);
+ if(family==='cricket')h+=card('Marks','<div class="scroll"><table><tr><th>Feld</th>'+m.players.map((x,i)=>'<th class="'+(i===m.turn?'accent':'')+'">'+esc(x.name)+'</th>').join('')+'</tr>'+E.CRICKET_TARGETS.slice().reverse().map(n=>'<tr><td>'+ (n===25?'Bull':n)+'</td>'+m.players.map(x=>'<td>'+['–','/','×','⊗'][Math.min(3,x.marks[n])]+'</td>').join('')+'</tr>').join('')+'<tr><th>Punkte</th>'+m.players.map(x=>'<td>'+x.score+'</td>').join('')+'</tr></table></div>');
+ else h+='<div class="scoreboard">'+m.players.map((x,i)=>card('', '<small>'+esc(x.name)+'</small><div class="big">'+(family==='atc'?x.targetIdx+'/21':family==='killer'?x.lives:x.score)+'</div><small>'+ (family==='atc'?x.darts+' Darts':family==='killer'?'D'+x.number+(x.killer?' · Killer':''):'Punkte')+'</small>',!m.finished&&i===m.turn?'active':'')).join('')+'</div>';
+ if(m.finished)return h+card('Ergebnis','<div class="metric accent">'+esc(m.winner==null?'Unentschieden':m.players[m.winner].name)+'</div><p>'+m.log.length+' Darts insgesamt</p><div class="row">'+btn('finish-mode','Ergebnis speichern','primary')+btn('undo','Korrigieren')+'</div>');
+ const cur=m.visitDarts?m.log.slice(-m.visitDarts):[],label=x=>x.num===0?'MISS':x.num===25?(x.mult===2?'50':'25'):['','S','D','T'][x.mult]+x.num;
+ h+=card(p.name+' am Wurf',(family==='rounds'?'<p>Runde '+(m.round+1)+' / '+m.rounds+'</p>':'')+(target!=null?'<div class="big accent">'+(target===25?'Bull':target)+'</div>':'')+'<div class="chips">'+[0,1,2].map(i=>'<span>'+esc(cur[i]?label(cur[i]):'–')+'</span>').join('')+'</div>'+(bot?'<p>Computer wirft automatisch …</p>'+btn('bot','Computer jetzt werfen'):keypad()));
+ return h+'<div class="row">'+nav('home','Pausieren')+btn('discard','Verwerfen (halten)','danger hold','data-hold="1"')+'</div>';
+}
+const trainingGroups=[['Scoring',['100-20','100-19','100-18','high-score','count-up','scoring-consistency']],['Präzision',['segment','double-clock','triple-clock','double-elimination','target-switch']],['Finish',['checkout-121','checkout-random','matchdart']],['Trainingsspiele',['shanghai','halve-it','bobs-27']]];
+for(const [id,info] of Object.entries(M.ADVANCED_INFO))trainingGroups[info.category==='scoring'?0:info.category==='precision'?1:2][1].push(id);
+/* 0.27.1 AP05: Jede Übung hat eine Startkachel. Übungen ohne Gruppe landen in „Weitere Übungen“. */
+{const listed=new Set(trainingGroups.flatMap(g=>g[1]));const rest=Object.keys(M.MODES).filter(k=>!listed.has(k));if(rest.length)trainingGroups.push(['Weitere Übungen',rest]);}
+function dailyPanel(compact=false){
+ const r=M.dailyCoach(db.trainingSessionsV1,opts()),next=r.blocks.find(b=>!b.done);
+ return card('Dein Tagestraining','<div class="row between"><b>'+r.completed+' / '+r.total+' Übungen</b><small>'+r.darts+' Darts erfasst</small></div>'+bar(r.completed,r.total)+(compact?(next?'<p>'+esc(next.title)+' · '+esc(next.options.target??'Rest 40')+'</p>'+nav('training','Tagesplan öffnen','primary'):'<p>Alle Übungen abgeschlossen.</p>'):r.blocks.map(b=>'<div class="row between spacer"><div><b>'+esc(b.title)+'</b><br><small>'+esc(b.options.target??'Rest 40')+(b.evidence?' · bisher '+pct(100*b.evidence.rate)+' aus '+b.evidence.attempts+' Würfen':'')+(b.done?' · '+b.hits+'/'+b.attempts+' Treffer / Abschlüsse':'')+'</small></div>'+(b.done?'<b>✓</b>':btn('daily-block:'+b.id,'Starten'))+'</div>').join('')+'<p class="muted">'+esc(r.notice)+'</p>'));
+}
+const bestNames={'leg-average':'Bester Leg-Average','first9':'Bester First 9','shortest-leg':'Kürzestes gewonnenes Leg','highest-visit':'Höchste volle Aufnahme','highest-finish':'Höchster Checkout','training-score':'High Score · 30 Darts','training-D20':'D20 · Treffer / 30','training-D16':'D16 · Treffer / 30','training-T20':'T20 · Treffer / 30','training-finish40':'Rest 40 · Erfolge / 10'};
+function bestPanel(dataset){
+ const r=M.personalBests(dataset,opts());
+ return card('Persönliche Bestleistungen',r.records.length?'<div class="scroll"><table><tr><th>Disziplin</th><th>Bestwert</th><th>Datum</th><th>Vorher</th></tr>'+r.records.map(x=>'<tr><td>'+esc(bestNames[x.metric])+'</td><td><b>'+fmt(x.best.value,['leg-average','first9'].includes(x.metric)?1:0)+'</b></td><td>'+esc(x.best.date.slice(0,10))+'</td><td>'+fmt(x.previousBest?.value,['leg-average','first9'].includes(x.metric)?1:0)+'</td></tr>').join('')+'</table></div><p class="muted">'+esc(r.notice)+'</p>':'<p class="muted">Noch keine vergleichbaren Bestleistungen erfasst.</p>');
+}
+function weekPanel(){
+ const r=M.trainingWeek(db.trainingSessionsV1,opts()),a=r.current,b=r.previous,max=Math.max(1,...a.days.map(d=>d.darts));
+ const signed=n=>n==null?'–':(n>0?'+':'')+fmt(n);
+ const value=(p,m)=>m.value==null?'–':fmt(m.value)+(p.unit==='percent'?' %':'');
+ return card('Trainings-Wochenvergleich',`<p class="muted">${a.from} – ${a.to} vs. ${b.from} – ${b.to}</p><div class="grid">${metric('Darts',a.darts,'Vorwoche '+b.darts)}${metric('Aktive Tage',a.activeDays+' / 7','Vorwoche '+b.activeDays)}${metric('Einheiten',a.sessions,'Vorwoche '+b.sessions)}</div><div class="trend">${a.days.map((d,i)=>'<div class="trend-col"><b>'+d.darts+'</b><div class="trend-track"><div style="height:'+100*d.darts/max+'%"></div></div><small>'+['Mo','Di','Mi','Do','Fr','Sa','So'][i]+'</small></div>').join('')}</div><details><summary>Vergleichbare Standardtests</summary><div class="scroll"><table><tr><th>Disziplin</th><th>Woche</th><th>Vorwoche</th><th>Δ</th></tr>${r.protocols.map(p=>'<tr><td>'+esc(p.title)+'</td><td>'+value(p,p.current)+'<br><small>n='+p.current.denominator+'</small></td><td>'+value(p,p.prior)+'<br><small>n='+p.prior.denominator+'</small></td><td>'+signed(p.delta)+(p.delta!=null&&p.unit==='percent'?' PP':'')+'</td></tr>').join('')}</table></div><p class="muted">${esc(r.notice)}</p><div class="row wrap">${r.protocols.map(p=>btn('weekly-test:'+p.id,p.title,'quiet')).join('')}</div></details>`);
+}
+let checkoutBudget=3;
+function checkoutDiagnosisPanel(){
+ const r=M.checkoutDiagnosis(db.trainingSessionsV1,{...opts(),budget:checkoutBudget});
+ return card('Checkout-Trainingsdiagnose','<label>Darts je Versuch<select id="checkout-budget">'+choices(Array.from({length:9},(_,i)=>i+1).map(n=>[n,n+' Darts']),checkoutBudget)+'</select></label><p class="muted">Letzte 30 Kalendertage · '+r.sessions+' Einheiten</p><div class="grid dashboard-grid">'+metric('Erfolgsquote',pct(r.total.successPct),r.total.successes+' / '+r.total.attempts)+metric('Bust-Versuche',pct(r.total.bustPct),r.total.bustedAttempts+' Versuche')+metric('Ø Darts',fmt(r.total.dartsPerAttempt),r.total.darts+' tatsächlich geworfen')+'</div><details><summary>Restbereiche und Fehler</summary><div class="scroll"><table><tr><th>Rest</th><th>Erfolge</th><th>Quote</th><th>Bust</th></tr>'+r.groups.map(g=>'<tr><td>'+g.min+'–'+g.max+'</td><td>'+g.successes+' / '+g.attempts+'</td><td>'+pct(g.successPct)+'</td><td>'+g.bustedAttempts+'</td></tr>').join('')+'</table></div><p>Doppelrest-Finish: '+pct(r.total.finishAtDoubleRestPct)+' ('+r.total.finishedAtDoubleRest+' / '+r.total.atDoubleRest+' Darts)</p><p class="muted">'+esc(r.notice)+'</p><div class="scroll"><table><tr><th>Einzelrest</th><th>Erfolge</th><th>Quote</th></tr>'+r.restRows.map(g=>'<tr><td>'+g.rest+'</td><td>'+g.successes+' / '+g.attempts+'</td><td>'+pct(g.successPct)+'</td></tr>').join('')+'</table></div></details>'+(r.plan?'<p>Gezielt üben: Rest '+r.plan.rest+' · '+r.plan.observed.successes+'/'+r.plan.observed.attempts+' bisher geschafft.</p>'+btn('checkout-retest','10 Versuche starten','primary'):'<p class="muted">Ein gezielter Wiederholungstest erscheint ab mindestens fünf Versuchen auf einem noch nicht sicher abgeschlossenen Rest.</p>'));
+}
+let longMonths=12;
+function longTrainingPanel(){
+ const r=M.trainingLongitudinal(db.trainingSessionsV1,{...opts(),months:longMonths}),max=Math.max(1,...r.volume.map(x=>x.darts));
+ const display=(p,n)=>n==null?'–':fmt(n)+(p.unit==='percent'?' %':' Pkt.');
+ const change=(p,n)=>n==null?'–':(n>0?'+':'')+fmt(n)+(p.unit==='percent'?' PP':' Pkt.');
+ return card('Deine langfristige Trainingsentwicklung',
+  '<div class="row between"><b>'+r.queue.length+' / '+r.protocols.length+' Standardtests offen</b><label>Umfang<select id="long-months">'+choices([[6,'6 Monate'],[12,'12 Monate']],longMonths)+'</select></label></div>'+
+  (r.next?'<p>'+esc(r.next.status==='baseline'?'Erster Vergleichswert: ':'Nächster Wiederholungstest: ')+'<b>'+esc(r.next.title)+'</b></p>'+btn('long-retest:'+r.next.id,'Test starten','primary'):'<p>Alle Standardtests sind aktuell. Wiederhole sie nach dem angegebenen Datum.</p>')+
+  '<details><summary>Monatsverlauf und Testvergleich</summary><div class="grid dashboard-grid">'+metric('Darts',r.totalDarts)+metric('Einheiten',r.totalSessions)+metric('Aktive Tage',r.activeDays)+'</div><div class="month-chart">'+r.volume.map(x=>'<div class="month-row"><span>'+esc(x.month)+(x.partial?'*':'')+'</span><div class="bar"><span style="width:'+100*x.darts/max+'%"></span></div><b>'+x.darts+'</b></div>').join('')+'</div><small>* Laufender Monat, nicht abgeschlossen.</small>'+
+  '<div class="scroll"><table><tr><th>Standardtest</th><th>Letzter Wert</th><th>Δ 3 / 3 Tage</th><th>Fällig</th></tr>'+r.protocols.map(p=>'<tr><td>'+esc(p.title)+'<br><small>'+p.testDays+' Testtage</small></td><td>'+display(p,p.latest?.value)+'<br><small>'+esc(p.latest?.day??'Noch offen')+'</small></td><td>'+change(p,p.delta)+'</td><td>'+esc(p.nextDay)+'</td></tr>').join('')+'</table></div>'+
+  r.protocols.map(p=>'<details><summary>'+esc(p.title)+' · Testhistorie</summary>'+(p.comparable?'<p>Vorher '+display(p,p.prior.value)+' ('+p.prior.from+' – '+p.prior.to+') · später '+display(p,p.recent.value)+' ('+p.recent.from+' – '+p.recent.to+')</p>':'<p class="muted">Mindestens sechs unterschiedliche Testtage für den Vergleich nötig.</p>')+(p.tests.length?'<div class="scroll"><table><tr><th>Datum</th><th>Wert</th><th>Darts</th></tr>'+p.tests.slice().reverse().map(t=>'<tr><td>'+t.day+'</td><td>'+display(p,t.value)+'</td><td>'+t.darts+'</td></tr>').join('')+'</table></div>':'')+btn('long-retest:'+p.id,'Test wiederholen','quiet')+'</details>').join('')+
+  '<p class="muted">'+esc(r.notice)+'</p>'+btn('long-report','Trainingsverlauf sichern')+'</details>');
+}
+let practiceGroup='double',practiceDays=30;
+function targetPracticePanel(){
+ const r=M.targetPractice(db.trainingSessionsV1,{...opts(),days:practiceDays,group:practiceGroup});
+ const names={wrongRing:'Falscher Ring',neighbor:'Nachbarsegment',other:'Anderes Feld',miss:'Fehlwurf'};
+ return card('Zielfeld-Analyse','<div class="form"><label>Felder<select id="practice-group">'+choices([['double','Doppel'],['triple','Triple'],['single','Single'],['all','Alle']],practiceGroup)+'</select></label><label>Zeitraum<select id="practice-days">'+choices([7,30,90].map(n=>[n,n+' Tage']),practiceDays)+'</select></label></div><p>'+r.tested+' / '+r.fields.length+' Felder geübt · '+r.eligible+' mit mindestens 20 Würfen.</p>'+
+ (r.plan?'<p>'+esc(r.plan.reason==='repeat'?'Gezielt wiederholen: ':'Weitere Messdaten erfassen: ')+'<b>'+esc(r.plan.target)+'</b>'+(r.plan.evidence.attempts?' · '+r.plan.evidence.hits+'/'+r.plan.evidence.attempts+' Treffer':'')+'</p>'+btn('practice-next:'+r.plan.target,'30 Darts trainieren','primary'):'<p>Alle Felder ausreichend erfasst und ohne beobachteten Fehler.</p>')+
+ '<details><summary>Alle Trefferfelder und Abweichungen</summary><div class="scroll"><table><tr><th>Feld</th><th>Treffer</th><th>Quote</th><th>Ring</th><th>Nachbar</th><th>Andere</th><th>0</th></tr>'+r.fields.map(x=>'<tr><td><button class="quiet" data-action="practice-next:'+esc(x.target)+'">'+esc(x.target)+'</button></td><td>'+x.hits+'/'+x.attempts+'</td><td>'+pct(x.hitPct)+'</td><td>'+x.wrongRing+'</td><td>'+x.neighbor+'</td><td>'+x.other+'</td><td>'+x.miss+'</td></tr>').join('')+'</table></div>'+
+ (r.fields.some(x=>x.dominant)?'<p>Häufigste beobachtete Fehlerart bei ausreichender Stichprobe:</p>'+r.fields.filter(x=>x.dominant).map(x=>'<div class="row between"><b>'+esc(x.target)+'</b><span>'+esc(names[x.dominant])+' · '+x[x.dominant]+'</span></div>').join(''):'')+
+ '<p class="muted">'+esc(r.notice)+'</p>'+btn('practice-report','Zielfeldbericht sichern')+'</details>');
+}
+const followupLabels={baseline:'Ausgangstest',practice1:'Training 1',practice2:'Training 2',retest:'Wiederholungstest'};
+function followupPortfolio(){
+ return M.followupPortfolio(db.matchFollowups??[],S.getAdaptedMatches(db),db.trainingSessionsV1,{...opts(),claimed:(db.trainingPrograms??[]).flatMap(p=>Object.values(p.links))});
+}
+function followupPanel(){
+ const list=followupPortfolio(),r=list.find(x=>x.plan.matchId===followupMatchId)??list.at(-1);
+ if(!r)return card('Persönliches Match-Nachtraining','<p class="muted">Erstelle in der Matchanalyse einen individuellen Vier-Einheiten-Plan und vergleiche deinen Ausgangstest mit dem Wiederholungstest.</p>'+nav('stats','Zur Matchanalyse'));
+ const p=r.plan,label=p.mode==='segment'?p.options.target+' · 30 Darts':p.mode==='checkout-random'?p.options.min+' Rest · 10 Versuche':'High Score · 30 Darts';
+ const val=x=>x==null?'–':fmt(x.value)+(x.unit==='pct'?' %':'');
+ const delta=r.delta==null?'–':(r.delta>0?'+':'')+fmt(r.delta)+(r.retest.unit==='pct'?' PP':' Pkt.');
+ const b=r.transfer.before,a=r.transfer.after,change=r.transfer.averageDelta;
+ const transfer='<h3>Übertrag auf deine Matches</h3><div class="grid two">'+metric('Vorher',fmt(b.average),b.matches+' Matches · '+b.darts+' Darts')+metric('Nachher',fmt(a.average),a.matches+' Matches · '+a.darts+' Darts')+metric('Average-Veränderung',change==null?'–':(change>0?'+':'')+fmt(change))+metric('Finishbare Aufnahmen',r.transfer.finishDelta==null?'–':(r.transfer.finishDelta>0?'+':'')+fmt(r.transfer.finishDelta)+' PP')+'</div><small>Bis zu fünf vergleichbare Partien vor Planbeginn und die ersten fünf nach dem Wiederholungstest. Erst ab 3 Matches / 90 Darts pro Gruppe; für Finishquote je mindestens 10 finishbare Aufnahmen. Kein Kausalnachweis.</small>';
+
+ return card('Persönliches Match-Nachtraining','<label>Plan<select id="followup-select">'+choices(list.map(x=>[x.plan.matchId,x.plan.createdAt.slice(0,10)+' · '+M.MODES[x.plan.mode]+' · '+x.steps.length+'/4']),p.matchId)+'</select></label><h3>'+esc(label)+'</h3><div class="grid two">'+metric('Ausgangstest',val(r.baseline))+metric('Wiederholungstest',val(r.retest))+metric('Veränderung',delta)+metric('Einheiten',r.steps.length+'/4',r.darts+' Darts')+'</div>'+M.FOLLOWUP_STEPS.map((phase,i)=>{const a=r.steps[i];return '<div class="row between spacer"><span>'+followupLabels[phase]+'</span><b>'+(a?esc(a.day)+' · '+val(a):r.next===phase?'Als Nächstes':'Geplant')+'</b></div>';}).join('')+'<p class="muted">Identische Testregeln, maximal eine Einheit pro Kalendertag (Berlin). Übe zwischen den Tests; eine Verbesserung ist nicht automatisch ein Beweis für bessere Matchleistung.</p>'+(r.available?btn('followup-start:'+p.matchId,followupLabels[r.next]+' starten','primary'):r.complete?'<b>Plan abgeschlossen</b>':'<p>Nächste Einheit ab '+esc(r.availableDay)+'</p>')+btn('followup-report:'+p.matchId,'Bericht sichern','quiet')+btn('followup-source:'+p.matchId,'Ursprungsmatch ansehen','quiet')+transfer);
+}
+function training(){
+ return header('Trainingscenter',Object.keys(M.MODES).length+' Übungen · von Scoring bis Matchdart.')+formCoachPanel()+ladderPanel()+followupPanel()+dailyPanel()+longTrainingPanel()+weekPanel()+checkoutDiagnosisPanel()+targetPracticePanel()+nav('program','4 / 8 / 12 Wochen Trainingsprogramm','primary')+(db.active?card('Laufende Einheit',nav('active','Fortsetzen','primary')):'')+card('Persönlicher Coach',`<div class="row"><label>Minuten<select id="coach-min">${choices([5,10,20,30,45,60].map(x=>[x,x]),20)}</select></label><label>Schwerpunkt<select id="coach-goal">${choices([['auto','Automatisch'],['balanced','Ausgewogen'],['scoring','Scoring'],['doubles','Doppel'],['checkout','Checkout'],['precision','Präzision']],'auto')}</select></label>${btn('plan','Plan erstellen','primary')}${btn('four-week','4-Wochen-Plan')}${btn('warmup','Aufwärmen')}${btn('matchprep','Matchvorbereitung')}</div>${coachPlan?'<p class="muted">'+esc(coachPlan.diagnosis?.skill??'')+'</p>':''}${coachPlan?coachPlan.blocks.map((b,i)=>`<div class="row between spacer"><div><b>${esc(M.MODES[b.mode])}</b><br><small>${esc(b.reason)} · ca. ${b.estimatedMinutes} Min.</small></div>${btn('block:'+i,'Start')}</div>`).join(''):''}${plan4?'<h3>Vier Wochen · '+plan4.plans.length+' Einheiten</h3>'+plan4.plans.map((p,i)=>'<details><summary>'+p.day+' · '+esc(p.phase)+' · '+p.estimatedMinutes+' Min.</summary>'+p.blocks.map((b,j)=>'<div class="row between spacer"><span>'+esc(M.MODES[b.mode])+'</span>'+btn('week-block:'+i+':'+j,'Start')+'</div>').join('')+'</details>').join(''):''}`)+card('Standardisierte Leistungstests',M.diagnosticComparison(db.trainingSessionsV1,opts()).map((p,i)=>'<div class="row between spacer"><div>'+esc(M.MODES[p.mode])+' <small>'+esc(p.options.target??'')+' · '+fmt(p.latest?.value)+' · Δ '+fmt(p.delta)+'</small></div>'+btn('diagnostic:'+i,'Test starten')+'</div>').join(''))+trainingGroups.map(([t,modes])=>`<h2 class="section">${t}</h2><div class="grid">${modes.map(m=>`<button class="tile" data-action="train-setup:${m}"><span class="accent">◎</span><b>${esc(M.MODES[m])}</b><small>Übung starten ›</small></button>`).join('')}</div>`).join('')+'<div id="training-config" class="section"></div>';
+}
+/* 0.27.1 AP05: Offener Schritt im Trainingsplan für diese Übung (erste Fundstelle, nicht verknüpft). */
+function openPlanStep(mode){
+ for(const p of (db.trainingPrograms??[]).filter(x=>x.playerId===db.profile.id)){
+  for(const sess of p.sessions){for(const b of sess.blocks){if(b.mode===mode&&!p.links[b.id])return {program:p,block:b,day:sess.day};}}
+ }
+ return null;
+}
+function configTraining(mode){
+ const step=openPlanStep(mode);
+ const stepNote=step?'<div class="notice">Passt zu deinem Trainingsplan (Termin '+esc(step.day)+'). <button data-action="plan-step:'+esc(step.program.id)+'|'+esc(step.block.id)+'">Als Plan-Schritt starten</button></div>':'';
+ const s=M.createSession(mode,{id:'preview',playerId:db.profile.id,startedAt:S.now()});
+ const fixed=['finish-170','finish-40','finish-32','pressure-9'].includes(mode);const options=Object.entries(s.config).filter(([k])=>!fixed||!['min','max'].includes(k)).map(([k,v])=>typeof v==='boolean'?`<label>${esc(k)}<select name="${k}"><option value="true" ${v?'selected':''}>Ja</option><option value="false" ${!v?'selected':''}>Nein</option></select></label>`:`<label>${esc(({limit:'Dartlimit',rounds:'Aufnahmen',target:'Ziel (z. B. D20)',min:'Rest von',max:'Rest bis',start:'Startrest',darts:'Darts je Aufgabe',attempts:'Aufgaben',pool:'Zielgruppe',targetScore:'Zielpunkte',tolerance:'Toleranz',threshold:'Mindestpunkte',step:'Zielschritt',goalPoints:'Punkteziel',hitsPerTarget:'Treffer je Ziel',segment:'Segment',streakGoal:'Serienziel',includeBull:'Bull einschließen'})[k]??k)}<input name="${k}" value="${esc(v)}"></label>`).join('');
+ $('#training-config').innerHTML=stepNote+card(M.MODES[mode],`${M.ADVANCED_INFO[mode]?'<p>'+esc(M.ADVANCED_INFO[mode].rules)+'</p>':''}<form id="training-form" data-mode="${mode}"><div class="form">${options}</div><button class="primary full" type="submit">Training starten</button></form>`);$('#training-config').scrollIntoView({block:'center'});
+}
+function startTraining(mode,options={},link=null){active();updateActive({kind:'training',...(link?{programLink:link}:{}),session:M.createSession(mode,{id:S.id(),playerId:db.profile.id,seed:S.seed(),startedAt:S.now(),options})});mult='S';go('active');}
+const dartPts=h=>{try{return M.field(h).points;}catch(e){return 0;}};
+function chunkRounds(hits){const out=[];for(let i=0;i<hits.length;i+=3)out.push(hits.slice(i,i+3));return out;}
+function roundsList(rounds,title){
+ if(!rounds.length)return '';
+ return '<div class="rounds"><small class="muted">'+esc(title)+'</small>'+rounds.slice(-6).reverse().map((r,i)=>'<div class="round-row"><span>'+(rounds.length-i)+'.</span><span>'+r.map(esc).join(' · ')+'</span><b>'+r.reduce((n,h)=>n+dartPts(h),0)+'</b></div>').join('')+'</div>';
+}
+function trainingStatsCard(s){
+ const hits=s.events.map(e=>e.hit),n=hits.length,sum=hits.reduce((x,h)=>x+dartPts(h),0);
+ const all=(db.trainingSessionsV1??[]).filter(r=>r.playerId===s.playerId).flatMap(r=>(r.events??[]).map(e=>e.hit)),an=all.length+n,asum=all.reduce((x,h)=>x+dartPts(h),0)+sum;
+ const avg=n?(3*sum/n).toFixed(1).replace('.',','):'–',avgAll=an?(3*asum/an).toFixed(1).replace('.',','):'–';
+ return card('Dein Schnitt',`<div class="row between"><div><small>Ø diese Einheit (3 Darts)</small><div class="metric">${avg}</div></div><div><small>Ø gesamt (alle Trainings)</small><div class="metric">${avgAll}</div><small>${an} Darts</small></div></div>${roundsList(chunkRounds(hits),'Letzte Runden dieser Einheit (Darts · Summe)')}`);
+}
+const FIX_FIELDS=['MISS','SB','DB',...[1,2,3].flatMap(k=>Array.from({length:20},(_,i)=>'SDT'[k-1]+(i+1)))];
+function adBadge(){
+ if(!adOn&&!adMsg)return '';
+ const bad=!adOn||/nicht erreichbar|nicht gebucht|keine Position/i.test(adMsg);
+ return '<div class="row ad-badge" role="status"><span class="pill" style="'+(bad?'background:var(--bad);color:#fff':'')+'">Autodarts '+(adOn?(bad?'Problem':'verbunden'):'getrennt')+'</span><small class="muted">'+esc(adMsg)+'</small></div>';
+}
+function fixPanel(x){
+ const list=[];x.actions.forEach((q,i)=>{if(q.type==='dart')list.push([i,q]);});
+ if(!list.length)return '';
+ const rows=list.slice(-9).reverse().map(([i,q],n)=>'<tr><td>'+(n===0?'letzter':'vor '+n)+'</td><td><b>'+esc(q.hit)+'</b></td><td><select data-fix="'+i+'" aria-label="Dart ändern">'+FIX_FIELDS.map(f=>'<option'+(f===q.hit?' selected':'')+'>'+f+'</option>').join('')+'</select></td></tr>').join('');
+ return '<details class="card"><summary>Würfe korrigieren</summary><p class="muted">Falsch erkannt oder falsch angetippt? Ändere den Dart, der Spielstand wird neu berechnet (Rest, Bust, Leg-Ende). Geht eine Änderung nicht auf, bleibt alles wie es war.</p><table class="mini"><tr><th>Wurf</th><th>Feld</th><th>Korrigieren zu</th></tr>'+rows+'</table></details>';
+}
+function fixDart(i,hit){
+ const x=db.active;if(x?.kind!=='match')return;
+ const acts=x.actions.map((q,j)=>j===i?{...q,hit}:q),next={...x,actions:acts};
+ try{S.replay(next);}catch(e){notice('Korrektur nicht möglich: '+e.message);render();return;}
+ updateActive(next);notice('Dart korrigiert zu '+hit+'.');render();
+}
+function recentVisitsList(m,idx){
+ const byVisit=new Map();for(const d of m.log)if(d.player===idx){const l=byVisit.get(d.visit)??[];l.push(d);byVisit.set(d.visit,l);}
+ const rows=[...byVisit.values()].map(ds=>ds.map(d=>d.hit.label));
+ return roundsList(rows,'Letzte Aufnahmen');
+}
+function chartsPanel(legs,chosen){
+ const mine=legs.flatMap(l=>{const p=l.players.find(x=>x.playerId===chosen);return p?[{date:String(l.date??''),p}]:[];}).sort((x,y)=>x.date.localeCompare(y.date));
+ const day=d=>d.slice(5,10).split('-').reverse().join('.');
+ const f1=n=>n.toFixed(1).replace('.',','),pc=(n,t)=>t?(100*n/t).toFixed(1).replace('.',',')+' %':'–';
+ const kpi=(l,v,s)=>'<div class="kpi"><small>'+esc(l)+'</small><b>'+esc(v)+'</b>'+(s?'<small>'+esc(s)+'</small>':'')+'</div>',kpis=a=>'<div class="kpis">'+a.join('')+'</div>';
+ const tr=(db.trainingSessionsV1??[]).filter(r=>r.playerId===chosen);
+ const tabs=[['avg','Average-Verlauf'],['scores','Aufnahmen'],['heat','Trefferbild'],['doubles','Doppelquoten'],['spread','Streuung'],['train','Training']];
+ let body='';
+ if(chartTab==='avg'){
+  const pts=[];let cp=0,cd=0;
+  mine.forEach(l=>{const vs=l.p.visits;if(vs.some(v=>v.dartsThrown==null))return;const pp=vs.reduce((n,v)=>n+v.scoredPoints,0),dd=vs.reduce((n,v)=>n+v.dartsThrown,0);if(!dd)return;cp+=pp;cd+=dd;pts.push({leg:3*pp/dd,run:3*cp/cd,date:l.date,won:l.p.won,darts:dd});});
+  if(pts.length){
+   const best=pts.reduce((x,y)=>y.leg>x.leg?y:x),worst=pts.reduce((x,y)=>y.leg<x.leg?y:x),last5=pts.slice(-5),l5=last5.reduce((n,p)=>n+p.leg,0)/last5.length,wins=pts.filter(p=>p.won).length,sd=Math.sqrt(pts.reduce((n,p)=>n+(p.leg-cp/cd*1)**2,0)/pts.length),prev5=pts.slice(-10,-5),trend=prev5.length?l5-prev5.reduce((n,p)=>n+p.leg,0)/prev5.length:null;
+   body=kpis([kpi('Gesamt-Average',f1(3*cp/cd),pts.length+' Legs · '+cd+' Darts'),kpi('Bestes Leg',f1(best.leg),day(best.date)),kpi('Schwächstes Leg',f1(worst.leg),day(worst.date)),kpi('Letzte 5 Legs',f1(l5),trend==null?'noch kein Vergleich':(trend>=0?'+':'')+f1(trend)+' zu davor'),kpi('Legs gewonnen',wins+' / '+pts.length,pc(wins,pts.length))])+CH.lineChart({labels:pts.map(p=>day(p.date)),series:[{name:'Leg-Average',color:'var(--series-2)',dash:true,width:1.5,points:pts.map((p,i)=>({x:i,y:p.leg,tip:'Leg '+(i+1)+' · '+p.date.slice(0,10)+': Ø '+f1(p.leg)+' · '+p.darts+' Darts'+(p.won?' · gewonnen':' · verloren')}))},{name:'Gesamt-Average',color:'var(--accent)',points:pts.map((p,i)=>({x:i,y:p.run,tip:'Nach Leg '+(i+1)+': Gesamt-Ø '+f1(p.run)}))}]})+'<small class="muted">Jeder Punkt ist ein Leg. Fahre mit der Maus darüber für Details.</small>';
+  }else body='<p class="muted">Noch keine Legs mit erfassten Darts. Spiele ein Match, dann erscheint hier dein Verlauf.</p>';
+ }else if(chartTab==='scores'){
+  const B=[['0',0,0],['1–19',1,19],['20–39',20,39],['40–59',40,59],['60–79',60,79],['80–99',80,99],['100–139',100,139],['140–179',140,179],['180',180,180]],cnt=B.map(()=>0);let total=0,sum=0,busts=0,hi=0;
+  mine.forEach(l=>l.p.visits.forEach(v=>{const i=B.findIndex(b=>v.scoredPoints>=b[1]&&v.scoredPoints<=b[2]);if(i>=0){cnt[i]++;total++;sum+=v.scoredPoints;if(v.bust)busts++;hi=Math.max(hi,v.scoredPoints);}}));
+  body=total?kpis([kpi('Aufnahmen',String(total)),kpi('Ø pro Aufnahme',f1(sum/total)),kpi('100+',String(cnt[6]+cnt[7]+cnt[8]),pc(cnt[6]+cnt[7]+cnt[8],total)),kpi('140+',String(cnt[7]+cnt[8]),pc(cnt[7]+cnt[8],total)),kpi('180er',String(cnt[8])),kpi('Bust',String(busts),pc(busts,total)),kpi('Höchste Aufnahme',String(hi))])+CH.barChart({bars:B.map((b,i)=>({label:b[0],value:cnt[i],tip:b[0]+' Punkte: '+cnt[i]+' Aufnahmen ('+pc(cnt[i],total)+')'}))})+'<small class="muted">Wie oft du welche Punktzahl pro Aufnahme wirfst.</small>':'<p class="muted">Noch keine Aufnahmen vorhanden.</p>';
+ }else if(chartTab==='heat'){
+  const counts={};
+  mine.forEach(l=>l.p.visits.forEach(v=>(v.darts??[]).forEach(d=>{if(d?.hit)counts[d.hit]=(counts[d.hit]??0)+1;})));
+  tr.forEach(r=>(r.events??[]).forEach(e=>{if(e?.hit)counts[e.hit]=(counts[e.hit]??0)+1;}));
+  const tot=Object.values(counts).reduce((n,x)=>n+x,0),ring={S:0,D:0,T:0,B:0,M:0};
+  Object.entries(counts).forEach(([k,n])=>{if(k==='MISS')ring.M+=n;else if(k==='SB'||k==='DB')ring.B+=n;else ring[k[0]]+=n;});
+  const top=Object.entries(counts).filter(([k])=>k!=='MISS').sort((x,y)=>y[1]-x[1]).slice(0,8);
+  body=tot?'<div class="chart-split">'+CH.boardHeat(counts)+'<div>'+kpis([kpi('Darts gesamt',String(tot)),kpi('Singles',pc(ring.S,tot),ring.S+' Darts'),kpi('Doubles',pc(ring.D,tot),ring.D+' Darts'),kpi('Triples',pc(ring.T,tot),ring.T+' Darts'),kpi('Bull',pc(ring.B,tot),ring.B+' Darts'),kpi('Fehlwürfe',pc(ring.M,tot),ring.M+' Darts')])+'<h3>Häufigste Felder</h3><table class="mini"><tr><th>Feld</th><th>Darts</th><th>Anteil</th></tr>'+top.map(([k,n])=>'<tr><td><b>'+esc(k)+'</b></td><td>'+n+'</td><td><span class="bar" style="width:'+Math.max(4,Math.round(120*n/top[0][1]))+'px"></span>'+pc(n,tot)+'</td></tr>').join('')+'</table></div></div><small class="muted">Wohin deine Darts gehen (Match-Darts mit Treffern und Training). Die Zahl im Feld ist die Anzahl Treffer; Mouseover zeigt Anzahl und Anteil.</small>':'<p class="muted">Noch keine Treffer erfasst.</p>';
+ }else if(chartTab==='doubles'){
+  const r=M.analyzeMisses({legs,trainings:tr,playerId:chosen,minAttempts:1}),ds=r.rows.filter(x=>/^D(?:[1-9]|1\d|20)$/.test(x.target)).sort((x,y)=>Number(x.target.slice(1))-Number(y.target.slice(1)));
+  if(ds.length){
+   const A=ds.reduce((n,x)=>n+x.attempts,0),H=ds.reduce((n,x)=>n+x.hits,0),ok=ds.filter(x=>x.attempts>=5),bst=ok.length?ok.reduce((x,y)=>y.rate>x.rate?y:x):null,wst=ok.length?ok.reduce((x,y)=>y.rate<x.rate?y:x):null;
+   body=kpis([kpi('Versuche',String(A)),kpi('Treffer',String(H),pc(H,A)),kpi('Bestes Double',bst?bst.target+' · '+Math.round(bst.rate*100)+' %':'–',bst?bst.attempts+' Versuche':'ab 5 Versuchen'),kpi('Schwächstes Double',wst?wst.target+' · '+Math.round(wst.rate*100)+' %':'–',wst?wst.attempts+' Versuche':'ab 5 Versuchen')])+CH.barChart({max:100,unit:' %',bars:ds.map(x=>({label:x.target,value:Math.round(x.rate*100),tip:x.target+': '+x.hits+' von '+x.attempts+' ('+Math.round(x.rate*100)+' %)'+(x.tendency?' · meist '+M.MISS_LABEL[x.tendency]:'')}))})+'<small class="muted">Trefferquote je Double (Training mit Ziel und Finish-Versuche). Mouseover zeigt Versuche und typischen Fehler.</small>';
+  }else body='<p class="muted">Noch keine Doppel-Versuche erfasst.</p>';
+ }else if(chartTab==='spread'){
+  const cut={all:0,today:Date.now()-Date.now()%86400000,'7':Date.now()-7*864e5,'30':Date.now()-30*864e5}[spreadRange]??0;
+  const all=dartPos().filter(r=>!cut||Date.parse(r.at??0)>=cut),stats=M.spreadStats(all),sel=stats.find(s=>s.target===spreadTarget)??stats[0];
+  const when=at=>at?new Date(at).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'ohne Zeit';
+  const ctl='<div class="row spread-ctl"><label>Zeitraum<select id="spread-range">'+choices([['all','Alle'],['today','Heute'],['7','7 Tage'],['30','30 Tage']],spreadRange)+'</select></label><label>Ansicht<select id="spread-view">'+choices([['board','Ganzes Board'],['target','Abweichung vom Ziel']],spreadView)+'</select></label>'+(stats.length?'<label>Zielfeld<select id="spread-target">'+choices([['*','Alle Ziele'],...stats.map(s=>[s.target,s.target+' ('+s.n+' Darts)'])],spreadView==='board'&&spreadTarget==='*'?'*':sel.target)+'</select></label>':'')+'</div>';
+  if(!stats.length)body=ctl+'<p class="muted">Noch keine Positionsdaten im gewählten Zeitraum. Sobald Autodarts oder die Kamera zeigt, wo der Dart steckt, erscheint hier jeder einzelne Dart (aus dem Training mit festem Ziel und eingeschaltetem Autodarts).</p>';
+  else{
+   const times=all.map(r=>Date.parse(r.at??0)||0),t0=Math.min(...times),t1=Math.max(...times,t0+1);
+   const age=r=>((Date.parse(r.at??0)||t0)-t0)/(t1-t0||1);
+   if(spreadView==='board'){
+    const list=spreadTarget==='*'?all:all.filter(r=>r.t===sel.target),tg=spreadTarget==='*'?null:sel.target;
+    const pts=list.map(r=>{const c=M.targetCenterMm(r.t),d=c?Math.round(Math.hypot(r.x-c.x,r.y-c.y)):0;return {x:r.x,y:r.y,hit:r.h===r.t,age:age(r),tip:'Ziel '+r.t+' · getroffen '+(r.h??'?')+' · '+when(r.at)+' · '+d+' mm vom Zielmittelpunkt (x '+Math.round(r.x)+' / y '+Math.round(r.y)+')'};});
+    const hits=pts.filter(p=>p.hit).length;
+    body=ctl+'<div class="chart-split">'+CH.boardDots({points:pts,target:tg})+'<div>'+kpis([kpi('Darts',String(pts.length)),kpi('Ziel getroffen',pc(hits,pts.length),hits+' Darts'),kpi('Ø Abstand',Math.round(pts.reduce((n,p)=>n+(M.targetCenterMm(list[pts.indexOf(p)].t)?Math.hypot(p.x-M.targetCenterMm(list[pts.indexOf(p)].t).x,p.y-M.targetCenterMm(list[pts.indexOf(p)].t).y):0),0)/Math.max(1,pts.length))+' mm')])+'<h3>Letzte Darts</h3><table class="mini"><tr><th>Zeit</th><th>Ziel</th><th>Getroffen</th><th>Abstand</th></tr>'+[...list].reverse().slice(0,10).map(r=>{const c=M.targetCenterMm(r.t);return '<tr><td>'+esc(when(r.at))+'</td><td>'+esc(r.t)+'</td><td><b>'+esc(r.h??'?')+'</b></td><td>'+(c?Math.round(Math.hypot(r.x-c.x,r.y-c.y))+' mm':'–')+'</td></tr>';}).join('')+'</table><small class="muted">Jeder Punkt ist ein Dart. Fahre mit der Maus darüber für Zeit, Ziel und Abstand.</small></div></div>';
+   }else{
+    const s2=spreadTarget==='*'?stats[0]:sel,pts=s2.points.map((p,i)=>({...p}));
+    body=ctl+'<div class="chart-split">'+CH.scatterChart({points:s2.points,mean:{x:s2.meanX,y:s2.meanY},label:'Streuung '+s2.target})+'<div>'+kpis([kpi('Darts',String(s2.n)),kpi('Ø Abstand',Math.round(s2.meanDist)+' mm'),kpi('Streuung',Math.round(s2.sd)+' mm'),kpi('Versatz',Math.round(Math.hypot(s2.meanX,s2.meanY))+' mm',s2.text.replace(/^Im Schnitt /,'').split(' neben')[0])])+'<p>'+esc(s2.text)+(s2.enough?'':' (noch wenig Daten)')+'</p><div class="row">'+btn('practice-next:'+s2.target,'30 Darts üben')+btn('ad-inv',pref('adInvertY',false)?'Höhenachse: umgekehrt':'Höhenachse: normal','quiet')+'</div><small class="muted">Annahme: x nach rechts, y nach oben, Angaben in mm. Wirkt oben/unten vertauscht, die Höhenachse umkehren.</small></div></div>';
+   }
+  }
+ }else{
+  const days=[];const t0=new Date();for(let i=29;i>=0;i--){const d=new Date(t0);d.setDate(d.getDate()-i);days.push(d.toISOString().slice(0,10));}
+  const per=Object.fromEntries(days.map(d=>[d,0]));tr.forEach(r=>{const d=String(r.startedAt??'').slice(0,10);if(d in per)per[d]+=(r.events??[]).length;});
+  const total=days.reduce((n,d)=>n+per[d],0),act=days.filter(d=>per[d]>0).length,bd=days.reduce((x,y)=>per[y]>per[x]?y:x),sess=tr.filter(r=>days.includes(String(r.startedAt??'').slice(0,10))).length;
+  body=total?kpis([kpi('Trainingsdarts',String(total),'letzte 30 Tage'),kpi('Einheiten',String(sess)),kpi('Aktive Tage',act+' / 30'),kpi('Ø je aktivem Tag',String(Math.round(total/act))),kpi('Bester Tag',String(per[bd]),bd.split('-').reverse().join('.'))])+CH.barChart({bars:days.map(d=>({label:d.slice(8)+'.'+d.slice(5,7),value:per[d],tip:d.split('-').reverse().join('.')+': '+per[d]+' Trainingsdarts'}))})+'<small class="muted">Trainingsdarts pro Tag, letzte 30 Tage.</small>':'<p class="muted">In den letzten 30 Tagen noch kein Training.</p>';
+ }
+ return card('Grafiken','<div class="row chart-tabs">'+tabs.map(([k,l])=>btn('chart-tab:'+k,l,k===chartTab?'primary':'quiet')).join('')+'</div>'+body);
+}
+function missPanel(legs,chosen){
+ const r=M.analyzeMisses({legs,trainings:db.trainingSessionsV1??[],playerId:chosen});
+ if(!r.totalAttempts)return card('Fehlwurf-Analyse','<p class="muted">Noch keine Würfe mit bekanntem Zielfeld. Die Analyse nutzt Training mit festem Ziel, Match-Darts mit eingetragenem Ziel und Finish-Doubles (Rest ergibt ein Double).</p>');
+ const lab=M.MISS_LABEL;
+ const rows=r.rows.filter(x=>x.enough).sort((p,q)=>p.rate-q.rate).slice(0,8);
+ let h='<p class="muted">Ausgewertet: '+r.totalAttempts+' Würfe mit bekanntem Ziel, Trefferquote '+Math.round(100*r.overallRate)+' %. Ab '+r.minAttempts+' Versuchen je Feld.</p>';
+ if(rows.length)h+='<table><tr><th>Ziel</th><th>Quote</th><th>Versuche</th><th>Häufigster Fehler</th><th></th></tr>'+rows.map(x=>'<tr><td><b>'+esc(x.target)+'</b></td><td>'+Math.round(x.rate*100)+' %</td><td>'+x.attempts+'</td><td>'+(x.tendency?esc(lab[x.tendency]):'verteilt')+'</td><td>'+btn('practice-next:'+x.target,'Üben','quiet')+'</td></tr>').join('')+'</table>';
+ else h+='<p>Noch zu wenig Würfe pro Feld für eine Aussage.</p>';
+ if(r.suggestions.length)h+='<h3>Verbesserungen</h3><ul>'+r.suggestions.map(s=>'<li>'+esc(s.text)+'</li>').join('')+'</ul><small class="muted">Faustregeln aus Zählungen, keine Messung der Wurfbewegung. Genauer wird es mit Positionsdaten aus Kamera oder Autodarts.</small>';
+ return card('Fehlwurf-Analyse',h);
+}
+function trainingView(a){const s=a.session,r=M.evaluate(s);return header(M.MODES[s.mode],a.followupLink?'Match-Nachtraining · '+followupLabels[a.followupLink.phase]:'')+
+ card('',`<div class="row between"><div><small>${r.rest!=null?'Rest':r.target!=null?'Ziel':'Punkte'}</small><div class="big accent">${esc(r.rest??r.target??r.score)}</div></div><div><small>${esc(r.scoreUnit??'Score')}</small><div class="metric">${r.score}</div><small>${r.darts} Darts · ${r.round} Runden</small></div></div>${r.rest!=null&&!r.done?'<div class="route">'+esc(E.routeLabel(E.bestRoute(r.rest,'double',r.visitDartsLeft??Math.min(3-(r.roundDarts%3),s.config.darts-r.roundDarts))??[]))+'</div>':''}${r.targetScore!=null?'<p>Zielpunkte je Aufnahme: '+r.targetScore+'</p>':''}${r.goalPoints!=null?'<p>Punkteziel: '+r.goalPoints+'</p>':''}${r.requiredTargetHits!=null?'<p>Treffer am Ziel: '+r.targetHits+'/'+r.requiredTargetHits+'</p>':''}${r.dartsLeft!=null&&!r.done?'<p>Darts übrig: '+r.dartsLeft+'</p>':''}${s.config.limit?bar(r.darts,s.config.limit):s.config.attempts?bar(r.attempts,s.config.attempts):s.config.rounds?bar(r.round,s.config.rounds):''}${s.mode==='scoring-consistency'?'<p>Ziel: '+s.config.targetScore+' ± '+s.config.tolerance+' Punkte / Aufnahme</p>':''}`)+
+ (r.done?card('Training beendet',`<p>${r.darts} Darts · Score ${r.score}</p><div class="row">${btn('finish-training','Training speichern','primary')}${btn('undo','Korrigieren')}</div>`):card('Treffer eingeben',keypad()+`<small>Letzter Treffer: ${esc(s.events.at(-1)?.hit??'–')}</small>`))+trainingStatsCard(s)+adPanel(a)+`<div class="row">${nav('home','Pausieren')}${btn('discard','Verwerfen (halten)','danger hold','data-hold="1"')}</div>`;}
+let knowTag='all',knowQ='';
+function knowCard(k){return '<article class="know"><small class="muted">'+esc(KN.TAGS[k.tag])+'</small><h3>'+esc(k.t)+'</h3><p><b>'+esc(k.s)+'</b></p><p class="muted">'+esc(k.x)+'</p></article>';}
+function know(){
+ const q=knowQ.trim().toLowerCase(),list=KN.KNOW.filter(k=>(knowTag==='all'||k.tag===knowTag)&&(!q||(k.t+' '+k.s+' '+k.x).toLowerCase().includes(q))),t=KN.todayItem();
+ return header('Nice to know','Dart-Begriffe, Spitznamen und Fakten. Zum Nachschlagen und Staunen.')+
+ card('Begriff des Tages',knowCard(t))+
+ card('',`<div class="row know-ctl"><label>Suchen<input id="know-q" value="${esc(knowQ)}" placeholder="z. B. 170, Mad House, Shanghai" autocomplete="off"></label><label>Thema<select id="know-tag">${choices([['all','Alle Themen'],...Object.entries(KN.TAGS)],knowTag)}</select></label></div><small class="muted">${list.length} von ${KN.KNOW.length} Einträgen</small>`)+
+ (list.length?'<div class="know-grid">'+list.map(knowCard).join('')+'</div>':card('Nichts gefunden','<p class="muted">Anderes Wort oder anderes Thema probieren.</p>'))+
+ '<p class="muted">'+esc(KN.SOURCE_NOTE)+'</p>';
+}
+function pickQuestion(){question=M.reviewQueue(db.academyAnswersV1,{...opts(),lesson,limit:1,scope:'all'})[0]??null;answerFeedback=null;}
+// 0.27.1 AP03: Fehlwurftraining. Zustand nur im Speicher; Engine-Restwege aus missAlternatives.
+let drill=null;
+function drillStart(){
+ const remaining=41+Math.floor(Math.random()*130);
+ const alts=CPRO.missAlternatives({remaining,dartsLeft:3,planned:{label:'T20'},rule:'double',profile:'pro'});
+ const cases=CD.drillCases(alts);
+ drill={remaining,item:cases[Math.floor(Math.random()*cases.length)],last:null};
+}
+function drillAnswer(a){
+ if(!drill||drill.last)return;
+ const r=CD.checkDrillAnswer(drill.item,a);
+ drill.last=r;
+ const rec={id:S.id(),playerId:db.profile.id,remaining:drill.remaining,label:drill.item.label,outcome:drill.item.outcome,expected:String(r.expected),answer:String(a??'').trim().toUpperCase().slice(0,12),correct:r.correct,answeredAt:S.now()};
+ commit({...db,drillResultsV1:[...(db.drillResultsV1??[]),rec]});
+}
+function drillCard(){
+ const hist=(db.drillResultsV1??[]).map(x=>({correct:x.correct}));
+ const score=hist.length?`<small>${CD.drillScore(hist).correct} von ${hist.length} richtig (gespeichert)</small>`:'';
+ if(!drill)return card('Fehlwurf-Übung',`<p class="muted">Der Dart hat das Ziel verfehlt. Wie geht es mit dem nächsten Dart weiter?</p>${score}<button class="primary" data-action="drill-new">Übung starten</button>`);
+ const it=drill.item,after=it.remainingAfter==null?'Bust':it.remainingAfter;
+ const text=`<p>Der Dart war <b>${esc(it.label)}</b> (Rest vorher ${drill.remaining}). Restwert danach: <b>${esc(String(after))}</b>.</p>`;
+ if(drill.last){const l=drill.last;return card('Fehlwurf-Übung',text+`<p>${l.correct?'Richtig.':'Falsch. Erwartet: '+esc(String(l.expected))+(l.route?.length?' ('+esc(l.route.join(' '))+')':'')}</p>${score}<button class="primary" data-action="drill-new">Nächste Übung</button>`);}
+ return card('Fehlwurf-Übung',text+`<p>Welcher Dart kommt als Nächstes? (z. B. T20, D16, fertig, bust oder kein)</p><form id="drill-form"><label>Nächster Dart<input name="answer" autocomplete="off" required></label><button class="primary">Prüfen</button></form>`);
+}
+function answer(a){if(!question||answerFeedback)return;const e=M.recordAnswer({id:S.id(),playerId:db.profile.id,questionId:question.id,answer:a,answeredAt:S.now()});commit(M.appendAcademyAnswer(db,e));answerFeedback=M.checkAnswer(question.id,a);render();window.scrollTo(0,document.body.scrollHeight);}
+function referenceCard(legs,chosen){
+ const r=M.referenceComparison(legs,{...opts(),playerId:chosen,mode:reportMode==='all'?undefined:+reportMode},reportDays);
+ const word={besser:'besser',schlechter:'schlechter','im Rahmen':'im Rahmen','zu wenig Daten':'zu wenig Daten'};
+ return card('Vergleich mit den '+r.referenceDays+' Tagen davor','<p class="muted">Abweichung zum eigenen Niveau davor. Ab 30 Darts je Zeitraum, sonst „zu wenig Daten“.</p><div class="scroll"><table><thead><tr><th>Kennzahl</th><th>Zeitraum</th><th>Vorher</th><th>Abweichung</th><th>Einordnung</th></tr></thead><tbody>'+r.rows.map(x=>'<tr><td>'+esc(x.label)+'</td><td>'+(x.current==null?'–':fmt(x.current))+'</td><td>'+(x.reference==null?'–':fmt(x.reference))+'</td><td>'+(x.delta==null?'–':(x.delta>0?'+':'')+fmt(x.delta))+'</td><td>'+esc(word[x.status]??x.status)+'</td></tr>').join('')+'</tbody></table></div>');
+}
+function performancePanel(legs,chosen,people){
+ const pOpts={...opts(),playerId:chosen,mode:reportMode==='all'?undefined:+reportMode};
+ const r=M.playerReport(data(),{...pOpts,days:reportDays}),p=r.performance,m=p.metrics,head=duelOpponent&&duelOpponent!==chosen?M.headToHead(legs,{...pOpts,fromDay:r.from,toDay:r.to,opponentId:duelOpponent}):null;
+ const opposite=people.filter(x=>x.id!==chosen),f=p.heatmap.fields.filter(x=>x.field!=='MISS'),maxHit=Math.max(1,...f.map(x=>x.hitCount));
+ const fmtMetric=x=>x.value==null?'–':x.unit==='pct'?pct(x.value):x.unit==='count'?fmt(x.value,0):fmt(x.value);
+ const mot=M.motivationModel(data(),{...opts(),playerId:chosen}),recent=legs.filter(l=>l.players.some(p=>p.playerId===chosen)).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date))[0],lastMatch=recent?M.matchReport(legs,{...opts(),matchId:recent.matchId}).players.find(x=>x.playerId===chosen):null,lastTraining=M.completedTraining(db.trainingSessionsV1,{...opts(),playerId:chosen}).at(-1);
+ return card('Performance Center',`<div class="form"><label>Zeitraum<select id="report-days">${choices([7,30,90,365].map(n=>[n,n+' Tage']),reportDays)}</select></label><label>Spielmodus<select id="report-mode">${choices([['all','Alle Modi'],...E.X01_MODES.map(n=>[n,n])],reportMode)}</select></label></div><div class="grid">${metric('Average',fmt(m.average3.value),'Δ '+fmt(r.delta.average3))}${metric('Scoring-Average',fmt(m.scoringAverage.value),'Rest über Max-Finish')}${metric('Streuung volle Aufnahmen',fmt(m.fullVisitSD.value),'Punkte, '+m.fullVisits.value+' Aufnahmen')}</div><p>Matches: ${r.matchOutcomes.finishedMatches} · Siege: ${r.matchOutcomes.matchWins} · Wettkampf-Siegquote: ${pct(r.matchOutcomes.competitiveWinPct)}</p><p class="muted">${p.selectedLegIds.length} Legs · fehlende Daten als – · Nur gutgeschriebene Punkte.</p>${btn('report-export','Bericht sichern')}<details><summary>Alle ${Object.keys(m).length} Kennzahlen</summary><div class="scroll"><table><tr><th>Messwert</th><th>Wert</th><th>N / Abdeckung</th></tr>${Object.values(m).map(x=>'<tr><td>'+esc(x.label)+'</td><td>'+fmtMetric(x)+'</td><td>'+(x.sample==null?'–':x.sample)+(x.coverage==null?'':' / '+pct(x.coverage))+'</td></tr>').join('')}</table></div></details>`)+
+ card('Average-Verlauf',r.timeline.length?'<div class="scroll"><table><tr><th>Periode</th><th>Average</th><th>Legs / Darts</th></tr>'+r.timeline.map(x=>'<tr><td>'+x.day+'</td><td>'+fmt(x.average3)+'</td><td>'+x.legs+' / '+x.knownDarts+'</td></tr>').join('')+'</table></div>':'<p class="muted">Noch keine auswertbaren Spiele im Zeitraum.</p>')+
+ card('Feldbezogene Trefferkarte',`<p class="muted">Zahl = beobachtete Treffer; Intensität relativ zum häufigsten Feld. Keine exakten Wurfkoordinaten.</p><div class="field-grid">${f.map(x=>'<div class="field-cell" style="--intensity:'+x.hitCount/maxHit+'" title="'+esc(x.field)+'"><b>'+esc(x.field)+'</b><small>'+x.hitCount+'</small></div>').join('')}</div><p>Fehlwürfe: ${p.heatmap.fields.find(x=>x.field==='MISS').hitCount} · bekannte Ziele: ${p.heatmap.aimKnown}</p><details><summary>Zielabweichungen</summary><table><tr><th>Ziel</th><th>Treffer / Versuche</th><th>Falscher Ring / Nachbar</th></tr>${f.filter(x=>x.aimAttempts).map(x=>'<tr><td>'+esc(x.field)+'</td><td>'+x.aimHits+' / '+x.aimAttempts+'</td><td>'+x.sameSegmentMisses+' / '+x.neighborMisses+'</td></tr>').join('')}</table></details>`)+
+ card('Checkout nach Restbereichen','<table><tr><th>Rest</th><th>Erfolge / Aufnahmen</th><th>Quote</th></tr>'+p.checkoutBrackets.map(x=>'<tr><td>'+x.from+'–'+x.to+'</td><td>'+x.successes+' / '+x.attempts+'</td><td>'+pct(x.pct)+'</td></tr>').join('')+'</table>')+
+ card('Head-to-Head',`<label>Gegner<select id="duel-opponent">${choices([['','Auswählen'],...opposite.map(x=>[x.id,x.name])],duelOpponent)}</select></label>${head?'<p>'+head.legs+' direkte Legs · '+head.myWins+' Siege · '+head.opponentWins+' Niederlagen · '+pct(head.myWinPct)+'</p>':'<p class="muted">Direkte Zweier-Legs, keine künstliche Matchwertung.</p>'}`)+
+ card('Trainingsbericht & Coach',`<p>${r.training.sessions} Einheiten · ${r.training.darts} Darts · Trainings-Scoring Ø ${fmt(r.training.scoringAverage)}</p><details><summary>Druckübungen (Training)</summary>${r.training.pressureTasks.map(x=>'<p>'+esc(M.MODES[x.mode])+': '+x.wins+'/'+x.attempts+' · '+pct(x.pct)+'</p>').join('')}</details>${r.recommendations.map(x=>'<p><b>'+esc(M.MODES[x.mode])+'</b><br><small>'+esc(x.reason)+'</small></p>').join('')}`)+
+ card('Letzte Ergebnisberichte',(lastMatch?'<p>Letztes Match: Ø '+fmt(lastMatch.metrics.average3.value)+' · '+lastMatch.metrics.wins.value+' gewonnene Legs · '+lastMatch.metrics.finishes.value+' Checkouts</p>':'<p class="muted">Noch kein Matchbericht.</p>')+(lastTraining?'<p>Letztes Training: '+esc(M.MODES[lastTraining.session.mode])+' · '+M.trainingReport(lastTraining.session).darts+' Darts · Score '+M.trainingReport(lastTraining.session).score+'</p>':'<p class="muted">Noch kein Trainingsbericht.</p>'))+
+ card('Erfolge & Trophäen',`<p>${mot.unlocked} / ${mot.total} neue Meilensteine</p><details><summary>Erfolge anzeigen</summary>${mot.achievements.map(a=>'<div class="row between spacer"><span>'+esc(a.title)+'</span><b>'+ (a.unlocked?'✓':a.actual+'/'+a.target)+'</b></div>').join('')}</details>`);
+}
+function reviewPanel(matches,id='',interactive=true){
+ const list=M.reviewMatches(matches,db.profile.id),selected=list.find(x=>x.match.matchId===id)??list[0];
+ if(!selected)return interactive?card('Matchanalyse PRO','<p class="muted">Beende ein X01-Match für deine persönliche Nachanalyse.</p>'):'';
+ const r=M.matchReview(matches,{matchId:selected.match.matchId,playerId:db.profile.id}),a=r.stats,d=r.drill;
+ const label=d.reason==='direct-double'?'30 Darts auf '+d.options.target:d.reason==='finishable-rest'?'10 Checkout-Versuche bei '+d.options.min:'30 Darts High Score als Ausgangstest';
+ const detail=d.evidence?d.evidence.successes+' von '+d.evidence.opportunities+' Gelegenheiten erfolgreich.':'Noch kein wiederholt auffälliger Checkout-Rest belegt. Ein standardisierter Scoring-Test liefert weitere Daten.';
+ const delta=r.reference.delta;
+ const grid='<div class="grid two">'+metric('Average',fmt(a.average3),a.knownDarts+' erfasste Darts')+metric('First 9',fmt(a.first9Average))+metric('Finishbare Aufnahmen',a.finishableVisitWins+'/'+a.finishableVisits)+metric('Busts',a.busts)+metric('Scoring bei Rest über 170',fmt(r.scoring.average),r.scoring.darts+' Darts · nur Straight-In')+metric('Vergleich zu vorher',delta==null?'–':(delta>0?'+':'')+fmt(delta),r.reference.matches+' vergleichbare Matches · '+r.reference.darts+' Darts')+'</div>';
+ const table='<div class="scroll"><table><tr><th>Spieler</th><th>Legs</th><th>Average</th><th>Checkout</th></tr>'+[a,...r.opponents].map(p=>'<tr><td>'+esc(p.name)+'</td><td>'+p.wins+'</td><td>'+fmt(p.average3)+'</td><td>'+p.finishableVisitWins+'/'+p.finishableVisits+'</td></tr>').join('')+'</table></div>';
+ const rows=(rs)=>rs.slice(0,8).map(x=>'<div class="row between"><b>'+esc(x.key)+'</b><span>'+x.successes+' / '+x.opportunities+'</span></div>').join('')||'<p class="muted">Keine erfassten Gelegenheiten.</p>';
+ return card('Matchanalyse PRO',(interactive?'<label>Partie<select id="review-match-select">'+choices(list.map(x=>[x.match.matchId,x.match.date.slice(0,16).replace('T',' ')+' · '+x.match.mode+' · '+(x.match.winnerId===db.profile.id?'gewonnen':'verloren')]),selected.match.matchId)+'</select></label>':'')+grid+'<p class="muted">Vergleich nur mit bis zu zehn früheren Matches gleicher Startpunkte und In-/Out-Regeln, ab drei Matches und 90 Darts. Checkout = erfolgreiche / finishbare Aufnahmen, nicht Doppelversuche.</p>'+table+'<details><summary>Leg-Verlauf ('+r.legs.length+')</summary>'+r.legs.map((l,i)=>'<div class="row between"><span>Leg '+(i+1)+'</span><b>'+fmt(l.stats?.average3)+' · '+(l.stats?.knownDarts??0)+' Darts · '+(l.stats?.wins?'Sieg':'Niederlage')+'</b></div>').join('')+'</details><details><summary>Direkte Doppelreste</summary>'+rows(r.directDoubles)+'<small>Darts bei direktem Doppelrest, unabhängig vom tatsächlichen Ziel. Nur Straight-In / Double-Out.</small></details><details><summary>Finishbare Restpunkte</summary>'+rows(r.finishableRests)+'</details><h3>Dein nächstes Training</h3><b>'+esc(label)+'</b><p class="muted">'+esc(detail)+'</p>'+(interactive?btn('review-train:'+selected.match.matchId,'Übung starten','primary')+btn('followup-create:'+selected.match.matchId,(db.matchFollowups??[]).some(p=>p.matchId===selected.match.matchId)?'Nachtrainingsplan ansehen':'Vier Einheiten planen'):'<small>Nach dem Speichern in der Statistik starten.</small>'));
+}
+function stats(){
+ const legs=S.getLegs(db),rows=M.summarizeLegs(legs),people=[{id:db.profile.id,name:db.profile.name},...db.friends,...rows.filter(x=>legs.some(l=>l.players.some(p=>p.playerId===x.playerId&&!p.isBot))&&!([db.profile.id,...db.friends.map(f=>f.id)].includes(x.playerId))).map(x=>({id:x.playerId,name:x.name}))];
+ const chosen=statPlayer||db.profile.id,r=rows.find(x=>x.playerId===chosen),d=M.dashboardModel(data(),{...opts(),playerId:chosen}),legacy=S.legacyRead(localStorage),archive=db.legacyArchive?S.parseLegacyArchive(db.legacyArchive):null;
+ return header('Leistungsanalyse','Echte Dartanzahl und gutgeschriebene Punkte. Unbekannte Zielversuche bleiben unbekannt.')+nav('level','Persönliches Leistungscenter','primary')+
+ (chosen===db.profile.id?reviewPanel(data().matches,reviewMatchId)+bestPanel(data()):'')+chartsPanel(legs,chosen)+missPanel(legs,chosen)+card('',`<label>Spieler<select id="stat-player">${choices(people.map(x=>[x.id,x.name]),chosen)}</select></label>`)+
+ `<div class="grid">${metric('Average',fmt(r?.average3))}${metric('First 9',fmt(r?.first9Average))}${metric('Checkout-Darts',pct(r?.checkoutDartPct),(r?.checkoutAttempts??0)+' bekannte Versuche · '+pct(r?.checkoutClassificationCoverage)+' Abdeckung')}${metric('Doppel-Treffer',pct(r?.doubleTargetPct),(r?.knownDoubleTargets??0)+' bekannte Versuche · '+pct(r?.targetCoverage)+' Zielabdeckung')}${metric('Finishbare Aufnahmen',pct(r?.checkoutVisitPct))}${metric('180er',r?.n180??0)}</div>
+ <div class="section">${performancePanel(legs,chosen,people)}${referenceCard(legs,chosen)}${card('Zeiträume',`<table><tr><th>Zeitraum</th><th>Average</th><th>Training</th></tr>${d.periods.map(p=>`<tr><td>${p.days} Tage</td><td>${fmt(p.x01?.average3)}</td><td>${p.trainingDarts} Darts</td></tr>`).join('')}</table>`)}${card('Trefferverteilung',r?Object.entries(r.hitCounts).sort((a,b)=>b[1]-a[1]).slice(0,15).map(([k,n])=>`<div class="row between"><span>${esc(k)}</span><b>${n}</b></div>${bar(n,Math.max(...Object.values(r.hitCounts)))}`).join(''):'Noch keine Treffer erfasst.')}${card('Erfolge',d.progress.achievements.map(a=>`<div class="row between"><span>${esc(a.name??a.title??a.id)}</span><small>${a.unlocked?'✓':a.actual+'/'+a.target}</small></div>`).join(''))}${card('Altbestand (getrennt)',legacy?.error?esc(legacy.error):legacy?'<p>'+legacy.legs.length+' alte X01-Legs · '+legacy.issues.length+' nicht auswertbare Datensätze</p>'+M.summarizeLegs(legacy.legs).map(x=>`<p>${esc(x.name)}: Ø ${fmt(x.average3)}</p>`).join(''):'Keine alten Daten auf diesem Browser-Ursprung gefunden.')}${archive?card('Importiertes Altarchiv (nicht zusammengeführt)', '<p>'+archive.legs.length+' X01-Legs · '+archive.issues.length+' Hinweise</p>'+M.summarizeLegs(archive.legs).map(x=>'<p>'+esc(x.name)+': Ø '+fmt(x.average3)+'</p>').join('')):''}</div>`;
+}
+function career(){
+ const own=Profiles.ownCompetitions(db),leagues=own.filter(c=>c.type==='league'),cups=own.filter(c=>c.type==='cup'),c=own.find(x=>x.id===careerId)??leagues.at(-1);
+ let h=header('Deine Darts-Karriere','Eine virtuelle Liga mit sieben Computergegnern und einem K.-o.-Pokal.')+careerPortfolio();
+ if(!c)return h+card('Karriere starten',`<form id="career-form"><div class="form">${select('division','Liga',M.CAREER_DIVISIONS.map((x,i)=>[i+1,x]),1)}${select('mode','Startpunkte',[301,501,701].map(x=>[x,x]),501)}${select('legs','Gewinnlegs je Satz',[1,2,3,4,5].map(x=>[x,x]),1)}${select('sets','Gewinnsätze',[1,2,3,4,5].map(x=>[x,x]),1)}${select('double','Spielplan',[[0,'Hinrunde'],[1,'Hin- und Rückrunde']],0)}</div><button class="primary full">Saison beginnen</button></form>`);
+ careerId=c.id;
+ const round=M.currentRound(c),f=M.nextHumanFixture(c),name=id=>c.players.find(p=>p.id===id)?.name??id;
+ h+=card('',`<div class="row between"><label>Wettbewerb<select id="career-select">${choices([...leagues,...cups].map(x=>[x.id,x.type==='league'?'Saison '+x.seasonNo+' · '+M.divisionNames(x)[x.division-1]:(x.title??'Pokal')+' · '+x.id.split(':').slice(-2).join(' ')]),c.id)}</select></label>${c.type==='league'&&!cups.some(x=>x.id.startsWith(c.id+':'))?btn('cup','Pokal starten'):''}</div>`);
+ if(c.type==='league')h+=card(M.divisionNames(c)[c.division-1],`<div class="scroll"><table><tr><th>#</th><th>Spieler</th><th>Sp.</th><th>Diff.</th><th>Pkt.</th></tr>${M.standings(c).map(x=>`<tr class="${x.id===c.playerId?'highlight':''}"><td>${x.rank}</td><td>${esc(x.name)}</td><td>${x.played}</td><td>${x.legDiff}</td><td>${x.points}</td></tr>`).join('')}</table></div>`);
+ h+=card(round==null?'Wettbewerb beendet':'Spieltag '+round,`<div class="scroll"><table>${c.fixtures.filter(x=>round==null||x.round===round).map(x=>`<tr><td>${esc(name(x.home))}</td><td>${x.result?x.result.homeLegs+' : '+x.result.awayLegs:'–'}</td><td>${esc(name(x.away))}</td></tr>`).join('')}</table></div><div class="row spacer">${f?btn('fixture','Dein Match starten','primary'):''}${round!=null?btn('simulate','Bot-Spiele simulieren'):''}${round==null&&c.type==='league'&&!leagues.some(x=>x.seasonNo===c.seasonNo+1)?btn('next-season','Nächste Saison','primary'):''}</div>${c.champion?'<p>Pokalsieger: '+esc(name(c.champion))+'</p>':''}${round==null&&c.type==='league'?'<p>Dein Platz: '+M.seasonSummary(c).rank+' · '+({promoted:'Aufstieg',relegated:'Abstieg',stay:'Liga gehalten'})[M.seasonSummary(c).movement]+'</p>':''}`);
+ const form=M.careerForm(c,opts());
+ h+=card('Deine Form im Wettbewerb','<div class="grid two">'+metric('Average',fmt(form.total.average))+metric('First 9',fmt(form.total.first9))+metric('Checkout',pct(form.total.checkout),form.total.checkoutAttempts+' bekannte Versuche')+metric('Serie',form.streak?form.streak.count+(form.streak.won?' Siege':' Niederlagen'):'–')+'</div><p>Letzte fünf: '+form.recent.wins+' S / '+form.recent.losses+' N · Ø '+fmt(form.recent.average)+'</p><p>Änderung zu den fünf vorherigen Matches: '+(form.averageDelta==null?'–':(form.averageDelta>0?'+':'')+fmt(form.averageDelta))+'</p>'+form.form.map(r=>'<div class="row between spacer"><span>'+esc(r.opponent)+' · '+esc(r.date.slice(0,10))+'</span><b>'+r.legsFor+' : '+r.legsAgainst+' · Ø '+fmt(r.average)+'</b></div>').join('')+'<p class="muted">'+esc(form.notice)+'</p>');
+ if(form.next)h+=card('Nächster Gegner','<b>'+esc(form.next.name)+'</b><p>Spieltag '+form.next.round+' · '+(form.next.versus.matches?form.next.versus.wins+' Siege / '+form.next.versus.losses+' Niederlagen im direkten Vergleich':'Noch kein direktes Duell in diesem Wettbewerb')+'</p>');
+ const prep=M.careerPreparation(c,opts());
+ if(prep.next){const gap=(n,unit)=>n==null?'–':(n>0?'+':'')+fmt(n)+' '+unit;
+ h+=card('Matchvorbereitung','<h3>'+esc(prep.next.opponent)+'</h3><div class="scroll"><table><tr><th></th><th>Du</th><th>Computer</th></tr><tr><td>Spiele</td><td>'+prep.human.matches+'</td><td>'+prep.rival.matches+'</td></tr><tr><td>Average</td><td>'+fmt(prep.human.average)+'</td><td>'+fmt(prep.rival.average)+'</td></tr><tr><td>Checkout-Darts</td><td>'+pct(prep.human.checkout)+'</td><td>'+pct(prep.rival.checkout)+'</td></tr></table></div><div class="grid two">'+metric('Average-Differenz',gap(prep.averageGap,'Pkt.'))+metric('Checkout-Differenz',gap(prep.checkoutGap,'PP'))+'</div><p class="muted">'+esc(prep.reason)+'</p><h3>Aufwärmen vor dem Match</h3>'+prep.drills.map(d=>'<div class="row between spacer"><div><b>'+esc(M.MODES[d.mode])+'</b><br><small>'+esc(d.reason)+'</small></div>'+btn('career-drill:'+d.id,'Starten')+'</div>').join(''));}
+ if(c.type==='league'){
+ h+=careerOutlookPanel(c);
+ h+=seasonMissionPanel(c);
+ const eligible=M.majorEligibility(c);h+=card('Major-Qualifikation',eligible.map(m=>'<div class="row between spacer"><div><b>'+esc(m.title)+'</b><br><small>'+esc(m.reason)+'</small></div>'+(m.qualified&&!cups.some(x=>x.id===c.id+':major-'+m.id)?btn('major:'+m.id,'Starten'):'')+'</div>').join(''));
+ if(c.plannedStartDay)h+=card('Virtueller Saisonkalender',M.careerCalendar(c,{firstDay:c.plannedStartDay}).map(x=>'<div class="row between spacer"><span>Spieltag '+x.round+'</span><b>'+x.plannedDay+(x.complete?' ✓':'')+'</b></div>').join(''));
+ }
+ const hist=M.careerHistory(db.competitions,opts());h+=card('Karrierehistorie',`<p>${hist.seasons.length} Saisons · ${hist.titles.length} Titel</p>${hist.titles.map(t=>'<p>🏆 '+esc(t.title)+'</p>').join('')}${hist.rivals.slice(0,7).map(r=>'<div class="row between"><span>'+esc(r.name)+'</span><small>'+r.wins+' S / '+r.losses+' N</small></div>').join('')}`);
+ const trend=M.careerSeasonTrend(db.competitions,opts());
+ h+=card('Saisonvergleich',trend.map(r=>'<details class="spacer"><summary>Saison '+r.seasonNo+' · '+esc(r.division)+' · Ø '+fmt(r.total.average)+'</summary><p>'+r.total.wins+' / '+r.total.matches+' Siege · '+r.total.darts+' Darts · Checkout '+pct(r.total.checkout)+'</p><p class="muted">'+esc(r.reason)+'</p>'+(r.comparison?'<div class="grid two">'+metric('Average Δ',fmt(r.comparison.averageDelta))+metric('Checkout Δ',r.comparison.checkoutDelta==null?'–':fmt(r.comparison.checkoutDelta)+' PP')+metric('Siege Δ',r.comparison.winDelta)+metric('Verglichene Matches',r.comparison.matches+' / Saison')+'</div>':'')+'</details>').join('')||'<p class="muted">Noch keine Saison vorhanden.</p>');
+ return h;
+}
+function careerOutlookPanel(c){
+ const o=M.careerOutlook(c,opts()),label={guaranteed:'Sicher',impossible:'Nicht mehr erreichbar',open:'Noch offen'};
+ const status=(state,eligible)=>eligible?label[state]:'In dieser Liga nicht möglich';
+ const rankRange=(best,worst)=>best===worst?String(best):best+'–'+worst;
+ const winsText=n=>n===null?'Keine Garantie aus Punktgrenzen':n===0?'Bereits sicher':n+' weitere Siege für Garantie';
+ return card('Aufstiegs- und Saisonrechner','<div class="grid dashboard-grid">'+metric('Punkte',o.points+' / '+o.maximumPoints,'aktueller / maximaler Stand')+metric('Noch zu spielen',o.remaining+' Matches')+metric('Mögliche Platzierungsgrenzen',rankRange(o.bestRank,o.worstRank),'konservativer Korridor')+'</div><div class="grid two">'+metric('Aufstieg (Top 2)',status(o.topTwo,o.promotionEligible),o.promotionEligible&&!o.complete?winsText(o.guaranteedTopTwoWins):'')+metric('Klassenerhalt (Top 6)',o.relegationEligible?label[o.topSix]:'Kein Abstieg möglich',o.relegationEligible&&!o.complete?winsText(o.guaranteedTopSixWins):'')+'</div><details><summary>Was bringen weitere Siege?</summary><div class="scroll"><table><tr><th>Siege</th><th>Endpunkte</th><th>Ranggrenzen</th><th>Top 2</th><th>Top 6</th></tr>'+o.rows.map(r=>'<tr><td>'+r.wins+'</td><td>'+r.points+'</td><td>'+rankRange(r.bestRank,r.worstRank)+'</td><td>'+label[r.topTwo]+'</td><td>'+label[r.topSix]+'</td></tr>').join('')+'</table></div></details><details><summary>Restprogramm und Punktemaximum</summary>'+ (o.remainingFixtures.length?o.remainingFixtures.map(f=>'<div class="row between spacer"><span>Spieltag '+f.round+' · '+esc(f.opponent)+'</span><small>'+(f.home?'Heim':'Auswärts')+'</small></div>').join(''):'<p>Alle eigenen Matches beendet.</p>')+'<div class="scroll"><table><tr><th>Spieler</th><th>Punkte</th><th>Maximal</th></tr>'+o.rivals.map(r=>'<tr class="'+(r.id===c.playerId?'highlight':'')+'"><td>'+esc(r.name)+'</td><td>'+r.points+'</td><td>'+r.maxPoints+'</td></tr>').join('')+'</table></div></details><details><summary>Platzierung nach abgeschlossenen Spieltagen</summary>'+(o.timeline.length?'<div class="scroll"><table><tr><th>Spieltag</th><th>Platz</th><th>Punkte</th><th>Leg-Diff.</th></tr>'+o.timeline.map(r=>'<tr><td>'+r.round+'</td><td>'+r.rank+'</td><td>'+r.points+'</td><td>'+r.legDiff+'</td></tr>').join('')+'</table></div>':'<p>Noch kein vollständiger Spieltag.</p>')+'</details><p class="muted">'+esc(o.note)+'</p>'+btn('career-outlook-export','Saisonanalyse sichern'));
+}
+function planHtml(plan,route){
+ if(!plan)return route?esc(E.routeLabel(route)):'–';
+ const lines=CV.planLines(plan).map(l=>'<div class="route"><small>'+esc(l.label)+'</small> '+esc(l.text)+'</div>').join('');
+ const misses=CV.missLines(plan);
+ const detail=plan.kind==='finish'&&misses.length?'<details class="aim-detail"><summary>Fehlwürfe ('+misses.length+')</summary>'+misses.map(x=>'<div class="row between"><span>'+esc(x.hit)+' · '+esc(x.kind)+'</span><b>'+esc(x.text)+'</b></div>').join('')+'</details>':'';
+ return (lines||'–')+detail;
+}
+function tacticalResult(rest,darts,end){const p=CV.checkoutPlan(rest,darts,end);if(p.kind==='none')return '<div class="card"><p>'+esc(p.text)+'</p></div>';if(p.kind==='setup')return '<div class="card"><small>Vorbereitung</small><div class="route">'+esc(p.setup.join(' → '))+'</div><p>'+esc(p.text)+'</p></div>';return '<div class="card">'+(p.bogey?'<p class="muted">'+esc(p.text)+'</p>':'')+'<small>Sicher</small><div class="route">'+esc(p.safe.join(' → '))+'</div>'+'<small>Typisch</small><div class="route">'+esc(p.typical.join(' → '))+'</div>'+(p.aggressive?'<small>Aggressiv</small><div class="route">'+esc(p.aggressive.join(' → '))+'</div>':'')+'<h3>Wenn der erste Dart daneben geht</h3>'+p.misses.map(b=>'<div class="row between"><span>'+esc(b.hit)+' · '+esc(b.kind)+'</span><b>'+esc(b.status==='bust'?'Bust':b.status==='finish'?'Finish':b.remaining+(b.route?' · '+b.route.join(' → '):' · kein Finish in dieser Aufnahme'))+'</b></div>').join('')+'<p class="muted">Taktische Auswahl nach möglichen Ring- und Nachbarfeldtreffern. Keine gemessenen Wahrscheinlichkeiten.</p></div>';}
+function personalCheckoutPanel(rest,darts,rule,source,days){
+ const profile=source==='camera'?M.checkoutCameraProfile(db.labHistory??[],{...opts(),days}):M.checkoutTrainingProfile(db.trainingSessionsV1,{...opts(),days});
+ const r=M.personalCheckout(rest,darts,rule,profile);
+ let h='<p class="muted">'+(profile.source==='camera'?'Kamera-/Messdaten · '+esc(profile.cohort?profile.cohort.boardId+' / '+profile.cohort.equipmentId+' / '+profile.cohort.calibrationId:'noch kein Setup'):'Manuelle Zielübungen')+' · '+days+' Tage · '+profile.attempts+' bekannte Zielwürfe · '+profile.eligible+' ausreichend erfasste Zielfelder.</p>';
+ if(profile.blocked)return card('Persönliche Checkout-Taktik',h+'<p>'+esc(profile.reason)+'</p>');
+ if(profile.source==='camera')h+='<small>Ohne Ziel: '+profile.unknown+' · Geometriekonflikt ausgeschlossen: '+profile.excluded+'</small>';
+ const b=r.best;
+ if(b)h+='<div class="grid two">'+metric('Persönliches Zielfeld',b.aim,b.attempts+' Würfe / '+b.sessions+' Sitzungen')+metric('Modell-Erfolgsanteil',pct(100*b.success),'Offen: '+pct(100*b.unresolved))+'</div><h3>Deine beobachteten Treffer beim Zielen auf '+esc(b.aim)+'</h3>'+b.branches.slice(0,8).map(x=>'<div class="row between spacer"><span>'+esc(x.hit)+' · '+pct(100*x.share)+'</span><b>'+esc(x.status==='bust'?'Bust':x.status==='finish'?'Finish':'Rest '+x.remaining+(x.nextAim?' → '+x.nextAim:x.status==='possible'?' · weiterer Weg nicht gemessen':' · kein Finish'))+'</b></div>').join('');
+ else h+='<p>Keine ausreichend belegte persönliche Empfehlung. Der klassische / taktische Weg oben bleibt verfügbar.</p>';
+ if(r.measured.length)h+='<details><summary>Gemessene erste Zielfelder ('+r.measured.length+')</summary>'+r.measured.map(x=>'<div class="row between spacer"><b>'+esc(x.aim)+' · '+x.attempts+' Würfe</b><span>'+pct(100*x.success)+' · offen '+pct(100*x.unresolved)+'</span></div>').join('')+'</details>';
+ if(r.missing.length)h+='<details><summary>Weitere Finish-Ziele messen ('+r.missing.length+')</summary><small>60 Zielwürfe aus mindestens zwei Sitzungen je Feld nötig. Manuelle Zielübungen bleiben getrennt von Kameradaten.</small>'+r.missing.slice(0,12).map(x=>'<div class="row between spacer"><span>'+esc(x.aim)+' · '+x.attempts+'/60</span>'+btn('practice-next:'+x.aim,'30 Darts üben')+'</div>').join('')+'</details>';
+ return card('Persönliche Checkout-Taktik',h+'<small>'+esc(r.note)+' Die klassische Route wird nicht überschrieben; nicht gemessene Alternativen können besser sein.</small>');
+}
+const recoveryLabels={exact:'Zielfeld',wrongRing:'Falscher Ring',clockwise:'Nachbar im Uhrzeigersinn',counterclockwise:'Nachbar gegen Uhrzeigersinn',other:'Sonstiges Feld',miss:'Fehlwurf'};
+const recoveryStatus={bust:'Bust · Aufnahme zählt 0',finish:'Finish!',end:'Aufnahme beendet','no-finish':'Kein Finish',possible:'Finish möglich'};
+function recoveryProfile(settings=recoverySettings){
+ return settings.source==='camera'?M.checkoutCameraProfile(db.labHistory??[],{...opts(),days:settings.days}):M.checkoutTrainingProfile(db.trainingSessionsV1,{...opts(),days:settings.days});
+}
+function recovery(){
+ const profile=recoveryProfile(),report=M.checkoutErrorReport(profile),v=M.recoveryVisitState(recoveryVisit);
+ const suggested=v.finishPossible?recoverySuggestion(v.rest,v.dartsLeft,recoveryVisit.rule,recoverySettings.preferred):null;
+ const preference=suggested?.preferred?(suggested.available?'Bevorzugtes Doppel ist möglich.':'Bevorzugtes Doppel nicht erreichbar; Alternative angezeigt.'):'Taktischer Standardweg.';
+ let h=header('Checkout-Trainer PRO','Fehlwürfe im Kopf lösen, typische Situationen simulieren und eigene Zielfelder trainieren.');
+ h+=card('Deine Übungsdaten','<form id="recovery-profile"><div class="form">'+select('source','Datenquelle',[['training','Manuelle Zielübungen'],['camera','Letztes Kamera-Setup']],recoverySettings.source)+select('days','Zeitraum',[[30,'30 Tage'],[90,'90 Tage']],recoverySettings.days)+select('preferred','Bevorzugtes Doppel',[['auto','Automatisch'],...Array.from({length:20},(_,i)=>['D'+(i+1),'D'+(i+1)]),['DB','Bull']],recoverySettings.preferred)+'</div><button class="full">Profil anwenden</button></form><small>'+esc(profile.source==='camera'?'Kamera-/Messdaten · '+(profile.cohort?profile.cohort.boardId+' / '+profile.cohort.calibrationId+' / '+profile.cohort.equipmentId:'kein Setup'):'Manuelle Zielübungen')+' · '+profile.attempts+' bekannte Zielwürfe · '+profile.sessions+' Sitzungen</small>');
+ h+=card('Checkout-Sandbox','<form id="recovery-visit"><div class="form"><label>Rest vor der Aufnahme<input name="rest" type="number" min="1" max="180" required value="'+recoveryVisit.start+'"></label>'+select('darts','Darts',[1,2,3].map(x=>[x,x]),recoveryVisit.startDarts)+select('rule','Out-Regel',rules,recoveryVisit.rule)+'</div><button class="full">Neue Beispielaufnahme</button></form><div class="grid two spacer">'+metric('Aktueller Rest',v.rest)+metric('Darts übrig',v.dartsLeft)+'</div>'+(v.status==='open'?(suggested?.route?'<div class="route">'+esc(suggested.route.join(' → '))+'</div><small>'+esc(preference)+'</small>':'<p>Kein Finish mehr in dieser Aufnahme möglich; du kannst weitere Treffer als Setup simulieren.</p>'):'<p><b>'+esc(recoveryStatus[v.status])+'</b></p>')+
+ (v.status==='open'?'<form id="recovery-hit"><label>Tatsächlicher Beispieltreffer<select name="hit">'+choices(M.FIELDS.map(x=>[x,x]),suggested?.route?.[0]??'MISS')+'</select></label><button class="primary full">Treffer übernehmen</button></form>':'')+
+ (v.history.length?'<div class="row">'+v.history.map(d=>'<span class="pill">'+esc(d.hit)+' · '+d.before+' → '+d.after+'</span>').join('')+'</div>'+btn('recovery-undo','Letzten Dart zurücknehmen'):'')+'<p class="muted">Nur Simulation, kein Match und keine Trefferquote. Diese Ansicht und das Quiz bleiben nur bis zum Neuladen erhalten. Beim Bust wird der ursprüngliche Rest wiederhergestellt.</p>');
+ const q=recoveryQuiz?.questions[recoveryQuiz.answers.length];
+ h+=card('Fehlwurf-Quiz · 10 Situationen',!recoveryQuiz?'<p>Du bekommst Restpunkte, Ziel und einen angenommenen Fehlwurf. Finde den Finishweg oder erkenne Bust bzw. kein Finish.</p>'+btn('recovery-quiz-start','Quiz starten','primary full'):
+ q?'<small>Frage '+(recoveryQuiz.answers.length+1)+' / 10'+(q.personal?' · aus deinen beobachteten Feldfehlern ausgewählt':' · Standardfall')+'</small><div class="metric">'+q.rest+' Rest · '+q.darts+' Darts</div><p>Gezielt: <b>'+esc(q.aim)+'</b> · Beispieltreffer: <b>'+esc(q.hit)+'</b></p><form id="recovery-answer"><label>Finishweg oder Status<input name="answer" placeholder="T20 D20, BUST, FINISH oder KEIN FINISH" required maxlength="45" autocomplete="off"></label><button class="primary full">Antwort prüfen</button></form>'+ (recoveryQuiz.answers.length?'<p class="muted">'+(recoveryQuiz.answers.at(-1).correct?'Vorherige Antwort richtig.':'Vorherige Antwort falsch.')+'</p>':''):
+ '<div class="metric accent">'+recoveryQuiz.answers.filter(a=>a.correct).length+' / 10</div>'+recoveryQuiz.answers.map(a=>'<p>'+esc(a.question.rest+' · '+a.question.aim+' → '+a.question.hit)+' · '+(a.correct?'Richtig':'Falsch')+'<br><small>'+esc(a.solution)+'</small></p>').join('')+btn('recovery-quiz-start','Neues Quiz')+btn('recovery-export','Auswertung sichern'));
+ h+=card('Deine häufigsten Zielfeldfehler',report.blocked?'<p>'+esc(report.reason)+'</p>':report.rows.length?'<div class="scroll"><table><tr><th>Ziel</th><th>Treffer</th><th>Falscher Ring</th><th>Uhrzeigersinn</th><th>Gegenuhrzeigersinn</th><th>Sonstige / Fehl</th></tr>'+report.rows.slice(0,20).map(r=>'<tr><td>'+esc(r.target)+'</td><td>'+r.counts.exact+'/'+r.attempts+' · '+pct(r.hitPct)+'</td><td>'+r.counts.wrongRing+'</td><td>'+r.counts.clockwise+'</td><td>'+r.counts.counterclockwise+'</td><td>'+r.counts.other+' / '+r.counts.miss+'</td></tr>').join('')+'</table></div>'+(report.recommendation?'<p>Übungsempfehlung: '+esc(report.recommendation.options.target)+(report.recommendation.evidence.dominant?' · '+esc(recoveryLabels[report.recommendation.evidence.dominant]):'')+'</p>'+btn('recovery-practice','30 echte Darts gezielt trainieren','primary'):'<p>Noch keine ausreichend erfasste Schwäche (mindestens 30 Darts in 2 Sitzungen).</p>')+'<p class="muted">'+esc(report.note)+'</p>':'<p>Keine bekannten Zielfeldtreffer in diesem Zeitraum. Starte ein festes Zieltraining.</p>'+btn('recovery-baseline','30 Darts auf D20 üben'));
+ return h+card('Auf dem echten Board',recoveryVisit.rule==='double'&&M.canFinish(recoveryVisit.start,recoveryVisit.startDarts,'double')?'<p>Trainiere den ursprünglichen Rest in zehn echten Versuchen.</p>'+btn('recovery-real','Checkout-Training starten','primary'):'<p>Für das echte Checkout-Training ist ein finishbarer Double-Out-Rest erforderlich.</p>');
+}
+function checkout(){return header('Checkout-Rechner','Klassische und taktische Wege mit Alternativen nach Fehlwürfen.')+card('Fehlwürfe trainieren',nav('recovery','Checkout-Trainer PRO','primary'))+drillCard()+card('',`<form id="checkout-form"><div class="form"><label>Restpunkte<input type="number" min="1" max="350" name="rest" value="170" required></label>${select('darts','Darts übrig',[[1,1],[2,2],[3,3]],3)}${select('rule','Out-Regel',rules,'double')}${select('profileSource','Persönliche Daten',[['training','Manuelle Zielübungen'],['camera','Letztes Kamera-Setup']],'training')}${select('profileDays','Zeitraum',[[30,'30 Tage'],[90,'90 Tage']],90)}</div><button class="primary full">Wege anzeigen</button></form><div id="routes" class="spacer"></div>`);}
+let bk=null,bkMsg='',bkBusy=false,bkTried=false;
+const bkJson=async(url,body)=>{const r=await fetch(url,body===undefined?{cache:'no-store'}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json();if(!r.ok)throw Error(j.error||('HTTP '+r.status));return j;};
+async function bkLoad(){try{bk=await bkJson('/api/backup/config');}catch(e){bk=null;}if(page==='settings')render();}
+async function bkRun(){
+ if(bkBusy)return;bkBusy=true;
+ try{const snap=await Full.makeSnapshot(db),j=await bkJson('/api/backup/save',{snapshot:snap});localStorage.setItem('bullseyeclub.lastBackup',String(Date.now()));bk={...(bk??{}),files:j.files};bkMsg='Gesichert: '+j.name+(j.removed?' · '+j.removed+' alte Sicherung(en) gelöscht':'')+'.';}
+ catch(e){bkMsg='Sicherung fehlgeschlagen: '+e.message;}
+ bkBusy=false;if(page==='settings')render();
+}
+async function bkAuto(){
+ try{const c=await bkJson('/api/sync/config');if(c.enabled)await syPublish();}catch(e){}
+ try{const j=await bkJson('/api/backup/config'),last=Number(localStorage.getItem('bullseyeclub.lastBackup')||0);if(j.config.enabled&&Date.now()-last>j.config.everyHours*3600000)await bkRun();}catch(e){}
+ const t=setTimeout(bkAuto,30*60000);t?.unref?.();
+}
+// ---- Handy-Abgleich ----
+let sy=null,syMode='',syMsg='',syBusy=false,syTried=false,syAt=0;
+const PEER='bullseyeclub.syncPeer';
+const peer=()=>{try{return JSON.parse(localStorage.getItem(PEER)||'{}');}catch(e){return {};}};
+async function syLoad(){
+ try{const r=await fetch('/api/sync/config',{cache:'no-store'});if(r.ok){sy=await r.json();syMode='pc';}else syMode='client';}catch(e){syMode='client';}
+ if(page==='settings')render();
+}
+async function syPost(path,body={}){return bkJson('/api/sync/'+path,body);}
+async function syPublish(){
+ if(syBusy)return;syBusy=true;
+ try{sy=await syPost('publish',{snapshot:await Full.makeSnapshot(db)});syMsg='Daten für das Handy bereitgestellt.';}catch(e){syMsg='Bereitstellen fehlgeschlagen: '+e.message;}
+ syBusy=false;if(page==='settings')render();
+}
+async function syApply(snap,from){
+ const v=await Full.inspectSnapshot(JSON.stringify(snap));
+ const info=Object.keys(v.data??{}).length+' Datenbereiche';
+ if(!confirm('Alle Daten auf diesem Gerät durch die Daten '+from+' ersetzen?\n\nVorher wird eine Sicherheitskopie der aktuellen Daten angelegt ('+info+' in der Sicherung). Das lässt sich nicht automatisch rückgängig machen.'))return false;
+ try{localStorage.setItem('bullseyeclub.preSyncBackup',JSON.stringify(await Full.makeSnapshot(db)));}
+ catch(e){if(!confirm('Die Sicherheitskopie ist zu groß für den Browser-Speicher. Trotzdem ersetzen? (Besser vorher unter „Vollständige Sicherung“ als Datei sichern.)'))return false;}
+ commit(v.data);return true;
+}
+const peerUrl=p=>{let u=String(p.addr??'').trim().replace(/\/+$/,'');if(!u)throw Error('Bitte die PC-Adresse eintragen.');if(!/^https?:\/\//.test(u))u='http://'+u;if(!/:\d+$/.test(u))u+=':8095';return u;};
+async function peerCall(method,body){
+ const fm=document.querySelector('#sy-form');if(fm){const d=Object.fromEntries(new FormData(fm));localStorage.setItem(PEER,JSON.stringify({addr:String(d.addr??'').trim(),code:String(d.code??'').trim().toUpperCase()}));}
+ const p=peer(),u=peerUrl(p);if(!p.code)throw Error('Bitte den Kopplungscode eintragen.');
+ let r;try{r=await fetch(u+'/sync/api/snapshot',{method,headers:{Authorization:'Bearer '+p.code.trim(),...(body?{'Content-Type':'application/json'}:{})},body,signal:AbortSignal.timeout(20000)});}
+ catch(e){throw Error('PC nicht erreichbar. Gleiches WLAN? Handy-Abgleich am PC eingeschaltet? Windows-Firewall erlaubt?');}
+ if(r.status===401)throw Error('Kopplungscode falsch.');if(r.status===404)throw Error('Der PC hat noch keine Daten bereitgestellt (am PC: „Jetzt bereitstellen“).');if(r.status===429)throw Error('Zu viele Versuche. Kurz warten.');
+ if(!r.ok)throw Error('Fehler '+r.status);return r.json();
+}
+function syPanel(){
+ if(Date.now()-syAt>4000){syAt=Date.now();syLoad();}
+ if(syMode==='pc'&&sy){
+  const urls=sy.addresses.map(x=>'http://'+x+':'+sy.port+'/sync/');
+  return card('Handy-Abgleich',`<p class="muted">Mit der Handy-App oder dem Handy-Browser Daten austauschen. Nur im eigenen WLAN, nur mit Kopplungscode, nur auf Wunsch. Aus, wenn du es nicht brauchst.</p><div class="row">${btn('sy-toggle',sy.enabled?'Handy-Abgleich ausschalten':'Handy-Abgleich einschalten',sy.enabled?'':'primary')}</div>${sy.enabled?`<p>Adresse am Handy: ${urls.length?urls.map(u=>'<b>'+esc(u)+'</b>').join(' · '):'<span class="muted">keine Netzwerkadresse gefunden</span>'}</p><p>Kopplungscode: <b style="letter-spacing:.08em">${esc(sy.token)}</b> ${btn('sy-token','Neuer Code','quiet')}</p><div class="row">${btn('sy-publish','Jetzt Daten für das Handy bereitstellen','primary',syBusy?'disabled':'')}</div><small class="muted">Beim ersten Einschalten fragt die Windows-Firewall, ob BullseyeClub im privaten Netzwerk erlaubt wird. Das ist nötig. ${sy.published?'Zuletzt bereitgestellt: '+esc(new Date(sy.published).toLocaleString('de-DE'))+'.':'Noch nichts bereitgestellt.'}</small>${sy.inbox?`<div class="card"><b>Vom Handy empfangen</b> <small class="muted">(${esc(new Date(sy.inbox.receivedAt).toLocaleString('de-DE'))})</small><div class="row">${btn('sy-inbox','Auf dem PC übernehmen','primary')}${btn('sy-inbox-drop','Verwerfen','quiet')}</div></div>`:''}`:''}${syMsg?'<p><b>'+esc(syMsg)+'</b></p>':''}`);
+ }
+ if(syMode==='client'){
+  const p=peer();
+  return card('Abgleich mit dem PC',`<p class="muted">Holt die Daten vom BullseyeClub-PC-Programm oder schickt deine Daten dorthin. Am PC: Einstellungen → Handy-Abgleich einschalten, Adresse und Kopplungscode hier eintragen. Beide Geräte im selben WLAN. Es wird immer alles ersetzt, nie vermischt; vorher fragt die App und legt eine Sicherheitskopie an.</p><form id="sy-form"><div class="form"><label>PC-Adresse<input name="addr" value="${esc(p.addr??'')}" placeholder="192.168.1.20" inputmode="url" autocomplete="off"></label><label>Kopplungscode<input name="code" value="${esc(p.code??'')}" placeholder="XXXXX-XXXXX" autocomplete="off" autocapitalize="characters"></label></div><div class="row"><button class="primary">Speichern</button>${btn('sy-pull','Vom PC holen',''  ,'type="button"')}${btn('sy-push','Zum PC senden','','type="button"')}</div></form>${syMsg?'<p><b>'+esc(syMsg)+'</b></p>':''}`);
+ }
+ return '';
+}
+function bkPanel(){
+ if(!bkTried){bkTried=true;bkLoad();}
+ if(!bk)return card('Automatische Sicherung','<p class="muted">Die automatische Sicherung auf Festplatte gibt es nur im installierten BullseyeClub-Programm. Hier kannst du weiter oben eine Datei manuell sichern.</p>');
+ const c=bk.config,files=bk.files??[],kb=n=>(n/1024).toFixed(n>1048576?0:1).replace('.',',')+' KB';
+ return card('Automatische Sicherung',`<form id="bk-form"><div class="form"><label><input type="checkbox" name="enabled" ${c.enabled?'checked':''}> Automatisch sichern</label><label>Sicherungsordner<input name="dir" value="${esc(c.dir)}"></label><label>Alle … Stunden<input type="number" name="every" min="1" max="168" value="${c.everyHours}"></label><label>Anzahl Sicherungen behalten<input type="number" name="keep" min="1" max="365" value="${c.keep}"></label><label>Älter als … Tage löschen (0 = nie)<input type="number" name="maxAge" min="0" max="3650" value="${c.maxAgeDays}"></label></div><div class="row"><button class="primary">Einstellungen speichern</button>${btn('bk-pick','Ordner wählen …')}${btn('bk-now','Jetzt sichern')}${btn('bk-clean','Jetzt aufräumen')}</div></form><p class="muted">Aufgeräumt wird nach jeder Sicherung: es bleiben die neuesten Sicherungen, ältere werden gelöscht. Die neueste bleibt immer. Gelöscht werden nur Dateien dieser App (bullseyeclub-backup-….json) in diesem Ordner.</p>${bkMsg?'<p><b>'+esc(bkMsg)+'</b></p>':''}${files.length?'<small class="muted">'+files.length+' Sicherungen im Ordner:</small><ul>'+files.slice(0,8).map(f=>'<li>'+esc(f.name)+' <small class="muted">('+kb(f.size)+')</small></li>').join('')+(files.length>8?'<li class="muted">… und '+(files.length-8)+' weitere</li>':'')+'</ul>':'<small class="muted">Noch keine Sicherung im Ordner.</small>'}`);
+}
+function fullBackupPanel(){return card('Vollständige Sicherung · alle Profile','<p>Komplette lokale App-Daten einschließlich laufender Einheit, Einstellungen, Wettbewerben und Kamera-Messdaten als eine Datei sichern. Kein Video und keine Kalibrierung aus der separaten Kamera-Origin.</p>'+btn('full-export','Vollständiges Backup erstellen','primary',fullBusy?'disabled':'')+'<label>Vollständige Sicherung prüfen<input type="file" id="full-import" accept=".json,application/json"></label><p class="muted">Wiederherstellung nur in einer unbenutzten App (z. B. anderer Browser/alternativer Port). Keine Daten überschreiben. Prüfsumme schützt vor versehentlicher Beschädigung, nicht vor absichtlicher Manipulation.</p>'+(fullPending?'<p>'+fullPending.summary.profiles+' Profile · '+fullPending.summary.matches+' X01-Matches · '+fullPending.summary.training+' Trainings · '+fullPending.summary.measurements+' Messsitzungen · laufend: '+esc(fullPending.summary.active??'nein')+'</p>'+fullPending.summary.warnings.map(x=>'<p class="muted">'+esc(x)+'</p>').join('')+(Full.pristine(db)?btn('full-restore','Vollständig wiederherstellen','primary'):'<p class="notice">Bestehende Daten erkannt. Nur selektiven Import verwenden oder einen unbenutzten Browser öffnen.</p>')+btn('full-cancel','Abbrechen'):'') );}
+function settings(){const d=db.matchDefaults??{};return header('Einstellungen','Profile, Anzeige, Kamera und Datensicherung.')+card('Spielerprofile','<div class="row between"><b>'+esc(db.profile.name)+'</b><span class="pill">Aktiv</span></div>'+db.friends.map(p=>'<div class="row between spacer"><span>'+esc(p.name)+'</span>'+btn('profile-switch:'+p.id,'Aktivieren')+'</div>').join('')+'<p class="muted">Alle Spieler behalten ihre ID. Gemeinsame Matches werden für beide ausgewertet, Training und Kameramessungen bleiben beim gewählten Profil. Vor einem Profilwechsel beende oder verwerfe die laufende Einheit ausdrücklich.</p>')+card('Kamera & Eingabe',nav('connections','Kamera-Einstellungen öffnen','primary'))+card('Standardregeln (aktives Profil)','<form id="match-defaults-form"><div class="form">'+select('mode','Startpunkte',E.X01_MODES.map(x=>[x,x]),d.mode??501)+select('start','In-Regel',rules,d.start??'straight')+select('end','Out-Regel',rules,d.end??'double')+select('legs','Gewinnlegs',[1,2,3,4,5].map(x=>[x,x]),d.legs??1)+select('sets','Gewinnsets',[1,2,3,4,5].map(x=>[x,x]),d.sets??1)+select('starter','Anwurf',[['alternate','Wechselnd'],['random','Zufällig'],['fixed','Fest'],['loser','Verlierer'],['winner','Gewinner']],d.starter??'alternate')+'</div><button class="primary">Vorgaben speichern</button></form>')+card('Darstellung',palettePicker())+card('Dein Profil',`<form id="profile-form"><label>Spielername<input name="name" value="${esc(db.profile.name)}" required maxlength="80"></label><button class="primary spacer">Speichern</button></form>`)+card('Weiteres Spielerprofil erstellen',`<form id="friend-form"><div class="row"><label>Name<input name="name" required maxlength="80"></label><button class="primary">Hinzufügen</button></div></form>${db.friends.map(f=>'<p>'+esc(f.name)+'</p>').join('')}`)+syPanel()+bkPanel()+fullBackupPanel()+card('Datensicherung',`<p class="muted">Lokal im Browser. Export als Sicherung; Selektive Wiederherstellung von Training, Akademie, abgeschlossenen Prüfungen, Performance-Lab, Entwicklungszyklen Dart-Setups, Materialvergleichen, Kamera-Journalen, nachprüfbaren X01-Matches und verknüpften Doppel-K.o.-Turnieren. Ältere Bot- oder Zufalls-Anwurf-Spiele ohne Replay-Nachweis werden übersprungen; Karriere und aktive Einheiten bleiben unverändert.</p><label>Alt-App JSON als schreibgeschütztes Archiv einlesen<input id="legacy-import" type="file" accept="application/json,.json"></label><p class="muted">Alte X01-Statistik bleibt getrennt. Das Archiv überschreibt keine Spiele.</p>${btn('export','JSON sichern')}<label>Eigene Sicherung prüfen<input type="file" id="backup-import" accept=".json,application/json"></label>${backupPending?'<p>Quelle: '+esc(backupPending.preview.sourceName)+' · Ziel: '+esc(db.profile.name)+'</p><p class="muted">Lokale Profil-ID ist kein Identitätsnachweis. Nur deine eigene Sicherung übernehmen.</p>'+Object.entries(backupPending.preview.summary).map(([k,v])=>'<p>'+esc(({trainingSessionsV1:'Training',academyAnswersV1:'Akademie',checkoutExams:'Prüfungen',labHistory:'Lab-Sitzungen',developmentCycles:'Entwicklungszyklen',equipmentSetups:'Dart-Setups',matches:'X01-Matches',doubleCups:'Doppel-K.o.-Turniere',captureJournals:'Kamera-Journale',equipmentTrials:'Materialvergleiche',matchFollowups:'Match-Nachtraining',friends:'Freunde und Profile',trainingPrograms:'Trainingsprogramme',seasonMissions:'Saison-Missionen',teamMatches:'Teamspiele',modeMatches:'Modus-Partien',competitions:'Ligen und Gruppen',swissTournaments:'Schweizer Turniere'})[k]??k)+': '+v.added+' neu, '+v.duplicates+' vorhanden, '+v.skipped+' übersprungen</p>').join('')+'<p class="muted">Nicht importiert: '+Object.entries(backupPending.preview.skipped).map(([k,v])=>esc(k)+': '+v).join(' · ')+' · Profil, Einstellungen, rollierende Ziele, aktive Einheit und Altarchiv bleiben unverändert.</p>'+btn('backup-apply','Eigene Sicherung übernehmen','primary')+btn('backup-cancel','Abbrechen'):''} <a href="../legacy/index.html">Original-App öffnen</a>`);}
+function careerPortfolio(){
+ const r=M.careerCenter(db.competitions,opts()),t=r.totals;
+ return card('Karriere-Übersicht',`<div class="grid two">${metric('Titel',t.titles)}${metric('Aufstiege',t.promotions)}${metric('Saisons beendet',t.completedSeasons)}${metric('Match-Siege',t.wins+' / '+t.played)}</div>`+
+ (r.seasons.length?'<div class="scroll"><table><tr><th>Saison / Liga</th><th>Platz</th><th>Spiele</th><th>Punkte</th></tr>'+r.seasons.map(x=>'<tr><td>'+x.seasonNo+' · '+esc(x.divisionName)+'</td><td>'+(x.rank??'–')+'</td><td>'+x.played+' / '+(x.played+x.remaining)+'</td><td>'+x.points+(x.complete?'':' / max. '+x.maximumPoints)+'</td></tr>').join('')+'</table></div>':'<p class="muted">Dein Saisonverlauf beginnt mit dem ersten Spiel.</p>'));
+}
+function formCoachPanel(showForm=false){
+ const r=M.coachNext(data(),{...opts(),days:levelDays,goals:db.performanceGoals??M.DEFAULT_GOALS});
+ const labels={average:'3-Dart-Average',first9:'First 9',checkout:'Checkout-Dart-Quote'},states={up:'Verbessert',down:'Rückgang',stable:'Stabil',mixed:'Uneinheitlich',insufficient:'Weitere Daten nötig'};
+ const f=(v,unit)=>v==null?'–':fmt(v)+(unit==='pp'?' %':'');
+ const d=(v,unit)=>v==null?'–':(v>0?'+':'')+fmt(v)+(unit==='pp'?' PP':' Pkt.');
+ const form=showForm?card('Formcheck PRO','<p class="muted">'+r.report.days+' Tage gegen gleich lange Vorperiode · '+esc(r.report.rule)+'</p><div class="scroll"><table><tr><th>Messwert</th><th>Aktuell</th><th>Vorher</th><th>Form</th></tr>'+Object.entries(r.report.metrics).map(([k,x])=>'<tr><td>'+esc(labels[k])+'</td><td>'+f(x.current.value,x.unit)+'<br><small>'+x.current.days+' Testtage</small></td><td>'+f(x.previous.value,x.unit)+'<br><small>'+x.previous.days+' Testtage</small></td><td>'+esc(states[x.status])+'<br><small>'+d(x.delta,x.unit)+'</small></td></tr>').join('')+'</table></div><details><summary>Stichproben und Tageswerte</summary>'+Object.entries(r.report.metrics).map(([k,x])=>'<p><b>'+esc(labels[k])+'</b> · Stichprobe '+x.current.sample+' / '+x.previous.sample+' · Abdeckung '+pct(x.current.coverage)+' / '+pct(x.previous.coverage)+' · typischer Tageswert '+f(x.current.medianDay,x.unit)+' / '+f(x.previous.medianDay,x.unit)+'</p>').join('')+'</details><small>'+esc(r.report.note)+'</small>'):'';
+ return form+card('Persönlicher Coach 2.0','<div class="row between"><b>'+esc(M.MODES[r.mode])+(r.options.target?' · '+esc(r.options.target):'')+'</b><span class="pill">'+esc(({baseline:'Referenztest',practice:'Gezielte Übung',retest:'Kontrolltest'})[r.kind])+'</span></div><p>'+esc(r.reason)+'</p>'+(r.targetEvidence?'<small>'+r.targetEvidence.attempts+' Zielwürfe · '+r.targetEvidence.days+' Tage · '+pct(r.targetEvidence.pct)+'</small>':'')+'<p class="muted">'+esc(r.notice)+'</p>'+(r.completedToday?'<p>Heute bereits absolviert. Nächste Wiederholung ab '+esc(r.nextDay)+'.</p>':btn('form-coach-start','Empfohlene Einheit starten','primary'))+btn('form-coach-report','Formbericht sichern','quiet'));
+}
+function level(){
+ const goals=M.normalizeGoals(db.performanceGoals??M.DEFAULT_GOALS),r=M.levelCenter(data(),{...opts(),days:levelDays,goals}),c=r.current,p=r.previous;
+ const labels={average:'3-Dart-Average',checkout:'Checkout-Dart-Quote (%)',trainingDarts:'Trainingsdarts'};
+ const state={insufficient:'Weitere Daten nötig',achieved:'Ziel erreicht','in-progress':'In Arbeit'};
+ const delta=(x,d=1)=>x==null?'–':(x>0?'+':'')+fmt(x,d);
+ const rows=r.goals.map(x=>'<div class="row between spacer"><div><b>'+esc(labels[x.key])+'</b><br><small>'+esc(state[x.state])+' · '+x.sample+' '+(x.key==='average'?'Darts':x.key==='checkout'?'Versuche':'Einheiten')+'</small></div><b>'+fmt(x.actual,x.key==='trainingDarts'?0:1)+' / '+x.target+'</b></div>'+(x.actual==null?'':bar(x.actual,x.target))+'<small>Änderung zum vorherigen Zeitraum: '+delta(x.delta,x.key==='trainingDarts'?0:1)+(x.key==='checkout'?' Prozentpunkte':'')+'</small>').join('');
+ const camera=M.cameraProgress(db.cameraRecords??[],{...opts(),days:levelDays});
+ return header('Dein Leistungscenter','Vergleiche gleich lange Zeiträume und verfolge deine eigenen Ziele.')+
+ card('Zeitraum',`<label>Auswertung<select id="level-days">${choices([[7,'7 Tage'],[30,'30 Tage'],[90,'90 Tage']],levelDays)}</select></label><p class="muted">${c.fromDay} – ${c.toDay} · Vergleich: ${p.fromDay} – ${p.toDay}</p>`)+
+ formCoachPanel(true)+nav('development','Entwicklungsplan öffnen','primary')+card('Persönliche Ziele',rows+`<details class="spacer"><summary>Ziele bearbeiten (für gewählten Zeitraum)</summary><form id="goal-form"><div class="form"><label>Average<input name="average" type="number" min="1" max="180" required value="${goals.average}"></label><label>Checkout (%)<input name="checkout" type="number" min="1" max="100" required value="${goals.checkout}"></label><label>Trainingsdarts<input name="trainingDarts" type="number" min="1" max="100000" required value="${goals.trainingDarts}"></label></div><button class="primary">Ziele speichern</button></form></details><p class="muted">Average-Ziel ab 5 Legs und 90 Darts; Checkout ab 20 bekannten Abschlussversuchen. Trainingsziel für den gewählten Zeitraum.</p>`)+
+ card('501 · Straight-In / Double-Out',`<div class="grid two">${metric('Legs',c.legs)}${metric('First 9',fmt(c.first9),c.first9Legs+' Legs')}${metric('Median Leg-Average',fmt(c.legMedian),c.scorableLegs+' Legs')}${metric('Streuung voller Aufnahmen',fmt(c.fullVisitSD),c.fullVisits+' Aufnahmen')}${metric('Doppel-Zielquote',pct(c.doublePct),c.doubleAttempts+' Versuche')}${metric('Checkout-Abdeckung',pct(c.checkoutCoverage))}</div><p class="muted">Unbekannte oder andere In-Regeln werden ausgeschlossen. ${r.excludedUnknownInRule} ohne In-Regel; ${r.excludedOtherInRule} andere In-Regel (gesamter Bestand bis heute).</p>`)+
+ card('Training',`<p>${c.trainingDarts} Darts · ${c.trainingSessions} Einheiten · ${c.trainingDays} aktive Tage</p><p class="muted">Vorperiode: ${p.trainingDarts} Darts · ${p.trainingSessions} Einheiten</p>`)+
+ longTrainingPanel()+card('Kamera-Fortschritt',camera.length?'<div class="scroll"><table><tr><th>Board / Ziel</th><th>Darts aktuell / vorher</th><th>Treffer Δ</th><th>Abstand Δ</th></tr>'+camera.map(x=>'<tr><td>'+esc(x.group.boardId+' / '+x.group.calibrationId+' · '+x.target)+'</td><td>'+x.current.count+' / '+x.previous.count+'</td><td>'+delta(x.hitDelta)+' pp</td><td>'+delta(x.errorDeltaMm)+' mm</td></tr>').join('')+'</table></div><p class="muted">Vergleich nur bei gleicher Kalibrierung und Ziel; mindestens 10 je Zeitraum. Abstand zusätzlich bei identischen expliziten Zielkoordinaten.</p>':'<p class="muted">Noch keine echten Kamera-Daten mit bekannten Zielen für den Vergleich.</p>')+
+ nav('camera','Trefferbild öffnen')+careerPortfolio();
+}
+
+const goalLabels={average:'3-Dart-Average',checkout:'Checkout-Dart-Quote (%)',trainingDarts:'Trainingsdarts',rank:'Abschlussplatz (höchstens)',wins:'Siege'};
+const goalStates={achieved:'Erreicht',missed:'Nicht erreicht',insufficient:'Zu wenige Daten',collecting:'Daten sammeln','on-target':'Aktuell im Ziel','in-progress':'In Arbeit',provisional:'Vorläufig'};
+function goalRows(rows){return rows.map(g=>'<div class="row between spacer"><div><b>'+esc(goalLabels[g.key])+'</b><br><small>'+esc(goalStates[g.state])+(g.sample!=null?' · '+g.sample+' Stichprobe':'')+'</small></div><b>'+fmt(g.value,['rank','wins','trainingDarts'].includes(g.key)?0:1)+' / '+g.target+'</b></div>'+(g.key==='rank'||g.value==null?'':bar(g.value,g.target))+(g.delta==null?'':'<small>Δ zur gleich langen Vorperiode: '+fmt(g.delta,g.key==='trainingDarts'?0:1)+(g.key==='checkout'?' PP':'')+'</small>')).join('');}
+function seasonMissionPanel(c){
+ const mission=(db.seasonMissions??[]).find(m=>m.seasonId===c.id);
+ if(mission){const r=M.seasonMissionReport(c,mission,opts());return card('Saisonziele', '<p>'+r.played+'/'+r.total+' deiner Matches · '+(r.complete?r.achieved+'/4 Ziele erreicht':'Wertung am Saisonende')+'</p>'+goalRows(r.goals));}
+ if(c.fixtures.some(f=>f.result))return card('Saisonziele','<p class="muted">Diese Saison hat bereits Ergebnisse. Neue Ziele können vor der nächsten Saison angelegt werden.</p>');
+ const own=c.fixtures.filter(f=>f.home===db.profile.id||f.away===db.profile.id).length;
+ return card('Saisonziele festlegen','<form id="mission-form"><div class="form"><label>Max. Platz<input name="rank" type="number" min="1" max="8" value="4" required></label><label>Siege<input name="wins" type="number" min="1" max="'+own+'" value="'+Math.ceil(own/2)+'" required></label><label>Average<input name="average" type="number" min="1" max="180" value="50" required></label><label>Checkout (%)<input name="checkout" type="number" min="1" max="100" value="20" required></label></div><button class="primary full">Ziele festlegen</button></form><p class="muted">Nach Festlegung unveränderlich. Keine zusätzlichen XP oder Änderungen an der Liga.</p>');
+}
+function ladderPanel(detailed=false){
+ const r=M.trainingLadders(db.trainingSessionsV1,opts());
+ return card('Adaptive Trainingsleiter','<p class="muted">Vier unabhängige Entwicklungsbereiche · je sechs Stufen.</p>'+r.tracks.map(t=>'<div class="row between spacer"><div><b>'+esc(t.title)+' · Stufe '+t.level+'/'+t.totalLevels+'</b><br><small>'+esc(t.stage.label)+' · '+t.passStreak+'/3 bestandene Tests'+(t.mastered?' · höchste Stufe bestätigt':'')+'</small></div>'+(t.available?btn('ladder-start:'+t.id,r.next===t.id?'Empfohlen':'Start',r.next===t.id?'primary':'quiet'):'<small>Ab '+esc(t.nextDay)+'</small>')+'</div>'+bar(t.level,t.totalLevels)+(detailed?'<details><summary>Testregeln und 12-Wochen-Verlauf</summary><p>Bestanden ab '+t.stage.pass+' %, niedriger Test bis '+t.stage.fail+' %. '+(t.expired?'Serie nach Pause zurückgesetzt.':'')+'</p><div class="scroll"><table><tr><th>28-Tage-Abschnitt</th><th>Tests</th><th>Bestanden</th><th>Stufe</th></tr>'+t.milestones.map(m=>'<tr><td>'+m.from.slice(5)+' – '+m.to.slice(5)+'</td><td>'+m.tests+'</td><td>'+m.passes+'</td><td>'+m.startLevel+' → '+m.endLevel+'</td></tr>').join('')+'</table></div>'+(t.observations.length?'<p>Letzte Tests: '+t.observations.slice(-3).map(o=>esc(o.day.slice(5)+' · '+fmt(o.pct)+' % (Stufe '+o.level+')')).join(' / ')+'</p>':'<p>Noch kein passender Test.</p>')+'</details>':'')).join('')+'<p class="muted">'+esc(r.note)+'</p>'+ (detailed?btn('ladder-report','Trainingsverlauf sichern','quiet'):nav('development','Langzeitentwicklung ansehen')));
+}
+function development(){
+ const cycles=(db.developmentCycles??[]).filter(c=>c.playerId===db.profile.id).slice().reverse(),current=cycles.find(c=>Date.parse(c.endsAt)>Date.now());
+ const goals=M.normalizeGoals(db.performanceGoals??M.DEFAULT_GOALS);
+ let h=header('Dein Entwicklungsplan','Feste Ziele über 7, 28 oder 56 Tage; Fortschritt aus tatsächlichen Einheiten.')+ladderPanel(true);
+ if(!current)h+=card('Neuen Zyklus starten','<form id="development-form"><div class="form">'+select('days','Laufzeit',[[7,'7 Tage'],[28,'28 Tage'],[56,'56 Tage']],28)+'<label>Average<input name="average" type="number" min="1" max="180" value="'+goals.average+'" required></label><label>Checkout (%)<input name="checkout" type="number" min="1" max="100" value="'+goals.checkout+'" required></label><label>Trainingsdarts<input name="trainingDarts" type="number" min="1" max="100000" value="'+goals.trainingDarts+'" required></label></div><button class="primary full">Zyklus beginnen</button></form>');
+ for(const c of cycles){const r=M.developmentCycleReport(c,data(),opts());h+=card(r.complete?'Abgeschlossener Zyklus':'Aktueller Zyklus','<p>'+esc(c.startedAt.slice(0,10))+' – '+esc(c.endsAt.slice(0,10))+' · '+fmt(r.elapsedDays,1)+' / '+c.days+' Tage</p>'+goalRows(r.goals)+'<p class="muted">'+esc(r.notice)+'</p>'+(r.complete?'<b>'+r.achieved+'/3 Ziele erreicht</b>':nav('program','Trainingsprogramm öffnen')));}
+ return h;
+}
+function equipment(){
+ const r=M.equipmentUsage(db.equipmentSetups??[],M.latestLabSessions(db.labHistory??[],db.profile.id),{playerId:db.profile.id});
+ let h=header('Deine Dart-Setups','Erfasse Material und vergleiche echte Kamera-Sitzungen nach identischem Setup.')+card('Neues Setup','<form id="equipment-form"><div class="form"><label>Name<input name="name" required maxlength="80"></label><label>Gewicht (g, optional)<input name="weight" type="number" min="5" max="50" step="0.1"></label><label>Barrel<input name="barrel" maxlength="100"></label><label>Shaft<input name="shaft" maxlength="100"></label><label>Flight<input name="flight" maxlength="100"></label><label>Spitze<input name="point" maxlength="100"></label></div><label>Notizen<input name="notes" maxlength="500"></label><button class="primary full">Setup speichern</button></form><p class="muted">Verwende bei einem Materialwechsel eine neue Setup-ID. Bestehende Messungen werden nicht verändert.</p>');
+ for(const e of r.setups)h+=card(e.name,'<p>'+esc([e.weightGrams!=null?e.weightGrams+' g':'',e.barrel,e.shaft,e.flight,e.point].filter(Boolean).join(' · ')||'Keine Materialangaben')+'</p><p>'+e.sessions+' Sitzungen · '+e.darts+' Darts</p><p class="muted">Setup-ID für Journal / Lab: <code>'+esc(e.id)+'</code></p>'+(e.notes?'<p>'+esc(e.notes)+'</p>':'')+(e.archivedAt?'<small>Archiviert</small>':btn('equipment-archive:'+e.id,'Archivieren')));
+ if(r.unregistered.length)h+=card('Externe Setup-IDs','<p>'+r.unregistered.map(esc).join(' · ')+'</p><p class="muted">Messungen bleiben unter ihren ursprünglichen IDs erhalten.</p>');
+ const trials=(db.equipmentTrials??[]).filter(t=>t.playerId===db.profile.id).slice().reverse(),available=r.setups.filter(e=>!e.archivedAt),names=new Map(r.setups.map(e=>[e.id,e.name]));
+ h+=card('Materialvergleich · A/B-Test',available.length<2?'<p>Erstelle zwei aktive Setups, um einen Vergleich zu starten.</p>':'<form id="trial-form"><div class="form">'+select('setupA','Setup A',available.map(e=>[e.id,e.name]),available[0].id)+select('setupB','Setup B',available.map(e=>[e.id,e.name]),available[1].id)+select('target','Zielfeld',['T20','T19','T18','D20','D16','D10','D8','S20','SB','DB'].map(t=>[t,t]),'T20')+select('count','Darts je Block',[[30,'30'],[60,'60']],30)+select('first','Reihenfolge',[['A','A – B – B – A'],['B','B – A – A – B']],'A')+'</div><button class="primary full">Vergleich starten</button></form><p class="muted">Vier Sitzungen innerhalb von 14 Tagen. Gleiche Quelle, Board und Kalibrierung, ausschließlich dasselbe Ziel. Importiere die Messsitzungen anschließend im Performance Lab.</p>');
+ for(const t of trials){
+  const report=M.equipmentTrialReport(t,db.labHistory??[],opts()),candidates=M.trialCandidates(t,db.equipmentTrials??[],db.labHistory??[],opts());
+  const label=report.invalid?'Korrektur prüfen':report.complete?'Abgeschlossen':report.expired?'Zeitraum beendet':'In Arbeit';
+  const display=(x)=>fmt(x.hitPct,1)+' % ('+x.hits+'/'+x.attempts+')';
+  const delta=report.hitDelta==null?'–':(report.hitDelta>0?'+':'')+fmt(report.hitDelta,1)+' Prozentpunkte';
+  h+=card((names.get(t.setupA)??t.setupA)+' vs. '+(names.get(t.setupB)??t.setupB),' <p>'+esc(t.target)+' · '+t.dartsPerBlock+' Darts pro Block · '+label+' · '+esc(t.startedAt.slice(0,10))+' – '+esc(t.endsAt.slice(0,10))+'</p>'+report.blocks.map(b=>'<div class="row between spacer"><div><b>Block '+b.index+' · '+esc(names.get(b.setupId)??b.setupId)+'</b><br><small>'+(!b.linked?'Offen':b.valid?'Revision '+b.revision+(b.revised?' · korrigiert':''):'Zuordnung nicht mehr gültig')+'</small></div><b>'+ (b.valid?pct(b.hitPct):'–')+'</b></div>').join('')+
+  (report.nextIndex!==null&&candidates.length?'<form id="trial-link-form" data-id="'+esc(t.id)+'">'+select('session','Passende Messsitzung',candidates.map(s=>[s.key,s.startedAt.slice(0,16).replace('T',' ')+' · '+s.sessionId+' · '+s.boardId]),candidates[0].key)+'<button class="primary full">Block zuordnen</button></form>':report.nextIndex!==null?'<p class="muted">Noch keine passende Messsitzung für den nächsten Block.</p>':'')+(t.links.length?btn('trial-unlink:'+t.id,'Letzte Zuordnung lösen'):'')+
+  '<div class="grid two spacer">'+metric('Setup A',report.a.attempts?display(report.a):'–')+metric('Setup B',report.b.attempts?display(report.b):'–')+'</div>'+ (report.complete?'<p>Trefferdifferenz B − A: '+delta+'</p><p>Mittlerer Zielabstand: A '+fmt(report.a.meanErrorMm)+' mm · B '+fmt(report.b.meanErrorMm)+' mm</p><p>Gruppierungsdurchmesser: A '+fmt(report.a.groupingMm)+' mm · B '+fmt(report.b.groupingMm)+' mm</p><p>95-%-Wilson: A '+fmt(report.a.interval.low)+'–'+fmt(report.a.interval.high)+' % · B '+fmt(report.b.interval.low)+'–'+fmt(report.b.interval.high)+' %</p><p><b>'+esc({A:'Deskriptiver Hinweis zugunsten A',B:'Deskriptiver Hinweis zugunsten B',unclear:'Kein klarer Unterschied','not-comparable':'Treffergeometrie widersprüchlich'}[report.indication])+'</b></p>':'<p class="muted">Eine vergleichende Bewertung folgt nach vier gültigen Blöcken.</p>')+
+  '<p class="muted">'+esc(report.notice)+' Abstand nur bei vollständig gültigen Koordinaten und identischem Zielpunkt.</p>'+btn('trial-report:'+t.id,'Versuchsbericht sichern'));
+ }
+ return h+nav('lab','Performance Lab öffnen');
+}
+const PALETTES=[['gruen','Clubhouse Grün'],['pub','Pub Rot'],['navy','Navy Blau'],['holz','Holz & Gold'],['hell','Clean Hell']],PALETTE_KEY='bullseyeclub.palette';
+function currentPalette(){try{const v=localStorage.getItem(PALETTE_KEY);if(PALETTES.some(p=>p[0]===v))return v;}catch(e){}return db.uiTheme==='light'?'hell':'gruen';}
+/* Das gewählte Thema gilt für <html>. Alte Einstellung „helles Design“ wird als Clean Hell übernommen. */
+function applyPalette(){if(!document.documentElement?.dataset)return;document.documentElement.dataset.theme=currentPalette();}
+function palettePicker(){const cur=currentPalette();return '<p class="muted">Ein Klick wechselt das Farbthema sofort. Die Vorschau zeigt Hintergrund, Fläche, Akzent und Text.</p><div class="palette-grid" role="group" aria-label="Farbthema">'+PALETTES.map(([id,label])=>'<button data-action="palette:'+id+'" class="palette-chip'+(id===cur?' selected':'')+'" data-palette="'+id+'" aria-pressed="'+(id===cur)+'"><span class="pv" aria-hidden="true"><span class="pv-panel"><span class="pv-line"></span><span class="pv-btn"></span></span></span><span class="pv-label">'+esc(label)+'</span></button>').join('')+'</div>';}
+function help(){return header('Hilfe & Version','BullseyeClub · Version '+R.APP_VERSION+' (Datenformat '+R.RELEASE+')')+
+ card('Windows Test R4','<p>Am PC beide Dienste mit START-WINDOWS-TEST.bat starten. Kamera & Input über das Hauptmenü. Die vollständige Anleitung liegt im Paket.</p>'+nav('connections','Kamera öffnen')+' <a class="link-button" href="handbuch.html" target="_blank" rel="noopener">Handbuch öffnen / drucken</a>')+card('Erste Schritte','<ol><li>Unter Einstellungen deinen Namen und Freunde hinterlegen.</li><li>Spielen: X01 oder ein anderes Spiel auswählen. Single, Double und Triple getrennt wählen; 25 und 50 sind eigene Tasten.</li><li>Nach dem Finish das Ergebnis speichern. Unter Statistik findest du die Auswertung.</li><li>Im Training eine Übung oder den Tagesplan starten.</li></ol><div class="row wrap">'+nav('settings','Profil öffnen')+nav('play','Spielen','primary')+'</div>')+
+ card('Laufende Einheiten','<p>Du kannst eine laufende Einheit über die Übersicht fortsetzen. Beim Start einer anderen Einheit fragt die App nach: fortsetzen, verwerfen oder abbrechen. Ein fertiges Ergebnis kannst du vorher speichern.</p>')+
+ card('iPhone & PC','<p>Auf dem iPhone die private Seite in Safari öffnen. Über Teilen → Zum Home-Bildschirm kannst du sie als Symbol hinzufügen, sofern diese Option verfügbar ist. Am PC im Browser öffnen.</p><p>Die private Web-App benötigt zum zuverlässigen Start eine Internetverbindung. Keine garantierte Offline-Nutzung, keine native App.</p>')+
+ card('Daten schützen','<p>Deine Spieldaten liegen lokal in diesem Browser, nicht in einem gemeinsamen Konto. Benutze möglichst nur einen Tab. Ein Wechsel zu einem anderen Gerät oder Browser übernimmt die Daten nicht automatisch.</p><p>Regelmäßig JSON sichern. Vollständiges Backup in einen unbenutzten App-Speicher wiederherstellen, kein Überschreiben. Der bisherige selektive Import bleibt eingeschränkt.</p>'+nav('settings','Zur Datensicherung','primary'))+
+ card('Trefferbild und Autodarts','<p>Trefferbild und Performance Lab können vorbereitete Messdaten auswerten. Eine direkte Verbindung zu deinen Autodarts-Kameras ist noch nicht eingerichtet. Demodaten sind keine persönlichen Messwerte.</p>'+nav('camera','Trefferbild öffnen'))+
+ card('Release-Status','<p>Private Vorabversion für den Praxistest. Online-Multiplayer, geräteübergreifende Synchronisation und echte Kamera-Verbindung sind nicht enthalten. Die Computergegner basieren auf Modellannahmen.</p><p class="muted">Version '+R.RELEASE+' · stabile Engine 0.10.0</p>');}
+function more(){return header('Alle Funktionen','Wähle einen Bereich.')+groups.map(([label,keys])=>'<section class="section"><h2>'+esc(label)+'</h2><div class="grid two">'+keys.map(p=>'<button class="tile" data-nav="'+p+'"><b>'+esc(pages[p])+'</b><small>'+esc(descriptions[p]??'Deine Übersicht')+'</small></button>').join('')+'</div></section>').join('');}
+function cameraLinks(){
+ const port=localScan?.cameraPort;
+ if(!LC.localCameraAllowed(location)||!Number.isInteger(port)||port<1024||port>65535)return '<p class="muted">Lokalen Status aktualisieren, um die Adresse des gestarteten Camera Lab zu ermitteln.</p>';
+ const base='http://127.0.0.1:'+port;
+ return '<div class="row"><a class="link-button primary" href="'+base+'/rig" target="_blank" rel="noopener">Kameras einrichten</a><a class="link-button" href="'+base+'/" target="_blank" rel="noopener">Erkennung öffnen</a><a class="link-button" href="'+base+'/library" target="_blank" rel="noopener">Video Center</a></div>';
+}
+function connections(){
+ return header('Kamera & Eingabe','Lokale Verbindung am Windows-PC')+
+ card('Aktives Profil','<div class="row between"><b>'+esc(db.profile.name)+'</b>'+nav('settings','Profil wechseln')+'</div><p class="muted">Messsitzungen werden erst nach deiner Bestätigung dem angezeigten Profil zugeordnet. Ein Match erhält dadurch keine zusätzlichen Darts.</p>')+
+ card('Bevorzugte Eingabequelle','<form id="camera-source-form">'+select('source','Eingabe',Object.entries(Profiles.SOURCE_LABELS),db.cameraSourcePreference??'manual')+'<button class="primary spacer">Speichern</button></form><p class="muted">Die Auswahl merkt deine Präferenz. Im freien X01-Einzeldartmodus kann die eigene Kamera auf ausdrückliche Freigabe je Dart buchen. Autodarts ist noch keine bestätigte Live-Schnittstelle.</p>')+
+ card('Eigene Kamera',cameraLinks()+btn('local-camera-refresh','Verbindung prüfen','primary')+(localScanError?'<p class="notice">'+esc(localScanError)+'</p>':'')+(localScan?'<p>'+esc(localScan.enabled?'Lokale Messdaten-Brücke erreichbar':'Brücke deaktiviert')+' · '+localScan.journals.length+' Sitzungen im Eingang</p>':'')+nav('lab','Messsitzungen prüfen')+'<p class="muted">Drei Kameras optional prüfen, kalibrieren, Treffer bestätigen. Ein Rückpraller wird als MISS manuell bestätigt; Entnahme erzeugt keinen Dart.</p>')+
+ card('Autodarts','<p>Autodarts separat starten. Das Diagnose-Skript im Kamera-Ordner erfasst Schnittstelleninformationen, keine Zugangsdaten. Nicht gleichzeitig auf dieselben Kameras zugreifen.</p>')+
+ card('Video & Kalibrierung','<p>Im Camera Lab: Aufnahme, Mindestscore und Zielordner, Kalibrierprofile, Gerätecheck. Im Video Center Clips vergleichen.</p>'+cameraLinks())+card('Anleitung',nav('help','Hilfe öffnen'));
+}
+
+function cameraData(){return cameraDemo?M.demoCapture(db.profile.id):(db.cameraRecords??[]);}
+function cameraState(){
+ const records=cameraData(),groups=M.captureGroups(records,db.profile.id);
+ const group=groups.find(g=>g.key===cameraGroup)??groups[0];
+ return {groups,group,report:M.cameraReport(records,{playerId:db.profile.id,group:group?.key,target:cameraTarget||undefined})};
+}
+function camera(){
+ const {groups,group,report:r}=cameraState();
+ const targets=[...new Set(cameraData().filter(x=>x.playerId===db.profile.id&&JSON.stringify([x.source,x.boardId,x.calibrationId])===group?.key).map(x=>x.target).filter(Boolean))].sort();
+ const dir=(x,neg,pos)=>x==null?'–':fmt(Math.abs(x))+' mm '+(x<0?neg:x>0?pos:'zentriert');
+ const input='<label class="file-input">Kamera-Datei auswählen<input type="file" id="camera-import" accept="application/json,.json"></label>';
+ const pending=cameraPending?card('Import prüfen','<p>'+cameraPending.records.length+' Darts · '+esc(cameraPending.records[0].source)+' · '+esc(cameraPending.records[0].boardId)+'</p><p>'+cameraPending.records.filter(x=>x.geometryMatches===false).length+' Geometriekonflikte (von der räumlichen Auswertung ausgeschlossen)</p><div class="row">'+btn('camera-save','Daten übernehmen','primary')+btn('camera-cancel','Verwerfen')+'</div>'):'';
+ return header('Trefferbild','Trefferpositionen und Abweichungen aus kalibrierten Kamera-Daten.')+nav('lab','Performance Lab öffnen','primary')+journalStatusPanel()+card('Datenquelle',`<div class="row between"><b>Autodarts-Schnittstelle vorbereitet</b><span class="pill">Nicht verbunden</span></div><p class="muted">Importiert aktuell unser Dokumentformat, noch keinen nativen Autodarts-Export. Keine Verbindung zu deinen Kameras.</p>${input}<div class="row spacer">${btn('camera-demo',cameraDemo?'Eigene Daten anzeigen':'Demobeispiel ansehen')}${btn('camera-template','Import-Vorlage')}</div>`)+pending+(cameraDemo?'<p class="notice">DEMO · Künstliche Treffer. Werden nicht gespeichert oder mit echten Daten vermischt.</p>':'')+ (groups.length?card('Auswahl',`<label>Board / Kalibrierung<select id="camera-group">${choices(groups.map(g=>[g.key,g.boardId+' · '+g.calibrationId+' · '+g.count+' Darts']),group?.key)}</select></label><label>Zielfeld<select id="camera-target">${choices([['','Alle Ziele'],...targets.map(t=>[t,t])],cameraTarget)}</select></label>`):'')+
+ '<div class="grid dashboard-grid">'+metric('Erfasste Darts',r.count)+metric('Koordinaten nutzbar',r.positions,pct(r.positionCoveragePct))+metric('Exakte Zieltreffer',pct(r.targetHitPct),r.knownTargets+' bekannte Ziele')+'</div>'+
+ card('Räumliches Trefferbild',r.positions?'<canvas id="capture-board" width="800" height="800" aria-label="Räumliche Trefferkarte aus gemessenen Koordinaten"></canvas><div class="capture-legend"><span>● Zieltreffer</span><span>● Abweichung</span><span>＋ Zielpunkt</span></div><p class="muted">'+r.outsidePlot+' außerhalb der Kartendarstellung · '+r.geometryConflicts+' Geometriekonflikte · '+r.missingPositions+' ohne Koordinaten</p>':'<p class="muted">Noch keine gemessenen Trefferkoordinaten. Feldwerte allein werden nicht als künstliche Punkte dargestellt.</p>')+
+ card('Präzision & Streuung','<div class="grid two">'+metric('Ø Abstand zum Ziel',r.meanErrorMm==null?'–':fmt(r.meanErrorMm)+' mm')+metric('RMS-Streuung',r.dispersionRmsMm==null?'–':fmt(r.dispersionRmsMm)+' mm')+metric('Horizontal',dir(r.biasXmm,'links','rechts'))+metric('Vertikal',dir(r.biasYmm,'oben','unten'))+'</div><p class="muted">'+r.knownTargetPoints+' Darts mit explizitem Zielpunkt. Nur diese werden für Abstand, Bias und Streuung genutzt. Keine Aussage über Wurftechnik ohne weitere Beobachtung.</p>')+
+ card('Zieltreffer',Object.entries(r.targets).length?'<div class="scroll"><table><tr><th>Ziel</th><th>Treffer</th><th>Quote</th></tr>'+Object.entries(r.targets).map(([k,t])=>'<tr><td>'+esc(k)+'</td><td>'+t.hits+' / '+t.attempts+'</td><td>'+pct(100*t.hits/t.attempts)+'</td></tr>').join('')+'</table></div>':'<p class="muted">Keine Zielangaben.</p>');
+}
+function labSelection(){
+ const sessions=labDemoMode?[M.labDemo(db.profile.id)]:M.latestLabSessions(db.labHistory??[],db.profile.id);
+ const session=sessions[labIndex]??sessions[0],targets=session?[...new Set(session.darts.map(d=>d.target).filter(Boolean))].sort():[];
+ const target=targets.includes(labTarget)?labTarget:targets[0];
+ return {sessions,session,targets,target,report:target?M.labTargetReport(session,target):null};
+}
+function labLongReport(){
+ const {session,target}=labSelection();
+ return session&&target?M.labLongitudinal(labDemoMode?[session]:db.labHistory??[],{reference:session,target,asOf:session.endedAt,weeks:labLongWeeks,allowDemo:labDemoMode}):null;
+}
+function lablong(){
+ const {sessions,session,targets,target}=labSelection(),r=labLongReport(),mm=n=>n==null?'–':fmt(n)+' mm',delta=(n,u)=>n==null?'–':(n>0?'+':'')+fmt(n)+' '+u;
+ let h=header('Langzeit-Messlabor','Performance Lab 3.0 · Dein gemessenes Trefferbild über '+labLongWeeks+' Wochen.')+nav('lab','Zurück zum Performance Lab');
+ if(labDemoMode)h+='<p class="notice">DEMO · Künstliche Daten, nicht speicherbar.</p>';
+ if(!session)return h+card('Keine Messdaten','Importiere eine echte Kamera-Sitzung im Performance Lab.');
+ h+=card('Vergleichsbestand',`<label>Stichtag / Referenzsitzung<select id="lablong-session">${choices(sessions.map((s,i)=>[i,s.endedAt.slice(0,10)+' · '+s.equipmentId+' · '+s.sessionId]),sessions.indexOf(session))}</select></label><div class="grid two"><label>Zielfeld<select id="lablong-target">${choices(targets.map(t=>[t,t]),target)}</select></label><label>Zeitraum<select id="lablong-weeks">${choices([4,8,12].map(n=>[n,n+' Wochen']),labLongWeeks)}</select></label></div><p class="muted">${esc(session.boardId)} / ${esc(session.calibrationId)} · ${esc(session.equipmentId)}</p>`);
+ if(!r)return h+card('Kein bekanntes Zielfeld','Für die Zielanalyse muss ein beabsichtigtes Zielfeld dokumentiert sein.');
+ if(r.blocked)return h+card('Vergleich gesperrt',esc(r.reason));
+ const a=r.summary,c=r.comparison,o=r.order,table=(head,rows)=>'<div class="scroll"><table><thead><tr>'+head.map(t=>'<th>'+esc(t)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(t=>'<td>'+esc(t)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+ h+=card('Messbestand · '+r.from+' bis '+r.to,'<div class="grid dashboard-grid">'+metric('Trefferquote',pct(a.hitPct),a.hits+' / '+a.attempts+' Darts')+metric('Sitzungen',a.sessions,a.days+' Tage')+metric('R90',mm(a.spatial.r90),'90 % innerhalb dieses Zielabstands')+'</div><p class="muted">'+a.conflicts+' Geometriekonflikte · '+a.unknownTargets+' ohne Ziel · '+a.spatial.sample+' vollständig gemessene Zielwürfe. '+esc(r.note)+'</p>');
+ h+=card('Wochenverlauf',table(['Bis','Würfe','Treffer','Quote','R90'],r.buckets.map(b=>[b.to,b.attempts,b.hits,pct(b.hitPct),mm(b.spatial.r90)]))+'<p class="muted">Auch kleine Stichproben werden deskriptiv angezeigt. Leere Zeiträume bleiben leer.</p>');
+ h+=card('Erste gegen zweite Hälfte','<div class="grid two">'+metric('Erste Hälfte',pct(c.earlier.hitPct),c.earlier.attempts+' Darts')+metric('Zweite Hälfte',pct(c.recent.hitPct),c.recent.attempts+' Darts')+metric('Trefferentwicklung',delta(c.hitDelta,'PP'))+metric('R90-Entwicklung',delta(c.r90DeltaMm,'mm'))+'</div>'+(!c.comparable?'<p class="muted">Noch nicht genug vergleichbare Daten in beiden Hälften.</p>':'<small>Positiv bei Treffern, negativ bei R90 = beobachtete Verbesserung.</small>'));
+ h+=card('Dart 1, 2 und 3', '<p>'+o.visits+' vollständige Aufnahmen · '+o.sessions+' Sitzungen. Ausgeschlossen: '+o.excluded.incomplete+' unvollständig, '+o.excluded.mixed+' gemischt, '+o.excluded.conflict+' Konflikte.</p>'+table(['Dart','Treffer','Quote','R90','Streuung RMS','Bias X / Y'],o.rows.map(v=>[v.dartNo,v.hits+'/'+v.sample,pct(v.hitPct),mm(v.spatial.r90),mm(v.spatial.centeredRms),v.spatial.comparable?fmt(v.spatial.biasX)+' / '+fmt(v.spatial.biasY)+' mm':'–']))+'<p>Mittlerer maximaler Abstand innerhalb einer Aufnahme: '+mm(o.groupingMeanMm)+'</p>'+table(['Übergang','Vorher','Stichprobe','Treffer danach'],o.transitions.map(t=>[t.from+' → '+t.to,t.previousHit?'Treffer':'Fehlwurf',t.sample,pct(t.hitPct)]))+'<p class="muted">Nur vollständige Aufnahmen auf dasselbe Zielfeld; Übergangsquote ab 20 Beobachtungen aus zwei Sitzungen. X rechts, Y unten. Keine Aussage über Ermüdung oder Ursache.</p>'+(o.advice?'<p>Beobachtung: Dart '+o.advice.dartNo+' hat die niedrigste Quote. '+esc(o.advice.note)+'</p>':''));
+ h+=card('Setups im selben Zeitraum',table(['Setup','Würfe','Quote','Differenz','R90-Differenz'],r.setups.map(t=>[t.equipmentId,t.attempts,pct(t.hitPct),delta(t.hitDelta,'PP'),delta(t.r90DeltaMm,'mm')]))+'<p class="muted">Differenz zum gewählten Setup; keine Materialempfehlung aus unkontrollierten Messungen.</p>');
+ h+=card('Gemeinsames Trefferbild',r.points.length?'<canvas id="lablong-board" class="dartboard" width="420" height="420" style="width:100%;max-width:420px;display:block;margin:auto" aria-label="Gemessenes Trefferbild"></canvas><p class="muted">'+r.points.length+' gemessene Punkte · '+r.outsidePlot+' außerhalb der Darstellung. Grün = Treffer, Orange = Abweichung, Blau = dokumentierter Zielpunkt.</p>':'Keine gültigen gemessenen Koordinaten.');
+ return h+(labDemoMode?'':card('Nächster Schritt','<p>Manuell '+(o.advice?90:30)+' Darts auf '+esc(target)+' üben. Für die Messauswertung anschließend eine echte Sitzung importieren.</p><div class="row wrap">'+btn('lablong-train','Training starten','primary')+btn('lablong-export','Messbericht exportieren')+'</div>'));
+}
+function cameraProfilePanel(session){
+ const p=M.cameraProfile(labDemoMode?[session]:db.labHistory??[],{reference:session,asOf:session.endedAt,days:precisionDays,allowDemo:labDemoMode});
+ if(p.blocked)return card('Dein Wurfprofil','<p class="notice">'+esc(p.reason)+'</p>');
+ const group={scoring:'Triple / Scoring',double:'Doppel',bull:'Bull',single:'Single'};
+ const cat={sameSegment:'Ring',clockwise:'Nachbar ↻',counterClockwise:'Nachbar ↺',other:'Andere Felder',miss:'Fehl'};
+ const rows=p.rows.slice().sort((a,b)=>a.group.localeCompare(b.group)||b.attempts-a.attempts||a.target.localeCompare(b.target));
+ const comparison=p.scoringComparison;
+ return card('Wurfprofil · '+precisionDays+' Tage','<p class="muted">Bis '+esc(session.endedAt.slice(0,10))+' · '+p.sessions+' Sitzungen · gleiches Board, Kalibrierung und Material.</p><div class="grid dashboard-grid">'+metric('Würfe',p.darts)+metric('Bekanntes Ziel',p.knownTargets)+metric('Ohne Ziel',p.unknownTargets)+'</div><p>'+esc(p.note)+'</p><h3>Scoring-Zielvergleich</h3><div class="grid dashboard-grid">'+p.scoring.map(r=>metric(r.target,fmt(r.average3),r.attempts+' Darts · '+r.sessions+' Sitzungen')).join('')+'</div>'+(comparison?'<p>Beobachteter Trainingsvorsprung: '+esc(comparison.leader)+' gegenüber '+esc(comparison.second)+' · '+fmt(comparison.delta)+' Punkte pro 3 Darts. Kein Beweis einer besseren Match-Strategie.</p>':'<p class="muted">Mindestens zwei vergleichbare Sitzungen und 60 Zielwürfe je Feld nötig.</p>')+
+ '<details><summary>Alle Zielfelder und Fehlwürfe</summary><div class="scroll"><table><tr><th>Ziel</th><th>Treffer</th><th>Quote</th><th>Ring</th><th>↻</th><th>↺</th><th>Sonst / Fehl</th><th>Messabdeckung</th><th>Bias X / Y</th></tr>'+rows.map(r=>'<tr><td>'+esc(r.target)+'</td><td>'+r.hits+'/'+r.attempts+'</td><td>'+pct(r.hitPct)+'</td><td>'+r.miss.sameSegment+'</td><td>'+r.miss.clockwise+'</td><td>'+r.miss.counterClockwise+'</td><td>'+(r.miss.other+r.miss.miss)+'</td><td>'+pct(r.positionCoveragePct)+'</td><td>'+(r.bias?fmt(r.bias.x)+' / '+fmt(r.bias.y)+' mm':'–')+'</td></tr>').join('')+'</table></div><p class="muted">Bias nur bei mindestens 20 vollständig gemessenen Zielwürfen mit identischem Zielpunkt; X positiv rechts, Y positiv unten. Richtung entlang der Board-Zahlen, nicht automatisch eine Ursache der Wurftechnik. Kein Ziel = keine Zielquote.</p></details>'+
+ '<h3>Dein nächstes Training</h3>'+p.blocks.map(b=>'<div class="row between spacer"><div><b>'+esc(b.target)+' · 30 Darts</b><p class="muted">'+esc(group[b.group])+' · '+esc(b.reason)+' · '+(b.phase==='baseline'?'Referenztest':b.attempts+' bisherige Zielwürfe')+'</p></div>'+(!labDemoMode?btn('camera-profile-train:'+b.target,'Starten','primary'):'')+'</div>').join('')+
+ '<p class="muted">Manuelles Training zählt getrennt von Kamera-Messdaten. Für einen messbaren Vergleich danach eine neue echte Kamerasitzung importieren.</p>'+(labDemoMode?'':btn('camera-profile-export','Wurfprofil sichern')));
+}
+function journalStatusPanel(){
+ const rows=M.cameraJournalStatus(db.captureJournals??[],db.profile.id);
+ return card('Kamera-Journalstatus','<p class="muted">Dateiimport, kein Live-Verbindungsstatus. Für Windows: normalisiertes Journal über das lokale Hilfsprogramm erstellen und im Performance Lab prüfen.</p>'+(rows.length?rows.slice(0,8).map(r=>'<details><summary>'+esc(r.boardId)+' · '+esc(r.sessionId)+' · '+r.cursor+' Meldungen</summary><p>Quelle: '+esc(r.source)+' · Kalibrierung: '+esc(r.calibrationId)+'</p><p>Letztes Ereignis: '+esc(r.lastAt??'–')+'</p><p>Letzter Checkpoint: '+esc(r.lastCheckpoint??'–')+'</p><p>Korrekturen: '+r.corrections+' · Rücknahmen: '+r.retractions+' · '+r.unconfirmed+' Meldungen nach Checkpoint</p></details>').join(''):'<p>Noch kein Journal übernommen.</p>')+nav('lab','Journal importieren'));
+}
+function localCameraPanel(){
+ if(!LC.localCameraAllowed(location))return card('Lokale Kamera-Brücke','<p class="muted">Am Windows-PC über START-KAMERA-LOKAL-WINDOWS.bat öffnen. Auf dieser Seite bleibt der Dateiimport verfügbar.</p>');
+ const s=localScan,js=s?.journals??[],errors=(s?.files??[]).filter(f=>f.state==='error');
+ return card('Lokale Kamera-Brücke','<p class="muted">Normalisierte Dateien werden lokal geprüft. Für die experimentelle Autodarts-Diagnose am Board-PC AUTODARTS-DIAGNOSE-WINDOWS.bat starten. Keine automatische Übernahme in laufende Spiele.</p><div class="row wrap">'+btn('local-camera-refresh',localScanBusy?'Lädt …':'Jetzt aktualisieren','primary',localScanBusy?'disabled':'')+btn('local-camera-auto',localScanAuto?'Status-Automatik stoppen':'Status automatisch aktualisieren')+'</div>'+(localScanError?'<p class="notice">'+esc(localScanError)+'</p>':'')+(s?'<p>'+esc(s.enabled?(s.scanning?'Scanner arbeitet':'Lokale Brücke aktiv'):'Lokale Brücke deaktiviert')+' · '+esc(s.lastScan??'–')+'</p>':'')+(s?.error?'<p class="notice">'+esc(s.error)+'</p>':'')+js.map(j=>'<div class="row between spacer"><div><b>'+esc(j.sessionId)+'</b><br><small>'+esc(j.source)+' · '+esc(j.boardId)+' · '+j.darts+' Darts · Revision '+j.revision+(j.dirty?' · unbestätigt':'')+'</small></div>'+btn('local-camera-preview:'+j.id,'Prüfen')+'</div>').join('')+(errors.length?'<details><summary>'+errors.length+' fehlerhafte Dateien</summary>'+errors.map(f=>'<p>'+esc(f.name)+' · '+esc(f.reason)+'</p>').join('')+'</details>':'')+(s?.enabled?'<small>'+js.length+' Journale · '+(s.files??[]).length+' Eingabedateien. Neue Daten werden erst nach ausdrücklicher Bestätigung gespeichert.</small>':''));
+}
+async function refreshLocalCamera(){
+ if(localScanBusy||!LC.localCameraAllowed(location))return;
+ const seq=++localScanSeq;localScanBusy=true;localScanError='';
+ try{const r=await LC.localCameraStatus(location);if(seq===localScanSeq)localScan=r;}
+ catch(e){if(seq===localScanSeq)localScanError=e.message;}
+ finally{if(seq===localScanSeq){localScanBusy=false;if(page==='lab'||page==='connections')render();if(localScanAuto&&page==='lab'){clearTimeout(localScanTimer);localScanTimer=setTimeout(refreshLocalCamera,4000);}}}
+}
+function lab(){
+ const {sessions,session,targets,target,report:r}=labSelection(),mm=n=>n==null?'–':fmt(n)+' mm';
+ let h=header('Performance Lab','Gemessene Würfe, Gruppierung und Materialvergleich.')+nav('lablong','Langzeit-Messlabor öffnen','primary')+card('Kamera-Sitzungen','<div class="row between"><b>Autodarts-Anbindung vorbereitet</b><span class="pill">Nicht verbunden</span></div><p class="muted">Lokaler Import unseres Sitzungsformats v2, kein nativer Autodarts-Export.</p><label>JSON- oder CSV-Sitzung importieren<input type="file" id="lab-import" accept=".json,.csv,application/json,text/csv"></label><div class="row spacer">'+btn('lab-demo',labDemoMode?'Eigene Sitzungen':'Demo ansehen')+btn('lab-template','JSON-Vorlage')+btn('lab-csv-template','CSV-Vorlage')+'</div>');
+ h+=localCameraPanel();
+ h+=card('Kamera-Brücke',`<p><b>Zielprofil: ${esc(db.profile.name)}</b></p><p class="muted">Lokales Ereignisjournal für Würfe, Korrekturen und Wiederholungen. Noch keine direkte Verbindung zu Autodarts.</p><label>Journal-Datei prüfen<input type="file" id="bridge-import" accept=".json,application/json"></label>${btn('bridge-demo','Korrektur-Demo')}${bridgePending?'<p>'+esc(bridgePending.demo?'DEMO · Nicht speicherbar':bridgePending.result.journal.sessionId)+'</p><div class="grid two">'+metric('Sequenz',bridgePending.result.cursor)+metric('Neue Meldungen',bridgePending.result.added)+metric('Wiederholungen',bridgePending.result.duplicates)+metric('Korrekturen',bridgePending.result.corrections)+metric('Aktive Darts',bridgePending.result.darts.length)+metric('Sitzungsrevisionen',bridgePending.result.snapshots.length)+'</div><p class="muted">'+(bridgePending.result.dirty?'Offene Würfe: erst nach nächstem Checkpoint in der Statistik.':'Alle Würfe im letzten Checkpoint.')+'</p>'+(bridgePending.demo?'':btn('bridge-apply','Journal übernehmen','primary'))+btn('bridge-cancel','Schließen'):''}`);
+ if(labPending)h+=card('Sitzung prüfen', '<p><b>Zielprofil: '+esc(db.profile.name)+'</b></p><p>'+esc(labPending.sessionId)+' · Revision '+labPending.revision+' · '+labPending.darts.length+' Darts · Setup '+esc(labPending.equipmentId)+'</p><p>'+labPending.darts.filter(d=>d.geometryMatches===false).length+' Geometriekonflikte</p><div class="row">'+btn('lab-save','Übernehmen','primary')+btn('lab-cancel','Verwerfen')+'</div>');
+ if(labDemoMode)h+='<p class="notice">DEMO · Künstliche Daten, werden nie gespeichert.</p>';
+ if(!session)return h+card('Noch keine Sitzungen','Nutze ein Demobeispiel oder importiere eine eigene Sitzung.');
+ h+=card('Sitzung',`<label>Auswahl<select id="lab-session">${choices(sessions.map((s,i)=>[i,s.startedAt.slice(0,10)+' · '+s.equipmentId+' · '+s.darts.length+' Darts · R'+s.revision]),sessions.indexOf(session))}</select></label><p class="muted">${esc(session.boardId)} / ${esc(session.calibrationId)} · ${esc(session.sessionId)}</p><label>Zielfeld<select id="lab-target">${choices(targets.map(t=>[t,t]),target)}</select></label>`);
+ const qual=M.sessionQuality(session);
+ h+=card('Messdaten-Qualität','<div class="grid dashboard-grid">'+metric('Bekannte Ziele',pct(qual.targetCoveragePct),qual.knownTargets+' / '+qual.darts)+metric('Gültige Koordinaten',pct(qual.coordinateCoveragePct),qual.usableCoordinates+' / '+qual.darts)+metric('Geometriekonflikte',qual.geometryConflicts,qual.missingCoordinates+' ohne Koordinaten')+'</div><p class="muted">Fehlende Koordinaten oder Zielfelder werden nicht geschätzt. Abweichende Geometrie fließt nicht in räumliche Kennzahlen ein.</p>');
+ h+=cameraProfilePanel(session);
+ if(target&&!labDemoMode){const a=M.aimExperiment(db.labHistory??[],{reference:session,target,asOf:session.endedAt,days:precisionDays});h+=card('Zielpunkt-Experiment',a.eligible?'<p class="muted">'+esc(a.note)+'</p><div class="grid two">'+metric('Frühere Zielwürfe',a.trainingDarts)+metric('Prüfstichprobe',a.holdoutDarts)+metric('Versatz horizontal',fmt(a.offset.x)+' mm')+metric('Versatz vertikal',fmt(a.offset.y)+' mm')+metric('Prüfung ohne Versatz',fmt(a.objective==='points'?a.holdout.baseline.average3:a.holdout.baseline.hitPct)+(a.objective==='points'?' Pkt / 3':' %'))+metric('Prüfung mit Versatz',fmt(a.objective==='points'?a.holdout.shifted.average3:a.holdout.shifted.hitPct)+(a.objective==='points'?' Pkt / 3':' %'))+'</div><p>'+ (a.suggestRetest?'Kandidat für einen neuen kontrollierten Vergleich.':'Kein positiver Kandidat in der Prüfstichprobe.')+'</p><small>Positiv: rechts / unten. Keine automatische Änderung deiner Zielwahl.</small>':'<p class="muted">'+esc(a.reason)+'</p>');}
+
+ if(!r)return h+card('Keine bekannten Ziele','Feldtreffer ohne Ziel bleiben erhalten, aber nicht als Zielquote bewertet.');
+ h+='<div class="grid dashboard-grid">'+metric('Zieltreffer',pct(r.targetHitPct),r.knownTargets+' Darts')+metric('Abstand',mm(r.meanErrorMm),r.knownTargetPoints+' Zielpunkte')+metric('Gruppierung',mm(r.grouping.meanDiameterMm),r.grouping.visits+' vollständige Aufnahmen')+'</div>';
+ const precision=M.precisionReport(labDemoMode?[session]:db.labHistory??[],{reference:session,target,asOf:session.endedAt,days:precisionDays,allowDemo:labDemoMode});
+ h+=card('Präzisionsprofil', '<label>Zeitraum bis ausgewählte Sitzung<select id="precision-days">'+choices([7,30,90].map(n=>[n,n+' Tage']),precisionDays)+'</select></label>'+(precision.blocked?'<p class="notice">'+esc(precision.reason)+'</p>':'<p class="muted">'+precision.sessions+' Sitzungen · '+precision.attempts+' Zielwürfe · '+esc(session.endedAt.slice(0,10))+'</p><div class="grid two">'+metric('R50',mm(precision.spatial.r50))+metric('R90',mm(precision.spatial.r90))+metric('Innerhalb 10 mm',pct(precision.spatial.within10))+metric('Innerhalb 20 mm',pct(precision.spatial.within20))+'</div><p class="muted">'+esc(precision.note)+'</p>'+(precision.spatial.comparable?'<div class="grid two">'+metric('Seitliche Abweichung',mm(precision.spatial.biasX),'positiv: rechts')+metric('Höhenabweichung',mm(precision.spatial.biasY),'positiv: unten')+'</div>':'<p>Für Distanzkennzahlen fehlen vollständig vergleichbare Messdaten.</p>')+'<h3>Treffer je Dart in der Aufnahme</h3><div class="scroll"><table><tr><th>Dart</th><th>Treffer</th><th>Quote</th></tr>'+precision.rows.map(x=>'<tr><td>'+x.dartNo+'</td><td>'+x.hits+' / '+x.attempts+'</td><td>'+pct(x.hitPct)+'</td></tr>').join('')+'</table></div><p class="muted">'+precision.completeVisits+' vollständige Aufnahmen · 0 / 1 / 2 / 3 Treffer: '+Object.values(precision.patterns).join(' / ')+'</p>'+(precision.advice?'<p class="muted">'+esc(precision.advice.message)+'</p>':'')+(precision.topMisses.length?'<h3>Häufigste Abweichungen</h3>'+precision.topMisses.map(x=>'<div class="row between"><b>'+esc(x.field)+'</b><span>'+x.count+' · '+pct(x.pct)+'</span></div>').join(''):'')+(!labDemoMode?btn('precision-report','Präzisionsbericht sichern'):'') ));
+ const retest=M.labRetest(labDemoMode?[session]:db.labHistory??[],{reference:session,target,asOf:S.now(),allowDemo:labDemoMode});
+ const delta=(n,unit)=>n==null?'–':(n>0?'+':'')+fmt(n)+' '+unit;
+ h+=card('Persönlicher Wiederholungstest','<p>'+esc(retest.reason)+'</p><div class="grid two">'+metric('Zielfeld',target)+metric('Messumfang',retest.plan.attempts+' Darts')+'</div>'+
+ (retest.baseline?'<p>Ausgangstest: '+esc(retest.baseline.startedAt.slice(0,10))+' · '+retest.baseline.hits+'/'+retest.baseline.attempts+' Treffer</p>':'')+
+ (retest.retest?'<p>Wiederholung: '+esc(retest.retest.startedAt.slice(0,10))+' · '+retest.retest.hits+'/'+retest.retest.attempts+' Treffer</p><div class="grid two">'+metric('Trefferquote Δ',delta(retest.comparison.hitDelta,'PP'))+metric('R90 Δ',delta(retest.comparison.r90Delta,'mm'))+metric('Nachbarfeld-Fehler Δ',delta(retest.comparison.neighborDelta,'Darts'))+metric('Ringfehler Δ',delta(retest.comparison.ringDelta,'Darts'))+'</div><p class="muted">'+(retest.comparison.spatialComparable?'Negativer Zielabstand = näher am Ziel.':'Kein vollständig vergleichbarer gemessener Zielpunkt.')+' '+retest.skipped+' nicht passende spätere Sitzungen übersprungen.</p>':'')+
+ '<details><summary>So führst du den Test durch</summary><ol>'+retest.plan.instructions.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ol><p class="muted">Tagesgrenze: UTC. Manuelles Training zählt separat, nicht als Kamera-Wiederholungstest.</p></details>'+
+ (!labDemoMode?btn('retest-train:'+target,'30 Darts gezielt üben','primary')+btn('retest-report','Testbericht sichern'):'<p class="muted">Demo – kein persönlicher Test.</p>'));
+ const density=M.spatialDensity(session,target),spread=M.spatialSpread(session,target);
+ h+=card('Trefferbild',r.positions?btn('lab-density',labDensityMode?'Einzelpunkte anzeigen':'Dichtekarte anzeigen')+(labDensityMode?'<p class="muted">10 mm Raster · '+density.maxCount+' Darts im dichtesten Feld · '+density.outsidePlot+' außerhalb der Karte</p>':'')+'<canvas id="lab-board" width="800" height="800" aria-label="Gemessene Trefferpositionen"></canvas>':'<p>Keine räumlich nutzbaren Koordinaten.</p>');
+ const miss=M.labFieldDistance(session,target,{zoomMm:aimZoomMm}),z=miss.zoom;
+ h+=card('Knapp daneben · Zielfeldabstand','<div class="grid dashboard-grid">'+metric('Fehlwürfe bis 5 mm',miss.measuredMisses?miss.nearMisses+' / '+miss.measuredMisses:'–')+metric('Ø Abstand bei Fehlwurf',mm(miss.meanMissDistanceMm))+metric('Nicht lokalisierte Fehlwürfe',miss.unmeasuredMisses,miss.misses+' Fehlwürfe gesamt')+'</div><div class="scroll"><table><tr><th>Abstand zum Zielfeld</th><th>Fehlwürfe</th></tr>'+miss.bins.map(b=>'<tr><td>'+esc(b.label)+'</td><td>'+b.count+'</td></tr>').join('')+'</table></div><p class="muted">'+esc(miss.note)+'</p>');
+ h+=card('Zielpunkt-Zoom','<label>Ausschnitt<select id="aim-zoom">'+choices([20,40,80].map(n=>[n,'±'+n+' mm']),aimZoomMm)+'</select></label>'+(z.aimPoint?'<canvas id="aim-zoom-board" width="640" height="640" aria-label="Gemessene Treffer relativ zum expliziten Zielpunkt"></canvas><div class="capture-legend"><span>● Zieltreffer</span><span>● Abweichung</span><span>＋ Zielpunkt</span></div><p>'+z.visible.length+' sichtbar · '+z.outside+' außerhalb des Ausschnitts · '+z.missing+' ohne gültigen Zielpunkt und Trefferposition.</p><p class="muted">X: rechts positiv; Y: unten positiv. '+(z.complete?'Alle Zielwürfe erfasst.':'Unvollständige Messreihe: keine Aussage über alle Würfe.')+'</p>':'<p class="muted">'+(z.multipleAims?'Mehrere Zielpunkte; kein gemeinsamer Zoom.':'Keine gültige explizite Zielkoordinate vorhanden.')+'</p>')+(!labDemoMode?btn('aim-distance-report','Zielfeldabstand sichern'):''));
+ h+=card('Streuungsrichtung',spread.comparable?'<div class="grid two">'+metric('Hauptachse',mm(spread.majorRmsMm))+metric('Nebenachse',mm(spread.minorRmsMm))+metric('Richtung',spread.angleDeg==null?'–':fmt(spread.angleDeg)+'°')+metric('Gemessene Darts',spread.sample)+'</div><p class="muted">RMS um den Schwerpunkt; Winkel relativ zur waagerechten Board-Achse. Keine Diagnose der Wurftechnik.</p>':'Mindestens 10 gemessene Darts mit gleichem expliziten Zielpunkt erforderlich.');
+ const prior=sessions.find(s=>s.sessionId!==session.sessionId&&s.endedAt<=session.startedAt&&['source','boardId','calibrationId','equipmentId'].every(k=>s[k]===session[k])&&s.darts.some(d=>d.target===target));
+ if(prior){const c=M.compareLabSessions(prior,session,target);h+=card('Vergleich mit vorheriger Sitzung','<p>'+esc(prior.startedAt.slice(0,10))+' → '+esc(session.startedAt.slice(0,10))+'</p><div class="grid two">'+metric('Trefferquote Δ',c.hitDelta==null?'–':fmt(c.hitDelta)+' PP',c.previous.count+' / '+c.current.count+' Zielwürfe')+metric('Abstand Δ',mm(c.errorDeltaMm))+metric('Gruppierung Δ',mm(c.groupingDeltaMm))+'</div><p class="muted">Mind. 20 Zielwürfe je Sitzung; Distanz nur mit identischem Zielpunkt und je 20 gemessenen Darts. Keine Kausalität.</p>');}
+ h+=card('Abweichungen','<div class="grid two">'+metric('Nachbarsegmente',r.neighborMisses)+metric('Falscher Ring',r.wrongRing)+metric('RMS-Streuung',mm(r.dispersionRmsMm))+metric('Ø Paarabstand',mm(r.grouping.meanPairMm))+'</div><p class="muted">Gruppierung nur bei drei bekannten Treffern mit identischem explizitem Zielpunkt.</p><div class="scroll"><table><tr><th>Feld</th><th>Treffer</th></tr>'+Object.entries(r.hitMap).sort((a,b)=>b[1]-a[1]).map(([k,n])=>'<tr><td>'+esc(k)+'</td><td>'+n+'</td></tr>').join('')+'</table></div>');
+ h+=card('Verlauf in dieser Sitzung','<div class="grid two">'+metric('Erstes Drittel',pct(r.phase.firstPct),mm(r.phase.firstErrorMm))+metric('Letztes Drittel',pct(r.phase.lastPct),mm(r.phase.lastErrorMm))+'</div><p class="muted">Je '+r.phase.samplePerPhase+' Zielwürfe. Ab 10 je Abschnitt, Distanz nur bei gleicher Zielkoordinate. Unterschiede beweisen keine Ermüdung.</p>');
+ if(!labDemoMode){const trend=M.labTrendSeries(db.labHistory??[],{playerId:db.profile.id,source:session.source,boardId:session.boardId,calibrationId:session.calibrationId,equipmentId:session.equipmentId,target});
+ const t=trend.comparison;
+ h+=card('Langzeittrend',`<div class="grid two">${metric('Trefferquote Δ',t.hitDelta==null?'–':fmt(t.hitDelta)+' PP')}${metric('Zielabstand Δ',mm(t.errorDeltaMm))}</div><p class="muted">${esc(trend.notice)}</p><div class="scroll"><table><tr><th>Sitzung</th><th>Versuche</th><th>Quote</th><th>Abstand</th></tr>${trend.points.map(p=>'<tr><td>'+esc(p.startedAt.slice(0,10))+'</td><td>'+p.attempts+'</td><td>'+pct(p.hitPct)+'</td><td>'+mm(p.errorMm)+'</td></tr>').join('')}</table></div>`);}
+ const eq=M.equipmentComparison(sessions,target).filter(x=>x.boardId===session.boardId&&x.calibrationId===session.calibrationId&&x.source===session.source);
+ h+=card('Materialvergleich',eq.length?'<div class="scroll"><table><tr><th>Setup</th><th>Darts</th><th>Quote</th><th>Zielpunkt (mm)</th><th>Abstand</th></tr>'+eq.map(x=>'<tr><td>'+esc(x.equipmentId)+'</td><td>'+x.attempts+'</td><td>'+pct(x.hitPct)+'</td><td>'+esc(x.aimPoint?JSON.parse(x.aimPoint).slice(1).join(' / '):'–')+'</td><td>'+mm(x.errorMm)+'</td></tr>').join('')+'</table></div><p class="muted">Mind. 20 Darts; dieselbe Quelle, Kalibrierung und Ziel. Abstand nur bei einheitlichem Zielpunkt je Setup; bei unterschiedlichem Zielpunkt nicht vergleichen. Keine Materialwirkung ableiten.</p>':'<p class="muted">Noch kein echter Vergleich vorhanden.</p>');
+ if(!labDemoMode){const coach=M.labCoach(db.labHistory??[],{...opts(),source:session.source,boardId:session.boardId,calibrationId:session.calibrationId,equipmentId:session.equipmentId});h+=card('Coach · letzte 30 Tage','<p class="muted">'+esc(coach.reason)+'</p>'+coach.recommendations.map(r=>'<div class="row between spacer"><div><b>'+esc(r.target)+' · '+pct(r.hitPct)+'</b><br><small>'+r.attempts+' Versuche · '+esc(r.reason)+'</small></div>'+btn('lab-coach-train:'+r.target,'30 Darts')+'</div>').join(''));}
+ const recommendations=labDemoMode?[]:M.labRecommendations(session);
+ return h+card('Gezielt trainieren',recommendations.length?recommendations.map(r=>'<div class="row between spacer"><div><b>'+esc(r.target)+'</b><br><small>'+pct(r.hitPct)+' · '+r.attempts+' Darts</small></div>'+btn('lab-train:'+r.target,'30 Darts')+'</div>').join(''):'<p class="muted">Mindestens 20 echte Zielwürfe pro Feld nötig.</p>');
+}
+function program(){
+ const programs=(db.trainingPrograms??[]).filter(p=>p.playerId===db.profile.id),p=programs.find(p=>p.id===programId)??programs.at(-1);
+ let h=header('Dein Trainingsprogramm','Ein strukturierter Plan mit Eingangstest und Wiederholungstest.');
+ h+=card('Neues Programm',`<form id="program-form"><div class="form"><label>Dauer<select name="weeks">${choices([4,8,12].map(n=>[n,n+' Wochen']),4)}</select></label><label>Minuten<select name="minutes">${choices([20,30,45,60].map(n=>[n,n]),20)}</select></label><label>Trainingsrhythmus<select name="days">${choices([['1,3,5','Mo · Mi · Fr'],['2,4,6','Di · Do · Sa'],['6,7','Sa · So']],'1,3,5')}</select></label><label>Fokus<select name="goal">${choices([['auto','Automatisch'],['balanced','Ausgewogen'],['scoring','Scoring'],['doubles','Doppel'],['checkout','Checkout'],['precision','Präzision']],'auto')}</select></label></div><button class="primary full">Programm anlegen</button></form>`);
+ if(!p)return h;programId=p.id;
+ const r=M.programProgress(p,db.trainingSessionsV1,opts());
+ h+=card('Deine Programme',`<label>Aktives Programm<select id="program-select">${choices(programs.map(p=>[p.id,p.start+' · '+p.weeks+' Wochen']),p.id)}</select></label>`)+
+ '<div class="grid dashboard-grid">'+metric('Übungen',r.completed+' / '+r.total)+metric('Darts',r.darts)+metric('Überfällig',r.overdue)+'</div>';
+ h+=card('Plan anpassen',`<label>Neuer Fokus<select id="replan-goal">${choices([['auto','Automatisch'],['ladder','Adaptive Trainingsleiter'],['balanced','Ausgewogen'],['scoring','Scoring'],['doubles','Doppel'],['checkout','Checkout'],['precision','Präzision']],replanGoal)}</select></label>${btn('replan-preview','Vorschau berechnen')}${replanPending?.id===p.id?'<p>'+esc(replanPending.result.reason)+' · '+replanPending.result.changedDays.length+' Tage.</p>'+ (replanPending.result.changedDays.length?btn('replan-apply','Änderung übernehmen','primary'):''):''}<p class="muted">Nur offene zukünftige Entwicklungstage. Eingangstest, Wiederholungstest und erledigte Übungen bleiben erhalten. Revisionen: ${p.revision??0}.</p>`);
+ if(r.next)h+=card('Nächste Übung','<b>'+esc(M.MODES[r.next.mode])+'</b><p>'+esc(r.next.reason)+'</p>'+btn('program-block:'+r.next.id,'Übung starten','primary'));
+ h+=card('Eingangs- und Wiederholungstest','<div class="scroll"><table><tr><th>Übung</th><th>Start</th><th>Ende</th><th>Δ</th></tr>'+r.comparisons.map(x=>'<tr><td>'+esc(x.target??'Scoring Ø')+'</td><td>'+fmt(x.baseline)+'</td><td>'+fmt(x.retest)+'</td><td>'+fmt(x.delta)+'</td></tr>').join('')+'</table></div><p class="muted">Identische Testkonfigurationen. Änderung wird nur bei Retest an einem späteren Kalendertag gezeigt. Doppelquoten in Prozent, Änderung in Prozentpunkten.</p>');
+ return h+card('Trainingskalender',r.sessions.map(s=>'<details><summary>'+s.day+' · Woche '+s.week+' · '+({baseline:'Eingangstest',retest:'Wiederholungstest',development:'Training'})[s.phase]+' · '+s.blocks.filter(b=>b.status==='done').length+'/'+s.blocks.length+'</summary>'+s.blocks.map(b=>'<div class="row between spacer"><div><b>'+esc(M.MODES[b.mode])+'</b><br><small>'+esc(b.options.target??'')+' · '+({done:'Erledigt',overdue:'Überfällig',today:'Heute',upcoming:'Geplant'})[b.status]+'</small></div>'+(b.status==='done'||b.orphaned?'':btn('program-block:'+b.id,'Start'))+'</div>').join('')+'</details>').join('')+'<p class="muted">'+esc(p.notice)+'</p>');
+}
+
+function club(){
+ const people=[db.profile,...db.friends],r=M.friendLeaderboard(S.getLegs(db),people,{...opts(),days:clubDays}),records=M.personalRecords(S.getLegs(db),opts());
+ return header('Deine Clubhouse-Rangliste','Lokale Freunde · direkte Zweierpartien · 501 Straight-In / Double-Out.')+
+ card('Zeitraum',`<label>Auswertung<select id="club-days">${choices([7,30,90,365].map(n=>[n,n+' Tage']),clubDays)}</select></label><p class="muted">${r.fromDay} – ${r.toDay}</p>`)+
+ card('Rangliste','<div class="scroll"><table><tr><th>Platz</th><th>Spieler</th><th>Legs / Siege</th><th>Average</th><th>Checkout</th></tr>'+r.rows.map(p=>'<tr><td>'+(p.rank??'–')+'</td><td>'+esc(p.name)+'</td><td>'+p.legs+' / '+p.wins+'</td><td>'+fmt(p.average)+'</td><td>'+pct(p.checkout)+' <small>('+p.checkoutAttempts+')</small></td></tr>').join('')+'</table></div><p class="muted">Rang nach ungerundetem Average erst ab 5 Legs und 90 bekannten Darts. Keine Bots, keine Solo-Spiele, keine Liga-Karriere. Checkout nur bekannte Abschlussversuche.</p>'+nav('settings','Freunde verwalten'))+
+ card('Deine 501-Rekorde','<div class="grid two">'+metric('Höchste Aufnahme',records.highestVisit??'–')+metric('Höchstes Finish',records.highestFinish??'–')+metric('Kürzestes gewonnenes Leg',records.shortestWonLeg??'–','Darts')+metric('180er',records.n180)+'</div><p class="muted">Alle eigenen abgeschlossenen 501 Straight-In / Double-Out Legs, inklusive Training gegen Computer und Karriere; getrennt von Freundesrangliste.</p>');
+}
+function swissPanel(){
+ const list=db.swissTournaments??[],rec=list.find(x=>x.id===swissId)??list.at(-1);
+ let h=card('Schweizer System',(swissNotice?'<p class="muted">'+esc(swissNotice)+'</p>':'')+'<form id="swiss-form"><label>Turniername<input name="name" required maxlength="80" placeholder="Clubabend"></label>'+pickPanel('swiss-form')+'<label>Teilnehmer (eine Zeile je Name, mindestens 4)<textarea name="players" rows="5" required></textarea></label><label>Runden (leer = Standard)<input name="rounds" type="number" min="1" max="50"></label><button class="full">Turnier anlegen</button></form>');
+ if(list.length)h+=card('Schweizer Turniere',list.slice().reverse().map(x=>'<div class="row between spacer"><b>'+esc(x.name)+'</b>'+btn('swiss-select:'+x.id,x.id===rec?.id?'Ausgewählt':'Öffnen',x.id===rec?.id?'primary':'')+'</div>').join(''));
+ if(!rec)return h;
+ const st=SV.status(rec.t);
+ h+=card(rec.name,'<p>'+esc(st.text)+'</p>'+(st.phase==='ready'||st.phase==='between'?btn('swiss-next:'+rec.id,'Nächste Runde auslosen','primary'):'')+(st.phase==='running'?'<form id="swiss-result"><input type="hidden" name="tid" value="'+esc(rec.id)+'"><label>Paarung<select name="pair">'+SV.openPairs(rec.t).map(o=>'<option value="'+esc(o.value)+'">'+esc(o.label)+'</option>').join('')+'</select></label><div class="form"><label>Legs links<input name="legsA" type="number" min="0" max="50" required></label><label>Legs rechts<input name="legsB" type="number" min="0" max="50" required></label></div><button class="full primary">Ergebnis speichern</button></form>':''));
+ h+=card('Tabelle',SV.standingRows(rec.t).length?'<div class="scroll"><table><tr><th>#</th><th>Spieler</th><th>Pkt.</th><th>S</th><th>N</th><th>Legs +</th><th>Legs −</th></tr>'+SV.standingRows(rec.t).map(r=>'<tr><td>'+r.place+'</td><td>'+esc(r.name)+'</td><td>'+r.points+'</td><td>'+r.wins+'</td><td>'+r.losses+'</td><td>'+r.legsWon+'</td><td>'+r.legsLost+'</td></tr>').join('')+'</table></div>':'<p>Noch keine Ergebnisse.</p>');
+ return h;
+}
+// 0.27.1 AP04: Gruppenturnier. Teilnehmer sind Namen; Ergebnisse werden als Legs eingetragen (manuell, ohne Spielprotokoll).
+let groupId=null;
+const groupList=()=>db.groupCups??[];
+function curGroup(){const l=groupList();return l.find(x=>x.id===groupId)??l.at(-1)??null;}
+function saveGroup(g){const list=groupList();commit({...db,groupCups:list.some(x=>x.id===g.id)?list.map(x=>x.id===g.id?g:x):[...list,g]});}
+function openGroupPairs(g){
+ const out=[];
+ for(const grp of g.groups){
+  const ps=grp.players;
+  for(let i=0;i<ps.length;i++)for(let j=i+1;j<ps.length;j++){
+   const done=g.groupResults.some(r=>r.group===grp.name&&[r.a,r.b].sort().join('|')===[ps[i],ps[j]].sort().join('|'));
+   if(!done)out.push({group:grp.name,a:ps[i],b:ps[j]});
+  }
+ }
+ return out;
+}
+function openKoMatches(g){return g.ko?g.ko.tree.rounds.flat().filter(m=>m.a&&m.b&&!m.bye&&!m.winner):[];}
+function groupPanel(){
+ const g=curGroup();
+ let h=card('Gruppenturnier','<form id="group-form"><label>Turniername<input name="name" required maxlength="80" placeholder="Gruppenabend"></label>'+pickPanel('group-form')+'<label>Teilnehmer (eine Zeile je Name, mindestens 4)<textarea name="players" rows="5" required></textarea></label><div class="form"><label>Gruppen<input name="groupCount" type="number" min="2" max="16" value="2" required></label><label>Plätze je Gruppe weiter<input name="perGroup" type="number" min="1" max="8" value="2" required></label><label>Legs bis Sieg<input name="legs" type="number" min="1" max="11" value="3" required></label></div><button class="full">Gruppenturnier anlegen</button></form>');
+ if(groupList().length)h+=card('Gruppenturniere',groupList().slice().reverse().map(x=>'<div class="row between spacer"><b>'+esc(x.name)+'</b>'+btn('group-select:'+x.id,x.id===g?.id?'Ausgewählt':'Öffnen',x.id===g?.id?'primary':'')+'</div>').join(''));
+ if(!g)return h;
+ const tables=CS.groupTables(g);
+ h+=card(g.name,tables.map(t=>'<h3>'+esc(t.group)+'</h3><div class="scroll"><table><tr><th>Spieler</th><th>Spiele</th><th>S</th><th>N</th><th>Legs +/−</th><th>Pkt.</th></tr>'+t.table.map(r=>'<tr><td>'+esc(r.name)+'</td><td>'+r.played+'</td><td>'+r.won+'</td><td>'+r.lost+'</td><td>'+r.legsFor+':'+r.legsAgainst+'</td><td>'+r.points+'</td></tr>').join('')+'</table></div>').join(''));
+ const open=openGroupPairs(g);
+ if(!g.ko){
+  if(open.length){
+   h+=card('Gruppenspiel eintragen',`<form id="group-result"><label>Paarung<select name="pair">${open.map((o,i)=>'<option value="'+i+'">'+esc(o.group)+': '+esc(o.a)+' – '+esc(o.b)+'</option>').join('')}</select></label><div class="form"><label>Legs ${esc(open[0].a)}<input name="legsA" type="number" min="0" max="11" required></label><label>Legs Gegner<input name="legsB" type="number" min="0" max="11" required></label></div><button class="full">Ergebnis speichern</button></form>`);
+   h+=`<input type="hidden" id="group-open" value="${esc(JSON.stringify(open))}">`;
+  }else h+=card('K.o.-Runde',btn('group-ko-start:'+g.id,'K.o.-Runde starten','primary'));
+ }else{
+  const om=openKoMatches(g);
+  if(om.length)h+=card('K.o.-Spiel eintragen',`<form id="group-ko-result"><label>Spiel<select name="matchId">${om.map(m=>'<option value="'+esc(m.id)+'">'+esc(m.a)+' – '+esc(m.b)+'</option>').join('')}</select></label><label>Sieger<select name="winner">${om.map(m=>'<option value="'+esc(m.a)+'">'+esc(m.a)+'</option><option value="'+esc(m.b)+'">'+esc(m.b)+'</option>').join('')}</select></label><button class="full">Sieger eintragen</button></form>`);
+  else h+=card('K.o.-Runde','<p>Alle K.o.-Spiele sind entschieden.</p>');
+ }
+ return h;
+}
+// 0.27.1 AP04: einfaches K.o.-Turnier (Engine-Typ knockout). Teilnehmer sind Namen; Siege werden manuell eingetragen.
+let koId=null;
+const koList=()=>db.knockoutCups??[];
+function curKo(){const l=koList();return l.find(x=>x.id===koId)??l.at(-1)??null;}
+function saveKo(c){const list=koList();commit({...db,knockoutCups:list.some(x=>x.id===c.id)?list.map(x=>x.id===c.id?c:x):[...list,c]});}
+/* 0.27.1 AP04: Eigenständige Liga (Engine: CS.createLeague, recordLeagueResult, leagueTable). Speicher: db.leagues. */
+let leagueId=null;
+function leagueList(){return Array.isArray(db.leagues)?db.leagues:[];}
+function curLeague(){const l=leagueList();return l.find(x=>x.id===leagueId)??l.at(-1)??null;}
+function saveLeague(l){const list=leagueList();commit({...db,leagues:list.some(x=>x.id===l.id)?list.map(x=>x.id===l.id?l:x):[...list,l]});}
+function openLeaguePairs(l){const done=new Set(l.results.map(r=>[r.a,r.b].sort().join('|')));const out=[];for(let i=0;i<l.players.length;i++)for(let j=i+1;j<l.players.length;j++){const a=l.players[i],b=l.players[j];if(!done.has([a,b].sort().join('|')))out.push([a,b]);}return out;}
+function leaguePanel(){
+ const l=curLeague();
+ let h=card('Liga','<form id="league-form"><label>Name<input name="name" required maxlength="80" placeholder="Ligaabend"></label>'+pickPanel('league-form')+'<label>Spieler (eine Zeile je Name, 2 bis 8; bei Teams leer lassen)<textarea name="players" rows="4"></textarea></label><label>Teams (optional, eine Zeile je Team: Name: Spieler1, Spieler2)<textarea name="teams" rows="3" placeholder="Die Adler: Anna, Ben"></textarea></label><label>Legs bis Sieg<input name="legs" type="number" min="1" max="11" value="3" required></label><button class="full">Liga anlegen</button></form>');
+ if(leagueList().length)h+=card('Ligen',leagueList().slice().reverse().map(x=>'<div class="row between spacer"><b>'+esc(x.name)+'</b>'+btn('league-select:'+x.id,x.id===l?.id?'Ausgewählt':'Öffnen',x.id===l?.id?'primary':'')+'</div>').join(''));
+ if(!l)return h;
+ const rows=CS.leagueTable(l);
+ const head=['Spieler','Sp','S','U','N','Legs','Diff','Punkte'];h+=card(l.name,'<div class="scroll"><table><thead><tr>'+head.map(t=>'<th>'+esc(t)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+[r.name,r.played,r.won,r.drawn,r.lost,r.legsFor+':'+r.legsAgainst,r.legDiff,r.points].map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>');
+ const open=openLeaguePairs(l);
+ h+=open.length?card('Ergebnis eintragen','<form id="league-result"><label>Paarung<select name="pair">'+open.map((p,i)=>'<option value="'+i+'">'+esc(p[0])+' – '+esc(p[1])+'</option>').join('')+'</select></label><div class="form"><label>Legs '+esc(open[0][0])+'<input name="legsA" type="number" min="0" max="11" required></label><label>Legs '+esc(open[0][1])+'<input name="legsB" type="number" min="0" max="11" required></label></div><button class="primary full">Eintragen</button></form>'):'<p class="muted">Alle Paarungen sind eingetragen.</p>';
+ return h;
+}
+function koPanel(){
+ const c=curKo();
+ let h=card('K.o.-Turnier','<form id="ko-form"><label>Turniername<input name="name" required maxlength="80" placeholder="Pokal"></label>'+pickPanel('ko-form')+'<label>Teilnehmer (eine Zeile je Name, mindestens 4)<textarea name="players" rows="5" required></textarea></label><label>Legs bis Sieg<input name="legs" type="number" min="1" max="11" value="3" required></label><button class="full">K.o.-Turnier anlegen</button></form>');
+ if(koList().length)h+=card('K.o.-Turniere',koList().slice().reverse().map(x=>'<div class="row between spacer"><b>'+esc(x.name)+'</b>'+btn('ko-select:'+x.id,x.id===c?.id?'Ausgewählt':'Öffnen',x.id===c?.id?'primary':'')+'</div>').join(''));
+ if(!c)return h;
+ const rounds=c.tree.rounds;
+ const open=rounds.flat().filter(m=>m.a&&m.b&&!m.bye&&!m.winner);
+ h+=card(c.name,rounds.map((r,i)=>'<h3>Runde '+(i+1)+'</h3>'+r.map(m=>'<div class="row between"><span>'+esc(m.a??'–')+' – '+esc(m.b??'–')+'</span><b>'+(m.winner?esc(m.winner):(m.bye?'Freilos':'offen'))+'</b></div>').join('')).join(''));
+ if(open.length)h+=card('Spiel eintragen',`<form id="ko-result"><label>Spiel<select name="matchId">${open.map(m=>'<option value="'+esc(m.id)+'">'+esc(m.a)+' – '+esc(m.b)+'</option>').join('')}</select></label><label>Sieger<select name="winner">${open.map(m=>'<option value="'+esc(m.a)+'">'+esc(m.a)+'</option><option value="'+esc(m.b)+'">'+esc(m.b)+'</option>').join('')}</select></label><button class="full">Sieger eintragen</button></form>`);
+ return h;
+}
+function cups(){
+ const all=db.doubleCups??[],available=[db.profile,...db.friends,...cupBots()],c=all.find(x=>x.id===cupId)??all.at(-1);
+ let h=header('Turniere','Schweizer System, Gruppen, Doppel-K.o. · 501 Double-Out.')+swissPanel()+groupPanel()+koPanel()+leaguePanel();
+ h+=card('Neues Turnier',available.length<4?'<p>Du brauchst mindestens vier gespeicherte Spieler.</p>'+nav('settings','Freunde hinzufügen'):`<form id="cup-form"><label>Turniername<input name="name" required maxlength="80" placeholder="Clubabend"></label><p>Teilnehmer auswählen (4–64)</p><div class="row">${tb('cup-all:1','Alle Spieler')}${tb('cup-all:0','Keinen')}</div>${[db.profile,...db.friends].map((p,i)=>'<label class="row"><input type="checkbox" name="p:'+esc(p.id)+'" value="1" '+(i<4?'checked':'')+' style="width:auto"> '+esc(p.name)+'</label>').join('')}<label>Gäste (eine Zeile je Name, nur für dieses Turnier)<textarea name="guests" rows="3" maxlength="600" placeholder="z. B. Klaus"></textarea></label><p>Computer (beliebig viele je Stufe)</p><div class="cup-bots">${E.LEVELS.map(l=>'<label class="bot-count">'+esc(l.id+' · '+l.name)+'<input type="number" name="bots:'+l.id+'" min="0" max="16" value="0"></label>').join('')}</div><small class="muted" id="cup-total"></small><div class="form">${select('legs','Gewinnlegs',[1,2,3,4,5,7,9].map(n=>[n,n]),1)}${select('draw','Auslosung',[['random','Zufällig'],['seed','Reihenfolge der Spielerliste']],'random')}${select('reset','Grand Final',[['yes','Reset bei Sieg des Verliererbaums'],['no','Ein Finale ohne Reset']],'yes')}</div><button class="primary full">Turnier erstellen</button></form>`);
+ if(!c)return h;
+ const v=C.cupView(c),history=CP.tournamentHistory(all),report=CP.tournamentReport(c,db.matches);
+ h+=card('Turnierübersicht', '<div class="grid two">'+metric('Laufend',history.active.length)+metric('Abgeschlossen',history.complete.length)+'</div>'+[...history.active,...history.complete].map(x=>'<div class="row between spacer"><div><b>'+esc(x.name)+'</b><br><small>'+x.participants+' Teilnehmer · '+x.played+' Partien'+(x.champion?' · Sieger: '+esc(x.champion):' · '+x.ready+' bereit')+'</small></div>'+btn('cup-select:'+x.id,x.id===c.id?'Ausgewählt':'Öffnen',x.id===c.id?'primary':'')+'</div>').join(''));
+ h+=card(c.name,`<p>${c.players.length} Teilnehmer · ${v.completed} Partien gespielt · ${c.legs} Gewinnlegs</p>${v.finished?'<div class="metric">🏆 '+esc(v.champion)+'</div>':'<p>Spielbereite Begegnungen können direkt gestartet werden.</p>'}`);
+ if(report.ready.length)h+=card('Jetzt spielbereit',report.ready.map(r=>'<div class="row between spacer"><div><small>'+esc(r.id)+'</small><br><b>'+esc(r.a)+' – '+esc(r.b)+'</b></div>'+btn('cup-fixture:'+c.id+':'+r.id,'Spielen','primary')+'</div>').join(''));
+ h+=card('Turnierstatistik','<div class="scroll"><table><tr><th>Spieler</th><th>S / N</th><th>Legs S</th><th>Ø 3</th><th>First 9</th><th>CO</th><th>High Finish</th><th>180</th></tr>'+report.rows.map(r=>'<tr><td>'+esc(r.name)+'</td><td>'+r.wins+' / '+r.losses+'</td><td>'+r.legWins+'</td><td>'+fmt(r.average)+'</td><td>'+fmt(r.first9)+'</td><td>'+pct(r.checkout)+' <small>('+r.checkoutAttempts+')</small></td><td>'+fmt(r.highFinish,0)+'</td><td>'+r.n180+'</td></tr>').join('')+'</table></div><p class="muted">Nur bestätigte Partien dieses Turniers. CO basiert ausschließlich auf bekannten Zielwürfen.</p>'+btn('cup-report:'+c.id,'Turnierbericht sichern'));
+ if(report.results.length)h+=card('Letzte Turnierpartien',report.results.slice(-8).reverse().map(r=>'<div class="row between spacer"><span>'+esc(r.a)+' – '+esc(r.b)+'<br><small>'+esc(r.matchId)+' · '+esc(r.date.slice(0,10))+'</small></span><b>'+r.score.join(' : ')+'</b></div>').join(''));
+ for(const [key,title] of [['W','Gewinnerbaum'],['L','Verliererbaum'],['GF','Grand Final']]){
+  const rows=v.rows.filter(r=>r.bracket===key);
+  h+=card(title,rows.map(r=>`<div class="row between spacer"><div><small>${esc(r.id)}</small><br><b>${esc(r.a??'Offen')} – ${esc(r.b??(r.bye?'Freilos':'Offen'))}</b>${r.winner?'<br><small>Weiter: '+esc(r.winner)+'</small>':''}</div>${r.ready?btn('cup-fixture:'+c.id+':'+r.id,'Spielen','primary'):''}</div>`).join('')||'Noch keine Begegnung.');
+ }
+ if(v.placements)h+=card('Platzierungen',v.placements.map(r=>'<div class="row between"><b>'+r.place+'.</b><span>'+esc(r.name)+'</span></div>').join('')+'<p class="muted">Bei gleichzeitig möglichen Ausscheidungen entscheidet die Reihenfolge der abgeschlossenen Partien.</p>');
+ return h;
+}
+function exam(){
+ const list=(db.checkoutExams??[]).filter(e=>e.playerId===db.profile.id),current=list.at(-1),r=current?M.checkoutExamState(current):null;
+ let h=header('Checkout-Prüfung','10 gültige Finishwege · Double-Out · bestanden ab 80 %.');
+ if(!r||r.done)h+=card('Neue Prüfung',`<form id="exam-form"><label>Schwierigkeit<select name="level">${choices([['beginner','Einsteiger · 2–40'],['intermediate','Fortgeschritten · 41–100'],['advanced','Experte · 101–170']],'beginner')}</select></label><button class="primary full">Prüfung beginnen</button></form>`);
+ if(r&&!r.done)h+=card('Frage '+(r.answered+1)+' / 10',`<div class="big accent">${r.question.rest}</div><p>Maximal 3 Darts, Double-Out.</p><form id="exam-answer"><label>Finishweg<input name="route" placeholder="T20 D20" required maxlength="20" autocomplete="off"></label><button class="primary full">Antwort festlegen</button></form><p class="muted">Auswertung erst nach der letzten Frage. Gültige Alternativwege zählen.</p>`);
+ if(r?.done)h+=card(r.passed?'Prüfung bestanden':'Noch nicht bestanden',`<div class="metric">${r.correct} / 10</div>`+r.results.map(x=>'<div class="row between spacer"><span>'+esc(x.questionId.replace('finish-','Rest ').replace(/-3$/,''))+' · '+esc(x.route.join(' '))+'</span><b>'+ (x.correct?'Richtig':'Falsch')+'</b></div><small>'+esc(x.explanation)+'</small>').join(''));
+ const history=list.slice().reverse().map(e=>({e,r:M.checkoutExamState(e)})).filter(x=>x.r.done);
+ return h+card('Prüfungsverlauf',history.length?history.map(({e,r})=>'<div class="row between"><span>'+esc(e.startedAt.slice(0,10))+' · '+esc(({beginner:'Einsteiger',intermediate:'Fortgeschritten',advanced:'Experte'})[e.level])+'</span><b>'+r.correct+'/10 · '+(r.passed?'Bestanden':'Offen')+'</b></div>').join(''):'Noch keine abgeschlossene Prüfung.');
+}
+
+function downloadJson(value,name){const blob=new Blob([JSON.stringify(value,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+const renderers={home,play,sparring,wm,training,know,stats,career,checkout,recovery,settings,connections,camera,level,lab,lablong,program,club,development,equipment,cups,exam,help,more,active:()=>db.active?(db.active.kind==='match'?matchView(db.active):db.active.kind==='mode'?modeView(db.active):db.active.kind==='team'?teamMatchView(db.active):trainingView(db.active)):header('Keine laufende Einheit')+nav('home','Zur Übersicht')};
+function render(){
+ CH.installTooltips();queueMicrotask(()=>{FX.afterRender(page);try{applyHelp();}catch(e){}});
+ clearTimeout(botTimer);if(document.body.dataset){document.body.dataset.page=page;document.body.dataset.theme=db.uiTheme??'dark';}applyPalette();const primary=['home','play','training','stats','more'],icons={home:'⌂',play:'◎',training:'⊕',stats:'▥',more:'•••'};$('#nav').innerHTML=groups.map(([label,keys])=>'<div class="nav-group"><small class="nav-heading">'+esc(label)+'</small>'+keys.map(p=>'<button data-nav="'+p+'" class="'+(primary.includes(p)?'nav-primary':'nav-secondary')+' '+(p===page||page==='active'&&p==='play'?'selected':'')+'"'+(p===page?' aria-current="page"':'')+'>'+(icons[p]?'<span class="nav-icon" aria-hidden="true">'+icons[p]+'</span>':'')+'<span>'+esc(pages[p])+'</span></button>').join('')+'</div>').join('')+'<button data-nav="more" class="nav-primary '+(!primary.includes(page)&&page!=='active'||page==='more'?'selected':'')+'"><span class="nav-icon">•••</span>Mehr</button>' ;$('#crumb').textContent=page==='active'?'Live / Aufnahme':pages[page];$('#profile').textContent=db.profile.name;
+ if(bootError){$('#app').innerHTML=header('Speicher kann nicht gelesen werden',bootError)+'<p>Es wurden keine gespeicherten Daten überschrieben. Lade die Seite neu. Wenn das Problem bleibt, sichere die Originaldaten, bevor du etwas löschst.</p>'+btn('reload','Neu laden','primary')+btn('raw-recovery','Rohdaten sichern');return;}
+ try{$('#app').innerHTML=(dataWarning?'<div class="notice" role="alert">'+esc(dataWarning)+' <button data-action="data-warning-ok">Verstanden</button></div>':'')+renderers[page]();const board=$('#dartboard');if(board?.getContext)drawBoard(board);const capture=$('#capture-board');if(page==='camera'&&capture?.getContext)drawCapture(capture,cameraState().report);const labBoard=$('#lab-board');if(page==='lab'&&labBoard?.getContext){const selection=labSelection();if(labDensityMode)drawDensity(labBoard,M.spatialDensity(selection.session,selection.target));else drawCapture(labBoard,selection.report);}const aimBoard=$('#aim-zoom-board');if(page==='lab'&&aimBoard?.getContext){const {session,target}=labSelection();drawAimZoom(aimBoard,M.labFieldDistance(session,target,{zoomMm:aimZoomMm}).zoom);}const longBoard=$('#lablong-board');if(page==='lablong'&&longBoard?.getContext){const rr=labLongReport();if(rr&&!rr.blocked)drawCapture(longBoard,rr);}if(!pendingConflict&&page==='active'&&db.active?.kind==='match'){const m=S.replay(db.active);if(!m.finished&&E.currentPlayer(m).bot!=null&&!E.bullOffDue(m)&&!startBullOpen(db.active,m))botTimer=setTimeout(()=>run(()=>doAction('bot')),850);}else if(!pendingConflict&&page==='active'&&db.active?.kind==='mode'){const m=V.replayMode(db.active);if(!m.finished&&m.players[m.turn].bot!=null)botTimer=setTimeout(()=>run(()=>doAction('bot')),850);}}catch(e){$('#app').innerHTML=header('Ansicht nicht verfügbar',e.message)+nav('home','Übersicht');}
+}
+function doAction(a){
+ const [k,v]=a.split(/:(.*)/s),x=db.active,c=Profiles.ownCompetitions(db).find(y=>y.id===careerId);
+ if(k==='lablong-train'||k==='lablong-export'){const r=labLongReport();if(labDemoMode||!r||r.blocked)throw Error('Keine vergleichbaren eigenen Messdaten');if(k==='lablong-export')return downloadJson(r,'darts-langzeit-messbericht.json');return startTraining('segment',{target:r.target,limit:r.order.advice?90:30});}
+ if(k==='full-export'){if(fullBusy)return;fullBusy=true;const snapshot=db;Full.makeSnapshot(snapshot).then(v=>{downloadJson(v,'bullseyeclub-vollbackup.json');notice('Vollständiges Backup zum Download bereitgestellt.');}).catch(e=>notice(e.message)).finally(()=>{fullBusy=false;});return;}
+ if(k==='full-cancel'){fullSeq++;fullPending=null;return render();}
+ if(k==='full-restore'){if(!fullPending)throw Error('Zuerst Sicherung prüfen');if(!confirm('Alle Daten in den unbenutzten App-Speicher wiederherstellen?'))return;commit(Full.restoreSnapshot(db,fullPending));fullPending=null;return go('home');}
+ if(k==='live-arm'){armLive();return;}
+ if(k==='bull-win'||k==='bull-me'||k==='bull-sim'){const x=db.active;if(x?.kind!=='match')throw Error('Keine laufende Einheit');const m=S.replay(x),why=E.bullOffDue(m)?'leg':startBullOpen(x,m)?'start':'';if(!why)throw Error('Ausbullen ist gerade nicht dran');let w;if(k==='bull-win')w=+v;else if(k==='bull-me'){const [i,c]=v.split(':').map(Number),r=bullResult(m,i,c);w=r.winner;notice('Du: '+BULL_NAMES[c]+' · Computer: '+BULL_NAMES[r.cats.find((_,j)=>j!==i)]+(r.tie?' · Gleichstand, Los entscheidet':''));}else w=Math.floor(Math.random()*m.players.length);bullApply(x,m,w,why);return render();}
+ if(k==='tp-add'){const [fid,n]=v.split('|');tpAppend(fid,n==='*all'?[db.profile,...db.friends].map(p=>p.name):[n]);return;}
+ if(k==='tp-guest'){const fid=v,inp=document.querySelector('#'+fid+' .tp-guest'),n=(inp?.value??'').trim();if(!n){notice('Bitte einen Namen für den Gast eingeben.');return;}tpAppend(fid,[n]);inp.value='';return;}
+ if(k==='tp-bots'){const fid=v,root=document.querySelector('#'+fid),lv=E.LEVELS.find(l=>String(l.id)===root.querySelector('.tp-level').value),cnt=Math.max(1,Math.min(16,Math.floor(Number(root.querySelector('.tp-count').value)||1)));const ta=root.querySelector('textarea'),have=new Set(ta.value.split(/\r?\n/).map(x=>x.trim().toLowerCase()));const names=[];for(let n=1;names.length<cnt&&n<100;n++){const nm=botName(lv,n,cnt>1||n>1?2:1);if(!have.has(nm.toLowerCase()))names.push(nm);}tpAppend(fid,names);return;}
+ if(k==='cup-all'){document.querySelectorAll('#cup-form input[type=checkbox]').forEach(c=>{c.checked=v==='1';});return;}
+ if(k==='sy-toggle'){syPost('enable',{enabled:!sy.enabled}).then(j=>{sy=j;syMsg=j.enabled?'Eingeschaltet.':'Ausgeschaltet.';if(j.enabled)return syPublish();render();}).catch(e=>{syMsg='Nicht möglich: '+e.message;render();});return;}
+ if(k==='sy-token'){if(!confirm('Neuen Kopplungscode erzeugen? Der alte Code gilt dann nicht mehr.'))return;syPost('token').then(j=>{sy=j;render();}).catch(e=>{syMsg=e.message;render();});return;}
+ if(k==='sy-publish'){syPublish();return;}
+ if(k==='sy-inbox-drop'){syPost('inbox/clear').then(j=>{sy=j;render();});return;}
+ if(k==='sy-inbox'){syPost('inbox').then(async j=>{if(!j.inbox)throw Error('Nichts empfangen');if(await syApply(j.inbox.snapshot,'vom Handy')){await syPost('inbox/clear');syMsg='Daten vom Handy übernommen.';go('home');}}).catch(e=>{syMsg=e.message;render();});return;}
+ if(k==='sy-pull'){peerCall('GET').then(async snap=>{if(await syApply(snap,'vom PC')){syMsg='Daten vom PC übernommen.';go('home');}}).catch(e=>{syMsg=e.message;render();});return;}
+ if(k==='sy-push'){(async()=>{try{if(!confirm('Alle Daten dieses Geräts zum PC senden? Der PC fragt vor dem Übernehmen noch einmal.'))return;await peerCall('PUT',JSON.stringify(await Full.makeSnapshot(db)));syMsg='Gesendet. Am PC unter Einstellungen → Handy-Abgleich übernehmen.';}catch(e){syMsg=e.message;}render();})();return;}
+ if(k==='ad-inv'){setPref('adInvertY',!pref('adInvertY',false));return render();}
+ if(k==='bk-pick'){bkJson('/api/backup/pick',{}).then(j=>{if(j.dir)return bkJson('/api/backup/config',{...bk.config,dir:j.dir});}).then(j=>{if(j)bk=j;render();}).catch(e=>{bkMsg=e.message;render();});return;}
+ if(k==='bk-now'){bkRun();return;}
+ if(k==='bk-clean'){bkJson('/api/backup/clean',{}).then(j=>{bk={...bk,files:j.files};bkMsg=j.removed+' alte Sicherung(en) gelöscht.';render();}).catch(e=>{bkMsg=e.message;render();});return;}
+ if(k==='wm-refresh'){wmStatus='';wmLoad(true);return render();}
+ if(k==='wm-fav'){const l=wmFavs(),i=l.indexOf(v);if(i>=0)l.splice(i,1);else l.push(v);setWmFavs(l);return render();}
+ if(k==='bull-reset'){bullPad={...bullPad,pos:{},result:null};return render();}
+ if(k==='bull-confirm'){const x=db.active,m=S.replay(x),why=E.bullOffDue(m)?'leg':startBullOpen(x,m)?'start':'',r=bullEval(m);if(!why||!r||r.winner<0)throw Error('Messung unvollständig');bullPad={key:'',pos:{},result:null};bullApply(x,m,r.winner,why);return render();}
+ if(k==='chart-tab'){chartTab=v;return render();}
+ if(k==='wm-start'){active();const r=wmSet().results[+v];if(!r)throw Error('Match nicht gefunden');const b=wmBot(r.winnerAvg||85),setsN=WM.WM_INFO.setsToWin[r.round]??3,opp=E.LEVELS.find(l=>l.id===b.level);const players=[{name:db.profile.name,bot:null},{name:r.winner,bot:b.level}],ids=[db.profile.id,'bot:'+b.level];const nextMatch=S.newMatch({mode:501,start:'straight',end:'double',legs:{type:'firstTo',n:3},sets:{type:'firstTo',n:setsN},starter:{policy:'alternate',first:0},...P.freeMatchBotOptions(players,'balanced'),seed:S.seed()},ids);quickTotal=null;commit({...db,active:nextMatch});try{localStorage.setItem('bullseyeclub.wmActive',JSON.stringify({id:nextMatch.id,key:wmKey(r)}));}catch(e){}aim='';mult='S';notice('WM-Challenge: du spielst gegen den Computer auf dem Niveau von '+r.winner+' (Ø '+fmtAvg(r.winnerAvg)+').');go('active');return;}
+ if(k==='ad-on'){adStart();return;}
+ if(k==='ad-off'){adStop('Autodarts ausgeschaltet.');return render();}
+ if(k==='live-cancel'){cancelLive();liveMessage='Anfrage abgebrochen.';return render();}
+ if(k==='profile-switch'){
+  active();const next=Profiles.switchPlayer(db,v);if(next===db)return;
+  commit(next);stopLocalCamera();clearTimeout(botTimer);labImportSeq++;cameraImportSeq++;backupImportSeq++;labPending=null;cameraPending=null;bridgePending=null;backupPending=null;careerId='';statPlayer='';duelOpponent='';labIndex=0;labDemoMode=false;cameraDemo=false;location.hash='home';if(typeof location.reload==='function')location.reload();else go('home');return;
+ }
+ if(k==='reload'){location.reload();return;}
+ if(k==='raw-recovery'){const raw=R.rawRecovery(localStorage);const blob=new Blob([raw],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='darts-tracker-rohdaten.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);notice('Rohdaten zum Download bereitgestellt.');return;}
+ if(k.startsWith('conflict-'))return resolveConflict(k.slice(9));
+ if(k==='recovery-undo'){recoveryVisit=M.recoveryUndo(recoveryVisit);return render();}
+ if(k==='recovery-quiz-start'){recoveryQuiz={questions:M.recoveryQuestions(recoveryProfile(),S.seed()),answers:[]};return render();}
+ if(k==='recovery-export')return downloadJson({quiz:recoveryQuiz,profile:M.checkoutErrorReport(recoveryProfile()),note:'Hypothetische Fragen; keine echten Darts.'},'darts-checkout-trainer.json');
+ if(k==='recovery-practice'){const rec=M.checkoutErrorReport(recoveryProfile()).recommendation;if(!rec)throw Error('Keine Empfehlung');return startTraining(rec.mode,rec.options);}
+ if(k==='recovery-baseline')return startTraining('segment',{target:'D20',limit:30});
+ if(k==='recovery-real'){const v=recoveryVisit;if(v.rule!=='double'||!M.canFinish(v.start,v.startDarts,'double'))throw Error('Kein gültiger Double-Out');return startTraining('checkout-random',{min:v.start,max:v.start,darts:v.startDarts,attempts:10});}
+ if(k==='sparring-report')return downloadJson(sparReport(),'darts-sparringbericht.json');
+ if(k==='sparring-continuous'){
+  active();const r=sparReport(),chosen=SC.sparringChoice(r,v==='preset'?'equal':v);
+  let target=Number(chosen.target.toFixed(2));
+  if(v==='preset'){if(!sparSettings.preset)throw Error('Bitte Vorgabe wählen.');target=currentPreset().target;}
+  if(target<20||target>110)throw Error('Ziel außerhalb der kalibrierten Stärke');
+  const level=Math.max(1,Math.min(10,Math.round((target-20)/10)+1));
+  const players=[{name:db.profile.name,bot:null},{name:'CPU · Ziel '+fmt(target),bot:level}];
+  let strength={version:2,target,seed:S.seed()};
+  if(sparSettings.engineStyle){
+   const st=sparSettings.engineStyle,mx=maxTargetForStyle(501,st);
+   if(mx===null)throw Error('Dieser Computerstil ist für 501 noch nicht kalibriert.');
+   if(target>mx)throw Error('Ziel '+fmt(target)+' ist mit dem Stil «'+engineStyleLabels[st]+'» nicht erreichbar (höchstens '+fmt(mx)+'). Wähle einen anderen Stil oder die klassische Stärke.');
+   strength={version:3,target,seed:S.seed(),style:st};
+  }
+  const a=S.newMatch({mode:501,start:'straight',end:'double',legs:{type:'firstTo',n:sparSettings.legs},sets:{type:'firstTo',n:1},starter:{policy:sparSettings.starter,first:0},botVersion:1,strength,players,seed:S.seed()},[db.profile.id,'cpu-strength']);
+  quickTotal=null;commit({...db,sparringEstimate:r.estimate,active:v==='preset'?{...a,cpuPreset:sparSettings.preset}:a});aim='';mult='S';return go('active');
+ }
+ if(k==='sparring-start'){
+  active();const r=sparReport(),chosen=SC.sparringChoice(r,v),level=chosen.selected.level;
+  const players=[{name:db.profile.name,bot:null},{name:E.LEVELS.find(l=>l.id===level).name,bot:level}];
+  const a=S.newMatch({mode:501,start:'straight',end:'double',legs:{type:'firstTo',n:sparSettings.legs},sets:{type:'firstTo',n:1},starter:{policy:sparSettings.starter,first:0},...P.freeMatchBotOptions(players,r.type),seed:S.seed()},[db.profile.id,'bot:'+level]);
+  quickTotal=null;commit({...db,sparringEstimate:r.estimate,active:a});aim='';mult='S';return go('active');
+ }
+ if(k==='ladder-start'||k==='ladder-report'){const r=M.trainingLadders(db.trainingSessionsV1,opts());if(k==='ladder-report')return downloadJson(r,'darts-trainingsleiter.json');const t=r.tracks.find(x=>x.id===v);if(!t||!t.available)throw Error('Stufentest heute bereits absolviert oder nicht verfügbar');return startTraining(t.stage.mode,t.stage.options);}
+ if(k==='form-coach-start'||k==='form-coach-report'){const r=M.coachNext(data(),{...opts(),days:levelDays,goals:db.performanceGoals??M.DEFAULT_GOALS});if(k==='form-coach-report')return downloadJson(r,'darts-formbericht.json');if(r.completedToday)throw Error('Empfohlene Einheit heute bereits absolviert');return startTraining(r.mode,r.options);}
+ if(k==='practice-next'){const target=M.field(v).field;if(target==='MISS')throw Error('Zielfeld fehlt');return startTraining('segment',{target,limit:30});}
+ if(k==='practice-report'){return downloadJson(M.targetPractice(db.trainingSessionsV1,{...opts(),days:practiceDays,group:practiceGroup}),'darts-zielfeldbericht.json');}
+ if(k==='long-report'){return downloadJson(M.trainingLongitudinal(db.trainingSessionsV1,{...opts(),months:longMonths}),'darts-langzeit-training.json');}
+ if(k==='long-retest'){const p=M.WEEK_PROTOCOLS.find(p=>p.id===v);if(!p)throw Error('Standardtest nicht verfügbar');return startTraining(p.mode,p.options);}
+ if(k==='checkout-retest'){const p=M.checkoutDiagnosis(db.trainingSessionsV1,{...opts(),budget:checkoutBudget}).plan;if(!p)throw Error('Kein Wiederholungstest verfügbar');return startTraining(p.mode,p.options);}
+ if(k==='weekly-test'){const p=M.WEEK_PROTOCOLS.find(p=>p.id===v);if(!p)throw Error('Standardtest nicht verfügbar');return startTraining(p.mode,p.options);}
+ if(k==='daily-block'){const b=M.dailyCoach(db.trainingSessionsV1,opts()).blocks.find(b=>b.id===v&&!b.done);if(!b)throw Error('Tagesübung nicht verfügbar');return startTraining(b.mode,b.options);}
+ if(k==='career-outlook-export'){if(c?.type!=='league')throw Error('Liga fehlt');downloadJson(M.careerOutlook(c,opts()),'darts-saisonanalyse.json');return;}
+ if(k==='career-drill'){if(!c)throw Error('Wettbewerb fehlt');const d=M.careerPreparation(c,opts()).drills.find(d=>d.id===v);if(!d)throw Error('Übung nicht verfügbar');return startTraining(d.mode,d.options);}
+ if(k==='cup-report'){const cup=(db.doubleCups??[]).find(x=>x.id===v);if(!cup)throw Error('Turnier fehlt');downloadJson(CP.tournamentReport(cup,db.matches),'darts-turnierbericht.json');return;}
+ if(k==='cup-select'){cupId=v;return render();}
+ if(k==='swiss-select'){swissId=v;return render();}
+ if(k==='swiss-next'){const rec=(db.swissTournaments??[]).find(x=>x.id===v);if(!rec)throw Error('Turnier fehlt');commit({...db,swissTournaments:db.swissTournaments.map(x=>x.id===v?SV.nextRound(x):x)});swissId=v;swissNotice='';return render();}
+ if(k==='cup-fixture'){active();const [id,mid]=v.split(':');const cup=(db.doubleCups??[]).find(x=>x.id===id);if(!cup)throw Error('Turnier fehlt');const f=C.cupFixture(cup,mid);cupId=id;updateActive(S.newMatch({...f.options,seed:S.seed()},f.playerIds,{doubleCupId:id,matchId:mid}));return go('active');}
+ if(k==='trial-unlink'){if(confirm('Letzte Zuordnung lösen? Messdaten bleiben erhalten.'))commit({...db,equipmentTrials:M.removeLastTrialLink(db.equipmentTrials??[],v,opts())});return render();}
+ if(k==='trial-report'){const t=(db.equipmentTrials??[]).find(x=>x.id===v);if(!t)throw Error('Testplan fehlt');downloadJson(M.equipmentTrialReport(t,db.labHistory??[],opts()),'darts-materialvergleich.json');return;}
+ if(k==='equipment-archive'){if(confirm('Setup archivieren? Messdaten bleiben erhalten.'))commit({...db,equipmentSetups:M.archiveEquipment(db.equipmentSetups??[],v,{playerId:db.profile.id,at:S.now()})});return render();}
+ if(k==='retest-report'||k==='retest-train'){const {session,target}=labSelection();if(labDemoMode||!session||!target)throw Error('Keine eigene Sitzung');const r=M.labRetest(db.labHistory??[],{reference:session,target,asOf:S.now()});if(k==='retest-report'){downloadJson(r,'darts-wiederholungstest.json');return;}if(v!==target)throw Error('Zielfeld nicht verfügbar');return startTraining(r.plan.mode,r.plan.options);}
+ if(k==='camera-profile-export'||k==='camera-profile-train'){const s=labSelection().session;if(!s||labDemoMode)throw Error('Keine echte Sitzung');const report=M.cameraProfile(db.labHistory??[],{reference:s,asOf:s.endedAt,days:precisionDays});if(report.blocked)throw Error(report.reason);if(k==='camera-profile-export')return downloadJson(report,'darts-wurfprofil.json');const block=report.blocks.find(b=>b.target===v);if(!block)throw Error('Übung nicht verfügbar');return startTraining(block.mode,block.options);}
+ if(k==='lab-coach-train'){const s=labSelection().session;if(!s||labDemoMode)throw Error('Keine echte Sitzung');const rec=M.labCoach(db.labHistory??[],{...opts(),source:s.source,boardId:s.boardId,calibrationId:s.calibrationId,equipmentId:s.equipmentId}).recommendations.find(r=>r.target===v);if(!rec)throw Error('Empfehlung nicht verfügbar');return startTraining(rec.mode,rec.options);}
+ if(k==='local-camera-refresh'){refreshLocalCamera();return;}
+ if(k==='local-camera-auto'){localScanAuto=!localScanAuto;clearTimeout(localScanTimer);if(localScanAuto){refreshLocalCamera();}else render();return;}
+ if(k==='local-camera-preview'){
+  const j=localScan?.journals.find(j=>j.id===v);if(!j)throw Error('Journal fehlt');
+  const seq=++bridgeImportSeq;bridgePending=null;
+  LC.localCameraJournal(j,location).then(raw=>{if(seq!==bridgeImportSeq||page!=='lab')return;run(()=>{bridgePending={raw,result:M.previewBridgeImport(db,raw,{playerId:db.profile.id}),demo:false};render();});}).catch(e=>{if(seq===bridgeImportSeq&&page==='lab')notice(e.message);});return;
+ }
+ if(k==='bridge-demo'){bridgeImportSeq++;bridgePending={demo:true,result:M.mergeCaptureJournal(null,M.bridgeDemo(),{playerId:db.profile.id,allowDemo:true})};return render();}
+ if(k==='bridge-cancel'){bridgeImportSeq++;bridgePending=null;return render();}
+ if(k==='bridge-apply'){if(bridgePending?.raw)Profiles.assertSessionOwner(db,bridgePending.raw);if(!bridgePending||bridgePending.demo)throw Error('Keine echte Journaldatei');const r=M.previewBridgeImport(db,bridgePending.raw,{playerId:db.profile.id});if(r.cursor!==bridgePending.result.cursor||r.added!==bridgePending.result.added||r.addedSnapshots!==bridgePending.result.addedSnapshots)throw Error('Vorschau veraltet, Journal erneut auswählen');commit(r.db);bridgePending=null;labDemoMode=false;labIndex=0;labTarget='';render();notice('Journal übernommen: '+r.addedSnapshots+' neue Revisionen.');return;}
+ if(k==='lab-density'){labDensityMode=!labDensityMode;return render();}
+ if(k==='backup-cancel'){backupImportSeq++;backupPending=null;return render();}
+ if(k==='backup-apply'){if(!backupPending)throw Error('Keine Sicherung ausgewählt');const p=B.previewVerifiedBackup(db,backupPending.raw);if(JSON.stringify([p.summary,p.skipped])!==JSON.stringify([backupPending.preview.summary,backupPending.preview.skipped]))throw Error('Vorschau veraltet, Datei erneut auswählen');commit(p.db);backupPending=null;render();notice('Ausgewählte Daten übernommen.');return;}
+ if(k==='replan-preview'||k==='replan-apply'){const p=(db.trainingPrograms??[]).find(p=>p.id===programId);if(!p)throw Error('Programm fehlt');const result=M.previewProgramReplan(p,data(),{...opts(),goal:replanGoal,activeBlockId:db.active?.programLink?.blockId});if(k==='replan-preview'){replanPending={id:p.id,base:p,result};return render();}if(!replanPending||replanPending.base!==p||JSON.stringify(result.program.sessions)!==JSON.stringify(replanPending.result.program.sessions))throw Error('Vorschau veraltet');if(result.changedDays.length)commit({...db,trainingPrograms:db.trainingPrograms.map(a=>a.id===p.id?result.program:a)});replanPending=null;return render();}
+ if(k==='lab-demo'){labDemoMode=!labDemoMode;labIndex=0;labTarget='';return render();}
+ if(k==='lab-csv-template'){const blob=new Blob([M.labCsvTemplate()],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='darts-session-template.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);return;}
+ if(k==='aim-distance-report'){const {session,target}=labSelection();if(!session||!target||labDemoMode)throw Error('Keine eigene Sitzung');downloadJson(M.labFieldDistance(session,target,{zoomMm:aimZoomMm}),'darts-zielfeldabstand.json');return;}
+ if(k==='precision-report'){const {session,target}=labSelection();if(!session||!target||labDemoMode)throw Error('Keine eigene Sitzung');downloadJson(M.precisionReport(db.labHistory??[],{reference:session,target,asOf:session.endedAt,days:precisionDays}),'darts-praezisionsbericht.json');return;}
+ if(k==='lab-template'){const d=M.labDemo(db.profile.id);const v={schema:M.LAB_SCHEMA,source:'measurement',sessionId:'replace-session-id',revision:1,boardId:'your-board',calibrationId:'your-calibration',equipmentId:'your-setup',coordinates:'board-mm-x-right-y-down',startedAt:d.startedAt,endedAt:d.endedAt,darts:[]};downloadJson(v,'darts-session-template.json');return;}
+ if(k==='lab-cancel'){labImportSeq++;labPending=null;return render();}
+ if(k==='lab-save'){if(labPending)Profiles.assertSessionOwner(db,labPending);if(!labPending)throw Error('Keine Sitzung ausgewählt');const r=M.labHistory(db.labHistory??[],labPending);commit({...db,labHistory:r.history});labPending=null;labDemoMode=false;labIndex=0;labTarget='';render();notice(r.added?'Sitzung gespeichert.':'Revision bereits vorhanden.');return;}
+ if(k==='lab-train'){const s=labSelection().session;if(labDemoMode||!s||!M.labRecommendations(s).some(r=>r.target===v))throw Error('Keine echte Empfehlung');return startTraining('segment',{target:v,limit:30});}
+ if(k==='plan-step'){const [pid,bid]=String(v).split('|');const p=(db.trainingPrograms??[]).find(x=>x.id===pid&&x.playerId===db.profile.id);if(!p||p.links[bid])throw Error('Übung nicht verfügbar');const b=M.programBlock(p,bid);return startTraining(b.mode,b.options,{programId:p.id,blockId:bid});}
+ if(k==='program-block'){const p=(db.trainingPrograms??[]).find(x=>x.id===programId&&x.playerId===db.profile.id);if(!p||p.links[v])throw Error('Übung nicht verfügbar');const b=M.programBlock(p,v);return startTraining(b.mode,b.options,{programId:p.id,blockId:v});}
+ if(k==='data-warning-ok'){dataWarning=null;return render();}
+ if(k==='palette'){if(!PALETTES.some(p=>p[0]===v))throw Error('Unbekanntes Farbthema');try{localStorage.setItem(PALETTE_KEY,v);}catch(e){}applyPalette();return render();}
+ 
+ if(k==='camera-demo'){cameraDemo=!cameraDemo;cameraGroup='';cameraTarget='';return render();}
+ if(k==='camera-template'){downloadJson({schema:M.CAMERA_SCHEMA,source:'measurement',boardId:'your-board-id',calibrationId:'your-calibration-id',coordinates:'board-mm-x-right-y-down',darts:[]},'darts-camera-template.json');return;}
+ if(k==='camera-cancel'){cameraImportSeq++;cameraPending=null;return render();}
+ if(k==='camera-save'){if(!cameraPending)throw Error('Keine Importdatei');const merged=M.mergeCapture(db.cameraRecords??[],cameraPending.records);commit({...db,cameraRecords:merged.records});cameraPending=null;cameraDemo=false;cameraGroup='';cameraTarget='';render();notice(merged.added+' neue Darts, '+merged.duplicates+' Duplikate übersprungen.');return;}
+ if(k==='input-mode'){if(x.kind!=='match'||x.pendingVisit?.length)throw Error('Aufnahme zuerst bestätigen oder korrigieren');updateActive({...x,inputMode:x.inputMode==='visit'?'dart':'visit'});return render();}
+ if(k==='confirm-draft'){updateActive(I.confirmDraft(x));aim='';return render();}
+ if(k==='quick'){if(!Q.QUICK_TOTALS.includes(+v))throw Error('Unbekannte Schnellwahl');Q.quickSuggestions(x,+v);quickTotal=+v;return render();}
+ if(k==='combo'){if(x.kind!=='match'||x.inputMode!=='visit'||x.pendingVisit?.length)throw Error('Aufnahme nicht leer');let next=x;for(const hit of v.split(','))next=I.addDraft(next,hit);updateActive(next);quickTotal=null;return render();}
+ if(k==='board'){showBoard=!showBoard;return render();}
+ if(k==='mult'){mult=v;return render();}
+ if(k==='auto-single'){autoSingle=!autoSingle;setPref('autoSingle',autoSingle);if(autoSingle)mult='S';return render();}
+ if(k==='speech'){speechOn=!speechOn;setPref('speech',speechOn);speak('Sprachansagen sind an');return render();}
+ if(k==='welcome-done'){setPref('welcomed',true);return render();}
+ if(k==='sound'){soundOn=!soundOn;setPref('sound',soundOn);ding('T20');return render();}
+ if(k==='quick3'){
+  if(!x||x.kind!=='match'||x.inputMode==='visit')throw Error('Nur im Einzeldart-Modus');
+  let next=x;const v0=S.replay(x).visitNo;
+  for(const hit of v.split(',')){const mm=S.replay(next);if(mm.finished||mm.visitNo!==v0)break;next=S.matchAction(next,{type:'dart',hit,aim:null});}
+  ding(v.split(',')[0]);updateActive(next);return render();
+ }
+ if(k==='hit'||k==='bot'||k==='end'){if(!x)throw Error('Keine laufende Einheit');if(k==='hit'){ding(v);if(autoSingle)mult='S';}if(x.kind==='team'){updateActive(T.teamAction(x,k==='hit'?{type:'dart',hit:v}:{type:k}));}else if(x.kind==='mode'){if(k==='end')return;updateActive(V.modeAction(x,k==='hit'?{type:'dart',hit:v}:{type:k}));}else if(x.kind==='training'){if(k!=='hit')return;updateActive({...x,session:M.recordDart(x.session,v)});}else if(x.inputMode==='visit'&&k==='hit'){updateActive(I.addDraft(x,v,aim.trim().toUpperCase()||null));aim='';}else{updateActive(S.matchAction(x,k==='hit'?{type:'dart',hit:v,aim:aim.trim().toUpperCase()||null}:{type:k}));aim='';}return render();}
+ if(k==='undo'){if(x.kind==='match'&&x.pendingVisit?.length)updateActive(I.removeDraft(x));else if(x.kind==='team')updateActive(T.undoTeam(x));else if(x.kind==='mode')updateActive(V.undoMode(x));else if(x.kind==='training')updateActive({...x,session:M.undoDart(x.session)});else updateActive(S.undoAction(x));return render();}
+ if(k==='discard-direct'){updateActive(null);go('home');return;}
+ if(k==='discard'){if(confirm('Laufende Einheit wirklich verwerfen?'))doAction('discard-direct');return;}
+ if(['finish-team','finish-mode','finish-match','finish-training'].includes(k)){
+  if(!x||k!=='finish-'+x.kind)throw Error('Einheit passt nicht zur Aktion');
+  if(x.kind==='match')wmRecordResult(x);
+  commit(A.finishActive(db,S.now()));
+  if(x.kind==='match')reviewMatchId=x.fixture?.fixtureId??x.id;
+  go(x.kind==='match'?(x.fixture?.doubleCupId?'cups':x.fixture?'career':'stats'):x.kind==='training'?(x.programLink?'program':x.followupLink?'training':'home'):'play');
+  notice(({team:'Doppel',mode:'Spiel',match:'Match',training:'Training'})[x.kind]+' gespeichert.');return;
+ }
+ if(k==='followup-create'){
+  const plans=db.matchFollowups??[];
+  if(!plans.some(p=>p.matchId===v)){
+   const matches=S.getAdaptedMatches(db),p=M.createFollowup(matches,{...opts(),matchId:v,createdAt:S.now()}),next=[...plans,p];
+   M.followupPortfolio(next,matches,db.trainingSessionsV1,{...opts(),claimed:(db.trainingPrograms??[]).flatMap(p=>Object.values(p.links))});
+   commit({...db,matchFollowups:next});
+  }
+  followupMatchId=v;return go('training');
+ }
+ if(k==='followup-start'){
+  active();
+  const r=followupPortfolio().find(x=>x.plan.matchId===v);
+  if(!r?.available)throw Error('Diese Einheit ist noch nicht verfügbar');
+  const p=r.plan;followupMatchId=v;
+  updateActive({kind:'training',followupLink:{matchId:v,phase:r.next},session:M.createSession(p.mode,{id:S.id(),playerId:db.profile.id,seed:S.seed(),startedAt:S.now(),options:p.options})});
+  mult='S';return go('active');
+ }
+ if(k==='followup-report'){const r=followupPortfolio().find(x=>x.plan.matchId===v);if(!r)throw Error('Plan fehlt');return downloadJson(r,'darts-nachtraining.json');}
+ if(k==='followup-source'){reviewMatchId=v;statPlayer=db.profile.id;return go('stats');}
+ if(k==='review-train'){const r=M.matchReview(data().matches,{matchId:v,playerId:db.profile.id});if(!r)throw Error('Match nicht gefunden');return startTraining(r.drill.mode,r.drill.options);}
+ if(k==='train-setup'){return configTraining(v);}
+ if(['plan','warmup','matchprep','four-week'].includes(k)){const options={...opts(),minutes:+$('#coach-min').value,goal:$('#coach-goal').value};if(k==='four-week')plan4=M.fourWeekPlan(data(),options);else coachPlan=M.adaptivePlan(data(),{...options,phase:k==='plan'?'development':k});return render();}
+ if(k==='week-block'){const [i,j]=v.split(':').map(Number);const b=plan4?.plans[i]?.blocks[j];if(!b)throw Error('Plan nicht vorhanden');return startTraining(b.mode,b.options);}
+ if(k==='diagnostic'){const p=M.diagnosticProtocol()[+v];return startTraining(p.mode,p.options);}
+ if(k==='block'){const b=coachPlan.blocks[+v];return startTraining(b.mode,b.options);}
+ if(k==='lesson'){lesson=v;pickQuestion();render();window.scrollTo(0,document.body.scrollHeight);return;}
+ if(k==='next-question'){pickQuestion();render();window.scrollTo(0,document.body.scrollHeight);return;}
+ if(k==='group-select'){groupId=v;render();return;}
+ if(k==='league-select'){leagueId=v;render();return;}
+ if(k==='ko-select'){koId=v;render();return;}
+ if(k==='group-ko-start'){const g=curGroup();saveGroup(CS.startGroupKnockout(g));render();return;}
+ if(k==='drill-new'){drillStart();render();return;}
+ if(k==='answer')return answer(v);
+ if(k==='fixture'){active();const f=M.nextHumanFixture(c);updateActive(S.newMatch(M.fixtureOptions(c,f.id),[f.home,f.away],{competitionId:c.id,fixtureId:f.id}));return go('active');}
+ if(k==='simulate'){active();const r=M.simulateRoundBots(c,E,{endedAt:S.now()});commit({...db,competitions:db.competitions.map(y=>y.id===c.id?r.competition:y)});render();notice(r.completed.length+' Bot-Spiele beendet, '+r.unfinished.length+' offen.');return;}
+ if(k==='next-season'||k==='cup'||k==='major'){active();const next=k==='major'?M.createCareerMajor(c,v,{legsToWin:c.legsToWin}):k==='cup'?M.createCup({season:c,cupId:'cup',legsToWin:c.legsToWin}):{...M.nextSeason(c),plannedStartDay:M.calendarDay(S.now())};if(db.competitions.some(x=>x.id===next.id))throw Error('Schon vorhanden');commit({...db,competitions:[...db.competitions,next]});careerId=next.id;return render();}
+ if(k==='report-export'){const report=M.playerReport(data(),{...opts(),playerId:statPlayer||db.profile.id,mode:reportMode==='all'?undefined:+reportMode,days:reportDays});const blob=new Blob([JSON.stringify(report,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='darts-leistungsbericht.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);notice('Bericht erstellt.');return;}
+ if(k==='export'){const blob=new Blob([JSON.stringify({next:db,legacy:S.legacyRead(localStorage)?.original??null},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='darts-tracker-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);notice('Sicherungsdatei zum Download bereitgestellt. Bitte prüfen, ob sie gespeichert wurde.');}
+}
+let pendingConflict=null;
+function closeConflict(){
+ pendingConflict=null;const d=$('#active-conflict');if(d?.open)d.close?.();
+}
+function showConflict(retry){
+ cancelLive();
+ clearTimeout(botTimer);
+ let info;try{info=A.activeSummary(db.active);}catch(e){info={title:'Laufende Einheit',detail:'Spielstand konnte nicht ausgewertet werden: '+e.message,finished:false};}
+ pendingConflict={expected:db.active,retry};
+ const d=$('#active-conflict');
+ d.innerHTML='<h2 id="conflict-title">'+(info.finished?'Ergebnis noch nicht gespeichert':'Du hast noch eine laufende Einheit')+'</h2><p><b>'+esc(info.title)+'</b><br><span class="muted">'+esc(info.detail)+'</span></p><p>'+(info.finished?'Möchtest du das fertige Ergebnis speichern und danach weitermachen?':'Möchtest du zurück zur laufenden Einheit oder sie beenden und mit deiner neuen Auswahl fortfahren?')+'</p><div class="conflict-actions">'+btn('conflict-resume',info.finished?'Zum Ergebnis':'Fortsetzen','primary','autofocus')+(info.finished?btn('conflict-save','Speichern und weiter'):'')+btn('conflict-discard','Verwerfen und weiter','danger')+btn('conflict-cancel','Abbrechen','quiet')+'</div><small>Verwerfen löscht nur diese ungespeicherte Einheit. Bereits gespeicherte Spiele und Trainings bleiben erhalten.</small>';
+ d.showModal?.();
+}
+function resolveConflict(choice){
+ const p=pendingConflict;if(!p)return;
+ closeConflict();
+ if(choice==='resume')return go('active');
+ if(choice==='cancel'){if(page==='active')render();return;}
+ if(bootError)throw Error('Speicher gesperrt: '+bootError);
+ const previous=db,staged=A.stageReplacement(db,p.expected,choice,S.now());
+ db=staged;
+ try{
+  p.retry();
+  if(db===staged){db=previous;throw Error('Neue Auswahl nicht gespeichert. Die bisherige Einheit bleibt erhalten.');}
+ }catch(e){if(db===staged)db=previous;throw e;}
+}
+function run(fn){notice();try{fn();}catch(e){if(e instanceof A.ActiveConflict)showConflict(fn);else notice(e.message);}}
+let holdTimer=null,holdDone=false;const HOLD_MS=900;
+function clearHolds(){clearTimeout(holdTimer);holdTimer=null;if(document.querySelectorAll)document.querySelectorAll('.holding').forEach(n=>n.classList.remove('holding'));}
+document.addEventListener('click',e=>{const svg=e.target.closest?.('#bullpad');if(!svg||!db.active||db.active.kind!=='match')return;const x=db.active,m=S.replay(x),why=E.bullOffDue(m)?'leg':startBullOpen(x,m)?'start':'';if(!why)return;const humans=m.players.map((p,i)=>p.bot==null?i:-1).filter(i=>i>=0),who=humans.find(i=>!bullPad.pos[i]);if(who===undefined)return;const r=svg.getBoundingClientRect(),px=((e.clientX-r.left)/r.width*320-160)*BULL_R/160,py=((e.clientY-r.top)/r.height*320-160)*BULL_R/160;if(Math.hypot(px,py)>BULL_R*1.02){notice('Außerhalb der Fläche. Tippe näher an die Mitte.');return;}bullPad.pos[who]={x:px,y:py};m.players.forEach((p,i)=>{if(p.bot!=null&&!bullPad.pos[i]&&humans.every(h=>bullPad.pos[h]))bullPad.pos[i]=bullSample(p.bot);});notice('');render();});
+document.addEventListener('pointerdown',e=>{const b=e.target.closest?.('button[data-hold]');if(!b||!e.isTrusted)return;clearHolds();holdDone=false;b.classList.add('holding');holdTimer=setTimeout(()=>{holdTimer=null;holdDone=true;clearHolds();run(()=>doAction(b.dataset.action+'-direct'));},HOLD_MS);});
+document.addEventListener('pointerup',()=>{if(holdTimer)clearHolds();});
+document.addEventListener('pointercancel',()=>{if(holdTimer)clearHolds();});
+document.addEventListener('click',e=>{if(e.target.id==='dartboard'){const r=e.target.getBoundingClientRect(),hit=boardHit((e.clientX-r.left)*SIZE/r.width-SIZE/2,(e.clientY-r.top)*SIZE/r.height-SIZE/2);if(hit&&!(e.isTrusted&&repeatBlocked('hit:'+hit,{x:e.clientX,y:e.clientY,t:e.timeStamp})))run(()=>doAction('hit:'+hit));return;}const b=e.target.closest('button[data-action],button[data-nav]');if(!b)return;if(b.dataset.hold&&holdDone){holdDone=false;return;}if(!b.dataset.nav&&e.isTrusted&&repeatBlocked(b.dataset.action,{x:e.clientX,y:e.clientY,t:e.timeStamp}))return;run(()=>b.dataset.nav?go(b.dataset.nav):doAction(b.dataset.action));});
+document.addEventListener('input',e=>{if(e.target.id==='aim')aim=e.target.value;if(e.target.id==='know-q'){knowQ=e.target.value;render();const i=document.querySelector('#know-q');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length);}}});
+document.addEventListener('change',e=>{if(e.target.dataset?.fix!==undefined){fixDart(Number(e.target.dataset.fix),e.target.value);return;}if(e.target.id==='full-import'){const file=e.target.files?.[0],seq=++fullSeq;fullPending=null;if(!file)return render();if(file.size>Full.MAX_BYTES*2){notice('Sicherung zu groß.');return;}file.text().then(raw=>Full.inspectSnapshot(raw)).then(result=>{if(seq!==fullSeq)return;fullPending=result;render();}).catch(err=>{if(seq===fullSeq)notice(err.message);});return;}if(e.target.id==='lablong-weeks'){const n=+e.target.value;if([4,8,12].includes(n))labLongWeeks=n;return render();}if(e.target.id==='lablong-session'){const n=+e.target.value;if(Number.isInteger(n)&&n>=0&&n<labSelection().sessions.length){labIndex=n;labTarget='';}return render();}if(e.target.id==='lablong-target'){if(labSelection().targets.includes(e.target.value))labTarget=e.target.value;return render();}if(e.target.id==='followup-select'){followupMatchId=e.target.value;return render();}if(e.target.id==='review-match-select'){reviewMatchId=e.target.value;return render();}if(e.target.id==='practice-group'){practiceGroup=e.target.value;return render();}if(e.target.id==='practice-days'){practiceDays=+e.target.value;return render();}if(e.target.id==='long-months'){longMonths=+e.target.value;return render();}if(e.target.id==='checkout-budget'){checkoutBudget=+e.target.value;return render();}if(e.target.id==='bridge-import'){const file=e.target.files?.[0],seq=++bridgeImportSeq;bridgePending=null;if(!file)return render();if(file.size>2*1024*1024){render();notice('Journal zu groß (2 MiB).');return;}file.text().then(raw=>{if(seq!==bridgeImportSeq)return;const parsed=JSON.parse(raw);bridgePending={raw:parsed,result:M.previewBridgeImport(db,parsed,{playerId:db.profile.id}),demo:false};render();}).catch(err=>{if(seq===bridgeImportSeq){bridgePending=null;render();notice(err.message);}});return;}if(e.target.id==='replan-goal'){replanGoal=e.target.value;replanPending=null;render();return;}if(e.target.id==='backup-import'){const file=e.target.files?.[0],seq=++backupImportSeq;backupPending=null;if(!file)return render();if(file.size>15*1024*1024){notice('Datei zu groß (15 MiB).');return;}file.text().then(raw=>{if(seq!==backupImportSeq)return;const parsed=JSON.parse(raw);backupPending={raw:parsed,preview:B.previewVerifiedBackup(db,parsed)};render();}).catch(err=>{if(seq===backupImportSeq){backupPending=null;render();notice(err.message);}});return;}if(e.target.id==='club-days'){clubDays=+e.target.value;render();return;}if(e.target.id==='program-select'){programId=e.target.value;render();return;}if(e.target.id==='aim-zoom'){aimZoomMm=+e.target.value;return render();}if(e.target.id==='precision-days'){precisionDays=+e.target.value;render();return;}if(e.target.id==='lab-session'){labIndex=+e.target.value;labTarget='';render();return;}if(e.target.id==='lab-target'){labTarget=e.target.value;render();return;}if(e.target.id==='lab-import'){const file=e.target.files?.[0];if(file){const seq=++labImportSeq;labPending=null;render();if(file.size>2_000_000){notice('Datei zu groß (2 MB).');return;}file.text().then(raw=>{if(seq!==labImportSeq)return;run(()=>{labPending=/\.csv$/i.test(file.name??'')?M.importLabCsv(raw,{playerId:db.profile.id}):M.normalizeLabSession(JSON.parse(raw),{playerId:db.profile.id});M.labHistory(db.labHistory??[],labPending);render();});}).catch(e=>{if(seq===labImportSeq)notice(e.message);});}return;}if(e.target.id==='level-days'){levelDays=+e.target.value;render();return;}if(e.target.id==='camera-group'){cameraGroup=e.target.value;cameraTarget='';render();return;}if(e.target.id==='camera-target'){cameraTarget=e.target.value;render();return;}if(e.target.id==='camera-import'){const file=e.target.files?.[0];if(file){const seq=++cameraImportSeq;cameraPending=null;render();if(file.size>2_000_000){notice('Datei zu groß (2 MB).');return;}file.text().then(raw=>{if(seq!==cameraImportSeq)return;run(()=>{cameraPending={records:M.normalizeCapture(JSON.parse(raw),{playerId:db.profile.id})};render();});}).catch(e=>{if(seq===cameraImportSeq)notice(e.message);});}return;}if(e.target.id==='legacy-import'){const file=e.target.files?.[0];if(file){if(file.size>2_000_000){notice('Datei zu groß.');return;}file.text().then(raw=>run(()=>{commit(S.archiveLegacy(db,raw));render();notice('Altarchiv gespeichert.');})).catch(e=>notice(e.message));}return;}if(e.target.id==='career-select'){careerId=e.target.value;render();}if(e.target.id==='know-tag'){knowTag=e.target.value;render();return;}if(e.target.id==='spread-target'){spreadTarget=e.target.value;render();return;}if(e.target.id==='spread-range'){spreadRange=e.target.value;render();return;}if(e.target.id==='spread-view'){spreadView=e.target.value;render();return;}if(e.target.id==='wm-round'){wmRound=e.target.value;render();return;}if(e.target.id==='stat-player'){statPlayer=e.target.value;duelOpponent='';render();}if(e.target.id==='report-days'){reportDays=+e.target.value;render();}if(e.target.id==='report-mode'){reportMode=e.target.value;render();}if(e.target.id==='duel-opponent'){duelOpponent=e.target.value;render();}});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,submitted=Object.fromEntries(new FormData(f));run(()=>{const v={...submitted};
+ if(f.id==='recovery-profile'){const settings={source:v.source,days:+v.days,preferred:v.preferred};if(!['training','camera'].includes(settings.source)||![30,90].includes(settings.days)||settings.preferred!=='auto'&&M.field(settings.preferred).multiplier!==2)throw Error('Ungültiger Filter');recoveryProfile(settings);recoverySettings=settings;return render();}
+ if(f.id==='recovery-visit'){recoveryVisit=M.createRecoveryVisit(+v.rest,+v.darts,v.rule);return render();}
+ if(f.id==='recovery-hit'){recoveryVisit=M.recoveryThrow(recoveryVisit,v.hit);return render();}
+ if(f.id==='recovery-answer'){const q=recoveryQuiz?.questions[recoveryQuiz.answers.length];if(!q)throw Error('Quiz beendet');const result=M.checkRecoveryAnswer(q,v.answer),b=result.branch,solution=b.status==='possible'?(TC.tacticalCheckout(b.remaining,b.remainingDarts,q.rule).recommended?.route.join(' → ')??'Finish möglich'):recoveryStatus[b.status];recoveryQuiz={...recoveryQuiz,answers:[...recoveryQuiz.answers,{question:q,answer:v.answer,correct:result.correct,solution}]};return render();}
+ if(f.id==='sparring-config'){
+  const settings={type:v.type,estimate:+v.estimate,legs:+v.legs,starter:v.starter,engineStyle:v.engineStyle||'',preset:v.preset||''};
+  if(settings.preset&&!['equal','plus5','plus10','training'].includes(settings.preset))throw Error('Voreinstellung unbekannt.');
+  if(![1,2,3,4,5].includes(settings.legs)||!['alternate','random','fixed'].includes(settings.starter))throw Error('Ungültiges Matchformat');
+  if(settings.engineStyle&&!STYLES.includes(settings.engineStyle))throw Error('Computerstil unbekannt.');
+  sparReport(settings);sparSettings=settings;return render();
+ }
+ if(f.id==='profile-form'){commit(Profiles.renamePlayer(db,v.name));render();}
+ if(f.id==='friend-form'){commit(Profiles.createPlayer(db,v.name,S.id()));render();}
+ if(f.id==='match-defaults-form'){commit(Profiles.setMatchDefaults(db,v));render();}
+ if(f.id==='camera-source-form'){commit(Profiles.setSource(db,v.source));render();}
+ if(f.id==='sy-form'){localStorage.setItem(PEER,JSON.stringify({addr:v.addr.trim(),code:v.code.trim().toUpperCase()}));syMsg='Gespeichert.';return render();}
+ if(f.id==='bk-form'){bkJson('/api/backup/config',{enabled:v.enabled==='on',dir:v.dir,keep:+v.keep,maxAgeDays:+v.maxAge,everyHours:+v.every}).then(j=>{bk=j;bkMsg='Einstellungen gespeichert.';render();}).catch(e=>{bkMsg=e.message;render();});return;}
+ if(f.id==='match-form'){active();const players=[{name:db.profile.name,bot:null}],ids=[db.profile.id];if(v.opponent?.startsWith('spar-')){if(+v.mode!==501||v.start!=='straight'||v.end!=='double'||[v.opponent2,v.opponent3].some(x=>x&&x!=='solo'))throw Error('Persönliches Sparring nur im 501 Straight-In / Double-Out Duell');const report=SC.sparringCenter(db.matches,{...opts(),type:v.x01BotType||'balanced',estimate:+(v.sparEstimate||40)}),rec=SC.sparringChoice(report,v.opponent.slice(5));v.opponent='bot:'+rec.selected.level;v.sparring=report;}if(v.opponent==='adaptive'){if(+v.mode!==501||v.start!=='straight'||v.end!=='double'||[v.opponent2,v.opponent3].some(x=>x&&x!=='solo'))throw Error('Empfehlung nur im 501 Straight-In / Double-Out Duell');v.opponent='bot:'+P.botRecommendation(db.matches,db.profile.id,S.now()).level;}for(const opponent of [v.opponent,v.opponent2,v.opponent3].filter(Boolean)){if(opponent.startsWith('bot:')){const n=+opponent.slice(4),key='bot:'+n,duplicate=ids.filter(x=>x===key||x.startsWith(key+':')).length;players.push({name:E.LEVELS.find(l=>l.id===n).name+(duplicate?' #'+(duplicate+1):''),bot:n});ids.push(duplicate?key+':'+(duplicate+1):key);}else if(opponent.startsWith('friend:')){const fr=db.friends.find(x=>x.id===opponent.slice(7));players.push({name:fr.name,bot:null});ids.push(fr.id);}}const nextMatch=S.newMatch({mode:+v.mode,start:v.start,end:v.end,legs:{type:'firstTo',n:+v.legs},sets:{type:'firstTo',n:+v.sets},starter:{policy:v.starter==='bull'?'alternate':v.starter,first:0},...(+v.bulloff>0?{bullOffAfter:+v.bulloff}:{}),...P.freeMatchBotOptions(players,v.x01BotType||'balanced'),seed:S.seed()},ids);startBull=v.starter==='bull'?nextMatch.id:'';if(v.sparring){quickTotal=null;commit({...db,sparringEstimate:v.sparring.estimate,active:nextMatch});}else updateActive(nextMatch);aim='';mult='S';go('active');}
+
+ if(f.id==='team-form'){active();const ids=[db.profile.id,v.partner,v.opponentA,v.opponentB];const names=ids.map(id=>[db.profile,...db.friends].find(p=>p.id===id)?.name);if(names.some(n=>!n)||new Set(ids).size!==4)throw Error('Bitte vier verschiedene Spieler auswählen');const teams=[{name:'Team 1',players:names.slice(0,2)},{name:'Team 2',players:names.slice(2)}];updateActive(T.newTeam({id:S.id(),teams,playerIds:ids,options:{mode:+v.mode,start:'straight',end:'double',legs:{type:'firstTo',n:+v.legs},sets:{type:'firstTo',n:1},seed:S.seed()}}));mult='S';go('active');}
+ if(f.id==='mode-form'){active();const players=[{name:db.profile.name,bot:null}],ids=[db.profile.id];for(const opponent of [v.opponent,v.opponent2,v.opponent3]){if(opponent?.startsWith('bot:')){const n=+opponent.slice(4);players.push({name:E.LEVELS.find(l=>l.id===n).name+' #'+(players.length),bot:n,type:v.botType||'balanced'});ids.push('bot:'+n+':'+players.length);}else if(opponent?.startsWith('friend:')){const fr=db.friends.find(x=>x.id===opponent.slice(7));if(!fr)throw Error('Freund fehlt');players.push({name:fr.name,bot:null});ids.push(fr.id);}}updateActive(V.newMode({id:S.id(),game:v.game,players,playerIds:ids,seed:S.seed(),slots:+(v.slots||9)}));mult='S';go('active');}
+ if(f.id==='training-form'){const options=Object.fromEntries(Object.entries(v).map(([k,x])=>[k,x==='true'?true:x==='false'?false:/^\d+$/.test(x)?+x:x]));startTraining(f.dataset.mode,options);}
+ if(f.id==='route-form')answer(v.route.trim().toUpperCase().split(/[ ,;→]+/));
+ if(f.id==='career-form'){active();const c={...M.createSeason({careerId:S.id(),playerId:db.profile.id,playerName:db.profile.name,division:+v.division,seed:S.seed(),doubleRound:v.double==='1',legsToWin:+v.legs,mode:+v.mode||501,setsToWin:+v.sets||1,ladderVersion:2}),plannedStartDay:M.calendarDay(S.now())};commit({...db,competitions:[...db.competitions,c]});careerId=c.id;render();}
+ if(f.id==='exam-form'){const list=db.checkoutExams??[],old=list.filter(e=>e.playerId===db.profile.id).at(-1);if(old&&!M.checkoutExamState(old).done)throw Error('Prüfung zuerst abschließen');const x=M.createCheckoutExam({examId:S.id(),playerId:db.profile.id,seed:S.seed(),startedAt:S.now(),level:v.level});commit({...db,checkoutExams:[...list,x]});render();return;}
+ if(f.id==='exam-answer'){const list=db.checkoutExams??[],current=list.filter(e=>e.playerId===db.profile.id).at(-1);if(!current)throw Error('Keine Prüfung');const x=M.answerCheckoutExam(current,v.route.trim().toUpperCase().split(/[ ,;→]+/));commit({...db,checkoutExams:list.map(e=>e.id===x.id?x:e)});render();return;}
+ if(f.id==='program-form'){if((db.trainingPrograms??[]).length>=50)throw Error('Maximal 50 Programme lokal');const p=M.createProgram(data(),{...opts(),programId:S.id(),weeks:+v.weeks,minutes:+v.minutes,days:v.days.split(',').map(Number),goal:v.goal});commit({...db,trainingPrograms:[...(db.trainingPrograms??[]),p]});programId=p.id;render();return;}
+ if(f.id==='cup-form'){active();const humans=[db.profile,...db.friends].filter(p=>v['p:'+p.id]==='1'),guests=String(v.guests??'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map((n,gi)=>({id:'guest:'+S.id().slice(0,8)+gi,name:n.slice(0,40)})),bots=E.LEVELS.flatMap(l=>{const n=Math.max(0,Math.min(16,Math.floor(Number(v['bots:'+l.id])||0)));return Array.from({length:n},(_,q)=>({id:'cup-bot:'+l.id+':'+(q+1),name:botName(l,q+1,n),bot:l.id}));}),players=[...humans,...guests,...bots];if(players.length<4)throw Error('Mindestens 4 Teilnehmer nötig (aktuell '+players.length+').');if(players.length>64)throw Error('Höchstens 64 Teilnehmer.');const c=C.createCup({id:S.id(),name:v.name,players,...(players.some(p=>p.bot!=null)?{botVersion:2}:{}),seed:S.seed(),randomDraw:v.draw==='random',gfReset:v.reset==='yes',legs:+v.legs,createdAt:S.now()});if((db.doubleCups??[]).length>=50)throw Error('Maximal 50 lokale Turniere');commit({...db,doubleCups:[...(db.doubleCups??[]),c]});cupId=c.id;return render();}
+ if(f.id==='trial-form'){const t=M.createEquipmentTrial({id:S.id(),playerId:db.profile.id,setupA:v.setupA,setupB:v.setupB,target:v.target,dartsPerBlock:+v.count,first:v.first,startedAt:S.now()},db.equipmentSetups??[]);commit({...db,equipmentTrials:M.addEquipmentTrial(db.equipmentTrials??[],t)});render();return;}
+ if(f.id==='trial-link-form'){commit({...db,equipmentTrials:M.linkEquipmentTrial(db.equipmentTrials??[],f.dataset.id,v.session,db.labHistory??[],opts())});render();return;}
+ if(f.id==='equipment-form'){const e=M.createEquipment({id:S.id(),playerId:db.profile.id,createdAt:S.now(),name:v.name,weightGrams:v.weight?+v.weight:null,barrel:v.barrel,shaft:v.shaft,flight:v.flight,point:v.point,notes:v.notes});commit({...db,equipmentSetups:M.addEquipment(db.equipmentSetups??[],e)});render();return;}
+ if(f.id==='development-form'){const c=M.createDevelopmentCycle({cycleId:S.id(),playerId:db.profile.id,startedAt:S.now(),days:+v.days,goals:{average:+v.average,checkout:+v.checkout,trainingDarts:+v.trainingDarts}});commit({...db,developmentCycles:M.appendDevelopmentCycle(db.developmentCycles??[],c)});render();return;}
+ if(f.id==='drill-form'){drillAnswer(v.answer);render();return;}
+ if(f.id==='group-form'){const ps=String(v.players??'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);const base=CS.createGroupCup({name:v.name,players:ps,groupCount:+v.groupCount,perGroup:+v.perGroup,legsToWin:+v.legs});const g={id:S.id(),createdAt:S.now(),...base};saveGroup(g);groupId=g.id;render();return;}
+ if(f.id==='group-result'){const g=curGroup();const o=openGroupPairs(g)[+v.pair];if(!o)throw Error('Paarung fehlt');saveGroup(CS.recordGroupResult(g,o.group,{a:o.a,b:o.b,legsA:+v.legsA,legsB:+v.legsB}));render();return;}
+ if(f.id==='ko-form'){const ps=String(v.players??'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);const base=CS.createCup({name:v.name,players:ps,legsToWin:+v.legs});const c={id:S.id(),createdAt:S.now(),...base};saveKo(c);koId=c.id;render();return;}
+ if(f.id==='league-form'){const lines=s=>String(s??'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);const teamLines=lines(v.teams);const teams=teamLines.length?teamLines.map(t=>{const i=t.indexOf(':');if(i<0)throw Error('Teamzeile: Name: Spieler1, Spieler2');return {name:t.slice(0,i).trim(),players:t.slice(i+1).split(',').map(x=>x.trim()).filter(Boolean)};}):null;const base=teams?CS.createLeague({name:v.name,teams,legsToWin:+v.legs}):CS.createLeague({name:v.name,players:lines(v.players),legsToWin:+v.legs});const l={id:S.id(),createdAt:S.now(),...base};saveLeague(l);leagueId=l.id;render();return;}
+if(f.id==='league-result'){const l=curLeague();const p=openLeaguePairs(l)[+v.pair];if(!p)throw Error('Paarung fehlt');saveLeague(CS.recordLeagueResult(l,{a:p[0],b:p[1],legsA:+v.legsA,legsB:+v.legsB}));render();return;}
+if(f.id==='ko-result'){const c=curKo();saveKo(CS.recordCupResult(c,v.matchId,v.winner));render();return;}
+ if(f.id==='group-ko-result'){const g=curGroup();saveGroup(CS.recordGroupKoResult(g,v.matchId,v.winner));render();return;}
+ if(f.id==='mission-form'){const c=Profiles.ownCompetitions(db).find(x=>x.id===careerId);if((db.seasonMissions??[]).some(m=>m.seasonId===c?.id))throw Error('Saisonziele bereits festgelegt');const m=M.createSeasonMission(c,{createdAt:S.now(),targetRank:+v.rank,targetWins:+v.wins,average:+v.average,checkout:+v.checkout});commit({...db,seasonMissions:[...(db.seasonMissions??[]),m]});render();return;}
+ if(f.id==='goal-form'){const goals=M.normalizeGoals({average:+v.average,checkout:+v.checkout,trainingDarts:+v.trainingDarts});commit({...db,performanceGoals:goals});render();return;}
+ if(f.id==='swiss-form'){const rec=SV.newSwissRecord({name:v.name,namesText:v.players,rounds:v.rounds??'',seed:S.seed(),id:S.id()});commit({...db,swissTournaments:[...(db.swissTournaments??[]),rec]});swissId=rec.id;swissNotice='Turnier angelegt.';return render();}
+ if(f.id==='swiss-result'){const rec=(db.swissTournaments??[]).find(x=>x.id===v.tid);if(!rec)throw Error('Turnier fehlt');commit({...db,swissTournaments:db.swissTournaments.map(x=>x.id===v.tid?SV.enterResult(x,{pair:v.pair,legsA:v.legsA,legsB:v.legsB}):x)});swissNotice='Ergebnis gespeichert.';return render();}
+ if(f.id==='checkout-form'){$('#routes').innerHTML=tacticalResult(+v.rest,+v.darts,v.rule)+personalCheckoutPanel(+v.rest,+v.darts,v.rule,v.profileSource??'training',+(v.profileDays??90));}
+});});
+window.addEventListener('hashchange',()=>{const p=location.hash.slice(1);if(p!==page&&(Object.hasOwn(pages,p)||p==='active')){if(p!=='lab')stopLocalCamera();closeConflict();page=p;render();}});
+window.addEventListener('storage',e=>{if(e.key===S.KEY){cancelLive();closeConflict();clearTimeout(botTimer);bootError=R.STALE_MESSAGE;render();}});
+document.addEventListener('cancel',e=>{if(e.target.id==='active-conflict'){e.preventDefault();resolveConflict('cancel');}},true);
+document.addEventListener('keydown',e=>{if(pendingConflict||page!=='active'||!db.active||['INPUT','SELECT','TEXTAREA','BUTTON'].includes(e.target.tagName))return;if(['s','d','t'].includes(e.key.toLowerCase()))run(()=>doAction('mult:'+e.key.toUpperCase()));if(e.key==='Backspace'){e.preventDefault();run(()=>doAction('undo'));return;}
+ if(e.key==='Enter'){e.preventDefault();run(()=>doAction('end'));return;}
+ const kk=e.key.toLowerCase();
+ if(kk==='b'){run(()=>doAction('hit:'+(mult==='D'?'DB':'SB')));return;}
+ if(/^[0-9]$/.test(kk)){kbuf+=kk;clearTimeout(kt);kt=setTimeout(()=>{const n=Number(kbuf);kbuf='';if(n===0||n===25||n===50||(n>=1&&n<=20))run(()=>doAction('hit:'+(n===0?'MISS':n===25?'SB':n===50?'DB':mult+n)));},330);}
+});
+let kbuf='',kt=null;
+FX.init({pages,descriptions,go});
+if(typeof navigator!=='undefined'&&navigator.serviceWorker&&typeof location!=='undefined'&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){navigator.serviceWorker.register('sw.js').catch(()=>{});}
+if(typeof fetch==='function'&&typeof location!=='undefined'&&/^https?:$/.test(location.protocol||'')){const t=setTimeout(bkAuto,6000);t?.unref?.();}
+page=Object.hasOwn(pages,location.hash.slice(1))||location.hash==='#active'?location.hash.slice(1):'home';render();

@@ -1,0 +1,21 @@
+{
+  "name": "bullseyeclub-desktop",
+  "productName": "BullseyeClub",
+  "version": "1.7.0",
+  "description": "BullseyeClub â€“ Darts-Tracker als Windows-Programm",
+  "author": "BullseyeClub",
+  "private": true,
+  "type": "module",
+  "main": "src/main.mjs",
+  "scripts": {
+    "start": "electron .",
+    "prepare-payload": "node build/make-payload.mjs",
+    "dist": "node build/make-payload.mjs && electron-builder --win nsis dir",
+    "test": "node --test test/*.test.mjs"
+  },
+  "devDependencies": {
+    "electron": "latest",
+    "electron-builder": "latest"
+  }
+}
+

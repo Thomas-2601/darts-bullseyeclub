@@ -1,0 +1,9 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {classifyMatchVisit} from '../src/match-highlight-contract.mjs';
+const ctx={schema:'darts-tracker.committed-x01-visit.v1',confirmed:true,scoringOpened:true,matchId:'m1',legId:'l1',playerId:'p1',visitId:'v1',outRule:'double',bust:false,legFinished:false,startRemaining:501,endRemaining:361,hits:['T20','T20','S20']};
+test('actual credited highscore, no checkout',()=>{const r=classifyMatchVisit(ctx);assert.equal(r.creditedPoints,140);assert.equal(r.checkout,false);assert.equal(r.eligible,true);});
+test('one-dart checkout qualifies below threshold',()=>{const r=classifyMatchVisit({...ctx,startRemaining:40,endRemaining:0,hits:['D20'],legFinished:true});assert.equal(r.checkout,true);assert.equal(r.highscore,false);assert.equal(r.eligible,true);});
+test('bust does not count attempted highscore',()=>{const r=classifyMatchVisit({...ctx,startRemaining:101,endRemaining:101,hits:['T20','T20'],bust:true});assert.equal(r.attemptedPoints,120);assert.equal(r.creditedPoints,0);assert.equal(r.eligible,false);});
+test('invalid checkout, inconsistent points, unopened scoring and darts after finish rejected',()=>{for(const v of [{...ctx,startRemaining:20,endRemaining:0,hits:['S20'],legFinished:true},{...ctx,endRemaining:355},{...ctx,scoringOpened:false},{...ctx,startRemaining:40,endRemaining:0,hits:['D20','MISS'],legFinished:true}])assert.throws(()=>classifyMatchVisit(v));});
+test('master and straight finishes are supported without treating the same hit as double-out',()=>{assert.equal(classifyMatchVisit({...ctx,outRule:'master',startRemaining:60,endRemaining:0,hits:['T20'],legFinished:true}).checkout,true);assert.equal(classifyMatchVisit({...ctx,outRule:'straight',startRemaining:1,endRemaining:0,hits:['S1'],legFinished:true}).checkout,true);});

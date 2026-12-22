@@ -1,0 +1,5 @@
+# Audit 0.10.2
+Basis: Gesamtpaket 0.10.1 (787 Tests). 14 neue Modul-Tests, erweiterter UI-Smoke-Test (simulierte DOM-Ereignisse einschließlich zwei CSV-Importen, Ergebnisvergleich, Übungsstart).
+Node 24.24.0: 801 Tests bestanden, 0 Fehler. Engine und engine-compat gegenüber 0.10.1 unverändert (diff -qr).
+Desktop-Browser auf lokalem Sites-Preview: Performance Lab geladen, Demo geöffnet, neue Karte und aufklappbare Anleitung geprüft. Die Demo hat 36 Darts und zeigt bewusst die fehlende Baseline. Vollständiger Retest mit zwei künstlichen CSV-Sitzungen im UI-Smoke, nicht im realen Browser. Kein Test mit echten Kameras oder physischem iPhone.
+Entscheidungen: Standardblock 30/60/90 Darts, keine Teilmengen, nächste UTC-Tagesgrenze, früheste gültige Messung, manuelle Übung immer 30 Darts. Keine Kausalität oder statistische Signifikanz behauptet. Keine automatische Speicherung eines Testplans; Auswertung wird aus Messhistorie abgeleitet. Unveränderte Speicherschlüssel. Geräteübergreifende Synchronisation und echte Autodarts-Anbindung offen.

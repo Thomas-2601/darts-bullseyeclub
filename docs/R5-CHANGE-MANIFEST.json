@@ -1,0 +1,35 @@
+{
+  "base": "Windows Test R4",
+  "appUnchanged": true,
+  "added": [
+    "camera/docs/MANIFEST-0.11.0-HISTORISCH.json",
+    "camera/src/session-checkpoint.mjs",
+    "camera/tests/auto-recovery-ui.test.mjs",
+    "camera/tests/session-checkpoint.test.mjs",
+    "camera/tests/strict-three.test.mjs",
+    "docs/R4-SHA256-HISTORISCH.json",
+    "docs/TEST-REPORT-R5.md"
+  ],
+  "removed": [
+    "R4-SHA256.json"
+  ],
+  "changed": [
+    "CHANGELOG.md",
+    "START-HERE.md",
+    "camera/CHANGELOG.md",
+    "camera/MANIFEST.json",
+    "camera/README.md",
+    "camera/package.json",
+    "camera/src/robust-recognition.mjs",
+    "camera/src/scene-state.mjs",
+    "camera/tools/serve.mjs",
+    "camera/web/app.mjs",
+    "camera/web/index.html",
+    "docs/RELEASE-GATE.md",
+    "docs/test-app.log",
+    "docs/test-camera.log",
+    "docs/test-integration.log",
+    "package.json",
+    "tools/start-test.mjs"
+  ]
+}

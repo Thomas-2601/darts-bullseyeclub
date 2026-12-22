@@ -1,0 +1,50 @@
+[
+ {
+  "level": 3,
+  "persona": "balanced",
+  "seed": 33,
+  "darts": 29,
+  "winner": 1,
+  "sha256": "9dc612417ffbf0dfea65fbfd62b37742b943bdb2e482eb3bd86118be39bd3855"
+ },
+ {
+  "level": 3,
+  "persona": "balanced",
+  "seed": 4711,
+  "darts": 29,
+  "winner": 1,
+  "sha256": "c755467fadf2df96d94d70aceeb4130cf093a9020a22107f997123fe0af9233c"
+ },
+ {
+  "level": 6,
+  "persona": "finisher",
+  "seed": 33,
+  "darts": 34,
+  "winner": 1,
+  "sha256": "7d733dec9f0232170ff84fd36ce8a62716016035dc94ab5223c711a9cd72f05d"
+ },
+ {
+  "level": 6,
+  "persona": "finisher",
+  "seed": 4711,
+  "darts": 48,
+  "winner": 1,
+  "sha256": "ed32f2740ab9d653766915de579d11935cfa94641de88b8bc513fe8645c9778b"
+ },
+ {
+  "level": 9,
+  "persona": "pressure",
+  "seed": 33,
+  "darts": 33,
+  "winner": 0,
+  "sha256": "6603e56468499f1156f1fbb00752ed45146bd687f09af9e3da804b4ef7a1c4a9"
+ },
+ {
+  "level": 9,
+  "persona": "pressure",
+  "seed": 4711,
+  "darts": 38,
+  "winner": 0,
+  "sha256": "8f1c96356e73a0c87f34f68e3732596bff74ce4cfef443e3b9e36a4e186589bc"
+ }
+]

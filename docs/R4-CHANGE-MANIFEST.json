@@ -1,0 +1,46 @@
+{
+  "base": "Windows Test R3",
+  "claude": "0.23.0-interim",
+  "added": [
+    "app/STAND-0.20.0-INTERIM.md",
+    "app/STAND-0.21.0-INTERIM.md",
+    "app/STAND-0.22.0-INTERIM.md",
+    "app/STAND-0.23.0-INTERIM.md",
+    "app/out/test-full-020.log",
+    "app/out/test-full-021.log",
+    "app/out/test-full-022.log",
+    "app/out/test-full-023.log",
+    "app/tests/p2-020-voreinstellung.test.mjs",
+    "app/tests/p4-021-glaettung.test.mjs",
+    "app/tests/p5-021-backup-grenzen.test.mjs",
+    "app/tests/p6-022-teams-modi-backup.test.mjs",
+    "app/tests/p7-023-ligen-backup.test.mjs",
+    "app/tests/r4-preset-ui.test.mjs",
+    "app/tests/r4-profile-adaptive.test.mjs",
+    "docs/CLAUDE-p6-022-original.test.txt",
+    "docs/INTEGRATION-CLAUDE-023.md",
+    "docs/R3-SHA256-HISTORISCH.json",
+    "docs/TEST-REPORT-R4.md",
+    "docs/test-r4-final-focused.log",
+    "docs/test-r4-focused.log"
+  ],
+  "removed": [
+    "R3-SHA256.json"
+  ],
+  "changed": [
+    "CHANGELOG.md",
+    "START-HERE.md",
+    "app/web/app.mjs",
+    "app/web/cpu-profile.mjs",
+    "app/web/full-backup.mjs",
+    "app/web/handbuch.html",
+    "app/web/store.mjs",
+    "app/web/verified-backup.mjs",
+    "docs/RELEASE-GATE.md",
+    "docs/test-app.log",
+    "docs/test-camera.log",
+    "docs/test-integration.log",
+    "package.json",
+    "tools/start-test.mjs"
+  ]
+}

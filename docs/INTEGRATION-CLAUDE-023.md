@@ -1,0 +1,10 @@
+# Integration Claude 0.23.0 → Windows Test R4
+Alle Zwischenstände 0.20–0.23 sind kumulativ in der neuesten Lieferung enthalten. Vergleich mit 0.19.0: Änderungen in web/app.mjs, web/cpu-profile.mjs, web/verified-backup.mjs, fünf Tests und Standsdokumente. R3-App ist die lokale Basis; dreiseitige Zusammenführung mit 0.19 als gemeinsamer Basis ergab keine Textkonflikte. Keine Engine-Ersetzung. Kamera- und Autodarts-Dateien unverändert.
+## Zusätzliche Korrekturen
+- Claudes globale CPU-Glättung würde sonst über Spielerwechsel, Vorgaben und Stile hinweg wirken und beim Start/Abbruch bereits den Wert ändern. R4 speichert nur nach tatsächlich abgeschlossenem Sparring; Schlüssel aus stabiler Profil-ID, Vorgabe und Stil. Volles Backup bewahrt den Zustand. Selektiver Import übernimmt die Glättung nicht. Keine Zuweisung alter globaler Werte, da Besitzer unbekannt.
+- Die bisherige Vorgabe wäre implizit über drei unterschiedliche Empfehlungsbuttons ausgelöst worden. Eigener Startknopf mit Zielvorschau, manuelle Empfehlungen bleiben unabhängig. Kein Ziel bei fehlender Stichprobe, keine Simulation neuer Kalibrierungen.
+- Claude 0.22 akzeptierte Attrappen ohne Spielverlauf. R4 überprüft echte Team-/Modus-Spiele durch Replay und vergleicht finale Felder. Ein ungültiges eingehendes Archiv wird nicht übernommen. Bestehende Daten werden nicht überschrieben. Abweichende ältere oder unvollständige Archive können abgelehnt werden; Originaldatei behalten.
+- Claude 0.23 prüft Karriere-Liga-Ergebnisse durch Wiederanwendung der Regeln auf den vorhandenen Spielplan; keine unabhängige vollständige Prüfung des Spielplans/Seeds. Pokal nicht neu geprüft. R4 nutzt dieselbe Prüfung auch im Vollbackup für Ligen.
+- AP03–AP08 bleiben nach Claudes Bericht offen bzw. teilweise umgesetzt in älteren Ständen. Keine Behauptung vollständiger Akademie, Wettbewerbe, Modi oder Kamera-Ereignisvertrag.
+## Hardware und Release
+R4 ist ein Windows-Testpaket, keine produktive Veröffentlichung. Echte Kameras, Videoaufzeichnung, Autodarts, Windows-/iPhone-Browser und echte Datensicherung auf dem Gerät stehen aus. Siehe PRAXISTEST.md.

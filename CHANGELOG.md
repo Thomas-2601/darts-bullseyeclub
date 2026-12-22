@@ -1,0 +1,116 @@
+# 1.7.0 – 22.12.2026
+- PWA-Seite (pwa/): `node pwa/build.mjs` baut den Ordner pwa/dist, den du auf einen Webserver mit https legst (GitHub Pages, Netlify …). Am Handy „Zum Home-Bildschirm“ bzw. „App installieren“. Beim ersten Öffnen lädt die App alle Dateien vor und läuft danach offline. Manifest und Service Worker überarbeitet (Versionierter Cache, alte Stände werden entfernt).
+
+# 1.6.0 – 22.12.2026
+- Android-App (APK): die komplette App als eigene Handy-App, läuft offline. Signiert mit eigenem Schlüssel. Projekt unter android/.
+- Handy-Abgleich: Im PC-Programm optional (Einstellungen → Handy-Abgleich, standardmäßig aus). Kopplungscode, nur im eigenen WLAN, tauscht eine Gesamtsicherung in beide Richtungen aus; vor dem Ersetzen fragt die App und legt eine Sicherheitskopie an. Die Seite http://PC-Adresse:8095/sync/ funktioniert auch im Handy-Browser (zum Beispiel iPhone) als Datei-Austausch.
+- Nice to know ersetzt die Akademie (die Fragenrunden entfallen): Dart-Begriffe, Spitznamen für Zahlen (170, 180, Ton, Mad House, Bag o’ Nuts, Shanghai …), Suche und Themenfilter, Begriff des Tages auf der Startseite. Die Fehlwurf-Übung liegt jetzt beim Checkout-Rechner.
+
+# 1.5.0 – 22.12.2026
+- Hilfe-Knöpfe („?“) an Feldnamen und Kartenüberschriften mit Erklärung bei Mouseover, Antippen oder Tastatur-Fokus (rund 60 Begriffe: Legs, Sets, Double-Out, Average, Checkout, Ausbullen, Turnierarten, Sicherung …).
+- Eingaben: Zahlenfelder öffnen am Handy den Ziffernblock; Namensfelder ohne Autokorrektur.
+- Turniere: Teilnehmer aus der Spielerliste per Knopf (auch „Alle“), Gäste ergänzen, Computer je Stufe in beliebiger Anzahl (z. B. 3 × Stufe 5, automatisch nummeriert). Doppel-K.-o.-Turnier mit Gästen und mehreren Computern gleicher Stufe.
+
+# 1.4.0 – 22.12.2026
+- Handy-Ansicht überarbeitet: WM-Challenge als Karten statt Tabelle (große Tasten, nichts abgeschnitten); alle Seiten ohne Seitwärtsscrollen geprüft (375 px Breite). Offline-Hülle (Service Worker) für die installierte Handy-App.
+- Handbuch: Streuung, Würfe korrigieren, Handy-Nutzung.
+
+# 1.3.0 – 22.12.2026
+- Würfe korrigieren: Im laufenden Match lassen sich die letzten Darts nachträglich ändern; der Spielstand wird neu berechnet. Geht eine Änderung nicht auf, bleibt alles wie es war.
+- Autodarts-Statusanzeige im Match (verbunden, Problem, getrennt, mit Meldung).
+- Installer fragt, ob das BullseyeClub-Zertifikat als vertrauenswürdig eingetragen werden soll.
+
+# 1.2.0 – 22.12.2026
+- Streuung: jeder Dart als Punkt auf dem ganzen Dartboard. Mouseover zeigt Zeit, Ziel, getroffenes Feld und Abstand in mm; neue Darts sind kräftig, alte blass; getroffen und daneben haben verschiedene Farben. Filter nach Zeitraum (heute, 7 Tage, 30 Tage) und Zielfeld, dazu Liste der letzten Darts. Zweite Ansicht: Abweichung vom Zielmittelpunkt.
+- Startseite: „Dein nächster Schritt“ (schwächstes Feld mit Knopf zum Üben) und eine kurze Einführung beim ersten Start.
+- Sprachansagen (Knopf „Ansage“ bei der Eingabe).
+- Installer ist mit einem eigenen Zertifikat signiert (siehe desktop/INSTALLATION.md).
+
+# 1.1.0 – 22.12.2026
+- Automatische Sicherung (Einstellungen): Ordner wählbar, Intervall, Anzahl zu behaltender Sicherungen und Löschen nach Alter, „Jetzt sichern“ und „Jetzt aufräumen“. Es werden nur eigene Sicherungsdateien gelöscht, die neueste bleibt immer.
+- WM-Challenge: Ergebnisse werden beim Öffnen automatisch von 99darts.com geladen (Knopf „Jetzt aktualisieren“); ohne Netz bleibt der eingebaute Stand. Neue Siegbilanz: pro WM-Gegner „Du“ (Siege : Niederlagen), Gesamtbilanz und Filter „Schon besiegt“.
+- Autodarts-Positionen: Liefert Autodarts die Position eines Darts, misst die App damit das Ausbullen automatisch und sammelt im Training mit festem Ziel die Streuung. Neuer Reiter „Streuung“ in den Grafiken (Abweichung vom Zielmittelpunkt in mm, Mittelwert, Hinweis, „Üben“). Das Datenformat ist noch ungeprüft; Höhenachse lässt sich umkehren.
+
+# 1.0.0 – 22.12.2026 – Erste offizielle Version
+- Statistik-Grafiken ausgebaut: Kennzahlen zu jedem Diagramm (Bestes/Schwächstes Leg, Trend, 100+/140+/180er, Bust-Quote, Ringverteilung, beste/schwächste Doubles, Trainingstage), Zahlen im Trefferbild, Werte über den Balken, Mouseover mit Anzahl und Anteil.
+- Bedien-Effekte: Schalter mit Squash-Animation, Hold-to-confirm beim Verwerfen, magnetische Hauptknöpfe, gleitende Pille in der Seitenleiste, weicher Seitenwechsel (Skeleton), Fortschritt-Knopf beim Speichern, Suche zum Aufklappen (Taste /), Profilmenü, das vom Knopf aus aufgeht, neigende Kacheln, Liquid-Heart-Favoriten in der WM-Challenge. Alles aus bei „weniger Bewegung“.
+- Ausbullen am Board: Dart auf der Bull-Fläche antippen, die App misst den Abstand in Millimetern; Computer wirft nach Stufe mit.
+- Bekannte Grenzen: Format der Autodarts-Daten und die Kamera werden erst mit echter Hardware geprüft; WM-Daten sind fest eingebaut (Stand 22.12.2026).
+
+# 0.33.0 – 22.12.2026
+- Ausbullen: Im Match einstellbar „Ausbullen im Leg“ (nach mehr als 20 Darts je Spieler entscheidet ein Wurf auf das Bull das Leg) und als Anwurf-Regel „Ausbullen (näher am Bull beginnt)“. Gegen den Computer wirfst du, der Computer wirft passend zu seiner Stufe mit. Rückgängig machen geht, Speichern/Laden und Statistik kennen das Ausbull-Leg.
+- Statistik: neue interaktive Grafiken (Average-Verlauf, Punkte je Aufnahme, Trefferbild auf dem Dartboard, Doppelquoten, Training pro Tag) mit Hinweisen beim Darüberfahren.
+- Aufgeräumtes Layout: Karten stehen auf breiten Bildschirmen in ausgerichteten, gleich hohen Reihen. Übersicht nutzt jetzt auch zwei Spalten.
+- Übersicht: Kachel zur WM-Challenge.
+
+# 0.32.0 – 22.12.2026
+- Karriere: Startpunkte (301/501/701), Gewinnlegs je Satz und Gewinnsätze sind beim Start einstellbar. Standard bleibt 501, 1 Satz.
+- Neue Seite „WM-Challenge“: Ergebnisse der PDC-WM 2027 (Runde 1 und 2, Stand 22.12.2026, mit Averages). Du spielst gegen den Sieger eines Matches im WM-Format (Sätze nach Runde, jeder Satz first to 3 Legs); der Computer wird nach dem WM-Average des Siegers gewählt.
+
+# 0.31.0 – 22.12.2026
+- Fehlwurf-Analyse (Statistik): zeigt je Zielfeld Quote und häufigsten Fehler (links, rechts, falscher Ring, außerhalb) und gibt Hinweise samt „Üben“-Knopf. Quellen: Training mit festem Ziel, Match-Darts mit Ziel, Finish-Doubles.
+- Training: Ø der Einheit, Ø gesamt und die letzten Runden. Im Match: Liste der letzten Aufnahmen. Autodarts kann auch im Training Darts liefern.
+- Fix: Spielstart mit „Sparring“ als Gegner (Fehler „Unbekanntes Sparringziel“). Laufende Einheit lässt sich auf der Spielen-Seite direkt verwerfen.
+- Mehrspaltiges Layout ohne Lücken.
+
+# 0.30.0 – 22.12.2026
+- Seiten nutzen die volle Fensterbreite; Kartenseiten laufen ab 1300 px in zwei, ab 2100 px in drei Spalten.
+- Eingabe: Schnelltasten für ganze Aufnahmen (180, 140, 100, 60, 26, 0), Option „Single nach Dart“, optionaler Ton, kurze Animation beim Treffer.
+- Anzeige-Version 0.30.0 (die Datenformat-Kennung 1.0.0-rc.14 bleibt zur Kompatibilität).
+- Handbuch: Installation per Setup, Eingabe, Autodarts.
+
+# 0.29.0 – 22.12.2026
+- Spielansicht in zwei Spalten: links Stand und Checkout, rechts Board und Tastenfeld nebeneinander. Tastatursteuerung (S/D/T, Zahlen, B, Enter).
+
+# 0.28.0 – 22.12.2026
+- Windows-Programm (Electron) mit Installationsassistent. Autodarts-Quelle über den lokalen Board Manager (Port 3180).
+
+# R8 – 21.12.2026
+- Kamera-Vergleichslabor mit unabhängiger Feldreferenz, Erkennungs-/Fehlalarmstatistik, Import und Export.
+- Highlight-Dateiname sichtbar; Kopie nur mit Bestätigung; Korrekturwarnung bei alten Dateiscores.
+- App-Ordner unverändert (Claude arbeitet separat).
+
+# R1 – 21.12.2026
+- Claude-App 0.19.0 und Camera Lab 0.11.0-alpha unverändert in einem Paket.
+- Gemeinsamer lokaler Windows-Starter mit alternativen Ports und Belegungsprüfung.
+- Explizites Drag-and-drop-Transferwerkzeug für abgeschlossene Messsitzungen (Revisionsprüfung, kanonischer Abgleich, atomare Inbox-Datei und Duplikatprüfung).
+- Fünf neue Integrationsfälle, einschließlich echter lokaler HTTP-Server, Portkonflikt und Datenübernahmevorschau.
+- Neue Startanleitung, Hardware-Testplan und Release-Gate. Kein Release-Deployment, keine Automatik für Match-Scores.
+
+# R2 – 21.12.2026
+- Gruppierte Navigation, Dashboard mit First 9, Checkout-Quote und Legs. Übersichtszugänge für Kamera/Video, CPU, Checkout und Profile.
+- Lokale Profile auf Basis vorhandener stabiler Spieler-IDs; Wechsel mit bestehendem Konfliktdialog, individuelle Standardregeln, Einstiegsschätzung und Leistungsziele. Historische/draft Daten nicht migriert oder gelöscht.
+- Kamera-Verbindungsseite mit gespeicherter Eingabepräferenz, Status und Links zum tatsächlich gestarteten Gerätecheck, Camera Lab und Video Center.
+- Abgeschlossene Messsitzung direkt über Button in den lokalen App-Eingang übertragen, kein automatisches Scoring. POST ausschließlich von lokaler Kamera-Origin mit ausdrücklichem Transferheader, Größenlimit und kanonischer Validierung.
+- Handbuch als offline lesbares HTML, Praxisprotokoll und CSV-Vorlage.
+- Engine und Fachmodule unverändert; App-Oberfläche und Server sowie Camera-Lab-Oberfläche und lokaler Server geändert. Keine veröffentlichte Version.
+
+# R3 – 21.12.2026
+- Live-Einzeldart-Test: freies X01, menschlicher Spieler, opt-in eigene Kamera, Spielstand-Fingerprint, 90-s-Freigabe, Kamera koppelt vor Wurf, bestätigtes Feld wird automatisch mit derselben Transaktion wie Verbrauch der Event-ID gebucht. Keine automatische Wiederholung, keine Doppelbuchung auch nach Undo/Reload, keine Remote-Verbindung. Keine Änderung an Engine.
+- Vollbackup der gesamten App-Datenbank mit SHA-256, Vorschau/Validierung bekannter Bereiche und unveränderter Restore in unbenutzten App-Speicher. Alter selektiver Backup-Import unverändert. Kein Merge/Überschreiben, keine Videos/Kalibrierdaten/Kamera-Arbeitsspeicher/Legacy-App.
+- Camera Lab Live-Kopplung bleibt an einen Werfer pro Messsitzung gebunden; bei anderen Werfern neue Sitzung nötig. Keine automatische Korrektur am Match bei späterer Messkorrektur.
+- Erweiterte automatisierte Tests, Handbuch und Praxis-Check.
+
+## Windows Test R4 · 21.12.2026
+- Claude 0.20–0.23 kumulativ auf R3 zusammengeführt (App-Web-Differenz zur gemeinsamen Basis 0.19). Engine, Fachmodule, Camera Lab, lokaler Live-HTTP-Broker unverändert.
+- Profil-Vorgabe als eigener Start in Sparring; sichtbarer tatsächlicher Ziel-Average. Glättung je Profil-ID, Vorgabe und Stil ausschließlich nach abgeschlossenem Spiel; alte globale Angabe nicht zuordenbar und wird ignoriert.
+- Teilimport: Team/Modus-Archive auf Wiedergabe und Ergebnis geprüft, auch doppelte IDs abgefangen. Ligarestore aus Claude 0.23 beibehalten, in Vollbackup ergänzt. Gruppen bleiben beim Teilimport als nicht übernommen ausgewiesen.
+- Originale Claude-Testfixture für Teams/Modi war kein echtes Archiv (sie enthielt weder Engine-Version noch Wurfprotokoll). Erhalten unter docs/CLAUDE-p6-022-original.test.txt; Tests auf echte Archive umgestellt und um Manipulationstests erweitert.
+
+## Windows Test R5 · Kamera-Schwerpunkt
+- App einschließlich Engine, Module, Web und Live-Scorer unverändert aus R4. Kein Konflikt mit Claudes parallelem Auftrag.
+- Camera Lab 0.12.0-alpha: neue Entnahme-Automatik und optionale strenge Drei-Kamera-Fusion; vor Datensendung lokal persistierter Wurf, Wiederherstellung nach Browser-Neustart mit Abschluss/Export. Vor neuer Messserie neu kalibrieren; keine Wiederverwendung alter Bildreferenzen.
+- 20 zusätzliche kameraeigene Testfälle einschließlich echter lokaler HTTP-Modulroute, synthetischer 3-Kamera-UI-Sequenz und Datenvalidierung. Keine echten Geräte getestet.
+
+## Windows Test R6 · experimenteller Autodarts-Monitor
+- Passiver lokaler Monitor (keine Anmeldung, keine Schreiboperation am Board), feste Adresse, beschränkte Wurfstruktur-Hypothesen.
+- Explizites Prüfen und Bestätigen von Aufnahmen; Entnahme muss nach Empfang einer leeren Liste bestätigt werden. Keine automatische Scorebuchung.
+- Sitzungsdatei v2 mit Quelle autodarts, ohne Koordinaten, tatsächlich bestätigte Felder, optional wirklich anvisiertes Ziel; Import über vorhandenes Performance Lab.
+- Diagnosedatei enthält nur erlaubte Strukturpfade, Typen und Zählwerte. Empfangene Rohmeldungen nicht gespeichert.
+- R5-App unverändert; Claudes R5-Delta isoliert in separater Arbeitskopie wegen Kollision beim Profilimport.
+
+## Windows Test R7 · Profilintegrität und Claude-Integration
+- R5 und 0.25 Deltas von Claude exakt gegen Alt- und Neuhashes sowie Vollarchive geprüft und sequenziell in R6 integriert; keine Kamera-Datei geändert.
+- Fehlerhafte Profile (fehlende Namen, ID-Kollision) und ungültige neue Trainingsprogramm-Metadaten nach Claudes Änderungen abgewiesen.
+- Zusätzliche ID-Prüfung beim Laden und bei Profilaktionen; Rohdaten bleiben bei Fehler unverändert und können in bestehender Recovery-Ansicht exportiert werden. Vor Import bestehende und eingehende doppelte Freunde, Programm-/Saison-/Schweizer-/Nachtrainingsschlüssel abweisen (auch identische Mehrfacheinträge); Vollbackup prüft diese Schlüssel ebenfalls. Idempotenter Import gleicher Einträge aus separaten Sicherungen bleibt zulässig.
+- Keine automatische Migration, kein Reparieren vorhandener Datensätze. Noch offene komplexe Fachschema-/Wettbewerbsprüfung, echte Windows- und Kamera-Tests. Kein Release 1.0.

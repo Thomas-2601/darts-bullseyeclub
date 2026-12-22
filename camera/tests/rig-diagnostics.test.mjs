@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {cameraError,summarizeFrames,rigReport} from '../src/rig-diagnostics.mjs';
+const m=(over={})=>({width:1280,height:720,reportedFps:30,elapsedMs:5000,frameTimes:Array.from({length:150},(_,i)=>(i+1)*5000/150),...over});
+test('normal delivered frames report 30 FPS without warnings',()=>{const r=summarizeFrames(m());assert.equal(r.deliveredFps,30);assert.deepEqual(r.warnings,[]);});
+test('slow, stalled and low resolution stream flagged separately',()=>{const r=summarizeFrames(m({width:320,height:240,frameTimes:[10,700,4000]}));assert.equal(r.deliveredFps,.6);assert.deepEqual(r.warnings,['low-resolution','low-delivery-rate','frame-gap']);});
+test('unsupported callback not falsely reported as zero FPS',()=>{const r=summarizeFrames(m({supported:false,frameTimes:[]}));assert.equal(r.deliveredFps,null);assert.equal(r.frames,null);assert.deepEqual(r.warnings,['fps-unavailable']);});
+test('no frames and ended track distinguished',()=>{assert.deepEqual(summarizeFrames(m({frameTimes:[],ended:true})).warnings,['no-frames','low-delivery-rate','track-ended']);});
+test('invalid input rejected',()=>{for(const over of [{width:-1},{elapsedMs:NaN},{frameTimes:[5,4]},{frameTimes:[5001]},{frameTimes:[NaN]}])assert.throws(()=>summarizeFrames(m(over)));});
+test('report strips IDs and labels and arbitrary error detail',()=>{const r=rigReport({detected:3,requested:2,results:[m({deviceId:'PRIVATE',label:'PRIVATE'}),{error:{name:'NotReadableError',message:'PRIVATE'}}]});assert.equal(r.allStreamsObserved,false);assert.equal(r.cameras[1].error.code,'NotReadableError');assert.doesNotMatch(JSON.stringify(r),/PRIVATE/);});
+test('all streams observed only with actual frames and no ended track',()=>{assert.equal(rigReport({detected:3,requested:2,results:[m(),m()]}).allStreamsObserved,true);assert.equal(rigReport({detected:3,requested:2,results:[m(),m({supported:false})]}).allStreamsObserved,false);assert.equal(rigReport({detected:3,requested:2,results:[m(),m({ended:true})]}).allStreamsObserved,false);});
+test('unknown errors generic, no exception details leaked',()=>{assert.equal(cameraError({name:'Secret',message:'PRIVATE'}).code,'Unknown');assert.doesNotMatch(JSON.stringify(cameraError({name:'Secret',message:'PRIVATE'})),/PRIVATE|Secret/);});
+test('report enforces count boundaries',()=>{assert.throws(()=>rigReport({detected:2,requested:3,results:[m()]}));assert.throws(()=>rigReport({detected:-1,requested:1,results:[m()]}));});

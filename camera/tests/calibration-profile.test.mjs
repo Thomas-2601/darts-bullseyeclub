@@ -1,0 +1,15 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {PROFILE_KEY,PROFILE_REFS,createProfile,restoreProfile,saveProfile,findProfile,readProfiles,deleteProfile} from '../src/calibration-profile.mjs';
+import {GEOMETRY_REFS,inspectGeometry} from '../src/board-geometry.mjs';
+import {boardToPixel,width,height} from '../tools/synthetic.mjs';
+const seed={deviceId:'usb-private',boardId:'test-board',width,height,pixels:PROFILE_REFS.map(boardToPixel),verifiedPixels:GEOMETRY_REFS.map(x=>boardToPixel(x.board)),savedAt:'2026-12-21T12:00:00.000Z'};
+const p=createProfile(seed),match={deviceId:p.deviceId,boardId:p.boardId,width,height,cameraId:'camera-2'};
+function mem(){const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)};}
+test('reconstructed model requires fresh verification even after successful stored check',()=>{const r=restoreProfile(p,match);assert.equal(r.report.model.passed,true);assert.equal(r.verificationRequired,true);assert.equal(r.report.model.cameraId,'camera-2');assert.equal(inspectGeometry(r.report.model,seed.verifiedPixels).passed,true);});
+test('camera, board and resolution mismatch reject restore',()=>{for(const opts of [{deviceId:'other'},{boardId:'other'},{width:640}])assert.throws(()=>restoreProfile(p,{...match,...opts}));});
+test('new clicks detect shifted board',()=>{const r=restoreProfile(p,match);assert.equal(inspectGeometry(r.report.model,seed.verifiedPixels.map(x=>({...x,x:x.x+5}))).passed,false);});
+test('invalid historic validation and malformed pixels rejected',()=>{assert.throws(()=>createProfile({...seed,verifiedPixels:seed.verifiedPixels.map(x=>({...x,y:x.y+6}))}));assert.throws(()=>restoreProfile({...p,pixels:p.pixels.slice(1)},match));assert.throws(()=>restoreProfile({...p,pixels:p.pixels.map(()=>({x:1,y:1}))},match));});
+test('save local profiles isolates boards and devices, replaces matching key',()=>{const s=mem();saveProfile(s,p);saveProfile(s,{...p,boardId:'second'});saveProfile(s,{...p,savedAt:'2026-12-21T13:00:00.000Z'});assert.equal(readProfiles(s).length,2);assert.equal(findProfile(s,match).savedAt,'2026-12-21T13:00:00.000Z');assert.equal(findProfile(s,{...match,deviceId:'other'}),null);deleteProfile(s,match);assert.equal(findProfile(s,match),null);assert.equal(readProfiles(s).length,1);});
+test('bad storage does not silently overwrite and quota errors propagate',()=>{const s=mem();s.setItem(PROFILE_KEY,'broken');assert.throws(()=>saveProfile(s,p));assert.equal(s.getItem(PROFILE_KEY),'broken');assert.throws(()=>saveProfile({getItem:()=>null,setItem:()=>{throw Error('quota');}},p),/quota/);});
+test('profile storage strips unrecognized raw images/metadata and limits count',()=>{const s=mem();saveProfile(s,{...p,raw:'private',image:'private'});assert.doesNotMatch(s.getItem(PROFILE_KEY),/raw|image/);for(let i=1;i<24;i++)saveProfile(s,{...p,boardId:'board-'+i});assert.throws(()=>saveProfile(s,{...p,boardId:'one-too-many'}));assert.equal(readProfiles(s).length,24);});

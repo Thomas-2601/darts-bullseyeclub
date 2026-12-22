@@ -1,0 +1,21 @@
+{
+  "runId": "ecaef4ba995514ac",
+  "engine": "claude-0.11.1-wip",
+  "botVersion": 3,
+  "legs": 1000,
+  "seeds": [
+    987654
+  ],
+  "personas": [
+    "balanced",
+    "scorer",
+    "doubles",
+    "consistent",
+    "streaky"
+  ],
+  "levels": [
+    1,
+    10
+  ],
+  "dartLimit": 5000
+}

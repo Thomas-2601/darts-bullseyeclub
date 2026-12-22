@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as Q from '../web/quick-entry.mjs';
+import * as S from '../web/store.mjs';
+import * as M from '../modules/src/index.mjs';
+import * as I from '../web/visit-input.mjs';
+const a=mode=>({...S.newMatch({mode,players:[{name:'T'}],seed:1},['p']),inputMode:'visit'});
+test('all eight totals only return exact three-hit combos, no mutation',()=>{const x=a(501),before=JSON.stringify(x);for(const n of Q.QUICK_TOTALS){const r=Q.quickSuggestions(x,n);assert.ok(r.length);assert.ok(r.every(h=>h.length===3&&h.reduce((s,t)=>s+M.field(t).points,0)===n));}assert.equal(JSON.stringify(x),before);});
+test('selected valid combo still needs explicit confirmation',()=>{const x=a(501),hits=Q.quickSuggestions(x,180)[0];let y=x;for(const h of hits)y=I.addDraft(y,h);assert.equal(y.actions.length,0);assert.equal(S.replay(y).players[0].remaining,501);assert.equal(S.replay(I.confirmDraft(y)).players[0].remaining,321);});
+test('invalid partial visit, impossible total rejected',()=>{const x=a(501);assert.throws(()=>Q.quickSuggestions(I.addDraft(x,'S20'),60));assert.throws(()=>Q.quickSuggestions(x,179));});
+test('early bust / finish combinations do not cross visit boundary',()=>{const x=a(101);for(const hits of Q.quickSuggestions(x,100)){let n=x;for(const hit of hits)n=I.addDraft(n,hit);assert.equal(n.pendingVisit.length,3);}assert.deepEqual(Q.quickSuggestions(x,180),[]);});

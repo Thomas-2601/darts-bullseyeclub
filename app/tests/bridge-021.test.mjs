@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createMatch,throwDart,dart,toRecord,exportJSON,importJSON,playBotVisit,undo,createBob,bobThrow} from '../engine/src/engine/index.js';
+import {adaptEngineMatch,summarizeLegs,createSession,recordDart,evaluate} from '../modules/src/index.mjs';
+const date='2026-12-20T12:00:00Z',meta={matchId:'m',date,playerIds:['a','b']};
+function finished(){const m=createMatch({mode:101});for(const d of [dart(20,3),dart(1),dart(20,2)])throwDart(m,d);return m;}
+test('v2 bridge uses actual creditedPoints, no dependency on legacy points alias',()=>{const r=toRecord(finished());for(const d of r.log)delete d.points;assert.equal(summarizeLegs(adaptEngineMatch(r,meta).legs)[0].average3,101);});
+test('v2 bridge rejects inconsistent raw points and credits',()=>{const r=toRecord(finished());r.log[0].attemptedPoints=1;assert.throws(()=>adaptEngineMatch(r,meta));});
+test('v2 bridge rejects invalid positive credit on bust',()=>{const m=createMatch({mode:101});throwDart(m,dart(20,3));throwDart(m,dart(20,3));throwDart(m,dart(0));throwDart(m,dart(0));throwDart(m,dart(0));for(const d of [dart(20,3),dart(1),dart(20,2)])throwDart(m,d);const r=toRecord(m);r.log[0].creditedPoints=60;assert.throws(()=>adaptEngineMatch(r,meta));});
+test('v1 records without explicit credits still supported',()=>{const r=toRecord(finished());delete r.version;for(const d of r.log){delete d.attemptedPoints;delete d.creditedPoints;}assert.equal(summarizeLegs(adaptEngineMatch(r,meta).legs)[0].average3,101);});
+test('valid JSON save/reload retains bot RNG across continuation',()=>{const m=createMatch({players:[{bot:5},{bot:5}],seed:123});playBotVisit(m);const n=importJSON(exportJSON(m));playBotVisit(m);playBotVisit(n);assert.deepEqual(toRecord(m),toRecord(n));});
+test('undo-and-replay full bot visit gives identical record',()=>{const m=createMatch({players:[{bot:5},{bot:5}],seed:123});const before=toRecord(m),count=playBotVisit(m).length,after=toRecord(m);for(let i=0;i<count;i++)assert.equal(undo(m),true);assert.deepEqual(toRecord(m),before);playBotVisit(m);assert.deepEqual(toRecord(m),after);});
+test('Bob solo gameplay identical to training for a mixed hit sequence',()=>{const b=createBob(['Solo']);let s=createSession('bobs-27',{id:'b',playerId:'a',startedAt:date});for(let n=1;n<=20&&!b.finished;n++){for(const [num,mult,field] of [[n,2,'D'+n],[n,1,'S'+n],[n,3,'T'+n]]){bobThrow(b,dart(num,mult));s=recordDart(s,field);}assert.equal(b.players[0].score,evaluate(s).score);}if(!b.finished){for(const [num,mult,field] of [[25,2,'DB'],[25,1,'SB'],[0,0,'MISS']]){bobThrow(b,dart(num,mult));s=recordDart(s,field);}}assert.equal(b.players[0].score,evaluate(s).score);assert.equal(b.finished,evaluate(s).done);});

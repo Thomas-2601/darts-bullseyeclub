@@ -1,0 +1,13 @@
+import {createTrainingPlan,createWeeklyPlan,createSession,recordDart,completeSession,reviewQueue,recordAnswer,appendAcademyAnswer,dashboardModel} from '../src/index.mjs';
+const asOf='2026-12-20T12:00:00Z',playerId='demo-thomas',opts={asOf,playerId};
+let s=createSession('segment',{id:'demo-session',playerId,seed:1,startedAt:'2026-12-20T09:00:00Z',options:{target:'D20',limit:15}});
+for(let i=0;i<15;i++)s=recordDart(s,i%4===0?'D20':'MISS');
+const training=[completeSession(s,'2026-12-20T09:05:00Z')];
+const e=recordAnswer({id:'demo-answer',playerId,questionId:'finish-62-3',answer:['T10','D16'],answeredAt:'2026-12-20T09:06:00Z'});
+const db=appendAcademyAnswer({},e);
+const academy=db.academyAnswersV1;
+const plan=createTrainingPlan(training,{...opts,goal:'balanced',minutes:20});
+const weekly=createWeeklyPlan(training,{...opts,days:[1,3,5],minutes:20});
+const view=dashboardModel({training,academy},opts);
+const queue=reviewQueue(academy,{...opts,limit:5});
+console.log(JSON.stringify({fixture:'Illustrative synthetic session, not real player data',plan,weekly:weekly.entries.map(x=>({day:x.day,minutes:x.estimatedMinutes})),progress:view.progress,challenges:view.challenges,queue},null,2));

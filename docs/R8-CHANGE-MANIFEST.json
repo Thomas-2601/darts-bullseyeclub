@@ -1,0 +1,186 @@
+{
+  "base": "Windows Test R7",
+  "appUnchanged": true,
+  "files": [
+    {
+      "path": "CHANGELOG.md",
+      "oldSha256": "387f18353100abce7b74368c7a6d467fd7f03429a944935820a768cd6b1c5ca2",
+      "newSha256": "61f122310b546bf861f3bb0690ecafad2bec6111b81b5b06566c5f6bc99fe69f",
+      "status": "ge\u00e4ndert"
+    },
+    {
+      "path": "R7-SHA256.json",
+      "oldSha256": "f1df98c76a4703e81615358517d4fc504cff5b1a4950aa51b23737f9aae3ffe8",
+      "newSha256": null,
+      "status": "entfernt"
+    },
+    {
+      "path": "START-HERE.md",
+      "oldSha256": "bdcfaa2b17a752b8215f872a5288fec754201a3da84f3b98ed92c993dc3cdae9",
+      "newSha256": "f671517d57120d695d13bb5c6b2946eba94700ff7b20437901241eff437afb71",
+      "status": "ge\u00e4ndert"
+    },
+    {
+      "path": "camera/CHANGELOG.md",
+      "oldSha256": "9a5290ee9ce2df8f6de29b55916d1842ff3bf717528f4ca3978ad846019d15fa",
+      "newSha256": "af72c61b8743b78c1f0f3e9c71664922124c40c8789ac783f7a38fabcf8e6081",
+      "status": "ge\u00e4ndert"
+    },
+    {
+      "path": "camera/MANIFEST.json",
+      "oldSha256": "3bf72d756af37f8d8b1dc2fbb48f5dc004144d1680eca548a5f4aaa0ba454147",
+      "newSha256": "acd824a30268a98e46efd4815727eb0bee570c9361d4e98e34ab06414fa0f445",
+      "status": "ge\u00e4ndert"
+    },
+    {
+      "path": "camera/README.md",
+      "oldSha256": "42ec131355602bd38701e91946572f64c7fe361291c02f34a87762f8a0f3c3be",
+      "newSha256": "686fd03aec9ebcb466c5a6b3a5ae966bd71339dccfabb662eb483251b474aad3",
+      "status": "ge\u00e4ndert"
+    },
+    {
+      "path": "camera/docs/ERKENNUNGSVERGLEICH-R8.md",
+      "oldSha256": null,
+      "newSha256": "a82752d68159f4c5c1829c8bd9fd75067b19948b222ad60affdf373f359c99c1",
+      "status": "neu"
+    },
+    {
+      "path": "camera/package.json",
+      "oldSha256": "4dd385293518f9ec7cab86f8bbf5034a0c69b7fd82f19c5ec7bca11b1907a4e7",
+      "newSha256": "63ad8c847d953572e7588a0bcc21e8ab3a6b848958e7027f9583e50980a9fe7c",
+      "status": "ge\u00e4ndert"
+    },
+    {
+      "path": "camera/src/recognition-benchmark.mjs",
+      "oldSha256": null,
+      "newSha256": "e3740c530120799d6d718e3851a3104384ac6e13ba63e0ac96dad7929267644a",
+      "status": "neu"
+    },
+    {
+      "path": "camera/src/video-highlights.mjs",
+      "oldSha256": "7c7911c03e9407a2c1ca1d91839ecf3301627116b6a034e012c38b362d7c5598",
+      "newSha256": "bf6ff77983aa10cd54d5f77de540211e2669bd3b8ab6f4528f036ad42467fa01",
+      "status": "ge\u00e4ndert"
+    },
+    {
+      "path": "camera/tests/benchmark-ui.test.mjs",
+      "oldSha256": null,
+      "newSha256": "7388069a75e75c484e5272087bcf4aa4c895769b242946e264e9d283e8fc52d9",
+      "status": "neu"
+    },
+    {
+      "path": "camera/tests/local-server.test.mjs",
+      "oldSha256": "e24c5f17855c20213596fa958315b97a1e92ec1efde3fa0cf23e3bfdd5776808",
+      "newSha256": "f3bb22ba7136cb826e56de4427e7981798b0b33717d0c91d1355cb58b8a029a3",
+      "status": "ge\u00e4ndert"
+    },
+    {
+      "path": "camera/tests/recognition-benchmark.test.mjs",
+      "oldSha256": null,
+      "newSha256": "2b6b90e5a14ad82fc2920354dde29680cdbe6da4f80d9f5399941d5403555768",
+      "status": "neu"
+    },
+    {
+      "path": "camera/tests/video-highlights-ui.test.mjs",
+      "oldSha256": "974810b935fb407d2800587b16f5866c1c64b6190af42be21bb6486678effaf1",
+      "newSha256": "2a4484fd5ffed6c9e336e04e5c2932bee67071535ae772307ff4e728fb02df52",
+      "status": "ge\u00e4ndert"
+    },
+    {
+      "path": "camera/tools/serve.mjs",
+      "oldSha256": "82c67b611ef9249f9be82951b91717200e4b9d3faf6542beef8778a68b5a5336",
+      "newSha256": "7428f6787b9a6cf7af33367d3ca25b0ca1cd050758a68cfba37083c826fecea8",
+      "status": "ge\u00e4ndert"
+    },
+    {
+      "path": "camera/web/autodarts.html",
+      "oldSha256": "044c0e0946831e597586b775d51592faba0240bf80de6890c2484562b9ae82f7",
+      "newSha256": "5c59d2a9c90e9fe305bec9d0cb1c1084dd498a86bfd97c7c59cfe3dca73f1239",
+      "status": "ge\u00e4ndert"
+    },
+    {
+      "path": "camera/web/benchmark.html",
+      "oldSha256": null,
+      "newSha256": "1beec305b6fe63a3198a1e5c449f94ddcd8255f3a254fca3eacb3345ceadf7f5",
+      "status": "neu"
+    },
+    {
+      "path": "camera/web/benchmark.mjs",
+      "oldSha256": null,
+      "newSha256": "71d3c8942b9c94117c926317422983afb72b5565facd098b069dcf8bbd04a6fc",
+      "status": "neu"
+    },
+    {
+      "path": "camera/web/index.html",
+      "oldSha256": "5743a6fc6163d20d45413add946ff484e0ac30ef32c48b1e8b98393028dc3e60",
+      "newSha256": "1264e5f12147d427582be991330da1bc3580ef06fd940a4eb4fb1825bef8cc2c",
+      "status": "ge\u00e4ndert"
+    },
+    {
+      "path": "camera/web/rig.html",
+      "oldSha256": "fb8bd57b7743db0d637353fc27719dd42197ec2475159cfdd18e8062f473099e",
+      "newSha256": "205c2e8a1f78e799d25f248e92ac46bee0b757d77f6feb39b9d459233dd456c7",
+      "status": "ge\u00e4ndert"
+    },
+    {
+      "path": "camera/web/style.css",
+      "oldSha256": "9fa11217b4a8f2758382e8cb51eac43411ab0444c150e1377ec8df0a8a491c15",
+      "newSha256": "7fb7428f06c04ece57035ec75babb7d5ff6e549f6ef867d3d1b63027a2bd6f97",
+      "status": "ge\u00e4ndert"
+    },
+    {
+      "path": "docs/HANDOVER-R8.md",
+      "oldSha256": null,
+      "newSha256": "6b742fc83de1d7ffe72446de1cd379a3cb8f0d531fe25e0ef9afcae9bd8728e2",
+      "status": "neu"
+    },
+    {
+      "path": "docs/R7-SHA256-HISTORISCH.json",
+      "oldSha256": null,
+      "newSha256": "f1df98c76a4703e81615358517d4fc504cff5b1a4950aa51b23737f9aae3ffe8",
+      "status": "neu"
+    },
+    {
+      "path": "docs/RELEASE-GATE.md",
+      "oldSha256": "677aba0a83ce252812b1a1b99806243e758877270a056e0c27fdd7449e634433",
+      "newSha256": "868d26d914047306c5fd044928e1fe2985e98c1bcf275a6df4253b1f7ed1fa43",
+      "status": "ge\u00e4ndert"
+    },
+    {
+      "path": "docs/TEST-REPORT-R8.md",
+      "oldSha256": null,
+      "newSha256": "7100715324bf8d1c03fd09194349cabbde26ae5ba8e618efc2d1348a90ef3ccc",
+      "status": "neu"
+    },
+    {
+      "path": "docs/test-r8-app.log",
+      "oldSha256": null,
+      "newSha256": "037a51775dfa6b4868f970c7240d37059f8c9c64437c77be7665663233cda1d2",
+      "status": "neu"
+    },
+    {
+      "path": "docs/test-r8-camera.log",
+      "oldSha256": null,
+      "newSha256": "9fe7c5f67f5b4387074449d44da945f82ddc69c969ccebff2f2fec55f65acd2e",
+      "status": "neu"
+    },
+    {
+      "path": "docs/test-r8-integration.log",
+      "oldSha256": null,
+      "newSha256": "75a98281252f7dfc9bd4dbf3bac36adbab55fbed3eaf30e471ac9330f58de2ab",
+      "status": "neu"
+    },
+    {
+      "path": "package.json",
+      "oldSha256": "8ab71c87f456508d6ee2d5534f288dba138b61b85d028baea368150f006c9696",
+      "newSha256": "5157c11a28d25f711e1517cf608aa2aca1ddef658a15e468c9cddd3f774f0c22",
+      "status": "ge\u00e4ndert"
+    },
+    {
+      "path": "tools/start-test.mjs",
+      "oldSha256": "bd2fa1b117e1f1fa73a9ca49053adeb7d74bbdbc58a8384bf1765fd61cbf07a8",
+      "newSha256": "3a283f5b0042c1380f7752d5f8fd8b2dcdb6e3f0de779af592e89909f5cf27fb",
+      "status": "ge\u00e4ndert"
+    }
+  ]
+}

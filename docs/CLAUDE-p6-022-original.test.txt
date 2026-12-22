@@ -1,0 +1,43 @@
+// 0.22.0 AP01: Teamspiele und Modus-Partien werden additiv wiederhergestellt.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import * as S from '../web/store.mjs';
+import * as B from '../web/verified-backup.mjs';
+
+const date = '2026-12-20T11:00:00Z';
+const team = (id, extra = {}) => ({ id, date, teams: ['A', 'B'], ...extra });
+const preview = (source, current = S.fresh()) => B.previewVerifiedBackup(current, { next: source });
+
+test('Teamspiele werden übernommen und beim zweiten Import als Duplikate gezählt', () => {
+  const src = { ...S.fresh(), teamMatches: [team('t1'), team('t2')] };
+  const first = preview(src);
+  assert.equal(first.summary.teamMatches.added, 2);
+  assert.equal(first.db.teamMatches.length, 2);
+  const again = preview(src, first.db);
+  assert.equal(again.summary.teamMatches.duplicates, 2);
+  assert.equal(again.db.teamMatches.length, 2);
+});
+
+test('Modus-Partien werden übernommen und nicht doppelt gespeichert', () => {
+  const src = { ...S.fresh(), modeMatches: [team('m1', { game: 'shootout170' })] };
+  const first = preview(src);
+  assert.equal(first.summary.modeMatches.added, 1);
+  const again = preview(src, first.db);
+  assert.equal(again.db.modeMatches.length, 1);
+});
+
+test('gleiche ID mit anderem Inhalt ist ein Konflikt', () => {
+  const current = { ...S.fresh(), teamMatches: [team('t1')] };
+  const src = { ...S.fresh(), teamMatches: [team('t1', { teams: ['X', 'Y'] })] };
+  assert.throws(() => preview(src, current), /ID-Konflikt: teamMatches t1/);
+});
+
+test('ungültiges Datum wird abgelehnt', () => {
+  const src = { ...S.fresh(), teamMatches: [{ id: 't9', date: 'kaputt' }] };
+  assert.throws(() => preview(src), /Ungültiger Eintrag: teamMatches/);
+});
+
+test('übernommene Teamspiele erscheinen nicht mehr als übersprungen', () => {
+  const r = preview({ ...S.fresh(), teamMatches: [team('t1')] });
+  assert.equal(r.skipped.teamMatches, undefined);
+});

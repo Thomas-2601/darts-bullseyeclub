@@ -1,0 +1,4394 @@
+
+> darts-tracker-integration@0.9.2 test
+> node --test engine/tests/*.test.js modules/tests/*.test.mjs tests/*.test.mjs
+
+TAP version 13
+# Subtest: ENGINE-080-01: Computer-Aufnahme im 170 Shootout hat höchstens drei Darts
+ok 1 - ENGINE-080-01: Computer-Aufnahme im 170 Shootout hat höchstens drei Darts
+  ---
+  duration_ms: 12.10375
+  type: 'test'
+  ...
+# Subtest: ENGINE-080-02: Team-Import verwirft Computer-Stufe, die nicht zum Spiel passt
+ok 2 - ENGINE-080-02: Team-Import verwirft Computer-Stufe, die nicht zum Spiel passt
+  ---
+  duration_ms: 1.620761
+  type: 'test'
+  ...
+# Subtest: ENGINE-080-03: Korrektur behält die Ziele unveränderter Aufnahmen
+ok 3 - ENGINE-080-03: Korrektur behält die Ziele unveränderter Aufnahmen
+  ---
+  duration_ms: 1.058692
+  type: 'test'
+  ...
+# Subtest: AP01: Korrektur verschiebt keine Zuordnung von Würfen zu Spielern
+ok 4 - AP01: Korrektur verschiebt keine Zuordnung von Würfen zu Spielern
+  ---
+  duration_ms: 0.344063
+  type: 'test'
+  ...
+# Subtest: AP01: Korrektur erhält die Ziele aller folgenden menschlichen Aufnahmen
+ok 5 - AP01: Korrektur erhält die Ziele aller folgenden menschlichen Aufnahmen
+  ---
+  duration_ms: 0.320915
+  type: 'test'
+  ...
+# Subtest: AP01: Korrektur ist verifizierbar über Speichern und Import
+ok 6 - AP01: Korrektur ist verifizierbar über Speichern und Import
+  ---
+  duration_ms: 2.361056
+  type: 'test'
+  ...
+# Subtest: AP01: Team-Import prüft Teamnamen, Stufen und Mitgliedschaft
+ok 7 - AP01: Team-Import prüft Teamnamen, Stufen und Mitgliedschaft
+  ---
+  duration_ms: 0.654923
+  type: 'test'
+  ...
+# Subtest: AP01: Checkout-Plan liefert nur gültige Finishes für jede Out-Regel
+ok 8 - AP01: Checkout-Plan liefert nur gültige Finishes für jede Out-Regel
+  ---
+  duration_ms: 474.42412
+  type: 'test'
+  ...
+# Subtest: AP01: In-Regel: Eröffnungsmultiplikatoren stimmen mit opensWith überein
+ok 9 - AP01: In-Regel: Eröffnungsmultiplikatoren stimmen mit opensWith überein
+  ---
+  duration_ms: 0.598474
+  type: 'test'
+  ...
+# Subtest: AP01: Empfehlung respektiert die Out-Regel (Setup mit Straight, nicht nur Double)
+ok 10 - AP01: Empfehlung respektiert die Out-Regel (Setup mit Straight, nicht nur Double)
+  ---
+  duration_ms: 4.300971
+  type: 'test'
+  ...
+# Subtest: AP01: Bevorzugte Doppel werden geprüft und beeinflussen die Rangfolge
+ok 11 - AP01: Bevorzugte Doppel werden geprüft und beeinflussen die Rangfolge
+  ---
+  duration_ms: 0.333725
+  type: 'test'
+  ...
+# Subtest: AP02: Doppel-K.o. für 4 bis 64 Teilnehmer endet, jeder Platz genau einmal vergeben
+ok 12 - AP02: Doppel-K.o. für 4 bis 64 Teilnehmer endet, jeder Platz genau einmal vergeben
+  ---
+  duration_ms: 122.535365
+  type: 'test'
+  ...
+# Subtest: AP02: Zufälligere Ergebnisse: jedes Turnier endet ohne Hänger und mit vollständiger Platzierung
+ok 13 - AP02: Zufälligere Ergebnisse: jedes Turnier endet ohne Hänger und mit vollständiger Platzierung
+  ---
+  duration_ms: 163.973733
+  type: 'test'
+  ...
+# Subtest: AP02: Ausscheidung erst nach zweiter Niederlage
+ok 14 - AP02: Ausscheidung erst nach zweiter Niederlage
+  ---
+  duration_ms: 0.76128
+  type: 'test'
+  ...
+# Subtest: AP02: Freilose bei nicht zweier-potenter Teilnehmerzahl erscheinen als Freilos, nicht als Spiel
+ok 15 - AP02: Freilose bei nicht zweier-potenter Teilnehmerzahl erscheinen als Freilos, nicht als Spiel
+  ---
+  duration_ms: 0.302717
+  type: 'test'
+  ...
+# Subtest: AP02: Grand Final ohne Reset endet nach einem Spiel
+ok 16 - AP02: Grand Final ohne Reset endet nach einem Spiel
+  ---
+  duration_ms: 0.246216
+  type: 'test'
+  ...
+# Subtest: AP02: Grand Final mit Reset: gewinnt der Verlierer-Champion, folgt GF2
+ok 17 - AP02: Grand Final mit Reset: gewinnt der Verlierer-Champion, folgt GF2
+  ---
+  duration_ms: 0.242271
+  type: 'test'
+  ...
+# Subtest: AP02: Grand Final mit Reset: gewinnt der Gewinnerbaum-Champion GF1, kein GF2
+ok 18 - AP02: Grand Final mit Reset: gewinnt der Gewinnerbaum-Champion GF1, kein GF2
+  ---
+  duration_ms: 0.226158
+  type: 'test'
+  ...
+# Subtest: AP02: Auslosung ist deterministisch, Reihenfolge enthält alle Teilnehmer
+ok 19 - AP02: Auslosung ist deterministisch, Reihenfolge enthält alle Teilnehmer
+  ---
+  duration_ms: 0.14173
+  type: 'test'
+  ...
+# Subtest: AP02: Eingaben werden geprüft
+ok 20 - AP02: Eingaben werden geprüft
+  ---
+  duration_ms: 0.608934
+  type: 'test'
+  ...
+# Subtest: AP02: Speicherstand wird wiederhergestellt und Manipulation abgelehnt
+ok 21 - AP02: Speicherstand wird wiederhergestellt und Manipulation abgelehnt
+  ---
+  duration_ms: 2.751402
+  type: 'test'
+  ...
+# Subtest: AP02: Speicherstand eines laufenden Turniers wird fortgesetzt
+ok 22 - AP02: Speicherstand eines laufenden Turniers wird fortgesetzt
+  ---
+  duration_ms: 0.667437
+  type: 'test'
+  ...
+# Subtest: C01: Zehn Stufen, Trefferquote steigt mit der Stufe auf jedem Feldtyp
+ok 23 - C01: Zehn Stufen, Trefferquote steigt mit der Stufe auf jedem Feldtyp
+  ---
+  duration_ms: 1.119167
+  type: 'test'
+  ...
+# Subtest: C01: Feldfaktoren liegen im Kalibrierbereich, Trefferquote bleibt in 0,02–0,95
+ok 24 - C01: Feldfaktoren liegen im Kalibrierbereich, Trefferquote bleibt in 0,02–0,95
+  ---
+  duration_ms: 0.794018
+  type: 'test'
+  ...
+# Subtest: C01: Spielertypen unterscheiden sich in Triple- und Doppelquote
+ok 25 - C01: Spielertypen unterscheiden sich in Triple- und Doppelquote
+  ---
+  duration_ms: 0.118622
+  type: 'test'
+  ...
+# Subtest: C01: Fehlwürfe landen auf Nachbarn oder außerhalb; Nachbarn nur als Single
+ok 26 - C01: Fehlwürfe landen auf Nachbarn oder außerhalb; Nachbarn nur als Single
+  ---
+  duration_ms: 10.713196
+  type: 'test'
+  ...
+# Subtest: C01: Jeder Wurf verbraucht genau vier Zufallszahlen (Reproduzierbarkeit)
+ok 27 - C01: Jeder Wurf verbraucht genau vier Zufallszahlen (Reproduzierbarkeit)
+  ---
+  duration_ms: 0.19042
+  type: 'test'
+  ...
+# Subtest: C01: Tagesform liegt in 0,82–1,18 und ist bei konstant 1
+ok 28 - C01: Tagesform liegt in 0,82–1,18 und ist bei konstant 1
+  ---
+  duration_ms: 0.932176
+  type: 'test'
+  ...
+# Subtest: C01: Wurfdauer sinkt mit der Stufe und hängt vom Spielertyp ab
+ok 29 - C01: Wurfdauer sinkt mit der Stufe und hängt vom Spielertyp ab
+  ---
+  duration_ms: 0.114292
+  type: 'test'
+  ...
+# Subtest: C02: Finish mit einem Dart: Ziel ist das Doppel des Restes
+ok 30 - C02: Finish mit einem Dart: Ziel ist das Doppel des Restes
+  ---
+  duration_ms: 48.367871
+  type: 'test'
+  ...
+# Subtest: C02: Finish mit drei Darts: Ziel bleibt machbar und führt zu einem Weg
+ok 31 - C02: Finish mit drei Darts: Ziel bleibt machbar und führt zu einem Weg
+  ---
+  duration_ms: 91.766647
+  type: 'test'
+  ...
+# Subtest: C02: Bogey-Rest 169 (bei Double-Out nicht auszuchecken) führt nicht zu Bust-Zielen mit Finish-Anspruch
+ok 32 - C02: Bogey-Rest 169 (bei Double-Out nicht auszuchecken) führt nicht zu Bust-Zielen mit Finish-Anspruch
+  ---
+  duration_ms: 8.476918
+  type: 'test'
+  ...
+# Subtest: C02: Straight-Out: Rest 2 ist mit einem Dart über Single 2 ausgechecked
+ok 33 - C02: Straight-Out: Rest 2 ist mit einem Dart über Single 2 ausgechecked
+  ---
+  duration_ms: 0.544828
+  type: 'test'
+  ...
+# Subtest: C02: Master-Out wird im Match ohne Fehler gespielt
+ok 34 - C02: Master-Out wird im Match ohne Fehler gespielt
+  ---
+  duration_ms: 481.02538
+  type: 'test'
+  ...
+# Subtest: C03: Keine Anpassung ohne Mindestdaten
+ok 35 - C03: Keine Anpassung ohne Mindestdaten
+  ---
+  duration_ms: 0.5155
+  type: 'test'
+  ...
+# Subtest: C03: Anpassung um höchstens eine Stufe, nur nach Matches
+ok 36 - C03: Anpassung um höchstens eine Stufe, nur nach Matches
+  ---
+  duration_ms: 0.248082
+  type: 'test'
+  ...
+# Subtest: C03: Totband verhindert Wechsel bei nahen Werten
+ok 37 - C03: Totband verhindert Wechsel bei nahen Werten
+  ---
+  duration_ms: 0.106129
+  type: 'test'
+  ...
+# Subtest: C03: Manuelle Stärke ruht die Automatik
+ok 38 - C03: Manuelle Stärke ruht die Automatik
+  ---
+  duration_ms: 0.065465
+  type: 'test'
+  ...
+# Subtest: C03: Eingaben werden geprüft; nächste Stufe passt zur Zielmitte
+ok 39 - C03: Eingaben werden geprüft; nächste Stufe passt zur Zielmitte
+  ---
+  duration_ms: 0.363946
+  type: 'test'
+  ...
+# Subtest: C06: v1-Matches ohne botVersion tragen kein Versionsfeld und bleiben bei bot.js
+ok 40 - C06: v1-Matches ohne botVersion tragen kein Versionsfeld und bleiben bei bot.js
+  ---
+  duration_ms: 12.157472
+  type: 'test'
+  ...
+# Subtest: C06: v2-Match lässt sich speichern, importieren und verifizieren
+ok 41 - C06: v2-Match lässt sich speichern, importieren und verifizieren
+  ---
+  duration_ms: 268.481428
+  type: 'test'
+  ...
+# Subtest: C06: Manipulierte v2-Daten werden abgelehnt
+ok 42 - C06: Manipulierte v2-Daten werden abgelehnt
+  ---
+  duration_ms: 2.22664
+  type: 'test'
+  ...
+# Subtest: C01: Ligen bleiben nach Speichern und Import unverändert, Tabelle wird neu berechnet
+ok 43 - C01: Ligen bleiben nach Speichern und Import unverändert, Tabelle wird neu berechnet
+  ---
+  duration_ms: 2.570086
+  type: 'test'
+  ...
+# Subtest: C01: Manipulierte Ligaergebnisse werden abgelehnt (first-to-Regel)
+ok 44 - C01: Manipulierte Ligaergebnisse werden abgelehnt (first-to-Regel)
+  ---
+  duration_ms: 0.55896
+  type: 'test'
+  ...
+# Subtest: C01: Ligaergebnis ohne Spielplaneintrag und doppelte Paarungen werden abgelehnt
+ok 45 - C01: Ligaergebnis ohne Spielplaneintrag und doppelte Paarungen werden abgelehnt
+  ---
+  duration_ms: 0.210787
+  type: 'test'
+  ...
+# Subtest: C01: Abgeleitete Daten dürfen im Speicherstand nicht abweichen
+ok 46 - C01: Abgeleitete Daten dürfen im Speicherstand nicht abweichen
+  ---
+  duration_ms: 0.600473
+  type: 'test'
+  ...
+# Subtest: C01: K.o.-Turnier mit Freilosen wird gespeichert und wieder geladen
+ok 47 - C01: K.o.-Turnier mit Freilosen wird gespeichert und wieder geladen
+  ---
+  duration_ms: 0.529152
+  type: 'test'
+  ...
+# Subtest: C01: Gruppenturnier: Gruppenphase, Qualifikation, K.o. und Import
+ok 48 - C01: Gruppenturnier: Gruppenphase, Qualifikation, K.o. und Import
+  ---
+  duration_ms: 1.151031
+  type: 'test'
+  ...
+# Subtest: C01: K.o.-Runde startet nicht vor Abschluss der Gruppenphase
+ok 49 - C01: K.o.-Runde startet nicht vor Abschluss der Gruppenphase
+  ---
+  duration_ms: 0.17411
+  type: 'test'
+  ...
+# Subtest: C01: Gruppen mit weniger als vier Qualifizierten werden abgelehnt
+ok 50 - C01: Gruppen mit weniger als vier Qualifizierten werden abgelehnt
+  ---
+  duration_ms: 0.092119
+  type: 'test'
+  ...
+# Subtest: C01: Falsches Format und unbekannte Art werden abgelehnt
+ok 51 - C01: Falsches Format und unbekannte Art werden abgelehnt
+  ---
+  duration_ms: 0.290837
+  type: 'test'
+  ...
+# Subtest: C01: Teamliga speichert Teammitgliedschaft und lehnt Doppelmitgliedschaft ab
+ok 52 - C01: Teamliga speichert Teammitgliedschaft und lehnt Doppelmitgliedschaft ab
+  ---
+  duration_ms: 0.667113
+  type: 'test'
+  ...
+# Subtest: C02: Solo, Slots 3 und Start 170, zehn Versuche je Spieler
+ok 53 - C02: Solo, Slots 3 und Start 170, zehn Versuche je Spieler
+  ---
+  duration_ms: 1.426496
+  type: 'test'
+  ...
+# Subtest: C02: Finish mit Double im Versuch zählt als Erfolg, Versuch startet neu bei 170
+ok 54 - C02: Finish mit Double im Versuch zählt als Erfolg, Versuch startet neu bei 170
+  ---
+  duration_ms: 0.587065
+  type: 'test'
+  ...
+# Subtest: C02: Bust setzt auf den Stand zu Beginn der Aufnahme zurück und zählt die Darts weiter
+ok 55 - C02: Bust setzt auf den Stand zu Beginn der Aufnahme zurück und zählt die Darts weiter
+  ---
+  duration_ms: 0.24208
+  type: 'test'
+  ...
+# Subtest: C02: Rest 1 und Null ohne Double sind Bust
+ok 56 - C02: Rest 1 und Null ohne Double sind Bust
+  ---
+  duration_ms: 0.39483
+  type: 'test'
+  ...
+# Subtest: C02: Versuch endet ohne Finish nach Slots (fail)
+ok 57 - C02: Versuch endet ohne Finish nach Slots (fail)
+  ---
+  duration_ms: 0.176455
+  type: 'test'
+  ...
+# Subtest: C02: Spiel endet nach zehn Versuchen je Spieler, Gewinnerermittlung nachvollziehbar
+ok 58 - C02: Spiel endet nach zehn Versuchen je Spieler, Gewinnerermittlung nachvollziehbar
+  ---
+  duration_ms: 4.551476
+  type: 'test'
+  ...
+# Subtest: C02: Gleichstand bei Erfolgen: weniger Darts gewinnt, sonst geteilter Platz
+ok 59 - C02: Gleichstand bei Erfolgen: weniger Darts gewinnt, sonst geteilter Platz
+  ---
+  duration_ms: 0.213197
+  type: 'test'
+  ...
+# Subtest: C02: Computer spielt mit Zufallszustand, Speicherstand wird über Wiedergabe geprüft
+ok 60 - C02: Computer spielt mit Zufallszustand, Speicherstand wird über Wiedergabe geprüft
+  ---
+  duration_ms: 143.53941
+  type: 'test'
+  ...
+# Subtest: C02: Manipulierter Speicherstand (Computerwurf geändert) wird abgelehnt
+ok 61 - C02: Manipulierter Speicherstand (Computerwurf geändert) wird abgelehnt
+  ---
+  duration_ms: 0.743645
+  type: 'test'
+  ...
+# Subtest: C02: Determinismus: gleiche Eingabe und Seed ergeben denselben Verlauf
+ok 62 - C02: Determinismus: gleiche Eingabe und Seed ergeben denselben Verlauf
+  ---
+  duration_ms: 63.484737
+  type: 'test'
+  ...
+# Subtest: C03: Wurfreihenfolge im Team wechselt je Aufnahme
+ok 63 - C03: Wurfreihenfolge im Team wechselt je Aufnahme
+  ---
+  duration_ms: 2.792743
+  type: 'test'
+  ...
+# Subtest: C03: Einzelstatistik je Spieler folgt aus den Aufnahmen des Teams
+ok 64 - C03: Einzelstatistik je Spieler folgt aus den Aufnahmen des Teams
+  ---
+  duration_ms: 0.789403
+  type: 'test'
+  ...
+# Subtest: C03: Team-Speicherstand wird importiert und geprüft
+ok 65 - C03: Team-Speicherstand wird importiert und geprüft
+  ---
+  duration_ms: 2.151886
+  type: 'test'
+  ...
+# Subtest: C03: Manipulierte Teamnamen werden abgelehnt
+ok 66 - C03: Manipulierte Teamnamen werden abgelehnt
+  ---
+  duration_ms: 0.63007
+  type: 'test'
+  ...
+# Subtest: C03: Ein Spieler darf nicht in zwei Teams sein; Teamgrößen 1–4
+ok 67 - C03: Ein Spieler darf nicht in zwei Teams sein; Teamgrößen 1–4
+  ---
+  duration_ms: 0.132107
+  type: 'test'
+  ...
+# Subtest: C03: Team mit Computer spielt über die Computer-Aufnahme
+ok 68 - C03: Team mit Computer spielt über die Computer-Aufnahme
+  ---
+  duration_ms: 0.82431
+  type: 'test'
+  ...
+# Subtest: C04: Ausbullen ergibt genau einen Gewinner und ist deterministisch
+ok 69 - C04: Ausbullen ergibt genau einen Gewinner und ist deterministisch
+  ---
+  duration_ms: 1.296435
+  type: 'test'
+  ...
+# Subtest: C04: Gleichstand wird mit neuem Wurf unter den Gleichstehenden entschieden
+ok 70 - C04: Gleichstand wird mit neuem Wurf unter den Gleichstehenden entschieden
+  ---
+  duration_ms: 0.212321
+  type: 'test'
+  ...
+# Subtest: C04: Anwurfoption übernimmt den Ausbull-Gewinner in createMatch
+ok 71 - C04: Anwurfoption übernimmt den Ausbull-Gewinner in createMatch
+  ---
+  duration_ms: 0.382791
+  type: 'test'
+  ...
+# Subtest: C04: Ungültige Eingaben werden abgelehnt
+ok 72 - C04: Ungültige Eingaben werden abgelehnt
+  ---
+  duration_ms: 0.348086
+  type: 'test'
+  ...
+# Subtest: C05: Pause und Fortsetzen erhalten den Stand exakt (X01 mit Computer)
+ok 73 - C05: Pause und Fortsetzen erhalten den Stand exakt (X01 mit Computer)
+  ---
+  duration_ms: 3.19617
+  type: 'test'
+  ...
+# Subtest: C05: Fortsetzen weiterer Spielarten (170 Shootout und ATC)
+ok 74 - C05: Fortsetzen weiterer Spielarten (170 Shootout und ATC)
+  ---
+  duration_ms: 1.332705
+  type: 'test'
+  ...
+# Subtest: C05: Ungültige Pause wird abgelehnt
+ok 75 - C05: Ungültige Pause wird abgelehnt
+  ---
+  duration_ms: 0.323022
+  type: 'test'
+  ...
+# Subtest: C05: Beendetes Spiel kann nicht pausiert werden
+ok 76 - C05: Beendetes Spiel kann nicht pausiert werden
+  ---
+  duration_ms: 0.291453
+  type: 'test'
+  ...
+# Subtest: C091-01: Shootout-Computer stoppt beim Aufruf an der Aufnahmegrenze (Auditsequenz)
+ok 77 - C091-01: Shootout-Computer stoppt beim Aufruf an der Aufnahmegrenze (Auditsequenz)
+  ---
+  duration_ms: 25.152483
+  type: 'test'
+  ...
+# Subtest: C091-01: Shootout-Aufruf erzeugt nie mehr als drei Darts und nie Darts nach dem Ende
+ok 78 - C091-01: Shootout-Aufruf erzeugt nie mehr als drei Darts und nie Darts nach dem Ende
+  ---
+  duration_ms: 79.39912
+  type: 'test'
+  ...
+# Subtest: C091-02: Explizite Setzliste muss genau die Teilnehmer enthalten
+ok 79 - C091-02: Explizite Setzliste muss genau die Teilnehmer enthalten
+  ---
+  duration_ms: 1.686766
+  type: 'test'
+  ...
+# Subtest: C091-02: Import prüft Teilnehmer und Seed-Auslosung
+ok 80 - C091-02: Import prüft Teilnehmer und Seed-Auslosung
+  ---
+  duration_ms: 0.810472
+  type: 'test'
+  ...
+# Subtest: C04 Zufall: Doppel-K.o. für alle Größen 4–64 mit zufälligen Siegern endet vollständig
+ok 81 - C04 Zufall: Doppel-K.o. für alle Größen 4–64 mit zufälligen Siegern endet vollständig
+  ---
+  duration_ms: 1429.82447
+  type: 'test'
+  ...
+# Subtest: C04 Grenzfall: Doppel-K.o. lehnt Ergebnisse für bereits entschiedene und leere Spiele ab
+ok 82 - C04 Grenzfall: Doppel-K.o. lehnt Ergebnisse für bereits entschiedene und leere Spiele ab
+  ---
+  duration_ms: 0.518675
+  type: 'test'
+  ...
+# Subtest: C04 Zufall X01: Computerpartien aller Stufen und Versionen erfüllen Invarianten
+ok 83 - C04 Zufall X01: Computerpartien aller Stufen und Versionen erfüllen Invarianten
+  ---
+  duration_ms: 11108.148896
+  type: 'test'
+  ...
+# Subtest: C04 Grenzfall X01: Undo über eine Computeraufnahme stellt den Zustand genau wieder her
+ok 84 - C04 Grenzfall X01: Undo über eine Computeraufnahme stellt den Zustand genau wieder her
+  ---
+  duration_ms: 0.73545
+  type: 'test'
+  ...
+# Subtest: C05: Doppel-K.o. mit Menschen und Computern: Turnier endet, Stand verifiziert
+ok 85 - C05: Doppel-K.o. mit Menschen und Computern: Turnier endet, Stand verifiziert
+  ---
+  duration_ms: 392.937269
+  type: 'test'
+  ...
+# Subtest: C05: Teilnehmer mit Computer-Stufe müssen Teilnehmer sein und Stufe 1–10 haben
+ok 86 - C05: Teilnehmer mit Computer-Stufe müssen Teilnehmer sein und Stufe 1–10 haben
+  ---
+  duration_ms: 0.942082
+  type: 'test'
+  ...
+# Subtest: C05: Computerpartie nur zwischen zwei Computern; Mensch-Spiele nicht simulieren
+ok 87 - C05: Computerpartie nur zwischen zwei Computern; Mensch-Spiele nicht simulieren
+  ---
+  duration_ms: 0.15589
+  type: 'test'
+  ...
+# Subtest: C05: Manipulierte Turnierdaten werden beim Import abgelehnt
+ok 88 - C05: Manipulierte Turnierdaten werden beim Import abgelehnt
+  ---
+  duration_ms: 0.708109
+  type: 'test'
+  ...
+# Subtest: C05: Fortschritt zeigt gespielte und offene Spiele, Gewinner- und Verliererbaum getrennt
+ok 89 - C05: Fortschritt zeigt gespielte und offene Spiele, Gewinner- und Verliererbaum getrennt
+  ---
+  duration_ms: 0.410177
+  type: 'test'
+  ...
+# Subtest: C05: Gewinner-Ergebnis muss Teilnehmer des Spiels sein; Kein Spiel mit doppelter Wertung
+ok 90 - C05: Gewinner-Ergebnis muss Teilnehmer des Spiels sein; Kein Spiel mit doppelter Wertung
+  ---
+  duration_ms: 0.286669
+  type: 'test'
+  ...
+# Subtest: C06: v1-Match Stufe 1/10 Seed 11 ist byte-identisch zu 0.9.0
+ok 91 - C06: v1-Match Stufe 1/10 Seed 11 ist byte-identisch zu 0.9.0
+  ---
+  duration_ms: 15.216827
+  type: 'test'
+  ...
+# Subtest: C06: v1-Match Stufe 1/10 Seed 4242 ist byte-identisch zu 0.9.0
+ok 92 - C06: v1-Match Stufe 1/10 Seed 4242 ist byte-identisch zu 0.9.0
+  ---
+  duration_ms: 7.298057
+  type: 'test'
+  ...
+# Subtest: C06: v1-Match Stufe 3/8 Seed 11 ist byte-identisch zu 0.9.0
+ok 93 - C06: v1-Match Stufe 3/8 Seed 11 ist byte-identisch zu 0.9.0
+  ---
+  duration_ms: 2.151705
+  type: 'test'
+  ...
+# Subtest: C06: v1-Match Stufe 3/8 Seed 4242 ist byte-identisch zu 0.9.0
+ok 94 - C06: v1-Match Stufe 3/8 Seed 4242 ist byte-identisch zu 0.9.0
+  ---
+  duration_ms: 6.12438
+  type: 'test'
+  ...
+# Subtest: C06: v1-Match Stufe 5/6 Seed 11 ist byte-identisch zu 0.9.0
+ok 95 - C06: v1-Match Stufe 5/6 Seed 11 ist byte-identisch zu 0.9.0
+  ---
+  duration_ms: 9.737999
+  type: 'test'
+  ...
+# Subtest: C06: v1-Match Stufe 5/6 Seed 4242 ist byte-identisch zu 0.9.0
+ok 96 - C06: v1-Match Stufe 5/6 Seed 4242 ist byte-identisch zu 0.9.0
+  ---
+  duration_ms: 4.357973
+  type: 'test'
+  ...
+# Subtest: C06: v1-Match Stufe 7/4 Seed 11 ist byte-identisch zu 0.9.0
+ok 97 - C06: v1-Match Stufe 7/4 Seed 11 ist byte-identisch zu 0.9.0
+  ---
+  duration_ms: 0.726853
+  type: 'test'
+  ...
+# Subtest: C06: v1-Match Stufe 7/4 Seed 4242 ist byte-identisch zu 0.9.0
+ok 98 - C06: v1-Match Stufe 7/4 Seed 4242 ist byte-identisch zu 0.9.0
+  ---
+  duration_ms: 2.321757
+  type: 'test'
+  ...
+# Subtest: C06: v1-Match Stufe 10/1 Seed 11 ist byte-identisch zu 0.9.0
+ok 99 - C06: v1-Match Stufe 10/1 Seed 11 ist byte-identisch zu 0.9.0
+  ---
+  duration_ms: 1.997686
+  type: 'test'
+  ...
+# Subtest: C06: v1-Match Stufe 10/1 Seed 4242 ist byte-identisch zu 0.9.0
+ok 100 - C06: v1-Match Stufe 10/1 Seed 4242 ist byte-identisch zu 0.9.0
+  ---
+  duration_ms: 1.642569
+  type: 'test'
+  ...
+# Subtest: C07: ATC-Import mit ungleichen Bottypen wird akzeptiert (vorher abgelehnt)
+ok 101 - C07: ATC-Import mit ungleichen Bottypen wird akzeptiert (vorher abgelehnt)
+  ---
+  duration_ms: 1.916453
+  type: 'test'
+  ...
+# Subtest: C07: ATC-Import über alle Varianten und mehrere Seeds
+ok 102 - C07: ATC-Import über alle Varianten und mehrere Seeds
+  ---
+  duration_ms: 38.067057
+  type: 'test'
+  ...
+# Subtest: C07: ATC-Import mit menschlichen Spielern und manipuliertem Typ wird abgelehnt
+ok 103 - C07: ATC-Import mit menschlichen Spielern und manipuliertem Typ wird abgelehnt
+  ---
+  duration_ms: 0.601218
+  type: 'test'
+  ...
+# Subtest: C08: Taktik gibt für Rest über 60 Triple 20, sonst einen Plan
+ok 104 - C08: Taktik gibt für Rest über 60 Triple 20, sonst einen Plan
+  ---
+  duration_ms: 1.383395
+  type: 'test'
+  ...
+# Subtest: C08: Der Aim ist immer ein gültiges Feld
+ok 105 - C08: Der Aim ist immer ein gültiges Feld
+  ---
+  duration_ms: 114.931577
+  type: 'test'
+  ...
+# Subtest: C08: Finish-Empfehlungen sind echte Finishes der Engine
+ok 106 - C08: Finish-Empfehlungen sind echte Finishes der Engine
+  ---
+  duration_ms: 0.293926
+  type: 'test'
+  ...
+# Subtest: C08: Ungültige Eingaben werden abgelehnt
+ok 107 - C08: Ungültige Eingaben werden abgelehnt
+  ---
+  duration_ms: 0.416453
+  type: 'test'
+  ...
+# Subtest: C09: Alle Finishes stimmen mit der Engine überein und enden auf Double
+ok 108 - C09: Alle Finishes stimmen mit der Engine überein und enden auf Double
+  ---
+  duration_ms: 29.537824
+  type: 'test'
+  ...
+# Subtest: C09: Rangfolge: weniger Darts zuerst, bevorzugtes Doppel vor anderem
+ok 109 - C09: Rangfolge: weniger Darts zuerst, bevorzugtes Doppel vor anderem
+  ---
+  duration_ms: 1.415798
+  type: 'test'
+  ...
+# Subtest: C09: Rest 170 hat einen Weg in drei Darts (T20 T20 DB)
+ok 110 - C09: Rest 170 hat einen Weg in drei Darts (T20 T20 DB)
+  ---
+  duration_ms: 0.872845
+  type: 'test'
+  ...
+# Subtest: C09: Mit einem Dart und ohne Weg liefert die Empfehlung keine Vorlage
+ok 111 - C09: Mit einem Dart und ohne Weg liefert die Empfehlung keine Vorlage
+  ---
+  duration_ms: 0.308045
+  type: 'test'
+  ...
+# Subtest: C09: Vorlage lässt ein bevorzugtes Doppel übrig
+ok 112 - C09: Vorlage lässt ein bevorzugtes Doppel übrig
+  ---
+  duration_ms: 3.618734
+  type: 'test'
+  ...
+# Subtest: C09: Eingaben werden geprüft
+ok 113 - C09: Eingaben werden geprüft
+  ---
+  duration_ms: 0.551658
+  type: 'test'
+  ...
+# Subtest: C10: Koordinaten werden auf Felder abgebildet (20 oben, im Uhrzeigersinn)
+ok 114 - C10: Koordinaten werden auf Felder abgebildet (20 oben, im Uhrzeigersinn)
+  ---
+  duration_ms: 1.70476
+  type: 'test'
+  ...
+# Subtest: C10: Koordinaten außerhalb des Bereichs werden abgelehnt
+ok 115 - C10: Koordinaten außerhalb des Bereichs werden abgelehnt
+  ---
+  duration_ms: 0.337368
+  type: 'test'
+  ...
+# Subtest: C10: Ereignis mit Feld und Koordinate muss übereinstimmen
+ok 116 - C10: Ereignis mit Feld und Koordinate muss übereinstimmen
+  ---
+  duration_ms: 0.713281
+  type: 'test'
+  ...
+# Subtest: C10: Pflichtfelder, IDs und unbekannte Felder werden geprüft
+ok 117 - C10: Pflichtfelder, IDs und unbekannte Felder werden geprüft
+  ---
+  duration_ms: 0.210586
+  type: 'test'
+  ...
+# Subtest: C10: Duplikate (gleiche id oder gleicher Wurf) werden gezählt, nicht doppelt gewertet
+ok 118 - C10: Duplikate (gleiche id oder gleicher Wurf) werden gezählt, nicht doppelt gewertet
+  ---
+  duration_ms: 0.410424
+  type: 'test'
+  ...
+# Subtest: C10: Konflikt bei gleicher id mit anderem Inhalt wird abgelehnt
+ok 119 - C10: Konflikt bei gleicher id mit anderem Inhalt wird abgelehnt
+  ---
+  duration_ms: 0.168619
+  type: 'test'
+  ...
+# Subtest: C10: Korrektur ersetzt genau einen vorhandenen Dart, nur einmal
+ok 120 - C10: Korrektur ersetzt genau einen vorhandenen Dart, nur einmal
+  ---
+  duration_ms: 0.674678
+  type: 'test'
+  ...
+# Subtest: C10: Ungültige Ereignisse werden im Bericht begründet, nicht still entfernt
+ok 121 - C10: Ungültige Ereignisse werden im Bericht begründet, nicht still entfernt
+  ---
+  duration_ms: 0.395123
+  type: 'test'
+  ...
+# Subtest: C12: Shootout-Simulation 12345: 150 Zeilen, alle Spiele beendet, Erfolge steigen mit der Stufe
+ok 122 - C12: Shootout-Simulation 12345: 150 Zeilen, alle Spiele beendet, Erfolge steigen mit der Stufe
+  ---
+  duration_ms: 1.604577
+  type: 'test'
+  ...
+# Subtest: C12: Shootout-Simulation 987654: 150 Zeilen, alle Spiele beendet, Erfolge steigen mit der Stufe
+ok 123 - C12: Shootout-Simulation 987654: 150 Zeilen, alle Spiele beendet, Erfolge steigen mit der Stufe
+  ---
+  duration_ms: 1.443926
+  type: 'test'
+  ...
+# Subtest: C12: Kleine Simulation ist reproduzierbar (zweimal gleiche Ausgabe)
+ok 124 - C12: Kleine Simulation ist reproduzierbar (zweimal gleiche Ausgabe)
+  ---
+  duration_ms: 275.97185
+  type: 'test'
+  ...
+# Subtest: AP07: Zweierpotenz und Setzreihenfolge
+ok 125 - AP07: Zweierpotenz und Setzreihenfolge
+  ---
+  duration_ms: 2.797
+  type: 'test'
+  ...
+# Subtest: AP07: K.o. mit 4 bis 64 Teilnehmern, Freilose sofort weiter
+ok 126 - AP07: K.o. mit 4 bis 64 Teilnehmern, Freilose sofort weiter
+  ---
+  duration_ms: 0.714084
+  type: 'test'
+  ...
+# Subtest: AP07: K.o. Ergebnis führt den Sieger weiter bis zum Champion
+ok 127 - AP07: K.o. Ergebnis führt den Sieger weiter bis zum Champion
+  ---
+  duration_ms: 0.168893
+  type: 'test'
+  ...
+# Subtest: AP07: K.o. lehnt doppelte Ergebnisse, fremde Sieger und Freilose ab
+ok 128 - AP07: K.o. lehnt doppelte Ergebnisse, fremde Sieger und Freilose ab
+  ---
+  duration_ms: 0.155997
+  type: 'test'
+  ...
+# Subtest: AP07: Jeder gegen jeden, alle Paarungen genau einmal
+ok 129 - AP07: Jeder gegen jeden, alle Paarungen genau einmal
+  ---
+  duration_ms: 0.332263
+  type: 'test'
+  ...
+# Subtest: AP07: Gruppen im Schlangenverfahren und Qualifikation nach Platz
+ok 130 - AP07: Gruppen im Schlangenverfahren und Qualifikation nach Platz
+  ---
+  duration_ms: 7.393932
+  type: 'test'
+  ...
+# Subtest: AP07: first-to-Ergebnis wird geprüft
+ok 131 - AP07: first-to-Ergebnis wird geprüft
+  ---
+  duration_ms: 0.253166
+  type: 'test'
+  ...
+# Subtest: AP07: Tabelle sortiert nach Punkten, Legdifferenz, Legs
+ok 132 - AP07: Tabelle sortiert nach Punkten, Legdifferenz, Legs
+  ---
+  duration_ms: 0.179078
+  type: 'test'
+  ...
+# Subtest: AP07: Handicap verschiebt Punkte, ungültige Werte werden abgelehnt
+ok 133 - AP07: Handicap verschiebt Punkte, ungültige Werte werden abgelehnt
+  ---
+  duration_ms: 0.225179
+  type: 'test'
+  ...
+# Subtest: AP07: Direkter Vergleich und ewige Tabelle
+ok 134 - AP07: Direkter Vergleich und ewige Tabelle
+  ---
+  duration_ms: 1.031797
+  type: 'test'
+  ...
+# Subtest: AP07: Teams und Doppel-Wurfreihenfolge wechseln sich ab
+ok 135 - AP07: Teams und Doppel-Wurfreihenfolge wechseln sich ab
+  ---
+  duration_ms: 0.256757
+  type: 'test'
+  ...
+# Subtest: Board: Werte und Bezeichnungen
+ok 136 - Board: Werte und Bezeichnungen
+  ---
+  duration_ms: 0.931566
+  type: 'test'
+  ...
+# Subtest: Checkout: 170 mit T20 T20 Bull
+ok 137 - Checkout: 170 mit T20 T20 Bull
+  ---
+  duration_ms: 0.593858
+  type: 'test'
+  ...
+# Subtest: Checkout: 2 und 50 bei Double-Out
+ok 138 - Checkout: 2 und 50 bei Double-Out
+  ---
+  duration_ms: 4.763035
+  type: 'test'
+  ...
+# Subtest: Checkout: Rest 1 und 171 haben keinen Weg
+ok 139 - Checkout: Rest 1 und 171 haben keinen Weg
+  ---
+  duration_ms: 3.864498
+  type: 'test'
+  ...
+# Subtest: Checkout: Straight-Out erlaubt S1
+ok 140 - Checkout: Straight-Out erlaubt S1
+  ---
+  duration_ms: 0.164105
+  type: 'test'
+  ...
+# Subtest: Checkout: Master-Out verlangt Double oder Triple zum Schluss
+ok 141 - Checkout: Master-Out verlangt Double oder Triple zum Schluss
+  ---
+  duration_ms: 0.205369
+  type: 'test'
+  ...
+# Subtest: Checkout: jeder Weg endet mit gültigem Finish und summiert korrekt
+ok 142 - Checkout: jeder Weg endet mit gültigem Finish und summiert korrekt
+  ---
+  duration_ms: 167.463987
+  type: 'test'
+  ...
+# Subtest: Checkout: bestRoute berücksichtigt verbleibende Darts
+ok 143 - Checkout: bestRoute berücksichtigt verbleibende Darts
+  ---
+  duration_ms: 0.223882
+  type: 'test'
+  ...
+# Subtest: X01: Straight-In zählt den ersten Dart
+ok 144 - X01: Straight-In zählt den ersten Dart
+  ---
+  duration_ms: 0.892251
+  type: 'test'
+  ...
+# Subtest: X01: Double-In ignoriert Nicht-Doubles, zählt aber den Dart
+ok 145 - X01: Double-In ignoriert Nicht-Doubles, zählt aber den Dart
+  ---
+  duration_ms: 0.364311
+  type: 'test'
+  ...
+# Subtest: X01: Master-In öffnet mit Double oder Triple
+ok 146 - X01: Master-In öffnet mit Double oder Triple
+  ---
+  duration_ms: 0.204475
+  type: 'test'
+  ...
+# Subtest: X01: Bust stellt die ganze Aufnahme zurück
+ok 147 - X01: Bust stellt die ganze Aufnahme zurück
+  ---
+  duration_ms: 0.264859
+  type: 'test'
+  ...
+# Subtest: X01: Überwurf ist Bust
+ok 148 - X01: Überwurf ist Bust
+  ---
+  duration_ms: 0.114943
+  type: 'test'
+  ...
+# Subtest: X01: Finish auf Single bei Double-Out ist Bust
+ok 149 - X01: Finish auf Single bei Double-Out ist Bust
+  ---
+  duration_ms: 0.192
+  type: 'test'
+  ...
+# Subtest: X01: Checkout mit Double beendet das Leg
+ok 150 - X01: Checkout mit Double beendet das Leg
+  ---
+  duration_ms: 0.178441
+  type: 'test'
+  ...
+# Subtest: X01: Checkout über D20 bei 40
+ok 151 - X01: Checkout über D20 bei 40
+  ---
+  duration_ms: 0.119067
+  type: 'test'
+  ...
+# Subtest: X01 Legs und Sets: Best of 3 Legs
+ok 152 - X01 Legs und Sets: Best of 3 Legs
+  ---
+  duration_ms: 0.309666
+  type: 'test'
+  ...
+# Subtest: X01 Sets: First to 2 Sets mit Legs first to 1
+ok 153 - X01 Sets: First to 2 Sets mit Legs first to 1
+  ---
+  duration_ms: 0.17872
+  type: 'test'
+  ...
+# Subtest: X01 Sets: Legs zählen je Set neu
+ok 154 - X01 Sets: Legs zählen je Set neu
+  ---
+  duration_ms: 0.116989
+  type: 'test'
+  ...
+# Subtest: X01: winsNeeded prüft Formate
+ok 155 - X01: winsNeeded prüft Formate
+  ---
+  duration_ms: 0.075874
+  type: 'test'
+  ...
+# Subtest: X01 Anwurf: alternate wechselt je Leg
+ok 156 - X01 Anwurf: alternate wechselt je Leg
+  ---
+  duration_ms: 0.088526
+  type: 'test'
+  ...
+# Subtest: X01 Anwurf: loser startet das nächste Leg
+ok 157 - X01 Anwurf: loser startet das nächste Leg
+  ---
+  duration_ms: 0.087979
+  type: 'test'
+  ...
+# Subtest: X01 Anwurf: fixed bleibt
+ok 158 - X01 Anwurf: fixed bleibt
+  ---
+  duration_ms: 0.071727
+  type: 'test'
+  ...
+# Subtest: X01 Anwurf: random ist seed-reproduzierbar
+ok 159 - X01 Anwurf: random ist seed-reproduzierbar
+  ---
+  duration_ms: 0.126054
+  type: 'test'
+  ...
+# Subtest: X01: Aufnahme vorzeitig beenden zählt tatsächliche Darts
+ok 160 - X01: Aufnahme vorzeitig beenden zählt tatsächliche Darts
+  ---
+  duration_ms: 0.128339
+  type: 'test'
+  ...
+# Subtest: X01: Dart-Protokoll enthält Ziel, Treffer, Multiplikator, Darts
+ok 161 - X01: Dart-Protokoll enthält Ziel, Treffer, Multiplikator, Darts
+  ---
+  duration_ms: 0.134482
+  type: 'test'
+  ...
+# Subtest: X01: undo stellt den vorherigen Zustand her
+ok 162 - X01: undo stellt den vorherigen Zustand her
+  ---
+  duration_ms: 0.121666
+  type: 'test'
+  ...
+# Subtest: X01: Modi sind die sieben festgelegten Werte
+ok 163 - X01: Modi sind die sieben festgelegten Werte
+  ---
+  duration_ms: 0.073654
+  type: 'test'
+  ...
+# Subtest: X01: Wurf nach beendetem Spiel ist ein Fehler
+ok 164 - X01: Wurf nach beendetem Spiel ist ein Fehler
+  ---
+  duration_ms: 0.083204
+  type: 'test'
+  ...
+# Subtest: Bot: zehn eindeutige Stufen
+ok 165 - Bot: zehn eindeutige Stufen
+  ---
+  duration_ms: 0.103284
+  type: 'test'
+  ...
+# Subtest: Bot: Zielwahl wird nach jedem Dart neu berechnet
+ok 166 - Bot: Zielwahl wird nach jedem Dart neu berechnet
+  ---
+  duration_ms: 0.989709
+  type: 'test'
+  ...
+# Subtest: Bot: Checkout-Weg wird genommen, wenn Stufe es zulässt
+ok 167 - Bot: Checkout-Weg wird genommen, wenn Stufe es zulässt
+  ---
+  duration_ms: 0.109984
+  type: 'test'
+  ...
+# Subtest: Bot: Ziel ändert sich nach einem Fehlwurf nicht willkürlich
+ok 168 - Bot: Ziel ändert sich nach einem Fehlwurf nicht willkürlich
+  ---
+  duration_ms: 0.211074
+  type: 'test'
+  ...
+# Subtest: Bot: Simulation ist seed-reproduzierbar
+ok 169 - Bot: Simulation ist seed-reproduzierbar
+  ---
+  duration_ms: 7.590084
+  type: 'test'
+  ...
+# Subtest: Bot: Match zwischen Computern endet (Stufen 1 und 10)
+ok 170 - Bot: Match zwischen Computern endet (Stufen 1 und 10)
+  ---
+  duration_ms: 2.577508
+  type: 'test'
+  ...
+# Subtest: Bot: Kalibrierung Ø 3 Darts liegt in den Zielbereichen (200 Legs je Stufe)
+ok 171 - Bot: Kalibrierung Ø 3 Darts liegt in den Zielbereichen (200 Legs je Stufe)
+  ---
+  duration_ms: 292.666167
+  type: 'test'
+  ...
+# Subtest: Bob’s 27: ein Double +2N, Visit mit Treffer ohne Abzug
+ok 172 - Bob’s 27: ein Double +2N, Visit mit Treffer ohne Abzug
+  ---
+  duration_ms: 0.71815
+  type: 'test'
+  ...
+# Subtest: Bob’s 27: ohne Double in der Aufnahme wird 2N einmal abgezogen
+ok 173 - Bob’s 27: ohne Double in der Aufnahme wird 2N einmal abgezogen
+  ---
+  duration_ms: 0.204231
+  type: 'test'
+  ...
+# Subtest: Bob’s 27: Solo spielt weiter nach dem ersten Ziel
+ok 174 - Bob’s 27: Solo spielt weiter nach dem ersten Ziel
+  ---
+  duration_ms: 0.135561
+  type: 'test'
+  ...
+# Subtest: Bob’s 27: Double-Bull +50, ohne Double −50
+ok 175 - Bob’s 27: Double-Bull +50, ohne Double −50
+  ---
+  duration_ms: 0.138944
+  type: 'test'
+  ...
+# Subtest: Bob’s 27: Ende nach Bull mit höchstem Stand
+ok 176 - Bob’s 27: Ende nach Bull mit höchstem Stand
+  ---
+  duration_ms: 0.33278
+  type: 'test'
+  ...
+# Subtest: Bob’s 27: Ausscheiden bei Stand unter 0
+ok 177 - Bob’s 27: Ausscheiden bei Stand unter 0
+  ---
+  duration_ms: 0.133816
+  type: 'test'
+  ...
+# Subtest: Zufallsmatches: Invarianten gelten (Sätze, Legs, Restpunkte)
+ok 178 - Zufallsmatches: Invarianten gelten (Sätze, Legs, Restpunkte)
+  ---
+  duration_ms: 581.241635
+  type: 'test'
+  ...
+# Subtest: AP02: alle Schnellwahlen 26 bis 180 sind mit drei Darts möglich, unmögliche Summen nicht
+ok 179 - AP02: alle Schnellwahlen 26 bis 180 sind mit drei Darts möglich, unmögliche Summen nicht
+  ---
+  duration_ms: 13.321607
+  type: 'test'
+  ...
+# Subtest: AP02: Vorschläge summieren exakt auf die Eingabe und enthalten keine erfundenen Felder
+ok 180 - AP02: Vorschläge summieren exakt auf die Eingabe und enthalten keine erfundenen Felder
+  ---
+  duration_ms: 18.663072
+  type: 'test'
+  ...
+# Subtest: AP02: 180 hat genau einen Vorschlag, T20 dreimal
+ok 181 - AP02: 180 hat genau einen Vorschlag, T20 dreimal
+  ---
+  duration_ms: 0.702154
+  type: 'test'
+  ...
+# Subtest: AP02: enterVisitTotal speichert nichts, liefert nur Vorschläge und Restzahl
+ok 182 - AP02: enterVisitTotal speichert nichts, liefert nur Vorschläge und Restzahl
+  ---
+  duration_ms: 2.779193
+  type: 'test'
+  ...
+# Subtest: AP02: commitVisit übernimmt eine gewählte Aufnahme über throwDart und schließt sie
+ok 183 - AP02: commitVisit übernimmt eine gewählte Aufnahme über throwDart und schließt sie
+  ---
+  duration_ms: 0.825346
+  type: 'test'
+  ...
+# Subtest: AP02: Bust bei commitVisit lässt den Stand unverändert
+ok 184 - AP02: Bust bei commitVisit lässt den Stand unverändert
+  ---
+  duration_ms: 0.773356
+  type: 'test'
+  ...
+# Subtest: AP02: commitVisit mit end=true beendet eine Aufnahme mit weniger als drei Darts
+ok 185 - AP02: commitVisit mit end=true beendet eine Aufnahme mit weniger als drei Darts
+  ---
+  duration_ms: 0.315987
+  type: 'test'
+  ...
+# Subtest: AP02: commitVisit lehnt ungültige Dart-Anzahl ab
+ok 186 - AP02: commitVisit lehnt ungültige Dart-Anzahl ab
+  ---
+  duration_ms: 0.145969
+  type: 'test'
+  ...
+# Subtest: AP02: Korrektur einer früheren Aufnahme aktualisiert alle folgenden Stände und bleibt verifizierbar
+ok 187 - AP02: Korrektur einer früheren Aufnahme aktualisiert alle folgenden Stände und bleibt verifizierbar
+  ---
+  duration_ms: 2.192208
+  type: 'test'
+  ...
+# Subtest: AP02: Korrektur mit Fehlwurf als Dart bleibt gültig
+ok 188 - AP02: Korrektur mit Fehlwurf als Dart bleibt gültig
+  ---
+  duration_ms: 0.562677
+  type: 'test'
+  ...
+# Subtest: AP02/C06: Korrektur in Spielen mit Computer-Gegnern verifiziert den Speicherstand
+ok 189 - AP02/C06: Korrektur in Spielen mit Computer-Gegnern verifiziert den Speicherstand
+  ---
+  duration_ms: 3.314137
+  type: 'test'
+  ...
+# Subtest: AP02/C06: Computer-Aufnahmen lassen sich nicht korrigieren
+ok 190 - AP02/C06: Computer-Aufnahmen lassen sich nicht korrigieren
+  ---
+  duration_ms: 0.923283
+  type: 'test'
+  ...
+# Subtest: AP02: Korrektur mit ungültiger Aufnahmenummer wird abgelehnt
+ok 191 - AP02: Korrektur mit ungültiger Aufnahmenummer wird abgelehnt
+  ---
+  duration_ms: 0.176144
+  type: 'test'
+  ...
+# Subtest: AP02: Checkout-Versuche liegen getrennt und beeinflussen den X01-Stand nicht
+ok 192 - AP02: Checkout-Versuche liegen getrennt und beeinflussen den X01-Stand nicht
+  ---
+  duration_ms: 0.261198
+  type: 'test'
+  ...
+# Subtest: AP06: Bogey-Zahlen stimmen mit der Engine überein (Double-Out, drei Darts)
+ok 193 - AP06: Bogey-Zahlen stimmen mit der Engine überein (Double-Out, drei Darts)
+  ---
+  duration_ms: 208.245348
+  type: 'test'
+  ...
+# Subtest: AP06: Niveaus haben passende Fragenbereiche, Bogeys sind als solche markiert
+ok 194 - AP06: Niveaus haben passende Fragenbereiche, Bogeys sind als solche markiert
+  ---
+  duration_ms: 0.839746
+  type: 'test'
+  ...
+# Subtest: AP06: Checkout-Antwort wird unabhängig von Leerzeichen und Komma gewertet
+ok 195 - AP06: Checkout-Antwort wird unabhängig von Leerzeichen und Komma gewertet
+  ---
+  duration_ms: 0.28341
+  type: 'test'
+  ...
+# Subtest: AP06: Falsche Antworten kommen wieder, zwei richtige in Folge meistern eine Frage
+ok 196 - AP06: Falsche Antworten kommen wieder, zwei richtige in Folge meistern eine Frage
+  ---
+  duration_ms: 0.546345
+  type: 'test'
+  ...
+# Subtest: AP06: Sitzung ist deterministisch für denselben Seed
+ok 197 - AP06: Sitzung ist deterministisch für denselben Seed
+  ---
+  duration_ms: 0.414859
+  type: 'test'
+  ...
+# Subtest: AP06: Prüfung ist fest, besteht ab 80 %, ohne Wiederholung
+ok 198 - AP06: Prüfung ist fest, besteht ab 80 %, ohne Wiederholung
+  ---
+  duration_ms: 0.341586
+  type: 'test'
+  ...
+# Subtest: AP06: Niveau steigt erst nach 20 Fragen mit mindestens 80 % Genauigkeit
+ok 199 - AP06: Niveau steigt erst nach 20 Fragen mit mindestens 80 % Genauigkeit
+  ---
+  duration_ms: 0.169927
+  type: 'test'
+  ...
+# Subtest: ATC: Ziele sind 1–20 und zuletzt Bull
+ok 200 - ATC: Ziele sind 1–20 und zuletzt Bull
+  ---
+  duration_ms: 0.688373
+  type: 'test'
+  ...
+# Subtest: ATC standard: jeder Treffer auf das Zielfeld rückt vor, auch Single
+ok 201 - ATC standard: jeder Treffer auf das Zielfeld rückt vor, auch Single
+  ---
+  duration_ms: 0.595697
+  type: 'test'
+  ...
+# Subtest: ATC standard: Triple auf das aktuelle Ziel zählt als Treffer
+ok 202 - ATC standard: Triple auf das aktuelle Ziel zählt als Treffer
+  ---
+  duration_ms: 0.162203
+  type: 'test'
+  ...
+# Subtest: ATC double: nur Doppel rücken vor
+ok 203 - ATC double: nur Doppel rücken vor
+  ---
+  duration_ms: 0.169467
+  type: 'test'
+  ...
+# Subtest: ATC triple: nur Dreifache rücken vor
+ok 204 - ATC triple: nur Dreifache rücken vor
+  ---
+  duration_ms: 0.147663
+  type: 'test'
+  ...
+# Subtest: ATC: Bull gewinnt; in der Double-Variante muss es der Bull (50) sein
+ok 205 - ATC: Bull gewinnt; in der Double-Variante muss es der Bull (50) sein
+  ---
+  duration_ms: 0.394007
+  type: 'test'
+  ...
+# Subtest: ATC standard: äußerer Bull gewinnt
+ok 206 - ATC standard: äußerer Bull gewinnt
+  ---
+  duration_ms: 1.210081
+  type: 'test'
+  ...
+# Subtest: ATC: nach 3 Darts ist der nächste Spieler dran
+ok 207 - ATC: nach 3 Darts ist der nächste Spieler dran
+  ---
+  duration_ms: 0.162377
+  type: 'test'
+  ...
+# Subtest: ATC: ungültige Eingabe wird vor jeder Änderung abgelehnt
+ok 208 - ATC: ungültige Eingabe wird vor jeder Änderung abgelehnt
+  ---
+  duration_ms: 0.498753
+  type: 'test'
+  ...
+# Subtest: ATC: nach Spielende werden keine Darts mehr angenommen
+ok 209 - ATC: nach Spielende werden keine Darts mehr angenommen
+  ---
+  duration_ms: 0.454393
+  type: 'test'
+  ...
+# Subtest: ATC Undo: letzter Dart wird zurückgenommen
+ok 210 - ATC Undo: letzter Dart wird zurückgenommen
+  ---
+  duration_ms: 0.167853
+  type: 'test'
+  ...
+# Subtest: ATC Computergegner: Stufe 10 schafft Bull schneller als Stufe 1 (Stichprobe, fester Seed)
+ok 211 - ATC Computergegner: Stufe 10 schafft Bull schneller als Stufe 1 (Stichprobe, fester Seed)
+  ---
+  duration_ms: 79.560162
+  type: 'test'
+  ...
+# Subtest: ATC Computergegner: gleicher Seed ergibt denselben Verlauf
+ok 212 - ATC Computergegner: gleicher Seed ergibt denselben Verlauf
+  ---
+  duration_ms: 1.023018
+  type: 'test'
+  ...
+# Subtest: ATC Import: gültiger Stand wird übernommen
+ok 213 - ATC Import: gültiger Stand wird übernommen
+  ---
+  duration_ms: 0.493032
+  type: 'test'
+  ...
+# Subtest: ATC Import: manipulierter Computerdart wird durch Replay erkannt
+ok 214 - ATC Import: manipulierter Computerdart wird durch Replay erkannt
+  ---
+  duration_ms: 0.221489
+  type: 'test'
+  ...
+# Subtest: ATC Import: manipulierter Zufallszustand wird erkannt
+ok 215 - ATC Import: manipulierter Zufallszustand wird erkannt
+  ---
+  duration_ms: 0.179359
+  type: 'test'
+  ...
+# Subtest: ATC Import: unbekannte Felder und falsches Format werden abgelehnt
+ok 216 - ATC Import: unbekannte Felder und falsches Format werden abgelehnt
+  ---
+  duration_ms: 0.230548
+  type: 'test'
+  ...
+# Subtest: ATC Import: Dart nach Spielende wird abgelehnt
+ok 217 - ATC Import: Dart nach Spielende wird abgelehnt
+  ---
+  duration_ms: 0.457931
+  type: 'test'
+  ...
+# Subtest: ATC: mehrere Menschen und Computer gemischt beenden das Spiel
+ok 218 - ATC: mehrere Menschen und Computer gemischt beenden das Spiel
+  ---
+  duration_ms: 1.853775
+  type: 'test'
+  ...
+# Subtest: Cricket: Single setzt 1 Mark, Triple setzt 3 Marks, Bull-Double 2 Marks
+ok 219 - Cricket: Single setzt 1 Mark, Triple setzt 3 Marks, Bull-Double 2 Marks
+  ---
+  duration_ms: 1.506887
+  type: 'test'
+  ...
+# Subtest: Cricket: Felder außerhalb der Ziele bringen keine Marks
+ok 220 - Cricket: Felder außerhalb der Ziele bringen keine Marks
+  ---
+  duration_ms: 0.198059
+  type: 'test'
+  ...
+# Subtest: Cricket standard: Überschuss-Marks bringen Punkte, wenn ein Gegner offen ist
+ok 221 - Cricket standard: Überschuss-Marks bringen Punkte, wenn ein Gegner offen ist
+  ---
+  duration_ms: 0.289867
+  type: 'test'
+  ...
+# Subtest: Cricket tactics: schließender Dart punktet nicht, spätere Marks schon
+ok 222 - Cricket tactics: schließender Dart punktet nicht, spätere Marks schon
+  ---
+  duration_ms: 0.153657
+  type: 'test'
+  ...
+# Subtest: Cricket standard: schließender Dart mit Überschuss punktet
+ok 223 - Cricket standard: schließender Dart mit Überschuss punktet
+  ---
+  duration_ms: 1.313785
+  type: 'test'
+  ...
+# Subtest: Cricket cut-throat: Punkte gehen an offene Gegner, niedrigster Stand gewinnt
+ok 224 - Cricket cut-throat: Punkte gehen an offene Gegner, niedrigster Stand gewinnt
+  ---
+  duration_ms: 0.206316
+  type: 'test'
+  ...
+# Subtest: Cricket no score: keine Punkte, nur Schließen
+ok 225 - Cricket no score: keine Punkte, nur Schließen
+  ---
+  duration_ms: 0.215848
+  type: 'test'
+  ...
+# Subtest: Cricket no score: wer zuerst alle Ziele schließt, gewinnt
+ok 226 - Cricket no score: wer zuerst alle Ziele schließt, gewinnt
+  ---
+  duration_ms: 0.549958
+  type: 'test'
+  ...
+# Subtest: Cricket standard: wer alle Ziele schließt, aber nicht vorne liegt, gewinnt nicht sofort
+ok 227 - Cricket standard: wer alle Ziele schließt, aber nicht vorne liegt, gewinnt nicht sofort
+  ---
+  duration_ms: 0.90053
+  type: 'test'
+  ...
+# Subtest: Cricket: ungültige Eingabe wird ohne Änderung abgelehnt
+ok 228 - Cricket: ungültige Eingabe wird ohne Änderung abgelehnt
+  ---
+  duration_ms: 0.637186
+  type: 'test'
+  ...
+# Subtest: Cricket: Aufnahmen wechseln nach 3 Darts; Undo nimmt den letzten Dart zurück
+ok 229 - Cricket: Aufnahmen wechseln nach 3 Darts; Undo nimmt den letzten Dart zurück
+  ---
+  duration_ms: 0.218256
+  type: 'test'
+  ...
+# Subtest: Cricket Bots: gleicher Seed, gleicher Verlauf; höhere Stufe schließt schneller
+ok 230 - Cricket Bots: gleicher Seed, gleicher Verlauf; höhere Stufe schließt schneller
+  ---
+  duration_ms: 55.955693
+  type: 'test'
+  ...
+# Subtest: Cricket Import: gültig übernommen, manipuliert abgelehnt
+ok 231 - Cricket Import: gültig übernommen, manipuliert abgelehnt
+  ---
+  duration_ms: 0.867139
+  type: 'test'
+  ...
+# Subtest: Killer: jeder Spieler bekommt ein eindeutiges Feld 1–20, reproduzierbar je Seed
+ok 232 - Killer: jeder Spieler bekommt ein eindeutiges Feld 1–20, reproduzierbar je Seed
+  ---
+  duration_ms: 0.818958
+  type: 'test'
+  ...
+# Subtest: Killer: eigenes Doppel macht Killer, Single nicht
+ok 233 - Killer: eigenes Doppel macht Killer, Single nicht
+  ---
+  duration_ms: 0.431677
+  type: 'test'
+  ...
+# Subtest: Killer: Killer kostet dem Gegner ein Leben über dessen Doppel, eigenes Doppel passiert nichts
+ok 234 - Killer: Killer kostet dem Gegner ein Leben über dessen Doppel, eigenes Doppel passiert nichts
+  ---
+  duration_ms: 0.172671
+  type: 'test'
+  ...
+# Subtest: Killer: Single und Triple auf fremde Felder kosten kein Leben
+ok 235 - Killer: Single und Triple auf fremde Felder kosten kein Leben
+  ---
+  duration_ms: 0.126125
+  type: 'test'
+  ...
+# Subtest: Killer: bei 0 Leben scheidet ein Spieler aus, der letzte gewinnt
+ok 236 - Killer: bei 0 Leben scheidet ein Spieler aus, der letzte gewinnt
+  ---
+  duration_ms: 0.602207
+  type: 'test'
+  ...
+# Subtest: Killer: ungültige Eingabe wird ohne Änderung abgelehnt
+ok 237 - Killer: ungültige Eingabe wird ohne Änderung abgelehnt
+  ---
+  duration_ms: 0.155928
+  type: 'test'
+  ...
+# Subtest: Killer: Undo nimmt den letzten Dart zurück
+ok 238 - Killer: Undo nimmt den letzten Dart zurück
+  ---
+  duration_ms: 0.074743
+  type: 'test'
+  ...
+# Subtest: Killer Bots: Seed reproduziert; Bots beenden das Spiel
+ok 239 - Killer Bots: Seed reproduziert; Bots beenden das Spiel
+  ---
+  duration_ms: 1.068577
+  type: 'test'
+  ...
+# Subtest: Killer Import: gültig übernommen, manipuliert abgelehnt
+ok 240 - Killer Import: gültig übernommen, manipuliert abgelehnt
+  ---
+  duration_ms: 0.626765
+  type: 'test'
+  ...
+# Subtest: 121: Bereich 101–170, nur finishbare Restzahlen, Start 121 ist enthalten
+ok 241 - 121: Bereich 101–170, nur finishbare Restzahlen, Start 121 ist enthalten
+  ---
+  duration_ms: 0.703632
+  type: 'test'
+  ...
+# Subtest: 121: Am Rand bleibt das Ziel (oberhalb 170 und unterhalb 101 wird nicht verschoben)
+ok 242 - 121: Am Rand bleibt das Ziel (oberhalb 170 und unterhalb 101 wird nicht verschoben)
+  ---
+  duration_ms: 0.167781
+  type: 'test'
+  ...
+# Subtest: 121: Erfolg rückt das nächste Ziel eine finishbare Restzahl nach oben
+ok 243 - 121: Erfolg rückt das nächste Ziel eine finishbare Restzahl nach oben
+  ---
+  duration_ms: 0.556158
+  type: 'test'
+  ...
+# Subtest: 121: 9 geworfene Darts ohne Finish sind ein Misserfolg; das Ziel rückt eine finishbare Restzahl nach unten
+ok 244 - 121: 9 geworfene Darts ohne Finish sind ein Misserfolg; das Ziel rückt eine finishbare Restzahl nach unten
+  ---
+  duration_ms: 0.287501
+  type: 'test'
+  ...
+# Subtest: 121: Misserfolg setzt die nächste Runde auf die nächstniedrigere Restzahl
+ok 245 - 121: Misserfolg setzt die nächste Runde auf die nächstniedrigere Restzahl
+  ---
+  duration_ms: 0.155992
+  type: 'test'
+  ...
+# Subtest: 121: Bust setzt nur die laufende Aufnahme zurück und zählt die Darts weiter
+ok 246 - 121: Bust setzt nur die laufende Aufnahme zurück und zählt die Darts weiter
+  ---
+  duration_ms: 0.098092
+  type: 'test'
+  ...
+# Subtest: 121: Null ohne Doppel ist Bust
+ok 247 - 121: Null ohne Doppel ist Bust
+  ---
+  duration_ms: 0.150256
+  type: 'test'
+  ...
+# Subtest: 121: Training endet nach der festen Versuchszahl, danach keine Darts mehr
+ok 248 - 121: Training endet nach der festen Versuchszahl, danach keine Darts mehr
+  ---
+  duration_ms: 0.527267
+  type: 'test'
+  ...
+# Subtest: 121: suggestRoute liefert einen Finish-Weg für den aktuellen Rest mit den verbleibenden Slots
+ok 249 - 121: suggestRoute liefert einen Finish-Weg für den aktuellen Rest mit den verbleibenden Slots
+  ---
+  duration_ms: 0.231278
+  type: 'test'
+  ...
+# Subtest: 121: ungültige Eingabe wird ohne Änderung abgelehnt; Undo stellt den Stand her
+ok 250 - 121: ungültige Eingabe wird ohne Änderung abgelehnt; Undo stellt den Stand her
+  ---
+  duration_ms: 0.373771
+  type: 'test'
+  ...
+# Subtest: 121: Bot-Training ist deterministisch; Stufe 10 kommt höher als Stufe 1 (Stichprobe)
+ok 251 - 121: Bot-Training ist deterministisch; Stufe 10 kommt höher als Stufe 1 (Stichprobe)
+  ---
+  duration_ms: 187.350748
+  type: 'test'
+  ...
+# Subtest: 121: Import gültig übernommen, manipuliert abgelehnt
+ok 252 - 121: Import gültig übernommen, manipuliert abgelehnt
+  ---
+  duration_ms: 0.810314
+  type: 'test'
+  ...
+# Subtest: Bot-Modell: Single, Double, Triple und Bull unterscheiden sich; Doppel und Dreifache sind schwerer
+ok 253 - Bot-Modell: Single, Double, Triple und Bull unterscheiden sich; Doppel und Dreifache sind schwerer
+  ---
+  duration_ms: 0.095451
+  type: 'test'
+  ...
+# Subtest: Bot-Modell: Spielertypen wirken; scorer trifft Triple besser als balanced, doubles Double besser
+ok 254 - Bot-Modell: Spielertypen wirken; scorer trifft Triple besser als balanced, doubles Double besser
+  ---
+  duration_ms: 0.049826
+  type: 'test'
+  ...
+# Subtest: Bot-Modell: Tagesform verschiebt die Trefferwahrscheinlichkeit, Konstanz ohne Schwankung
+ok 255 - Bot-Modell: Tagesform verschiebt die Trefferwahrscheinlichkeit, Konstanz ohne Schwankung
+  ---
+  duration_ms: 0.40378
+  type: 'test'
+  ...
+# Subtest: Bot-Modell: Nachbarfeldfehler sinken mit der Stufe
+ok 256 - Bot-Modell: Nachbarfeldfehler sinken mit der Stufe
+  ---
+  duration_ms: 0.039595
+  type: 'test'
+  ...
+# Subtest: Bot-Modell: Bull-Fehlwürfe sind nie Nachbarfelder
+ok 257 - Bot-Modell: Bull-Fehlwürfe sind nie Nachbarfelder
+  ---
+  duration_ms: 0.552124
+  type: 'test'
+  ...
+# Subtest: ATC: Double- und Triple-Bots brauchen mehr Darts als Standard-Bots (gleiche Stufe)
+ok 258 - ATC: Double- und Triple-Bots brauchen mehr Darts als Standard-Bots (gleiche Stufe)
+  ---
+  duration_ms: 63.931832
+  type: 'test'
+  ...
+# Subtest: Cricket cut-throat: Zielwahl nimmt das Ziel, das die meisten Gegner noch offen haben
+ok 259 - Cricket cut-throat: Zielwahl nimmt das Ziel, das die meisten Gegner noch offen haben
+  ---
+  duration_ms: 0.35364
+  type: 'test'
+  ...
+# Subtest: Cricket standard: Zielwahl ist das niedrigste offene Ziel
+ok 260 - Cricket standard: Zielwahl ist das niedrigste offene Ziel
+  ---
+  duration_ms: 0.078391
+  type: 'test'
+  ...
+# Subtest: Cricket cut-throat: Bot-gegen-Bot weicht vom Standard-Verlauf ab
+ok 261 - Cricket cut-throat: Bot-gegen-Bot weicht vom Standard-Verlauf ab
+  ---
+  duration_ms: 53.007647
+  type: 'test'
+  ...
+# Subtest: Count Up: Summe der Feldwerte, Bull-Double 50, nach 8 Runden höchste Summe gewinnt
+ok 262 - Count Up: Summe der Feldwerte, Bull-Double 50, nach 8 Runden höchste Summe gewinnt
+  ---
+  duration_ms: 1.924151
+  type: 'test'
+  ...
+# Subtest: Count Up: Gleichstand ergibt keinen Gewinner
+ok 263 - Count Up: Gleichstand ergibt keinen Gewinner
+  ---
+  duration_ms: 1.442859
+  type: 'test'
+  ...
+# Subtest: High Score: 20 Runden
+ok 264 - High Score: 20 Runden
+  ---
+  duration_ms: 0.568539
+  type: 'test'
+  ...
+# Subtest: Halve It: Treffer auf das Rundenziel zählt, Verfehlen halbiert die Gesamtpunkte
+ok 265 - Halve It: Treffer auf das Rundenziel zählt, Verfehlen halbiert die Gesamtpunkte
+  ---
+  duration_ms: 0.199556
+  type: 'test'
+  ...
+# Subtest: Halve It: Bull-Double auf das Bull-Ziel zählt 50
+ok 266 - Halve It: Bull-Double auf das Bull-Ziel zählt 50
+  ---
+  duration_ms: 0.300625
+  type: 'test'
+  ...
+# Subtest: Shanghai: Single, Double und Triple des Ziels in einer Aufnahme ergeben sofortigen Sieg
+ok 267 - Shanghai: Single, Double und Triple des Ziels in einer Aufnahme ergeben sofortigen Sieg
+  ---
+  duration_ms: 0.150574
+  type: 'test'
+  ...
+# Subtest: Shanghai: falsches Feld zählt nicht, Ziel wechselt mit der Runde
+ok 268 - Shanghai: falsches Feld zählt nicht, Ziel wechselt mit der Runde
+  ---
+  duration_ms: 0.160438
+  type: 'test'
+  ...
+# Subtest: Ungültige Eingabe wird ohne Änderung abgelehnt
+ok 269 - Ungültige Eingabe wird ohne Änderung abgelehnt
+  ---
+  duration_ms: 0.432691
+  type: 'test'
+  ...
+# Subtest: Undo nimmt den letzten Dart zurück
+ok 270 - Undo nimmt den letzten Dart zurück
+  ---
+  duration_ms: 0.952416
+  type: 'test'
+  ...
+# Subtest: Bots: Seed reproduziert, Stufe 10 erreicht mehr Punkte als Stufe 1
+ok 271 - Bots: Seed reproduziert, Stufe 10 erreicht mehr Punkte als Stufe 1
+  ---
+  duration_ms: 44.212236
+  type: 'test'
+  ...
+# Subtest: Import: gültig übernommen, manipuliert abgelehnt
+ok 272 - Import: gültig übernommen, manipuliert abgelehnt
+  ---
+  duration_ms: 0.858375
+  type: 'test'
+  ...
+# Subtest: Bob 1: Maximum ist 1437 und wird erreicht
+ok 273 - Bob 1: Maximum ist 1437 und wird erreicht
+  ---
+  duration_ms: 1.656338
+  type: 'test'
+  ...
+# Subtest: Bob 1: drei Doubles addieren je 2N, kein Abzug
+ok 274 - Bob 1: drei Doubles addieren je 2N, kein Abzug
+  ---
+  duration_ms: 0.184455
+  type: 'test'
+  ...
+# Subtest: Bob 1: Single-Treffer des Ziels zählt als Fehlschuss (kein Double)
+ok 275 - Bob 1: Single-Treffer des Ziels zählt als Fehlschuss (kein Double)
+  ---
+  duration_ms: 0.088312
+  type: 'test'
+  ...
+# Subtest: Bob 2: Solo endet nicht nach dem ersten Ziel
+ok 276 - Bob 2: Solo endet nicht nach dem ersten Ziel
+  ---
+  duration_ms: 0.071504
+  type: 'test'
+  ...
+# Subtest: Bob 2: Solo endet erst nach Bull oder Ausscheiden
+ok 277 - Bob 2: Solo endet erst nach Bull oder Ausscheiden
+  ---
+  duration_ms: 0.080735
+  type: 'test'
+  ...
+# Subtest: RNG 3: gleiche Seeds liefern gleiche Folge
+ok 278 - RNG 3: gleiche Seeds liefern gleiche Folge
+  ---
+  duration_ms: 0.126846
+  type: 'test'
+  ...
+# Subtest: RNG 3: gespeicherter Zustand setzt die Folge fort
+ok 279 - RNG 3: gespeicherter Zustand setzt die Folge fort
+  ---
+  duration_ms: 0.112788
+  type: 'test'
+  ...
+# Subtest: RNG 3: Undo stellt den Zufallszustand wieder her (Bot-Zug wiederholbar)
+ok 280 - RNG 3: Undo stellt den Zufallszustand wieder her (Bot-Zug wiederholbar)
+  ---
+  duration_ms: 1.915162
+  type: 'test'
+  ...
+# Subtest: RNG 3: Random-Starter bleibt nach Undo und Wiederholung gleich
+ok 281 - RNG 3: Random-Starter bleibt nach Undo und Wiederholung gleich
+  ---
+  duration_ms: 0.307986
+  type: 'test'
+  ...
+# Subtest: RNG 3: Speicherstand mit Zufallszustand setzt Partie identisch fort
+ok 282 - RNG 3: Speicherstand mit Zufallszustand setzt Partie identisch fort
+  ---
+  duration_ms: 10.799403
+  type: 'test'
+  ...
+# Subtest: RNG 3: Speicherstand mit Undo-Verlauf bleibt nutzbar
+ok 283 - RNG 3: Speicherstand mit Undo-Verlauf bleibt nutzbar
+  ---
+  duration_ms: 0.624409
+  type: 'test'
+  ...
+# Subtest: RNG 3: ungültiger Zufallszustand wird abgelehnt
+ok 284 - RNG 3: ungültiger Zufallszustand wird abgelehnt
+  ---
+  duration_ms: 0.292217
+  type: 'test'
+  ...
+# Subtest: Validierung 4: ungültiger Dart verändert weder Stand noch Undo-Verlauf
+ok 285 - Validierung 4: ungültiger Dart verändert weder Stand noch Undo-Verlauf
+  ---
+  duration_ms: 0.265852
+  type: 'test'
+  ...
+# Subtest: Validierung 4: ungültiges Ziel verändert nichts
+ok 286 - Validierung 4: ungültiges Ziel verändert nichts
+  ---
+  duration_ms: 0.137414
+  type: 'test'
+  ...
+# Subtest: Validierung 4: endVisit ohne Darts verändert nichts
+ok 287 - Validierung 4: endVisit ohne Darts verändert nichts
+  ---
+  duration_ms: 0.089912
+  type: 'test'
+  ...
+# Subtest: Validierung 4: ungültige Optionen werfen beim Anlegen
+ok 288 - Validierung 4: ungültige Optionen werfen beim Anlegen
+  ---
+  duration_ms: 0.152967
+  type: 'test'
+  ...
+# Subtest: Validierung 4: Speicherstand mit fehlerhafter Struktur wird abgelehnt
+ok 289 - Validierung 4: Speicherstand mit fehlerhafter Struktur wird abgelehnt
+  ---
+  duration_ms: 0.136031
+  type: 'test'
+  ...
+# Subtest: Dartgrenze 5: Abbruch ist eindeutig und überschreitet die Grenze nur um eine Aufnahme
+ok 290 - Dartgrenze 5: Abbruch ist eindeutig und überschreitet die Grenze nur um eine Aufnahme
+  ---
+  duration_ms: 0.184545
+  type: 'test'
+  ...
+# Subtest: Dartgrenze 5: 1 und 2 Darts ergeben Abbruch, 0 wird abgelehnt
+ok 291 - Dartgrenze 5: 1 und 2 Darts ergeben Abbruch, 0 wird abgelehnt
+  ---
+  duration_ms: 0.072289
+  type: 'test'
+  ...
+# Subtest: Dartgrenze 5: Streuung endet bei Null-RNG (keine Endlosschleife)
+ok 292 - Dartgrenze 5: Streuung endet bei Null-RNG (keine Endlosschleife)
+  ---
+  duration_ms: 0.145665
+  type: 'test'
+  ...
+# Subtest: Cache 6: Rückgabe ist eingefroren und nicht veränderbar
+ok 293 - Cache 6: Rückgabe ist eingefroren und nicht veränderbar
+  ---
+  duration_ms: 1.331013
+  type: 'test'
+  ...
+# Subtest: Cache 6: äußere Versuche verändern spätere Ergebnisse nicht
+ok 294 - Cache 6: äußere Versuche verändern spätere Ergebnisse nicht
+  ---
+  duration_ms: 1.38458
+  type: 'test'
+  ...
+# Subtest: Cache 6: Parameter werden geprüft (End-Regel, Dartanzahl)
+ok 295 - Cache 6: Parameter werden geprüft (End-Regel, Dartanzahl)
+  ---
+  duration_ms: 0.132456
+  type: 'test'
+  ...
+# Subtest: Wege 7: Doppelpräferenz D20 vor D1 bei 40
+ok 296 - Wege 7: Doppelpräferenz D20 vor D1 bei 40
+  ---
+  duration_ms: 0.05186
+  type: 'test'
+  ...
+# Subtest: Wege 7: Präferenz wählt D16 vor seltenem D1 bei 32
+ok 297 - Wege 7: Präferenz wählt D16 vor seltenem D1 bei 32
+  ---
+  duration_ms: 0.041548
+  type: 'test'
+  ...
+# Subtest: Wege 7: mathematisch korrekte Wege bleiben erhalten
+ok 298 - Wege 7: mathematisch korrekte Wege bleiben erhalten
+  ---
+  duration_ms: 213.740752
+  type: 'test'
+  ...
+# Subtest: Wege 7: Setup nach Fehlwurf wird neu berechnet (kein starrer Plan)
+ok 299 - Wege 7: Setup nach Fehlwurf wird neu berechnet (kein starrer Plan)
+  ---
+  duration_ms: 0.283725
+  type: 'test'
+  ...
+# Subtest: Protokoll 8: Bust-Dart und verfallene Darts haben 0 gutgeschriebene Punkte
+ok 300 - Protokoll 8: Bust-Dart und verfallene Darts haben 0 gutgeschriebene Punkte
+  ---
+  duration_ms: 0.223549
+  type: 'test'
+  ...
+# Subtest: Protokoll 8: normale Aufnahme: Visit-Punkte = Summe der gutgeschriebenen Punkte
+ok 301 - Protokoll 8: normale Aufnahme: Visit-Punkte = Summe der gutgeschriebenen Punkte
+  ---
+  duration_ms: 0.165798
+  type: 'test'
+  ...
+# Subtest: Protokoll 8: toRecord liefert Adapter-kompatible Felder
+ok 302 - Protokoll 8: toRecord liefert Adapter-kompatible Felder
+  ---
+  duration_ms: 0.183893
+  type: 'test'
+  ...
+# Subtest: Diagnose: BOB-SOLO behoben
+ok 303 - Diagnose: BOB-SOLO behoben
+  ---
+  duration_ms: 0.071233
+  type: 'test'
+  ...
+# Subtest: Diagnose: BOB-PENALTY (25 statt 29) behoben: Double-Treffer ohne Abzug
+ok 304 - Diagnose: BOB-PENALTY (25 statt 29) behoben: Double-Treffer ohne Abzug
+  ---
+  duration_ms: 0.048554
+  type: 'test'
+  ...
+# Subtest: Diagnose: UNDO-INVALID-INPUT behoben
+ok 305 - Diagnose: UNDO-INVALID-INPUT behoben
+  ---
+  duration_ms: 0.106016
+  type: 'test'
+  ...
+# Subtest: Diagnose: BOT-LIMIT behoben
+ok 306 - Diagnose: BOT-LIMIT behoben
+  ---
+  duration_ms: 0.220508
+  type: 'test'
+  ...
+# Subtest: Diagnose: CHECKOUT-CACHE behoben
+ok 307 - Diagnose: CHECKOUT-CACHE behoben
+  ---
+  duration_ms: 1.454289
+  type: 'test'
+  ...
+# Subtest: Diagnose: RNG-UNDO-STATE behoben
+ok 308 - Diagnose: RNG-UNDO-STATE behoben
+  ---
+  duration_ms: 0.413269
+  type: 'test'
+  ...
+# Subtest: Kalibrierung 10: Anwurf-Ausgleich zwischen beiden Spielern (Stufe 5, 300 Legs)
+ok 309 - Kalibrierung 10: Anwurf-Ausgleich zwischen beiden Spielern (Stufe 5, 300 Legs)
+  ---
+  duration_ms: 244.646249
+  type: 'test'
+  ...
+# Subtest: Kalibrierung 10: Stufen 1–10 liegen in den Zielbereichen (beide Spieler, 300 Legs)
+ok 310 - Kalibrierung 10: Stufen 1–10 liegen in den Zielbereichen (beide Spieler, 300 Legs)
+  ---
+  duration_ms: 513.663542
+  type: 'test'
+  ...
+# Subtest: Import X01: order außerhalb der Spielerliste wird abgelehnt
+ok 311 - Import X01: order außerhalb der Spielerliste wird abgelehnt
+  ---
+  duration_ms: 1.612717
+  type: 'test'
+  ...
+# Subtest: Import X01: Computerstufe 99 wird abgelehnt
+ok 312 - Import X01: Computerstufe 99 wird abgelehnt
+  ---
+  duration_ms: 0.248536
+  type: 'test'
+  ...
+# Subtest: Import X01: ungültige Undo-Snapshots werden abgelehnt
+ok 313 - Import X01: ungültige Undo-Snapshots werden abgelehnt
+  ---
+  duration_ms: 0.240997
+  type: 'test'
+  ...
+# Subtest: Import X01: unbekannte Zusatzfelder werden abgelehnt
+ok 314 - Import X01: unbekannte Zusatzfelder werden abgelehnt
+  ---
+  duration_ms: 0.362604
+  type: 'test'
+  ...
+# Subtest: Import X01: Spielerindex, Startspieler, Zug und Anwurf außerhalb der Grenzen
+ok 315 - Import X01: Spielerindex, Startspieler, Zug und Anwurf außerhalb der Grenzen
+  ---
+  duration_ms: 0.296234
+  type: 'test'
+  ...
+# Subtest: Import X01: Rest über dem Modus wird abgelehnt
+ok 316 - Import X01: Rest über dem Modus wird abgelehnt
+  ---
+  duration_ms: 0.119866
+  type: 'test'
+  ...
+# Subtest: Import X01: Gewinner im laufenden Spiel wird abgelehnt
+ok 317 - Import X01: Gewinner im laufenden Spiel wird abgelehnt
+  ---
+  duration_ms: 0.143565
+  type: 'test'
+  ...
+# Subtest: Import X01: Formatfehler (bestOf gerade) wird abgelehnt
+ok 318 - Import X01: Formatfehler (bestOf gerade) wird abgelehnt
+  ---
+  duration_ms: 0.211484
+  type: 'test'
+  ...
+# Subtest: Import X01: altes Format 2 wird mit Begründung abgelehnt
+ok 319 - Import X01: altes Format 2 wird mit Begründung abgelehnt
+  ---
+  duration_ms: 0.276566
+  type: 'test'
+  ...
+# Subtest: Import X01: kein gültiges JSON wird abgelehnt
+ok 320 - Import X01: kein gültiges JSON wird abgelehnt
+  ---
+  duration_ms: 0.430383
+  type: 'test'
+  ...
+# Subtest: Import X01: veränderter Rest wird durch Replay erkannt
+ok 321 - Import X01: veränderter Rest wird durch Replay erkannt
+  ---
+  duration_ms: 0.998705
+  type: 'test'
+  ...
+# Subtest: Import X01: verändertes Dart-Ergebnis wird erkannt
+ok 322 - Import X01: verändertes Dart-Ergebnis wird erkannt
+  ---
+  duration_ms: 0.389063
+  type: 'test'
+  ...
+# Subtest: Import X01: fremder Legsieg wird erkannt
+ok 323 - Import X01: fremder Legsieg wird erkannt
+  ---
+  duration_ms: 0.798177
+  type: 'test'
+  ...
+# Subtest: Import X01: manipulierter Computerdart wird erkannt
+ok 324 - Import X01: manipulierter Computerdart wird erkannt
+  ---
+  duration_ms: 0.890918
+  type: 'test'
+  ...
+# Subtest: Import X01: fehlender Zufallszustand beim Computer wird erkannt
+ok 325 - Import X01: fehlender Zufallszustand beim Computer wird erkannt
+  ---
+  duration_ms: 0.361651
+  type: 'test'
+  ...
+# Subtest: Import X01: manipulierter Zufallszustand wird erkannt
+ok 326 - Import X01: manipulierter Zufallszustand wird erkannt
+  ---
+  duration_ms: 0.597437
+  type: 'test'
+  ...
+# Subtest: Import X01: manipulierter Startzustand wird erkannt, wenn er die Anwurfreihenfolge bestimmt
+ok 327 - Import X01: manipulierter Startzustand wird erkannt, wenn er die Anwurfreihenfolge bestimmt
+  ---
+  duration_ms: 1.519082
+  type: 'test'
+  ...
+# Subtest: Import X01: gelöschter Verlaufseintrag wird erkannt
+ok 328 - Import X01: gelöschter Verlaufseintrag wird erkannt
+  ---
+  duration_ms: 0.301619
+  type: 'test'
+  ...
+# Subtest: Import X01: gültiger Stand wird unverändert übernommen (Mensch)
+ok 329 - Import X01: gültiger Stand wird unverändert übernommen (Mensch)
+  ---
+  duration_ms: 0.520181
+  type: 'test'
+  ...
+# Subtest: Import X01: gültiger Stand mit Computer wird übernommen und setzt fort
+ok 330 - Import X01: gültiger Stand mit Computer wird übernommen und setzt fort
+  ---
+  duration_ms: 2.638172
+  type: 'test'
+  ...
+# Subtest: Import X01: nach Import funktioniert Undo mit den geprüften Snapshots
+ok 331 - Import X01: nach Import funktioniert Undo mit den geprüften Snapshots
+  ---
+  duration_ms: 0.537819
+  type: 'test'
+  ...
+# Subtest: Undo: Einzeldart-Undo bleibt erhalten
+ok 332 - Undo: Einzeldart-Undo bleibt erhalten
+  ---
+  duration_ms: 0.087378
+  type: 'test'
+  ...
+# Subtest: Undo: ganze Computeraufnahme wird zurückgenommen, inkl. Zufallszustand
+ok 333 - Undo: ganze Computeraufnahme wird zurückgenommen, inkl. Zufallszustand
+  ---
+  duration_ms: 0.810731
+  type: 'test'
+  ...
+# Subtest: Undo Aufnahme: laufende Aufnahme wird bis zum Anfang zurückgesetzt
+ok 334 - Undo Aufnahme: laufende Aufnahme wird bis zum Anfang zurückgesetzt
+  ---
+  duration_ms: 0.098465
+  type: 'test'
+  ...
+# Subtest: Undo Aufnahme: nach vorzeitigem Ende wird die ganze Aufnahme zurückgenommen
+ok 335 - Undo Aufnahme: nach vorzeitigem Ende wird die ganze Aufnahme zurückgenommen
+  ---
+  duration_ms: 0.122332
+  type: 'test'
+  ...
+# Subtest: Undo Aufnahme: Bust-Aufnahme wird vollständig zurückgenommen
+ok 336 - Undo Aufnahme: Bust-Aufnahme wird vollständig zurückgenommen
+  ---
+  duration_ms: 0.164634
+  type: 'test'
+  ...
+# Subtest: Undo Aufnahme: Leg-Ende wird rückgängig gemacht
+ok 337 - Undo Aufnahme: Leg-Ende wird rückgängig gemacht
+  ---
+  duration_ms: 0.160785
+  type: 'test'
+  ...
+# Subtest: Undo Aufnahme: ohne Verlauf gibt es nichts zurückzunehmen
+ok 338 - Undo Aufnahme: ohne Verlauf gibt es nichts zurückzunehmen
+  ---
+  duration_ms: 0.067651
+  type: 'test'
+  ...
+# Subtest: Undo Aufnahme: nach Import bleibt die Aufnahme zurücknehmbar
+ok 339 - Undo Aufnahme: nach Import bleibt die Aufnahme zurücknehmbar
+  ---
+  duration_ms: 0.970646
+  type: 'test'
+  ...
+# Subtest: Speicher 6: Undo-Snapshots wachsen linear, nicht quadratisch
+ok 340 - Speicher 6: Undo-Snapshots wachsen linear, nicht quadratisch
+  ---
+  duration_ms: 31.243465
+  type: 'test'
+  ...
+# Subtest: Speicher 6: Snapshot-Anzahl entspricht den Aktionen (Darts und Aufnahmeende)
+ok 341 - Speicher 6: Snapshot-Anzahl entspricht den Aktionen (Darts und Aufnahmeende)
+  ---
+  duration_ms: 0.226102
+  type: 'test'
+  ...
+# Subtest: Cache: Wege oberhalb 180 werden nicht gesucht
+ok 342 - Cache: Wege oberhalb 180 werden nicht gesucht
+  ---
+  duration_ms: 1.106473
+  type: 'test'
+  ...
+# Subtest: Bob Import: gültiger Stand wird übernommen
+ok 343 - Bob Import: gültiger Stand wird übernommen
+  ---
+  duration_ms: 0.813738
+  type: 'test'
+  ...
+# Subtest: Bob Import: ungültiger Score wird abgelehnt
+ok 344 - Bob Import: ungültiger Score wird abgelehnt
+  ---
+  duration_ms: 0.114702
+  type: 'test'
+  ...
+# Subtest: Bob Import: manipulierter Score wird durch Replay erkannt
+ok 345 - Bob Import: manipulierter Score wird durch Replay erkannt
+  ---
+  duration_ms: 0.254378
+  type: 'test'
+  ...
+# Subtest: Bob Import: manipulierter Verlauf wird erkannt
+ok 346 - Bob Import: manipulierter Verlauf wird erkannt
+  ---
+  duration_ms: 0.151009
+  type: 'test'
+  ...
+# Subtest: Bob Import: Ausgeschieden mit Stand ≥ 0 wird abgelehnt
+ok 347 - Bob Import: Ausgeschieden mit Stand ≥ 0 wird abgelehnt
+  ---
+  duration_ms: 0.069463
+  type: 'test'
+  ...
+# Subtest: Bob Import: unbekanntes Feld wird abgelehnt
+ok 348 - Bob Import: unbekanntes Feld wird abgelehnt
+  ---
+  duration_ms: 0.068414
+  type: 'test'
+  ...
+# Subtest: Bob Import: Ziel außerhalb 1–25 wird abgelehnt
+ok 349 - Bob Import: Ziel außerhalb 1–25 wird abgelehnt
+  ---
+  duration_ms: 0.060949
+  type: 'test'
+  ...
+# Subtest: Protokoll bleibt Version 2 ohne Zusatzfelder (Adapter-Punkteprüfung)
+ok 350 - Protokoll bleibt Version 2 ohne Zusatzfelder (Adapter-Punkteprüfung)
+  ---
+  duration_ms: 0.223727
+  type: 'test'
+  ...
+# Subtest: AP03: Wurfdauer sinkt mit der Stufe und hängt vom Spielertyp ab
+ok 351 - AP03: Wurfdauer sinkt mit der Stufe und hängt vom Spielertyp ab
+  ---
+  duration_ms: 0.896116
+  type: 'test'
+  ...
+# Subtest: AP03: Leistungsanpassung braucht mindestens fünf Aufnahmen
+ok 352 - AP03: Leistungsanpassung braucht mindestens fünf Aufnahmen
+  ---
+  duration_ms: 1.023496
+  type: 'test'
+  ...
+# Subtest: AP03: Leistungsanpassung ändert die Stufe höchstens um eins
+ok 353 - AP03: Leistungsanpassung ändert die Stufe höchstens um eins
+  ---
+  duration_ms: 0.191936
+  type: 'test'
+  ...
+# Subtest: AP03: Leistungsanpassung bleibt in 1–10 und wirkt nur im Rahmen
+ok 354 - AP03: Leistungsanpassung bleibt in 1–10 und wirkt nur im Rahmen
+  ---
+  duration_ms: 0.108268
+  type: 'test'
+  ...
+# Subtest: AP03: Leistungsanpassung ist deterministisch
+ok 355 - AP03: Leistungsanpassung ist deterministisch
+  ---
+  duration_ms: 0.599446
+  type: 'test'
+  ...
+# Subtest: AP03: Kalibrierungsprüfung findet Verletzungen der Monotonie
+ok 356 - AP03: Kalibrierungsprüfung findet Verletzungen der Monotonie
+  ---
+  duration_ms: 0.176066
+  type: 'test'
+  ...
+# Subtest: AP03: die Simulationsdatei verletzt die Monotonie nicht (Toleranz 0,5 Darts)
+ok 357 - AP03: die Simulationsdatei verletzt die Monotonie nicht (Toleranz 0,5 Darts)
+  ---
+  duration_ms: 3.653258
+  type: 'test'
+  ...
+# Subtest: full journal gives two immutable revisions and corrected field
+ok 358 - full journal gives two immutable revisions and corrected field
+  ---
+  duration_ms: 2.3104
+  type: 'test'
+  ...
+# Subtest: incremental reconnect equals full replay
+ok 359 - incremental reconnect equals full replay
+  ---
+  duration_ms: 1.349207
+  type: 'test'
+  ...
+# Subtest: full retransmission idempotent
+ok 360 - full retransmission idempotent
+  ---
+  duration_ms: 0.747707
+  type: 'test'
+  ...
+# Subtest: sequence gap rejected, no mutation
+ok 361 - sequence gap rejected, no mutation
+  ---
+  duration_ms: 0.338356
+  type: 'test'
+  ...
+# Subtest: conflicting retransmission rejected
+ok 362 - conflicting retransmission rejected
+  ---
+  duration_ms: 0.291276
+  type: 'test'
+  ...
+# Subtest: duplicate event ID with new sequence rejected
+ok 363 - duplicate event ID with new sequence rejected
+  ---
+  duration_ms: 0.827943
+  type: 'test'
+  ...
+# Subtest: out-of-order batch rejected
+ok 364 - out-of-order batch rejected
+  ---
+  duration_ms: 0.18352
+  type: 'test'
+  ...
+# Subtest: different setup and player cannot append
+ok 365 - different setup and player cannot append
+  ---
+  duration_ms: 0.230225
+  type: 'test'
+  ...
+# Subtest: no target or position means unknown, not invented
+ok 366 - no target or position means unknown, not invented
+  ---
+  duration_ms: 0.237677
+  type: 'test'
+  ...
+# Subtest: bad geometry preserved and marked
+ok 367 - bad geometry preserved and marked
+  ---
+  duration_ms: 0.239416
+  type: 'test'
+  ...
+# Subtest: correct cannot change timestamp, visit or dart slot
+ok 368 - correct cannot change timestamp, visit or dart slot
+  ---
+  duration_ms: 0.337124
+  type: 'test'
+  ...
+# Subtest: reject correction of unknown dart
+ok 369 - reject correction of unknown dart
+  ---
+  duration_ms: 0.111678
+  type: 'test'
+  ...
+# Subtest: reject repeated checkpoint unchanged
+ok 370 - reject repeated checkpoint unchanged
+  ---
+  duration_ms: 0.094811
+  type: 'test'
+  ...
+# Subtest: uncheckpointed darts stored but not counted in lab
+ok 371 - uncheckpointed darts stored but not counted in lab
+  ---
+  duration_ms: 0.076834
+  type: 'test'
+  ...
+# Subtest: retraction keeps history and permits fresh ID in slot
+ok 372 - retraction keeps history and permits fresh ID in slot
+  ---
+  duration_ms: 0.140797
+  type: 'test'
+  ...
+# Subtest: retract published single dart rejected
+ok 373 - retract published single dart rejected
+  ---
+  duration_ms: 0.080198
+  type: 'test'
+  ...
+# Subtest: demo never stored; explicit preview allowed
+ok 374 - demo never stored; explicit preview allowed
+  ---
+  duration_ms: 0.103673
+  type: 'test'
+  ...
+# Subtest: malformed dates rejected
+ok 375 - malformed dates rejected
+  ---
+  duration_ms: 0.050133
+  type: 'test'
+  ...
+# Subtest: lab conflict prevents journal commit atomically
+ok 376 - lab conflict prevents journal commit atomically
+  ---
+  duration_ms: 0.223689
+  type: 'test'
+  ...
+# Subtest: trend weighted cohorts with latest revision only
+ok 377 - trend weighted cohorts with latest revision only
+  ---
+  duration_ms: 10.20425
+  type: 'test'
+  ...
+# Subtest: trend suppresses insufficient and overlapping cohorts
+ok 378 - trend suppresses insufficient and overlapping cohorts
+  ---
+  duration_ms: 2.967498
+  type: 'test'
+  ...
+# Subtest: trend does not mix setups or missing target positions
+ok 379 - trend does not mix setups or missing target positions
+  ---
+  duration_ms: 3.527914
+  type: 'test'
+  ...
+# Subtest: 1000-dart journal survives chunked transfer, overlap, corrections and checkpoints
+ok 380 - 1000-dart journal survives chunked transfer, overlap, corrections and checkpoints
+  ---
+  duration_ms: 102.37933
+  type: 'test'
+  ...
+# Subtest: coordinate orientation maps T20, T6, T3, T11 and bull correctly
+ok 381 - coordinate orientation maps T20, T6, T3, T11 and bull correctly
+  ---
+  duration_ms: 1.212484
+  type: 'test'
+  ...
+# Subtest: valid camera batch with explicit coordinates and player binding
+ok 382 - valid camera batch with explicit coordinates and player binding
+  ---
+  duration_ms: 0.663499
+  type: 'test'
+  ...
+# Subtest: field-only imports never gain a fabricated location
+ok 383 - field-only imports never gain a fabricated location
+  ---
+  duration_ms: 0.381629
+  type: 'test'
+  ...
+# Subtest: coordinate without target point does not invent precise aim
+ok 384 - coordinate without target point does not invent precise aim
+  ---
+  duration_ms: 0.189596
+  type: 'test'
+  ...
+# Subtest: position disagreement tracked and excluded from spatial analysis
+ok 385 - position disagreement tracked and excluded from spatial analysis
+  ---
+  duration_ms: 0.107897
+  type: 'test'
+  ...
+# Subtest: explicit target error, directional bias and RMS grouping arithmetic
+ok 386 - explicit target error, directional bias and RMS grouping arithmetic
+  ---
+  duration_ms: 0.148053
+  type: 'test'
+  ...
+# Subtest: unknown coordinate convention, raw exports, demo persistence refused
+ok 387 - unknown coordinate convention, raw exports, demo persistence refused
+  ---
+  duration_ms: 0.496806
+  type: 'test'
+  ...
+# Subtest: malformed field, target, target position, coordinates, timestamp rejected
+ok 388 - malformed field, target, target position, coordinates, timestamp rejected
+  ---
+  duration_ms: 0.214064
+  type: 'test'
+  ...
+# Subtest: duplicate event in batch forbidden; exact re-import idempotent
+ok 389 - duplicate event in batch forbidden; exact re-import idempotent
+  ---
+  duration_ms: 0.266377
+  type: 'test'
+  ...
+# Subtest: conflicting duplicate rejected without modifying input
+ok 390 - conflicting duplicate rejected without modifying input
+  ---
+  duration_ms: 0.308495
+  type: 'test'
+  ...
+# Subtest: same id across boards allowed, report requires calibration partition
+ok 391 - same id across boards allowed, report requires calibration partition
+  ---
+  duration_ms: 0.196531
+  type: 'test'
+  ...
+# Subtest: target filter and player filter isolate measurements
+ok 392 - target filter and player filter isolate measurements
+  ---
+  duration_ms: 0.18353
+  type: 'test'
+  ...
+# Subtest: reported outside plot remains counted, no fake point clipped into board
+ok 393 - reported outside plot remains counted, no fake point clipped into board
+  ---
+  duration_ms: 0.087333
+  type: 'test'
+  ...
+# Subtest: friend ranking excludes small sample without hiding average
+ok 394 - friend ranking excludes small sample without hiding average
+  ---
+  duration_ms: 29.179554
+  type: 'test'
+  ...
+# Subtest: friend ranking counts eligible direct matches and excludes bots and other rules
+ok 395 - friend ranking counts eligible direct matches and excludes bots and other rules
+  ---
+  duration_ms: 10.955764
+  type: 'test'
+  ...
+# Subtest: records use actual shortest won leg, high finish, 180s
+ok 396 - records use actual shortest won leg, high finish, 180s
+  ---
+  duration_ms: 1.093405
+  type: 'test'
+  ...
+# Subtest: deterministic 10 unique questions in all difficulty bands
+ok 397 - deterministic 10 unique questions in all difficulty bands
+  ---
+  duration_ms: 4.503371
+  type: 'test'
+  ...
+# Subtest: valid alternate checkout routes accepted, pass at 8 of 10 only after completion
+ok 398 - valid alternate checkout routes accepted, pass at 8 of 10 only after completion
+  ---
+  duration_ms: 49.521431
+  type: 'test'
+  ...
+# Subtest: exam rejects changed questions and invalid answer length
+ok 399 - exam rejects changed questions and invalid answer length
+  ---
+  duration_ms: 2.534064
+  type: 'test'
+  ...
+# Subtest: cycle immutable duration and validated targets
+ok 400 - cycle immutable duration and validated targets
+  ---
+  duration_ms: 1.298542
+  type: 'test'
+  ...
+# Subtest: cycle rejects overlap and duplicate ID; permits adjacent cycle
+ok 401 - cycle rejects overlap and duplicate ID; permits adjacent cycle
+  ---
+  duration_ms: 0.26283
+  type: 'test'
+  ...
+# Subtest: cycle training exact boundary, exclude partial-overlap and other people
+ok 402 - cycle training exact boundary, exclude partial-overlap and other people
+  ---
+  duration_ms: 14.132403
+  type: 'test'
+  ...
+# Subtest: ongoing cycle does not grant achieved reward early; equal elapsed baseline
+ok 403 - ongoing cycle does not grant achieved reward early; equal elapsed baseline
+  ---
+  duration_ms: 1.119096
+  type: 'test'
+  ...
+# Subtest: cycle actual scoring isolates mode, in-rule and timestamp; enough sample
+ok 404 - cycle actual scoring isolates mode, in-rule and timestamp; enough sample
+  ---
+  duration_ms: 7.163831
+  type: 'test'
+  ...
+# Subtest: cycle insufficient known data not counted as failed score
+ok 405 - cycle insufficient known data not counted as failed score
+  ---
+  duration_ms: 0.575574
+  type: 'test'
+  ...
+# Subtest: season goal locked before results, provisional rank and no automatic achievement
+ok 406 - season goal locked before results, provisional rank and no automatic achievement
+  ---
+  duration_ms: 1.159897
+  type: 'test'
+  ...
+# Subtest: season goal cannot be retrospectively created and future results omitted
+ok 407 - season goal cannot be retrospectively created and future results omitted
+  ---
+  duration_ms: 2.524403
+  type: 'test'
+  ...
+# Subtest: completed season missions assessed only at finish
+ok 408 - completed season missions assessed only at finish
+  ---
+  duration_ms: 126.620362
+  type: 'test'
+  ...
+# Subtest: mission identity and tampering reject
+ok 409 - mission identity and tampering reject
+  ---
+  duration_ms: 0.497433
+  type: 'test'
+  ...
+# Subtest: equipment validation, unique ID, archive without mutation
+ok 410 - equipment validation, unique ID, archive without mutation
+  ---
+  duration_ms: 0.456973
+  type: 'test'
+  ...
+# Subtest: equipment usage distinct setup, external IDs and no demo
+ok 411 - equipment usage distinct setup, external IDs and no demo
+  ---
+  duration_ms: 5.878022
+  type: 'test'
+  ...
+# Subtest: lab coach uses multiple eligible sessions and targets
+ok 412 - lab coach uses multiple eligible sessions and targets
+  ---
+  duration_ms: 2.428988
+  type: 'test'
+  ...
+# Subtest: lab coach does not combine mismatching setup, old revision or demo
+ok 413 - lab coach does not combine mismatching setup, old revision or demo
+  ---
+  duration_ms: 1.591012
+  type: 'test'
+  ...
+# Subtest: lab coach rejects overlap and ignores future sessions
+ok 414 - lab coach rejects overlap and ignores future sessions
+  ---
+  duration_ms: 0.944202
+  type: 'test'
+  ...
+# Subtest: selective restore independent cycles and archived setup without overwriting existing state
+ok 415 - selective restore independent cycles and archived setup without overwriting existing state
+  ---
+  duration_ms: 0.711196
+  type: 'test'
+  ...
+# Subtest: selective restore rejects altered end date and overlapping cycles atomically
+ok 416 - selective restore rejects altered end date and overlapping cycles atomically
+  ---
+  duration_ms: 0.215195
+  type: 'test'
+  ...
+# Subtest: empty sample remains unknown, no fake goals
+ok 417 - empty sample remains unknown, no fake goals
+  ---
+  duration_ms: 14.066758
+  type: 'test'
+  ...
+# Subtest: cohort requires explicit straight-in and double-out 501
+ok 418 - cohort requires explicit straight-in and double-out 501
+  ---
+  duration_ms: 4.89567
+  type: 'test'
+  ...
+# Subtest: small perfect sample is not enough to achieve goal
+ok 419 - small perfect sample is not enough to achieve goal
+  ---
+  duration_ms: 1.612114
+  type: 'test'
+  ...
+# Subtest: 90 actual darts and at least 5 legs achieve average goal
+ok 420 - 90 actual darts and at least 5 legs achieve average goal
+  ---
+  duration_ms: 6.589396
+  type: 'test'
+  ...
+# Subtest: checkout sample at 20 attempts achievement and no prior delta
+ok 421 - checkout sample at 20 attempts achievement and no prior delta
+  ---
+  duration_ms: 9.09005
+  type: 'test'
+  ...
+# Subtest: no target intent is never inferred as a checkout attempt
+ok 422 - no target intent is never inferred as a checkout attempt
+  ---
+  duration_ms: 1.227374
+  type: 'test'
+  ...
+# Subtest: compare adjacent, same-length Berlin date windows and ignore future
+ok 423 - compare adjacent, same-length Berlin date windows and ignore future
+  ---
+  duration_ms: 10.180419
+  type: 'test'
+  ...
+# Subtest: training is actual completed darts, isolated and independent of X01
+ok 424 - training is actual completed darts, isolated and independent of X01
+  ---
+  duration_ms: 1.971642
+  type: 'test'
+  ...
+# Subtest: goals and periods strictly validated
+ok 425 - goals and periods strictly validated
+  ---
+  duration_ms: 0.450418
+  type: 'test'
+  ...
+# Subtest: camera comparisons only same calibrated board + target, actual mm delta
+ok 426 - camera comparisons only same calibrated board + target, actual mm delta
+  ---
+  duration_ms: 3.547195
+  type: 'test'
+  ...
+# Subtest: camera never combines different calibrations
+ok 427 - camera never combines different calibrations
+  ---
+  duration_ms: 2.55669
+  type: 'test'
+  ...
+# Subtest: camera distances not compared when aiming at different points in same field
+ok 428 - camera distances not compared when aiming at different points in same field
+  ---
+  duration_ms: 2.179814
+  type: 'test'
+  ...
+# Subtest: camera insufficient sample, another player and demo ignored
+ok 429 - camera insufficient sample, another player and demo ignored
+  ---
+  duration_ms: 2.242214
+  type: 'test'
+  ...
+# Subtest: career portfolio shows no invented rank before play; preserves input
+ok 430 - career portfolio shows no invented rank before play; preserves input
+  ---
+  duration_ms: 0.908927
+  type: 'test'
+  ...
+# Subtest: career portfolio excludes other players and rejects duplicate competition
+ok 431 - career portfolio excludes other players and rejects duplicate competition
+  ---
+  duration_ms: 0.179267
+  type: 'test'
+  ...
+# Subtest: 86 named numeric metrics with no fabricated rate at empty baseline
+ok 432 - 86 named numeric metrics with no fabricated rate at empty baseline
+  ---
+  duration_ms: 12.677637
+  type: 'test'
+  ...
+# Subtest: real perfect 501 leg produces 167 average and First 9, 180 scoring stage
+ok 433 - real perfect 501 leg produces 167 average and First 9, 180 scoring stage
+  ---
+  duration_ms: 2.389275
+  type: 'test'
+  ...
+# Subtest: double, triple and target metrics separated
+ok 434 - double, triple and target metrics separated
+  ---
+  duration_ms: 0.837388
+  type: 'test'
+  ...
+# Subtest: no target intent does not become zero or inferred finish
+ok 435 - no target intent does not become zero or inferred finish
+  ---
+  duration_ms: 0.736132
+  type: 'test'
+  ...
+# Subtest: unknown dart count invalidates overall average, keeps explicit known subset
+ok 436 - unknown dart count invalidates overall average, keeps explicit known subset
+  ---
+  duration_ms: 0.736259
+  type: 'test'
+  ...
+# Subtest: standard deviation only on full visits, math known
+ok 437 - standard deviation only on full visits, math known
+  ---
+  duration_ms: 0.677661
+  type: 'test'
+  ...
+# Subtest: finish bracket is mathematically finishable, not arbitrary 170 cutoff
+ok 438 - finish bracket is mathematically finishable, not arbitrary 170 cutoff
+  ---
+  duration_ms: 0.611368
+  type: 'test'
+  ...
+# Subtest: field heatmap distinguishes ring, adjacent and offboard
+ok 439 - field heatmap distinguishes ring, adjacent and offboard
+  ---
+  duration_ms: 0.14095
+  type: 'test'
+  ...
+# Subtest: bull outer and inner wrong ring, not neighbour
+ok 440 - bull outer and inner wrong ring, not neighbour
+  ---
+  duration_ms: 0.182491
+  type: 'test'
+  ...
+# Subtest: all fields included, unknown distribution percentages null
+ok 441 - all fields included, unknown distribution percentages null
+  ---
+  duration_ms: 0.343817
+  type: 'test'
+  ...
+# Subtest: period windows are local-date equal length and exclude future
+ok 442 - period windows are local-date equal length and exclude future
+  ---
+  duration_ms: 1.830549
+  type: 'test'
+  ...
+# Subtest: filter respects mode, out rule, identity and duplicate rejection
+ok 443 - filter respects mode, out rule, identity and duplicate rejection
+  ---
+  duration_ms: 1.103449
+  type: 'test'
+  ...
+# Subtest: head-to-head excludes three-player legs and own solo history
+ok 444 - head-to-head excludes three-player legs and own solo history
+  ---
+  duration_ms: 1.457021
+  type: 'test'
+  ...
+# Subtest: training and match averages never pooled; checkout grouped by budget
+ok 445 - training and match averages never pooled; checkout grouped by budget
+  ---
+  duration_ms: 2.371504
+  type: 'test'
+  ...
+# Subtest: replay training diagnostic only compares identical config
+ok 446 - replay training diagnostic only compares identical config
+  ---
+  duration_ms: 2.960025
+  type: 'test'
+  ...
+# Subtest: coach avoids classifying from single excellent leg
+ok 447 - coach avoids classifying from single excellent leg
+  ---
+  duration_ms: 1.389011
+  type: 'test'
+  ...
+# Subtest: coach classifications require five legs and 150 known darts
+ok 448 - coach classifications require five legs and 150 known darts
+  ---
+  duration_ms: 4.136299
+  type: 'test'
+  ...
+# Subtest: automatic plan has measured weak double and valid options
+ok 449 - automatic plan has measured weak double and valid options
+  ---
+  duration_ms: 2.101499
+  type: 'test'
+  ...
+# Subtest: adaptive plan development finite budgets for every requested duration
+ok 450 - adaptive plan development finite budgets for every requested duration
+  ---
+  duration_ms: 5.37182
+  type: 'test'
+  ...
+# Subtest: adaptive plan warmup finite budgets for every requested duration
+ok 451 - adaptive plan warmup finite budgets for every requested duration
+  ---
+  duration_ms: 3.107968
+  type: 'test'
+  ...
+# Subtest: adaptive plan matchprep finite budgets for every requested duration
+ok 452 - adaptive plan matchprep finite budgets for every requested duration
+  ---
+  duration_ms: 2.882592
+  type: 'test'
+  ...
+# Subtest: adaptive plan retest finite budgets for every requested duration
+ok 453 - adaptive plan retest finite budgets for every requested duration
+  ---
+  duration_ms: 2.722038
+  type: 'test'
+  ...
+# Subtest: four-week calendar uses exact chosen weekdays and no future evidence
+ok 454 - four-week calendar uses exact chosen weekdays and no future evidence
+  ---
+  duration_ms: 6.114263
+  type: 'test'
+  ...
+# Subtest: academy remains compatible with 806 core and 926 combined questions
+ok 455 - academy remains compatible with 806 core and 926 combined questions
+  ---
+  duration_ms: 11.284749
+  type: 'test'
+  ...
+# Subtest: all generated arithmetic questions independently verified
+ok 456 - all generated arithmetic questions independently verified
+  ---
+  duration_ms: 2.190652
+  type: 'test'
+  ...
+# Subtest: new academy response persisted and included in extended progression
+ok 457 - new academy response persisted and included in extended progression
+  ---
+  duration_ms: 1.126352
+  type: 'test'
+  ...
+# Subtest: 128 nonduplicate tiered achievements derived from recorded evidence
+ok 458 - 128 nonduplicate tiered achievements derived from recorded evidence
+  ---
+  duration_ms: 5.766357
+  type: 'test'
+  ...
+# Subtest: monthly goals use local date, never count previous month
+ok 459 - monthly goals use local date, never count previous month
+  ---
+  duration_ms: 1.555276
+  type: 'test'
+  ...
+# Subtest: period report retains count and recommendations
+ok 460 - period report retains count and recommendations
+  ---
+  duration_ms: 2.57975
+  type: 'test'
+  ...
+# Subtest: match and training report uses real recorded data
+ok 461 - match and training report uses real recorded data
+  ---
+  duration_ms: 0.819601
+  type: 'test'
+  ...
+# Subtest: master-out rest one invalid, straight-out allows it
+ok 462 - master-out rest one invalid, straight-out allows it
+  ---
+  duration_ms: 0.104044
+  type: 'test'
+  ...
+# Subtest: match win stats require explicit winner and differentiate solo/competitive
+ok 463 - match win stats require explicit winner and differentiate solo/competitive
+  ---
+  duration_ms: 0.513166
+  type: 'test'
+  ...
+# Subtest: coach falls back to separately measured match target, no training guesses
+ok 464 - coach falls back to separately measured match target, no training guesses
+  ---
+  duration_ms: 1.309709
+  type: 'test'
+  ...
+# Subtest: timeline uses local calendar date and weighted actual darts, excludes future
+ok 465 - timeline uses local calendar date and weighted actual darts, excludes future
+  ---
+  duration_ms: 0.91822
+  type: 'test'
+  ...
+# Subtest: pressure tasks remain separately labeled training observations
+ok 466 - pressure tasks remain separately labeled training observations
+  ---
+  duration_ms: 0.369589
+  type: 'test'
+  ...
+# Subtest: 35 modes without changing previous IDs
+ok 467 - 35 modes without changing previous IDs
+  ---
+  duration_ms: 1.111409
+  type: 'test'
+  ...
+# Subtest: 180-hunt terminates deterministically, actual dart count and undo
+ok 468 - 180-hunt terminates deterministically, actual dart count and undo
+  ---
+  duration_ms: 8.941236
+  type: 'test'
+  ...
+# Subtest: ton-hunt terminates deterministically, actual dart count and undo
+ok 469 - ton-hunt terminates deterministically, actual dart count and undo
+  ---
+  duration_ms: 7.111642
+  type: 'test'
+  ...
+# Subtest: scoring-ladder terminates deterministically, actual dart count and undo
+ok 470 - scoring-ladder terminates deterministically, actual dart count and undo
+  ---
+  duration_ms: 4.548371
+  type: 'test'
+  ...
+# Subtest: score-race terminates deterministically, actual dart count and undo
+ok 471 - score-race terminates deterministically, actual dart count and undo
+  ---
+  duration_ms: 0.584392
+  type: 'test'
+  ...
+# Subtest: single-clock terminates deterministically, actual dart count and undo
+ok 472 - single-clock terminates deterministically, actual dart count and undo
+  ---
+  duration_ms: 3.102808
+  type: 'test'
+  ...
+# Subtest: bull-practice terminates deterministically, actual dart count and undo
+ok 473 - bull-practice terminates deterministically, actual dart count and undo
+  ---
+  duration_ms: 2.154355
+  type: 'test'
+  ...
+# Subtest: d16-marathon terminates deterministically, actual dart count and undo
+ok 474 - d16-marathon terminates deterministically, actual dart count and undo
+  ---
+  duration_ms: 2.125817
+  type: 'test'
+  ...
+# Subtest: d20-marathon terminates deterministically, actual dart count and undo
+ok 475 - d20-marathon terminates deterministically, actual dart count and undo
+  ---
+  duration_ms: 2.801101
+  type: 'test'
+  ...
+# Subtest: double-ladder terminates deterministically, actual dart count and undo
+ok 476 - double-ladder terminates deterministically, actual dart count and undo
+  ---
+  duration_ms: 1.617603
+  type: 'test'
+  ...
+# Subtest: triple-ladder terminates deterministically, actual dart count and undo
+ok 477 - triple-ladder terminates deterministically, actual dart count and undo
+  ---
+  duration_ms: 8.258687
+  type: 'test'
+  ...
+# Subtest: neighbor-switch terminates deterministically, actual dart count and undo
+ok 478 - neighbor-switch terminates deterministically, actual dart count and undo
+  ---
+  duration_ms: 2.946953
+  type: 'test'
+  ...
+# Subtest: bed-cycle terminates deterministically, actual dart count and undo
+ok 479 - bed-cycle terminates deterministically, actual dart count and undo
+  ---
+  duration_ms: 3.127355
+  type: 'test'
+  ...
+# Subtest: finish-170 terminates deterministically, actual dart count and undo
+ok 480 - finish-170 terminates deterministically, actual dart count and undo
+  ---
+  duration_ms: 3.857712
+  type: 'test'
+  ...
+# Subtest: finish-40 terminates deterministically, actual dart count and undo
+ok 481 - finish-40 terminates deterministically, actual dart count and undo
+  ---
+  duration_ms: 8.088735
+  type: 'test'
+  ...
+# Subtest: finish-32 terminates deterministically, actual dart count and undo
+ok 482 - finish-32 terminates deterministically, actual dart count and undo
+  ---
+  duration_ms: 1.796967
+  type: 'test'
+  ...
+# Subtest: checkout-sudden terminates deterministically, actual dart count and undo
+ok 483 - checkout-sudden terminates deterministically, actual dart count and undo
+  ---
+  duration_ms: 21.922705
+  type: 'test'
+  ...
+# Subtest: checkout-streak terminates deterministically, actual dart count and undo
+ok 484 - checkout-streak terminates deterministically, actual dart count and undo
+  ---
+  duration_ms: 1.229545
+  type: 'test'
+  ...
+# Subtest: pressure-9 terminates deterministically, actual dart count and undo
+ok 485 - pressure-9 terminates deterministically, actual dart count and undo
+  ---
+  duration_ms: 7.71717
+  type: 'test'
+  ...
+# Subtest: 180 hunt counts full 180 only
+ok 486 - 180 hunt counts full 180 only
+  ---
+  duration_ms: 0.247251
+  type: 'test'
+  ...
+# Subtest: ton hunt thresholds use actual visit total
+ok 487 - ton hunt thresholds use actual visit total
+  ---
+  duration_ms: 0.105161
+  type: 'test'
+  ...
+# Subtest: scoring ladder moves after win and loss, clamped
+ok 488 - scoring ladder moves after win and loss, clamped
+  ---
+  duration_ms: 0.199583
+  type: 'test'
+  ...
+# Subtest: score race allows overshoot and preserves actual darts
+ok 489 - score race allows overshoot and preserves actual darts
+  ---
+  duration_ms: 0.072654
+  type: 'test'
+  ...
+# Subtest: single clock exact ring required
+ok 490 - single clock exact ring required
+  ---
+  duration_ms: 0.077706
+  type: 'test'
+  ...
+# Subtest: bull outer and inner distinct
+ok 491 - bull outer and inner distinct
+  ---
+  duration_ms: 0.061522
+  type: 'test'
+  ...
+# Subtest: double ladder requires configurable number of hits
+ok 492 - double ladder requires configurable number of hits
+  ---
+  duration_ms: 0.127123
+  type: 'test'
+  ...
+# Subtest: triple ladder order descending
+ok 493 - triple ladder order descending
+  ---
+  duration_ms: 2.342472
+  type: 'test'
+  ...
+# Subtest: neighbors around 20 are 5 and 1
+ok 494 - neighbors around 20 are 5 and 1
+  ---
+  duration_ms: 0.227374
+  type: 'test'
+  ...
+# Subtest: ring cycle exact hits
+ok 495 - ring cycle exact hits
+  ---
+  duration_ms: 0.121963
+  type: 'test'
+  ...
+# Subtest: fixed rest after finish resets task
+ok 496 - fixed rest after finish resets task
+  ---
+  duration_ms: 0.204353
+  type: 'test'
+  ...
+# Subtest: bust counts actual one dart but consumes three slots
+ok 497 - bust counts actual one dart but consumes three slots
+  ---
+  duration_ms: 0.087447
+  type: 'test'
+  ...
+# Subtest: checkout 170 with 3 darts
+ok 498 - checkout 170 with 3 darts
+  ---
+  duration_ms: 0.064397
+  type: 'test'
+  ...
+# Subtest: 9-dart checkout preserves previous visit after bust
+ok 499 - 9-dart checkout preserves previous visit after bust
+  ---
+  duration_ms: 0.111833
+  type: 'test'
+  ...
+# Subtest: sudden death ends first failure, not after presets exhausted
+ok 500 - sudden death ends first failure, not after presets exhausted
+  ---
+  duration_ms: 0.093351
+  type: 'test'
+  ...
+# Subtest: checkout streak ends at goal; failures reset progress
+ok 501 - checkout streak ends at goal; failures reset progress
+  ---
+  duration_ms: 0.17901
+  type: 'test'
+  ...
+# Subtest: invalid advanced configs rejected
+ok 502 - invalid advanced configs rejected
+  ---
+  duration_ms: 0.165002
+  type: 'test'
+  ...
+# Subtest: older mode records untouched by new mode catalog
+ok 503 - older mode records untouched by new mode catalog
+  ---
+  duration_ms: 0.21537
+  type: 'test'
+  ...
+# Subtest: score race record compares minimum darts on successful runs only
+ok 504 - score race record compares minimum darts on successful runs only
+  ---
+  duration_ms: 14.101897
+  type: 'test'
+  ...
+# Subtest: session has explicit visit membership 36 darts 12 visits
+ok 505 - session has explicit visit membership 36 darts 12 visits
+  ---
+  duration_ms: 3.354791
+  type: 'test'
+  ...
+# Subtest: demo remains separate and cannot be saved
+ok 506 - demo remains separate and cannot be saved
+  ---
+  duration_ms: 0.859674
+  type: 'test'
+  ...
+# Subtest: revision snapshots are immutable, duplicate idempotent and latest only
+ok 507 - revision snapshots are immutable, duplicate idempotent and latest only
+  ---
+  duration_ms: 2.264938
+  type: 'test'
+  ...
+# Subtest: revision gaps, same revision conflicting data, changed equipment cannot save
+ok 508 - revision gaps, same revision conflicting data, changed equipment cannot save
+  ---
+  duration_ms: 3.310293
+  type: 'test'
+  ...
+# Subtest: cross-session duplicate event ID rejected
+ok 509 - cross-session duplicate event ID rejected
+  ---
+  duration_ms: 1.727224
+  type: 'test'
+  ...
+# Subtest: chronological visit and time validation
+ok 510 - chronological visit and time validation
+  ---
+  duration_ms: 1.76434
+  type: 'test'
+  ...
+# Subtest: known geometric conflicts excluded without erasing reported field
+ok 511 - known geometric conflicts excluded without erasing reported field
+  ---
+  duration_ms: 0.764645
+  type: 'test'
+  ...
+# Subtest: three darts with same known point only; not fabricated across incomplete visits
+ok 512 - three darts with same known point only; not fabricated across incomplete visits
+  ---
+  duration_ms: 0.774021
+  type: 'test'
+  ...
+# Subtest: phase comparison requires >=10 per section and identical target positions for distance
+ok 513 - phase comparison requires >=10 per section and identical target positions for distance
+  ---
+  duration_ms: 1.35128
+  type: 'test'
+  ...
+# Subtest: material comparisons isolate calibration and suppress small sample results
+ok 514 - material comparisons isolate calibration and suppress small sample results
+  ---
+  duration_ms: 1.819161
+  type: 'test'
+  ...
+# Subtest: recommendation uses actual target and 30 darts
+ok 515 - recommendation uses actual target and 30 darts
+  ---
+  duration_ms: 0.689475
+  type: 'test'
+  ...
+# Subtest: latest sessions are isolated by player
+ok 516 - latest sessions are isolated by player
+  ---
+  duration_ms: 0.485801
+  type: 'test'
+  ...
+# Subtest: impossible date and forged canonical geometry rejected
+ok 517 - impossible date and forged canonical geometry rejected
+  ---
+  duration_ms: 1.007822
+  type: 'test'
+  ...
+# Subtest: replan explicit focus preserves fixed protocol and active day, never mutates original
+ok 518 - replan explicit focus preserves fixed protocol and active day, never mutates original
+  ---
+  duration_ms: 19.738445
+  type: 'test'
+  ...
+# Subtest: replan without evidence makes no automatic changes
+ok 519 - replan without evidence makes no automatic changes
+  ---
+  duration_ms: 3.082101
+  type: 'test'
+  ...
+# Subtest: past/today days preserved even with explicit change
+ok 520 - past/today days preserved even with explicit change
+  ---
+  duration_ms: 4.079646
+  type: 'test'
+  ...
+# Subtest: already linked development day preserved
+ok 521 - already linked development day preserved
+  ---
+  duration_ms: 6.074565
+  type: 'test'
+  ...
+# Subtest: density counts measured throws only and bin totals reconcile
+ok 522 - density counts measured throws only and bin totals reconcile
+  ---
+  duration_ms: 2.631543
+  type: 'test'
+  ...
+# Subtest: spread rejects mixed aim and insufficient data
+ok 523 - spread rejects mixed aim and insufficient data
+  ---
+  duration_ms: 0.683366
+  type: 'test'
+  ...
+# Subtest: spread computes known covariance
+ok 524 - spread computes known covariance
+  ---
+  duration_ms: 0.445862
+  type: 'test'
+  ...
+# Subtest: Wilson intervals finite and bounded
+ok 525 - Wilson intervals finite and bounded
+  ---
+  duration_ms: 0.131375
+  type: 'test'
+  ...
+# Subtest: comparison only comparable sessions, sample gated
+ok 526 - comparison only comparable sessions, sample gated
+  ---
+  duration_ms: 1.471956
+  type: 'test'
+  ...
+# Subtest: selective backup adds canonical training, retains untouched namespaces, duplicate idempotent
+ok 527 - selective backup adds canonical training, retains untouched namespaces, duplicate idempotent
+  ---
+  duration_ms: 1.45687
+  type: 'test'
+  ...
+# Subtest: rejects tampered results and conflicting IDs atomically
+ok 528 - rejects tampered results and conflicting IDs atomically
+  ---
+  duration_ms: 0.501886
+  type: 'test'
+  ...
+# Subtest: rejects different profile, skips own incomplete exam and other player records
+ok 529 - rejects different profile, skips own incomplete exam and other player records
+  ---
+  duration_ms: 3.993347
+  type: 'test'
+  ...
+# Subtest: lab restore validates revisions and rejects demo
+ok 530 - lab restore validates revisions and rejects demo
+  ---
+  duration_ms: 4.129331
+  type: 'test'
+  ...
+# Subtest: completed exam and academy answer restored via replay
+ok 531 - completed exam and academy answer restored via replay
+  ---
+  duration_ms: 48.884902
+  type: 'test'
+  ...
+# Subtest: Berlin calendar handles midnight and daylight saving change
+ok 532 - Berlin calendar handles midnight and daylight saving change
+  ---
+  duration_ms: 14.435654
+  type: 'test'
+  ...
+# Subtest: streak keeps yesterday when today has not happened
+ok 533 - streak keeps yesterday when today has not happened
+  ---
+  duration_ms: 1.067293
+  type: 'test'
+  ...
+# Subtest: streak dedupes days and breaks at gap
+ok 534 - streak dedupes days and breaks at gap
+  ---
+  duration_ms: 0.227301
+  type: 'test'
+  ...
+# Subtest: completedTraining excludes other players and future, replays instead of trusting cache
+ok 535 - completedTraining excludes other players and future, replays instead of trusting cache
+  ---
+  duration_ms: 3.723908
+  type: 'test'
+  ...
+# Subtest: duplicate sessions rejected
+ok 536 - duplicate sessions rejected
+  ---
+  duration_ms: 0.864986
+  type: 'test'
+  ...
+# Subtest: reject invalid completed timestamp
+ok 537 - reject invalid completed timestamp
+  ---
+  duration_ms: 0.409419
+  type: 'test'
+  ...
+# Subtest: coach no-data plan is explicitly baseline
+ok 538 - coach no-data plan is explicitly baseline
+  ---
+  duration_ms: 1.301641
+  type: 'test'
+  ...
+# Subtest: coach isolates player targets and excludes old records
+ok 539 - coach isolates player targets and excludes old records
+  ---
+  duration_ms: 1.289865
+  type: 'test'
+  ...
+# Subtest: coach chooses weak exact targets with minimum sample
+ok 540 - coach chooses weak exact targets with minimum sample
+  ---
+  duration_ms: 1.984277
+  type: 'test'
+  ...
+# Subtest: coach does not treat unknown or low sample as weakness
+ok 541 - coach does not treat unknown or low sample as weakness
+  ---
+  duration_ms: 0.831371
+  type: 'test'
+  ...
+# Subtest: all goals and duration plans instantiate in existing engine
+ok 542 - all goals and duration plans instantiate in existing engine
+  ---
+  duration_ms: 9.438317
+  type: 'test'
+  ...
+# Subtest: checkout coach only pools comparable 3-slot tasks
+ok 543 - checkout coach only pools comparable 3-slot tasks
+  ---
+  duration_ms: 1.640379
+  type: 'test'
+  ...
+# Subtest: weekly plan uses next seven calendar days, correct duration
+ok 544 - weekly plan uses next seven calendar days, correct duration
+  ---
+  duration_ms: 0.549433
+  type: 'test'
+  ...
+# Subtest: invalid plans and duplicate days rejected
+ok 545 - invalid plans and duplicate days rejected
+  ---
+  duration_ms: 0.101521
+  type: 'test'
+  ...
+# Subtest: academy catalog unique IDs and answers not disclosed in public view
+ok 546 - academy catalog unique IDs and answers not disclosed in public view
+  ---
+  duration_ms: 3.593372
+  type: 'test'
+  ...
+# Subtest: checkout route accepts all valid alternatives, rejects invalid ones
+ok 547 - checkout route accepts all valid alternatives, rejects invalid ones
+  ---
+  duration_ms: 0.190766
+  type: 'test'
+  ...
+# Subtest: 170 is valid and bogey question checked
+ok 548 - 170 is valid and bogey question checked
+  ---
+  duration_ms: 0.064407
+  type: 'test'
+  ...
+# Subtest: all generated route questions match canonical mathematical finish feasibility
+ok 549 - all generated route questions match canonical mathematical finish feasibility
+  ---
+  duration_ms: 0.775478
+  type: 'test'
+  ...
+# Subtest: generated feasibility question answers agree with field math
+ok 550 - generated feasibility question answers agree with field math
+  ---
+  duration_ms: 4.267837
+  type: 'test'
+  ...
+# Subtest: review wrong answers due immediately and correct answers after interval
+ok 551 - review wrong answers due immediately and correct answers after interval
+  ---
+  duration_ms: 1.47127
+  type: 'test'
+  ...
+# Subtest: review queue prioritizes due before fresh, honors lesson filter
+ok 552 - review queue prioritizes due before fresh, honors lesson filter
+  ---
+  duration_ms: 0.933019
+  type: 'test'
+  ...
+# Subtest: academy does not trust stored correct flag and isolates players
+ok 553 - academy does not trust stored correct flag and isolates players
+  ---
+  duration_ms: 0.363422
+  type: 'test'
+  ...
+# Subtest: lesson completion requires both foundational questions
+ok 554 - lesson completion requires both foundational questions
+  ---
+  duration_ms: 0.359475
+  type: 'test'
+  ...
+# Subtest: academy additive storage preserves db and detects ID conflicts
+ok 555 - academy additive storage preserves db and detects ID conflicts
+  ---
+  duration_ms: 0.293097
+  type: 'test'
+  ...
+# Subtest: progress XP derived from actual darts, repeat quiz no duplicate XP
+ok 556 - progress XP derived from actual darts, repeat quiz no duplicate XP
+  ---
+  duration_ms: 2.213935
+  type: 'test'
+  ...
+# Subtest: XP daily cap for training and session cap
+ok 557 - XP daily cap for training and session cap
+  ---
+  duration_ms: 39.397786
+  type: 'test'
+  ...
+# Subtest: progress bests compare same config only
+ok 558 - progress bests compare same config only
+  ---
+  duration_ms: 0.907712
+  type: 'test'
+  ...
+# Subtest: streak counts at least five actual darts per session, not quiz activity
+ok 559 - streak counts at least five actual darts per session, not quiz activity
+  ---
+  duration_ms: 0.909321
+  type: 'test'
+  ...
+# Subtest: daily and weekly challenges count actual darts and exact doubles
+ok 560 - daily and weekly challenges count actual darts and exact doubles
+  ---
+  duration_ms: 1.527855
+  type: 'test'
+  ...
+# Subtest: dashboard missing data null, not invented average
+ok 561 - dashboard missing data null, not invented average
+  ---
+  duration_ms: 1.091439
+  type: 'test'
+  ...
+# Subtest: dashboard includes correct local day and 7/30 stats
+ok 562 - dashboard includes correct local day and 7/30 stats
+  ---
+  duration_ms: 2.949266
+  type: 'test'
+  ...
+# Subtest: XP and milestones are stable after recomputation, no source changes
+ok 563 - XP and milestones are stable after recomputation, no source changes
+  ---
+  duration_ms: 1.58247
+  type: 'test'
+  ...
+# Subtest: daily streak aggregates short sessions on the same calendar day
+ok 564 - daily streak aggregates short sessions on the same calendar day
+  ---
+  duration_ms: 0.85693
+  type: 'test'
+  ...
+# Subtest: repeating correct answer same day does not skip review interval
+ok 565 - repeating correct answer same day does not skip review interval
+  ---
+  duration_ms: 0.42156
+  type: 'test'
+  ...
+# Subtest: independent enumeration verifies every generated finish feasibility question
+ok 566 - independent enumeration verifies every generated finish feasibility question
+  ---
+  duration_ms: 6.059967
+  type: 'test'
+  ...
+# Subtest: double elimination removes only hit fields and cycles miss
+ok 567 - double elimination removes only hit fields and cycles miss
+  ---
+  duration_ms: 0.83679
+  type: 'test'
+  ...
+# Subtest: target switch deterministic replay never immediately repeats field
+ok 568 - target switch deterministic replay never immediately repeats field
+  ---
+  duration_ms: 0.811369
+  type: 'test'
+  ...
+# Subtest: consistency scores rounds inside specified band
+ok 569 - consistency scores rounds inside specified band
+  ---
+  duration_ms: 0.184643
+  type: 'test'
+  ...
+# Subtest: all legal dart fields and invalid bull triple
+ok 570 - all legal dart fields and invalid bull triple
+  ---
+  duration_ms: 0.814689
+  type: 'test'
+  ...
+# Subtest: checkout feasibility across out variants
+ok 571 - checkout feasibility across out variants
+  ---
+  duration_ms: 0.193089
+  type: 'test'
+  ...
+# Subtest: 501 in 14 darts is 107.357 not 100.2
+ok 572 - 501 in 14 darts is 107.357 not 100.2
+  ---
+  duration_ms: 0.69571
+  type: 'test'
+  ...
+# Subtest: bust counts actual thrown darts and zero points
+ok 573 - bust counts actual thrown darts and zero points
+  ---
+  duration_ms: 0.31606
+  type: 'test'
+  ...
+# Subtest: missing dart count nulls full average, subset explicitly available
+ok 574 - missing dart count nulls full average, subset explicitly available
+  ---
+  duration_ms: 0.177327
+  type: 'test'
+  ...
+# Subtest: aggregate score without dart labels retains average only
+ok 575 - aggregate score without dart labels retains average only
+  ---
+  duration_ms: 0.095428
+  type: 'test'
+  ...
+# Subtest: checkout and targeted double metrics differ
+ok 576 - checkout and targeted double metrics differ
+  ---
+  duration_ms: 0.156645
+  type: 'test'
+  ...
+# Subtest: wrong double does not count as intended double hit
+ok 577 - wrong double does not count as intended double hit
+  ---
+  duration_ms: 0.075128
+  type: 'test'
+  ...
+# Subtest: bogey visit not checkout opportunity
+ok 578 - bogey visit not checkout opportunity
+  ---
+  duration_ms: 0.172325
+  type: 'test'
+  ...
+# Subtest: first nine splits observed visit exactly
+ok 579 - first nine splits observed visit exactly
+  ---
+  duration_ms: 0.352779
+  type: 'test'
+  ...
+# Subtest: first nine cannot split aggregate
+ok 580 - first nine cannot split aggregate
+  ---
+  duration_ms: 0.125577
+  type: 'test'
+  ...
+# Subtest: short leg excluded from first9
+ok 581 - short leg excluded from first9
+  ---
+  duration_ms: 0.073096
+  type: 'test'
+  ...
+# Subtest: legacy outer bull, inner bull and ambiguity
+ok 582 - legacy outer bull, inner bull and ambiguity
+  ---
+  duration_ms: 0.174655
+  type: 'test'
+  ...
+# Subtest: legacy absent labels do not imply three darts
+ok 583 - legacy absent labels do not imply three darts
+  ---
+  duration_ms: 0.04146
+  type: 'test'
+  ...
+# Subtest: legacy adapter preserves input and reports invalid match
+ok 584 - legacy adapter preserves input and reports invalid match
+  ---
+  duration_ms: 0.334534
+  type: 'test'
+  ...
+# Subtest: stable player IDs, scope and bot filter
+ok 585 - stable player IDs, scope and bot filter
+  ---
+  duration_ms: 0.106967
+  type: 'test'
+  ...
+# Subtest: weighted average across legs, not mean of averages
+ok 586 - weighted average across legs, not mean of averages
+  ---
+  duration_ms: 0.054833
+  type: 'test'
+  ...
+# Subtest: timeline UTC days and half-open date filter
+ok 587 - timeline UTC days and half-open date filter
+  ---
+  duration_ms: 0.373229
+  type: 'test'
+  ...
+# Subtest: reject invalid visit and duplicate leg
+ok 588 - reject invalid visit and duplicate leg
+  ---
+  duration_ms: 0.133362
+  type: 'test'
+  ...
+# Subtest: double-in raw hits can exceed credited points
+ok 589 - double-in raw hits can exceed credited points
+  ---
+  duration_ms: 0.051651
+  type: 'test'
+  ...
+# Subtest: known zero average distinct from missing data
+ok 590 - known zero average distinct from missing data
+  ---
+  duration_ms: 0.099219
+  type: 'test'
+  ...
+# Subtest: 170 recorded checkout counts bull as intended double when explicit
+ok 591 - 170 recorded checkout counts bull as intended double when explicit
+  ---
+  duration_ms: 0.095952
+  type: 'test'
+  ...
+# Subtest: 190 impossible and double-out rest 1 invalid non-bust
+ok 592 - 190 impossible and double-out rest 1 invalid non-bust
+  ---
+  duration_ms: 0.088379
+  type: 'test'
+  ...
+# Subtest: 4,8,12-week distinct weekday plans and identical tests
+ok 593 - 4,8,12-week distinct weekday plans and identical tests
+  ---
+  duration_ms: 18.304906
+  type: 'test'
+  ...
+# Subtest: reject unsupported plan length, duplicate weekdays and impossible budget
+ok 594 - reject unsupported plan length, duplicate weekdays and impossible budget
+  ---
+  duration_ms: 0.241208
+  type: 'test'
+  ...
+# Subtest: completed training links one block without modifying original
+ok 595 - completed training links one block without modifying original
+  ---
+  duration_ms: 3.423474
+  type: 'test'
+  ...
+# Subtest: reject reused training, wrong player, different configuration
+ok 596 - reject reused training, wrong player, different configuration
+  ---
+  duration_ms: 3.371961
+  type: 'test'
+  ...
+# Subtest: test comparison baseline and retest actual result, no inferred completion
+ok 597 - test comparison baseline and retest actual result, no inferred completion
+  ---
+  duration_ms: 2.600692
+  type: 'test'
+  ...
+# Subtest: orphaned link not scored and future records excluded
+ok 598 - orphaned link not scored and future records excluded
+  ---
+  duration_ms: 2.15121
+  type: 'test'
+  ...
+# Subtest: same-day retest not evidence of longer-term change
+ok 599 - same-day retest not evidence of longer-term change
+  ---
+  duration_ms: 2.218117
+  type: 'test'
+  ...
+# Subtest: 100 darts 20
+ok 600 - 100 darts 20
+  ---
+  duration_ms: 11.787417
+  type: 'test'
+  ...
+# Subtest: 100 darts 19
+ok 601 - 100 darts 19
+  ---
+  duration_ms: 6.750947
+  type: 'test'
+  ...
+# Subtest: 100 darts 18
+ok 602 - 100 darts 18
+  ---
+  duration_ms: 7.905379
+  type: 'test'
+  ...
+# Subtest: target scoring does not reward misses or off-target
+ok 603 - target scoring does not reward misses or off-target
+  ---
+  duration_ms: 0.187364
+  type: 'test'
+  ...
+# Subtest: segment exact multiplier
+ok 604 - segment exact multiplier
+  ---
+  duration_ms: 0.119691
+  type: 'test'
+  ...
+# Subtest: high-score sums configured rounds
+ok 605 - high-score sums configured rounds
+  ---
+  duration_ms: 0.227997
+  type: 'test'
+  ...
+# Subtest: count-up sums configured rounds
+ok 606 - count-up sums configured rounds
+  ---
+  duration_ms: 0.109061
+  type: 'test'
+  ...
+# Subtest: double clock with bull, miss does not advance
+ok 607 - double clock with bull, miss does not advance
+  ---
+  duration_ms: 0.760926
+  type: 'test'
+  ...
+# Subtest: triple clock limit and undo
+ok 608 - triple clock limit and undo
+  ---
+  duration_ms: 0.249195
+  type: 'test'
+  ...
+# Subtest: 121 success advances, failure drops
+ok 609 - 121 success advances, failure drops
+  ---
+  duration_ms: 0.849004
+  type: 'test'
+  ...
+# Subtest: 121 bust restores visit and skips unused slots, not darts
+ok 610 - 121 bust restores visit and skips unused slots, not darts
+  ---
+  duration_ms: 0.167872
+  type: 'test'
+  ...
+# Subtest: checkout wrong last multiplier busts
+ok 611 - checkout wrong last multiplier busts
+  ---
+  duration_ms: 0.152076
+  type: 'test'
+  ...
+# Subtest: random checkout reproducible and never bogey
+ok 612 - random checkout reproducible and never bogey
+  ---
+  duration_ms: 0.12417
+  type: 'test'
+  ...
+# Subtest: matchdart one dart finish
+ok 613 - matchdart one dart finish
+  ---
+  duration_ms: 0.07588
+  type: 'test'
+  ...
+# Subtest: Shanghai instant win on same round
+ok 614 - Shanghai instant win on same round
+  ---
+  duration_ms: 0.069844
+  type: 'test'
+  ...
+# Subtest: Shanghai no instant win across rounds
+ok 615 - Shanghai no instant win across rounds
+  ---
+  duration_ms: 0.124555
+  type: 'test'
+  ...
+# Subtest: Halve It exact target and rounded-down halving
+ok 616 - Halve It exact target and rounded-down halving
+  ---
+  duration_ms: 0.145962
+  type: 'test'
+  ...
+# Subtest: Bob's 27 no penalty after one hit; penalty once on zero hits
+ok 617 - Bob's 27 no penalty after one hit; penalty once on zero hits
+  ---
+  duration_ms: 0.0874
+  type: 'test'
+  ...
+# Subtest: Bob all doubles gives 1437
+ok 618 - Bob all doubles gives 1437
+  ---
+  duration_ms: 2.974101
+  type: 'test'
+  ...
+# Subtest: reject postfinish input and invalid option
+ok 619 - reject postfinish input and invalid option
+  ---
+  duration_ms: 0.272283
+  type: 'test'
+  ...
+# Subtest: pure event replay and undo
+ok 620 - pure event replay and undo
+  ---
+  duration_ms: 0.679797
+  type: 'test'
+  ...
+# Subtest: additive storage preserves unrelated records and deduplicates
+ok 621 - additive storage preserves unrelated records and deduplicates
+  ---
+  duration_ms: 0.225102
+  type: 'test'
+  ...
+# Subtest: personal best only matching player/mode/config
+ok 622 - personal best only matching player/mode/config
+  ---
+  duration_ms: 0.158878
+  type: 'test'
+  ...
+# Subtest: all modes serialize and evaluate
+ok 623 - all modes serialize and evaluate
+  ---
+  duration_ms: 1.870573
+  type: 'test'
+  ...
+# Subtest: training analytics separates config groups and uses known denominators
+ok 624 - training analytics separates config groups and uses known denominators
+  ---
+  duration_ms: 0.307125
+  type: 'test'
+  ...
+# Subtest: coach uses evidence and does not invent rates
+ok 625 - coach uses evidence and does not invent rates
+  ---
+  duration_ms: 0.395707
+  type: 'test'
+  ...
+# Subtest: 121 failure lowers level when another attempt remains
+ok 626 - 121 failure lowers level when another attempt remains
+  ---
+  duration_ms: 0.326768
+  type: 'test'
+  ...
+# Subtest: loaded config key order is not meaningful
+ok 627 - loaded config key order is not meaningful
+  ---
+  duration_ms: 0.076057
+  type: 'test'
+  ...
+# Subtest: imported illegal event after finished rejected
+ok 628 - imported illegal event after finished rejected
+  ---
+  duration_ms: 0.106591
+  type: 'test'
+  ...
+# Subtest: storage conflict prevents overwriting an existing session
+ok 629 - storage conflict prevents overwriting an existing session
+  ---
+  duration_ms: 0.113413
+  type: 'test'
+  ...
+# Subtest: bull and ring boundaries
+ok 630 - bull and ring boundaries
+  ---
+  duration_ms: 0.554886
+  type: 'test'
+  ...
+# Subtest: all twenty wedges in each scoring ring
+ok 631 - all twenty wedges in each scoring ring
+  ---
+  duration_ms: 0.239926
+  type: 'test'
+  ...
+# Subtest: angle boundary wraps correctly around 20
+ok 632 - angle boundary wraps correctly around 20
+  ---
+  duration_ms: 0.086124
+  type: 'test'
+  ...
+# Subtest: v2 bridge uses actual creditedPoints, no dependency on legacy points alias
+ok 633 - v2 bridge uses actual creditedPoints, no dependency on legacy points alias
+  ---
+  duration_ms: 2.191539
+  type: 'test'
+  ...
+# Subtest: v2 bridge rejects inconsistent raw points and credits
+ok 634 - v2 bridge rejects inconsistent raw points and credits
+  ---
+  duration_ms: 0.310846
+  type: 'test'
+  ...
+# Subtest: v2 bridge rejects invalid positive credit on bust
+ok 635 - v2 bridge rejects invalid positive credit on bust
+  ---
+  duration_ms: 0.484166
+  type: 'test'
+  ...
+# Subtest: v1 records without explicit credits still supported
+ok 636 - v1 records without explicit credits still supported
+  ---
+  duration_ms: 0.43409
+  type: 'test'
+  ...
+# Subtest: valid JSON save/reload retains bot RNG across continuation
+ok 637 - valid JSON save/reload retains bot RNG across continuation
+  ---
+  duration_ms: 2.627017
+  type: 'test'
+  ...
+# Subtest: undo-and-replay full bot visit gives identical record
+ok 638 - undo-and-replay full bot visit gives identical record
+  ---
+  duration_ms: 0.564893
+  type: 'test'
+  ...
+# Subtest: Bob solo gameplay identical to training for a mixed hit sequence
+ok 639 - Bob solo gameplay identical to training for a mixed hit sequence
+  ---
+  duration_ms: 5.498184
+  type: 'test'
+  ...
+# Subtest: real engine checkout mapped exactly, stable identities and no mutation
+ok 640 - real engine checkout mapped exactly, stable identities and no mutation
+  ---
+  duration_ms: 2.437952
+  type: 'test'
+  ...
+# Subtest: bust only credits zero and counts actual darts
+ok 641 - bust only credits zero and counts actual darts
+  ---
+  duration_ms: 0.846605
+  type: 'test'
+  ...
+# Subtest: early visits and miss mapping
+ok 642 - early visits and miss mapping
+  ---
+  duration_ms: 0.385662
+  type: 'test'
+  ...
+# Subtest: unknown human aim not fabricated
+ok 643 - unknown human aim not fabricated
+  ---
+  duration_ms: 0.241933
+  type: 'test'
+  ...
+# Subtest: known target on wrong double and setup dart do not equal checkout success
+ok 644 - known target on wrong double and setup dart do not equal checkout success
+  ---
+  duration_ms: 0.327658
+  type: 'test'
+  ...
+# Subtest: double-in noncredit dart preserved
+ok 645 - double-in noncredit dart preserved
+  ---
+  duration_ms: 0.685353
+  type: 'test'
+  ...
+# Subtest: multi-leg set and match grouping
+ok 646 - multi-leg set and match grouping
+  ---
+  duration_ms: 0.440263
+  type: 'test'
+  ...
+# Subtest: unfinished leg excluded, completed leg retained
+ok 647 - unfinished leg excluded, completed leg retained
+  ---
+  duration_ms: 0.294315
+  type: 'test'
+  ...
+# Subtest: undo final dart removes finished leg from adapter
+ok 648 - undo final dart removes finished leg from adapter
+  ---
+  duration_ms: 0.467381
+  type: 'test'
+  ...
+# Subtest: explicit match and player IDs required
+ok 649 - explicit match and player IDs required
+  ---
+  duration_ms: 0.388246
+  type: 'test'
+  ...
+# Subtest: corrupted per dart/visit count rejected
+ok 650 - corrupted per dart/visit count rejected
+  ---
+  duration_ms: 0.192455
+  type: 'test'
+  ...
+# Subtest: canonical credit consistency validated
+ok 651 - canonical credit consistency validated
+  ---
+  duration_ms: 0.083124
+  type: 'test'
+  ...
+# Subtest: bot actual engine logs through statistics bridge
+ok 652 - bot actual engine logs through statistics bridge
+  ---
+  duration_ms: 10.191848
+  type: 'test'
+  ...
+# Subtest: league eight players, seven rounds, unique pairings
+ok 653 - league eight players, seven rounds, unique pairings
+  ---
+  duration_ms: 1.141368
+  type: 'test'
+  ...
+# Subtest: double round robin has 56 fixtures and reverse home/away
+ok 654 - double round robin has 56 fixtures and reverse home/away
+  ---
+  duration_ms: 0.381382
+  type: 'test'
+  ...
+# Subtest: determinism and tier level bounds
+ok 655 - determinism and tier level bounds
+  ---
+  duration_ms: 0.889287
+  type: 'test'
+  ...
+# Subtest: human fixture and round gating
+ok 656 - human fixture and round gating
+  ---
+  duration_ms: 0.406569
+  type: 'test'
+  ...
+# Subtest: commit genuine engine result, immutable and idempotent
+ok 657 - commit genuine engine result, immutable and idempotent
+  ---
+  duration_ms: 7.779971
+  type: 'test'
+  ...
+# Subtest: unplayed or wrong-rule match cannot be committed
+ok 658 - unplayed or wrong-rule match cannot be committed
+  ---
+  duration_ms: 0.616173
+  type: 'test'
+  ...
+# Subtest: bot sim never plays human, hard cap leaves fixture open
+ok 659 - bot sim never plays human, hard cap leaves fixture open
+  ---
+  duration_ms: 0.607394
+  type: 'test'
+  ...
+# Subtest: simulate bot round completes 3 bot fixtures only
+ok 660 - simulate bot round completes 3 bot fixtures only
+  ---
+  duration_ms: 25.553322
+  type: 'test'
+  ...
+# Subtest: promotion after complete season and next season ID
+ok 661 - promotion after complete season and next season ID
+  ---
+  duration_ms: 8.6971
+  type: 'test'
+  ...
+# Subtest: relegation and no early advancement
+ok 662 - relegation and no early advancement
+  ---
+  duration_ms: 6.318886
+  type: 'test'
+  ...
+# Subtest: top/bottom tiers cap movement
+ok 663 - top/bottom tiers cap movement
+  ---
+  duration_ms: 12.807074
+  type: 'test'
+  ...
+# Subtest: cup creates next round only after all fixtures and final champion
+ok 664 - cup creates next round only after all fixtures and final champion
+  ---
+  duration_ms: 1.855498
+  type: 'test'
+  ...
+# Subtest: career match stats derive from original X01 records, duplicates rejected
+ok 665 - career match stats derive from original X01 records, duplicates rejected
+  ---
+  duration_ms: 1.186121
+  type: 'test'
+  ...
+# Subtest: bot identities scoped to career and stable across seasons
+ok 666 - bot identities scoped to career and stable across seasons
+  ---
+  duration_ms: 0.119831
+  type: 'test'
+  ...
+# Subtest: real X01 matches advance bracket atomically and retain regular match statistics
+ok 667 - real X01 matches advance bracket atomically and retain regular match statistics
+  ---
+  duration_ms: 16.774803
+  type: 'test'
+  ...
+# Subtest: unfinished or wrong fixture cannot be recorded
+ok 668 - unfinished or wrong fixture cannot be recorded
+  ---
+  duration_ms: 1.332018
+  type: 'test'
+  ...
+# Subtest: rejects altered draw and mismatched links, duplicate names
+ok 669 - rejects altered draw and mismatched links, duplicate names
+  ---
+  duration_ms: 0.400507
+  type: 'test'
+  ...
+# Subtest: old databases without tournament list are unchanged
+ok 670 - old databases without tournament list are unchanged
+  ---
+  duration_ms: 0.116996
+  type: 'test'
+  ...
+# Subtest: shootout 10 perfect attempts, saved separately with actual darts
+ok 671 - shootout 10 perfect attempts, saved separately with actual darts
+  ---
+  duration_ms: 11.368283
+  type: 'test'
+  ...
+# Subtest: shootout six-dart slots and bust preserve actual throw count, replay/undo
+ok 672 - shootout six-dart slots and bust preserve actual throw count, replay/undo
+  ---
+  duration_ms: 0.673403
+  type: 'test'
+  ...
+# Subtest: shootout draw represented as multiple winners and no fabricated winner
+ok 673 - shootout draw represented as multiple winners and no fabricated winner
+  ---
+  duration_ms: 41.235576
+  type: 'test'
+  ...
+# Subtest: solo bot visit never consumes more than three darts (wrapper guard)
+ok 674 - solo bot visit never consumes more than three darts (wrapper guard)
+  ---
+  duration_ms: 0.907404
+  type: 'test'
+  ...
+# Subtest: shootout replay rejects wrong version and slots
+ok 675 - shootout replay rejects wrong version and slots
+  ---
+  duration_ms: 0.328512
+  type: 'test'
+  ...
+# Subtest: team actual thrower rotates per visit, individual stats and undo
+ok 676 - team actual thrower rotates per visit, individual stats and undo
+  ---
+  duration_ms: 3.413549
+  type: 'test'
+  ...
+# Subtest: team finish and separate archive; no single-player inflation
+ok 677 - team finish and separate archive; no single-player inflation
+  ---
+  duration_ms: 0.903894
+  type: 'test'
+  ...
+# Subtest: team rejects duplicate IDs, premature finish, invalid input and empty end
+ok 678 - team rejects duplicate IDs, premature finish, invalid input and empty end
+  ---
+  duration_ms: 0.253603
+  type: 'test'
+  ...
+# Subtest: nine new divisions and 1–10 bot range, legacy five remain
+ok 679 - nine new divisions and 1–10 bot range, legacy five remain
+  ---
+  duration_ms: 1.554971
+  type: 'test'
+  ...
+# Subtest: calendar deterministic with weekly schedule, no invented result
+ok 680 - calendar deterministic with weekly schedule, no invented result
+  ---
+  duration_ms: 0.731579
+  type: 'test'
+  ...
+# Subtest: major qualification refuses unfinished season
+ok 681 - major qualification refuses unfinished season
+  ---
+  duration_ms: 6.08448
+  type: 'test'
+  ...
+# Subtest: real engine plays all 28 matches at top division and career data accurate
+ok 682 - real engine plays all 28 matches at top division and career data accurate
+  ---
+  duration_ms: 75.204953
+  type: 'test'
+  ...
+# Subtest: eligible major uses actual cup engine, advances through bracket and title history
+ok 683 - eligible major uses actual cup engine, advances through bracket and title history
+  ---
+  duration_ms: 8.921088
+  type: 'test'
+  ...
+# Subtest: new ladder persists across season; legacy not silently migrated
+ok 684 - new ladder persists across season; legacy not silently migrated
+  ---
+  duration_ms: 9.811815
+  type: 'test'
+  ...
+# Subtest: career history excludes future title and results, duplicate competitions rejected
+ok 685 - career history excludes future title and results, duplicate competitions rejected
+  ---
+  duration_ms: 0.717145
+  type: 'test'
+  ...
+# Subtest: new variant replay and undo: atc-standard
+ok 686 - new variant replay and undo: atc-standard
+  ---
+  duration_ms: 4.298009
+  type: 'test'
+  ...
+# Subtest: new variant replay and undo: atc-double
+ok 687 - new variant replay and undo: atc-double
+  ---
+  duration_ms: 0.904345
+  type: 'test'
+  ...
+# Subtest: new variant replay and undo: atc-triple
+ok 688 - new variant replay and undo: atc-triple
+  ---
+  duration_ms: 0.718557
+  type: 'test'
+  ...
+# Subtest: new variant replay and undo: cricket-standard
+ok 689 - new variant replay and undo: cricket-standard
+  ---
+  duration_ms: 2.370842
+  type: 'test'
+  ...
+# Subtest: new variant replay and undo: cricket-cutthroat
+ok 690 - new variant replay and undo: cricket-cutthroat
+  ---
+  duration_ms: 1.239635
+  type: 'test'
+  ...
+# Subtest: new variant replay and undo: cricket-noscore
+ok 691 - new variant replay and undo: cricket-noscore
+  ---
+  duration_ms: 0.942531
+  type: 'test'
+  ...
+# Subtest: new variant replay and undo: cricket-tactics
+ok 692 - new variant replay and undo: cricket-tactics
+  ---
+  duration_ms: 1.072415
+  type: 'test'
+  ...
+# Subtest: new variant replay and undo: killer
+ok 693 - new variant replay and undo: killer
+  ---
+  duration_ms: 1.543572
+  type: 'test'
+  ...
+# Subtest: new variant replay and undo: countup
+ok 694 - new variant replay and undo: countup
+  ---
+  duration_ms: 1.847389
+  type: 'test'
+  ...
+# Subtest: new variant replay and undo: highscore
+ok 695 - new variant replay and undo: highscore
+  ---
+  duration_ms: 1.111409
+  type: 'test'
+  ...
+# Subtest: new variant replay and undo: halveit
+ok 696 - new variant replay and undo: halveit
+  ---
+  duration_ms: 0.911854
+  type: 'test'
+  ...
+# Subtest: new variant replay and undo: shanghai
+ok 697 - new variant replay and undo: shanghai
+  ---
+  duration_ms: 0.84167
+  type: 'test'
+  ...
+# Subtest: new variant replay and undo: shootout170
+ok 698 - new variant replay and undo: shootout170
+  ---
+  duration_ms: 1.916101
+  type: 'test'
+  ...
+# Subtest: solo complete ATC and segregated save
+ok 699 - solo complete ATC and segregated save
+  ---
+  duration_ms: 2.636235
+  type: 'test'
+  ...
+# Subtest: Killer solo rejected; player id duplicates rejected
+ok 700 - Killer solo rejected; player id duplicates rejected
+  ---
+  duration_ms: 0.308293
+  type: 'test'
+  ...
+# Subtest: manual hit during bot turn rejected and invalid hit rejected
+ok 701 - manual hit during bot turn rejected and invalid hit rejected
+  ---
+  duration_ms: 0.296399
+  type: 'test'
+  ...
+# Subtest: previous engine replays saved bot actions byte-for-byte; new games carry different tag
+ok 702 - previous engine replays saved bot actions byte-for-byte; new games carry different tag
+  ---
+  duration_ms: 1.267984
+  type: 'test'
+  ...
+# Subtest: new variant bot profiles survive action replay with same seed
+ok 703 - new variant bot profiles survive action replay with same seed
+  ---
+  duration_ms: 0.532409
+  type: 'test'
+  ...
+# Subtest: all eight totals only return exact three-hit combos, no mutation
+ok 704 - all eight totals only return exact three-hit combos, no mutation
+  ---
+  duration_ms: 38.043378
+  type: 'test'
+  ...
+# Subtest: selected valid combo still needs explicit confirmation
+ok 705 - selected valid combo still needs explicit confirmation
+  ---
+  duration_ms: 0.353812
+  type: 'test'
+  ...
+# Subtest: invalid partial visit, impossible total rejected
+ok 706 - invalid partial visit, impossible total rejected
+  ---
+  duration_ms: 0.205133
+  type: 'test'
+  ...
+# Subtest: early bust / finish combinations do not cross visit boundary
+ok 707 - early bust / finish combinations do not cross visit boundary
+  ---
+  duration_ms: 2.293495
+  type: 'test'
+  ...
+# Subtest: draft remains uncommitted; explicit 3 fields confirmed
+ok 708 - draft remains uncommitted; explicit 3 fields confirmed
+  ---
+  duration_ms: 2.99164
+  type: 'test'
+  ...
+# Subtest: one-dart early confirm records actual dart count and end action
+ok 709 - one-dart early confirm records actual dart count and end action
+  ---
+  duration_ms: 0.227533
+  type: 'test'
+  ...
+# Subtest: two-dart bust cancels all credits; cannot append more
+ok 710 - two-dart bust cancels all credits; cannot append more
+  ---
+  duration_ms: 0.326265
+  type: 'test'
+  ...
+# Subtest: exact early checkout stops draft and preserves finish darts
+ok 711 - exact early checkout stops draft and preserves finish darts
+  ---
+  duration_ms: 0.257503
+  type: 'test'
+  ...
+# Subtest: draft replace via undo and reload without action duplication
+ok 712 - draft replace via undo and reload without action duplication
+  ---
+  duration_ms: 0.254382
+  type: 'test'
+  ...
+# Subtest: cannot append after bot turn or empty confirm
+ok 713 - cannot append after bot turn or empty confirm
+  ---
+  duration_ms: 0.174858
+  type: 'test'
+  ...
+# Subtest: switch after direct dart preserves earlier dart and limits rest of visit
+ok 714 - switch after direct dart preserves earlier dart and limits rest of visit
+  ---
+  duration_ms: 0.167411
+  type: 'test'
+  ...
+# Subtest: empty save and reload preserves local data and old keys
+ok 715 - empty save and reload preserves local data and old keys
+  ---
+  duration_ms: 0.850587
+  type: 'test'
+  ...
+# Subtest: corrupt local state not overwritten
+ok 716 - corrupt local state not overwritten
+  ---
+  duration_ms: 0.222925
+  type: 'test'
+  ...
+# Subtest: action log replay identical after JSON roundtrip
+ok 717 - action log replay identical after JSON roundtrip
+  ---
+  duration_ms: 3.56918
+  type: 'test'
+  ...
+# Subtest: historic match credits and targeted checkout correct
+ok 718 - historic match credits and targeted checkout correct
+  ---
+  duration_ms: 1.705042
+  type: 'test'
+  ...
+# Subtest: undo after bot removes bot turn and last human dart then deterministic replay
+ok 719 - undo after bot removes bot turn and last human dart then deterministic replay
+  ---
+  duration_ms: 1.08967
+  type: 'test'
+  ...
+# Subtest: cannot manually throw for computer
+ok 720 - cannot manually throw for computer
+  ---
+  duration_ms: 0.135668
+  type: 'test'
+  ...
+# Subtest: invalid field does not modify action log
+ok 721 - invalid field does not modify action log
+  ---
+  duration_ms: 0.14161
+  type: 'test'
+  ...
+# Subtest: no saving unfinished match
+ok 722 - no saving unfinished match
+  ---
+  duration_ms: 0.426258
+  type: 'test'
+  ...
+# Subtest: no actions after finish
+ok 723 - no actions after finish
+  ---
+  duration_ms: 0.338735
+  type: 'test'
+  ...
+# Subtest: early end and bust use actual darts
+ok 724 - early end and bust use actual darts
+  ---
+  duration_ms: 0.295542
+  type: 'test'
+  ...
+# Subtest: career result committed only to fixture and statistics counted once
+ok 725 - career result committed only to fixture and statistics counted once
+  ---
+  duration_ms: 2.985272
+  type: 'test'
+  ...
+# Subtest: legacy read keeps original data and never modifies old records
+ok 726 - legacy read keeps original data and never modifies old records
+  ---
+  duration_ms: 0.209428
+  type: 'test'
+  ...
+# Subtest: legacy archive is additive, retains text byte-for-byte, rejects replacement
+ok 727 - legacy archive is additive, retains text byte-for-byte, rejects replacement
+  ---
+  duration_ms: 0.199972
+  type: 'test'
+  ...
+# Subtest: legacy duplicate IDs excluded from historical stats, original retained
+ok 728 - legacy duplicate IDs excluded from historical stats, original retained
+  ---
+  duration_ms: 0.378796
+  type: 'test'
+  ...
+# Subtest: active action logs are pinned to engine version and seeded
+ok 729 - active action logs are pinned to engine version and seeded
+  ---
+  duration_ms: 0.171938
+  type: 'test'
+  ...
+# Subtest: UI wiring smoke with simulated DOM events (not a browser)
+ok 730 - UI wiring smoke with simulated DOM events (not a browser)
+  ---
+  duration_ms: 411.779799
+  type: 'test'
+  ...
+1..730
+# tests 730
+# suites 0
+# pass 730
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 25481.354944

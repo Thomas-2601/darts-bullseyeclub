@@ -1,0 +1,7 @@
+# Audit 0.10.5 – 2026-12-20
+- Baseline 0.10.4: 827 Tests. Neu: 8 Wochenreporttests. npm test: 835 bestanden, 0 Fehler; Node 24.24.0, siehe out/test-0.10.5.log.
+- Engine-Verzeichnis mit diff -qr gegen 0.10.4 verglichen: keine Änderungen.
+- Browser-Vorschau (Chromium): Startseite geladen, Trainingscenter geöffnet, Wochenvergleich und Standardtesttabelle geöffnet. Erwartete Zeiträume 07.–13.12. und 30.11.–06.12. sichtbar, bei leeren Daten keine erfundenen Leistungswerte. Bestehende aktive Einheit blieb erhalten und Standardtest-Buttons waren folgerichtig deaktiviert. Keine App-Fehler im erfassten Konsolenprotokoll; Browsererweiterung meldete eigene Metadatenfehler. Start und komplette Speicherung eines neuen Standardtests in dieser Vorschau nicht ausgeführt, damit bestehender Teststand erhalten bleibt.
+- Echtes iPhone, Safari, Kamera und native Autodarts-Verbindung nicht getestet. Kein Live-Bot-V3. Keine Plattform-Synchronisation von localStorage. Historische Daten nicht verändert oder migriert.
+- Entscheidungen: abgeschlossene Kalenderwochen statt rollierender 7-Tage-Perioden; Abschlussdatum zählt; nur exakt gleiche Standardprotokolle vergleichen, Datenmenge separat anzeigen. Kleine Stichproben sind nicht automatisch aussagekräftig.
+- Claude-Interim 0.11.0: unabhängige Prüfung und Folgeauftrag siehe REVIEW-ENGINE-0.11.0-INTERIM.md und NEXT-CLAUDE-0.11.1.md. Keine Vermischung mit stabilem App-Paket.

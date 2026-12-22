@@ -1,0 +1,273 @@
+{
+  "schema": "darts-tracker.evidence-comparison.v1",
+  "recorded": {
+    "schema": "darts-tracker.evidence-reanalysis.v1",
+    "method": "cropped-reanalysis",
+    "modeOverride": null,
+    "count": 4,
+    "labeled": 3,
+    "unlabeled": 1,
+    "proposals": 1,
+    "agrees": 1,
+    "disagrees": 0,
+    "withoutProposal": 2,
+    "bySource": {
+      "operator-camera": {
+        "count": 0,
+        "labeled": 0,
+        "unlabeled": 0,
+        "proposals": 0,
+        "agrees": 0,
+        "disagrees": 0,
+        "withoutProposal": 0
+      },
+      "synthetic-fixture": {
+        "count": 4,
+        "labeled": 3,
+        "unlabeled": 1,
+        "proposals": 1,
+        "agrees": 1,
+        "disagrees": 0,
+        "withoutProposal": 2
+      }
+    },
+    "rows": [
+      {
+        "sessionId": "fixture",
+        "scanId": 1,
+        "source": "synthetic-fixture",
+        "disposition": "accepted",
+        "actual": "S20",
+        "replayMode": "baseline",
+        "originalStatus": "proposal",
+        "originalField": "S20",
+        "replayedKind": "candidate",
+        "replayedStatus": "proposal",
+        "replayedField": "S20",
+        "agreement": true
+      },
+      {
+        "sessionId": "fixture",
+        "scanId": 2,
+        "source": "synthetic-fixture",
+        "disposition": "accepted",
+        "actual": "S20",
+        "replayMode": "baseline",
+        "originalStatus": "review",
+        "originalField": null,
+        "replayedKind": "candidate",
+        "replayedStatus": "review",
+        "replayedField": null,
+        "agreement": null
+      },
+      {
+        "sessionId": "fixture",
+        "scanId": 3,
+        "source": "synthetic-fixture",
+        "disposition": "accepted",
+        "actual": "S20",
+        "replayMode": "baseline",
+        "originalStatus": "review",
+        "originalField": null,
+        "replayedKind": "candidate",
+        "replayedStatus": "review",
+        "replayedField": null,
+        "agreement": null
+      },
+      {
+        "sessionId": "fixture",
+        "scanId": 4,
+        "source": "synthetic-fixture",
+        "disposition": "discarded",
+        "actual": null,
+        "replayMode": "baseline",
+        "originalStatus": "review",
+        "originalField": null,
+        "replayedKind": "candidate",
+        "replayedStatus": "review",
+        "replayedField": null,
+        "agreement": null
+      }
+    ]
+  },
+  "baseline": {
+    "schema": "darts-tracker.evidence-reanalysis.v1",
+    "method": "cropped-reanalysis",
+    "modeOverride": "baseline",
+    "count": 4,
+    "labeled": 3,
+    "unlabeled": 1,
+    "proposals": 1,
+    "agrees": 1,
+    "disagrees": 0,
+    "withoutProposal": 2,
+    "bySource": {
+      "operator-camera": {
+        "count": 0,
+        "labeled": 0,
+        "unlabeled": 0,
+        "proposals": 0,
+        "agrees": 0,
+        "disagrees": 0,
+        "withoutProposal": 0
+      },
+      "synthetic-fixture": {
+        "count": 4,
+        "labeled": 3,
+        "unlabeled": 1,
+        "proposals": 1,
+        "agrees": 1,
+        "disagrees": 0,
+        "withoutProposal": 2
+      }
+    },
+    "rows": [
+      {
+        "sessionId": "fixture",
+        "scanId": 1,
+        "source": "synthetic-fixture",
+        "disposition": "accepted",
+        "actual": "S20",
+        "replayMode": "baseline",
+        "originalStatus": "proposal",
+        "originalField": "S20",
+        "replayedKind": "candidate",
+        "replayedStatus": "proposal",
+        "replayedField": "S20",
+        "agreement": true
+      },
+      {
+        "sessionId": "fixture",
+        "scanId": 2,
+        "source": "synthetic-fixture",
+        "disposition": "accepted",
+        "actual": "S20",
+        "replayMode": "baseline",
+        "originalStatus": "review",
+        "originalField": null,
+        "replayedKind": "candidate",
+        "replayedStatus": "review",
+        "replayedField": null,
+        "agreement": null
+      },
+      {
+        "sessionId": "fixture",
+        "scanId": 3,
+        "source": "synthetic-fixture",
+        "disposition": "accepted",
+        "actual": "S20",
+        "replayMode": "baseline",
+        "originalStatus": "review",
+        "originalField": null,
+        "replayedKind": "candidate",
+        "replayedStatus": "review",
+        "replayedField": null,
+        "agreement": null
+      },
+      {
+        "sessionId": "fixture",
+        "scanId": 4,
+        "source": "synthetic-fixture",
+        "disposition": "discarded",
+        "actual": null,
+        "replayMode": "baseline",
+        "originalStatus": "review",
+        "originalField": null,
+        "replayedKind": "candidate",
+        "replayedStatus": "review",
+        "replayedField": null,
+        "agreement": null
+      }
+    ]
+  },
+  "experimental": {
+    "schema": "darts-tracker.evidence-reanalysis.v1",
+    "method": "cropped-reanalysis",
+    "modeOverride": "experimental-v1",
+    "count": 4,
+    "labeled": 3,
+    "unlabeled": 1,
+    "proposals": 2,
+    "agrees": 2,
+    "disagrees": 0,
+    "withoutProposal": 1,
+    "bySource": {
+      "operator-camera": {
+        "count": 0,
+        "labeled": 0,
+        "unlabeled": 0,
+        "proposals": 0,
+        "agrees": 0,
+        "disagrees": 0,
+        "withoutProposal": 0
+      },
+      "synthetic-fixture": {
+        "count": 4,
+        "labeled": 3,
+        "unlabeled": 1,
+        "proposals": 2,
+        "agrees": 2,
+        "disagrees": 0,
+        "withoutProposal": 1
+      }
+    },
+    "rows": [
+      {
+        "sessionId": "fixture",
+        "scanId": 1,
+        "source": "synthetic-fixture",
+        "disposition": "accepted",
+        "actual": "S20",
+        "replayMode": "experimental-v1",
+        "originalStatus": "proposal",
+        "originalField": "S20",
+        "replayedKind": "candidate",
+        "replayedStatus": "proposal",
+        "replayedField": "S20",
+        "agreement": true
+      },
+      {
+        "sessionId": "fixture",
+        "scanId": 2,
+        "source": "synthetic-fixture",
+        "disposition": "accepted",
+        "actual": "S20",
+        "replayMode": "experimental-v1",
+        "originalStatus": "review",
+        "originalField": null,
+        "replayedKind": "candidate",
+        "replayedStatus": "proposal",
+        "replayedField": "S20",
+        "agreement": true
+      },
+      {
+        "sessionId": "fixture",
+        "scanId": 3,
+        "source": "synthetic-fixture",
+        "disposition": "accepted",
+        "actual": "S20",
+        "replayMode": "experimental-v1",
+        "originalStatus": "review",
+        "originalField": null,
+        "replayedKind": "candidate",
+        "replayedStatus": "review",
+        "replayedField": "S20",
+        "agreement": null
+      },
+      {
+        "sessionId": "fixture",
+        "scanId": 4,
+        "source": "synthetic-fixture",
+        "disposition": "discarded",
+        "actual": null,
+        "replayMode": "experimental-v1",
+        "originalStatus": "review",
+        "originalField": null,
+        "replayedKind": "unchanged",
+        "replayedStatus": null,
+        "replayedField": null,
+        "agreement": null
+      }
+    ]
+  }
+}
