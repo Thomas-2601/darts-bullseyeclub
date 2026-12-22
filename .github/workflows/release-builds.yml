@@ -77,7 +77,8 @@ jobs:
           set -e
           cd out
           V="${TAG#v}"
-          cp windows-installer/*.exe "BullseyeClub-Setup-$V-ci.exe"
-          cp android-apk/*.apk "BullseyeClub-$V-ci.apk"
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1 || gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "BullseyeClub $V" --notes "Automatisch gebaute Dateien (nicht mit dem BullseyeClub-Zertifikat signiert)."
-          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber "BullseyeClub-Setup-$V-ci.exe" "BullseyeClub-$V-ci.apk"
+          NAMES="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')"
+          # Schon vorhandene (zum Beispiel selbst signierte) Dateien werden nicht überschrieben oder verdoppelt.
+          if ! echo "$NAMES" | grep -qE '\.exe$'; then cp windows-installer/*.exe "BullseyeClub-Setup-$V-ci.exe"; gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber "BullseyeClub-Setup-$V-ci.exe"; fi
+          if ! echo "$NAMES" | grep -qE '\.apk$'; then cp android-apk/*.apk "BullseyeClub-$V-ci.apk"; gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber "BullseyeClub-$V-ci.apk"; fi
