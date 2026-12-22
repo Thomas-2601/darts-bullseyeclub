@@ -1,3 +1,11 @@
+# 1.9.0 – 22.12.2026
+- Wochenziele (Übersicht und Statistik): eigene Ziele setzen, zum Beispiel „D16 treffen: 40 %“, Trainingsdarts pro Woche oder 3-Dart-Average, mit Fortschrittsbalken und Haken bei Erreichen.
+- Matchbericht als Bild: In der Matchanalyse „Matchbericht als Bild teilen“ (Ergebnis, Average, First 9, Checkout, höchste Aufnahme, 180er, Busts).
+- Spieler-Vergleich (Statistik): zwei Spieler nebeneinander, der bessere Wert ist grün.
+- Spielerkarte kleiner (auch auf breiten Fenstern).
+- Update-Prüfung beim Start robuster: umgeht den GitHub-Zwischenspeicher und versucht es bei Netzproblemen nach 30 s und 2 min noch einmal.
+- Neuer Test öffnet jede Seite der App und meldet Fehleransichten.
+
 # 1.8.3 – 22.12.2026
 - Update mit Ladebalken: Beim „Jetzt aktualisieren“ zeigt der Hinweis den Fortschritt des Downloads (Prozent und MB) und danach „Signatur wird geprüft“.
 

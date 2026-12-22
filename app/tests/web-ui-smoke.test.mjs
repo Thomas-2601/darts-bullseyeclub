@@ -87,6 +87,14 @@ test('UI wiring smoke with simulated DOM events (not a browser)',async()=>{
  nav('recovery');has('Checkout-Trainer PRO');has('Checkout-Sandbox');submit('recovery-profile',{source:'training',days:'90',preferred:'D20'});submit('recovery-visit',{rest:'80',darts:'3',rule:'double'});submit('recovery-hit',{hit:'S20'});has('Aktueller Rest');has('60');submit('recovery-hit',{hit:'T20'});has('Bust · Aufnahme zählt 0');act('recovery-undo');has('Treffer übernehmen');act('recovery-quiz-start');has('Frage 1 / 10');for(let i=0;i<10;i++)submit('recovery-answer',{answer:'KEIN FINISH'});has('Auswertung sichern');assert.equal(state().active,null);act('recovery-real');assert.equal(state().active.session.mode,'checkout-random');assert.equal(state().active.session.config.min,80);assert.equal(state().active.session.config.max,80);act('discard');
  nav('lablong');has('Langzeit-Messlabor');has('Wochenverlauf');events.change({target:{id:'lablong-weeks',value:'4'}});has('4 Wochen');has('Dart 1, 2 und 3');const labBefore=JSON.stringify(state().labHistory);act('lablong-train');assert.equal(state().active.session.mode,'segment');assert.equal(JSON.stringify(state().labHistory),labBefore);act('discard');
  nav('sparring');has('Feine CPU-Zielstärke');act('sparring-continuous:challenge');assert.equal(state().active.options.strength.version,2);assert.equal(state().active.engineVersion,'0.14.0-strength-v2');has('Ziel');nav('home');nav('active');has('Ziel');act('discard');
+ nav('home');has('Wochenziele');
+ // Neu in 1.9: Wochenziele, Spieler-Vergleich, Matchbericht-Knopf
+ nav('stats');has('Wochenziele');has('Ziel hinzufügen');has('Spieler-Vergleich');has('Matchbericht als Bild teilen');
+ events.change({target:{id:'cmp-player',value:state().friends[1].id}});has('Spieler-Vergleich');
+ globalThis.getComputedStyle=()=>({getPropertyValue:()=>'#888'});
+ act('report-share');await new Promise(r=>setImmediate(r));await new Promise(r=>setImmediate(r));node('#notice').textContent='';
+ // Rundlauf: jede Seite öffnet ohne Fehleransicht
+ for(const p of ['home','play','sparring','wm','training','know','stats','career','checkout','recovery','settings','connections','camera','level','lab','lablong','program','club','development','equipment','cups','exam','help','more']){nav(p);assert.ok(!node('#app').innerHTML.includes('Ansicht nicht verfügbar'),'Seite '+p+' zeigt Fehleransicht');assert.ok(node('#app').innerHTML.length>200,'Seite '+p+' ist leer');}
  nav('home');
 
 });
