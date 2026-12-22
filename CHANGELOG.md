@@ -1,3 +1,6 @@
+# 1.9.7 – 22.12.2026
+- Android-Update in der App: Die Größenprüfung lehnte die kleine APK (etwa 0,6 MB) fälschlich ab. Korrigiert. Wer 1.9.6 auf dem Handy hat, aktualisiert einmal über „Alle Downloads“ oder den Browser, danach läuft es in der App.
+
 # 1.9.6 – 22.12.2026
 - Android: „Jetzt aktualisieren“ lädt die neue APK jetzt direkt in der App (mit Fortschrittsanzeige), prüft sie und übergibt sie dem Android-Installer. Kein Browser mehr nötig. Android fragt dabei immer selbst nach der Bestätigung, beim ersten Mal auch nach der Erlaubnis „Unbekannte Apps installieren“ für BullseyeClub. Nur Dateien aus den Releases dieses Projekts werden akzeptiert, und Android lässt nur Updates mit derselben Signatur zu. Klappt es nicht, bleibt der Weg über den Browser (Einstellungen → Updates).
 - Hinweis: Dieser Weg gilt erst ab dieser Version. Die erste Aktualisierung auf 1.9.6 läuft auf dem Handy noch über den Browser.

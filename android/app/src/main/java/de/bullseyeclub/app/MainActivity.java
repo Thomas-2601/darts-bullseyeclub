@@ -139,7 +139,7 @@ public class MainActivity extends Activity {
                 }
             }
             apkStatus = "{\"state\":\"verify\"}";
-            if (f.length() < 1024 * 1024) { apkError("Unerwartete Dateigröße"); return; }
+            if (f.length() < 200 * 1024) { apkError("Unerwartete Dateigröße"); return; }
             PackageInfo info = getPackageManager().getPackageArchiveInfo(f.getAbsolutePath(), 0);
             if (info == null || !getPackageName().equals(info.packageName)) { apkError("Die Datei ist keine BullseyeClub-App"); return; }
             PackageInstaller pi = getPackageManager().getPackageInstaller();
