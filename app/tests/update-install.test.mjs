@@ -21,3 +21,13 @@ test('Update: lädt, prüft, startet; ohne gültige Signatur nie',async()=>{
   await assert.rejects(installUpdate({url:good,fetcher:fet(exe()),tmpDir:dir,platform:'linux'}),/nur unter Windows/);
   await fs.rm(dir,{recursive:true,force:true});
 });
+
+test('Update: meldet Fortschritt beim Laden und beim Prüfen',async()=>{
+  const dir=await fs.mkdtemp(path.join(os.tmpdir(),'upd-'));const big=exe();const chunks=[big.subarray(0,700000),big.subarray(700000,1500000),big.subarray(1500000)];
+  const fetcher=async()=>({ok:true,status:200,headers:{get:()=>String(big.length)},body:{getReader(){let i=0;return {read:async()=>i<chunks.length?{done:false,value:chunks[i++]}:{done:true}};}}});
+  const seen=[];
+  await installUpdate({url:good,fetcher,tmpDir:dir,verify:async()=>({ok:true}),launch:()=>{},platform:'win32',onProgress:p=>seen.push(p)});
+  const dl=seen.filter(p=>p.phase==='download').map(p=>p.received);
+  assert.deepEqual(dl.slice(0,3),[700000,1500000,big.length]);assert.equal(seen.at(-1).phase,'verify');assert.equal(seen[0].total,big.length);
+  await fs.rm(dir,{recursive:true,force:true});
+});

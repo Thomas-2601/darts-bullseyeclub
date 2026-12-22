@@ -1,3 +1,6 @@
+# 1.8.3 – 22.12.2026
+- Update mit Ladebalken: Beim „Jetzt aktualisieren“ zeigt der Hinweis den Fortschritt des Downloads (Prozent und MB) und danach „Signatur wird geprüft“.
+
 # 1.8.2 – 22.12.2026
 - Daten für Excel: In der Statistik gibt es „Würfe als CSV speichern“ (Training und X01: Datum, Übung, Ziel, Treffer, Punkte; Semikolon-getrennt, Umlaute korrekt).
 

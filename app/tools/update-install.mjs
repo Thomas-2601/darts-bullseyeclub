@@ -25,19 +25,26 @@ export function verifySignature(file,exec=execFile){
   });
 }
 
-export async function installUpdate({url,fetcher=globalThis.fetch,tmpDir=path.join(os.tmpdir(),'BullseyeClub-Update'),verify=verifySignature,launch=f=>{spawn(f,[],{detached:true,stdio:'ignore'}).unref();},platform=process.platform}){
+export async function installUpdate({url,fetcher=globalThis.fetch,tmpDir=path.join(os.tmpdir(),'BullseyeClub-Update'),verify=verifySignature,launch=f=>{spawn(f,[],{detached:true,stdio:'ignore'}).unref();},platform=process.platform,onProgress=()=>{}}){
   if(platform!=='win32')throw new Error('Das automatische Update gibt es nur unter Windows.');
   if(typeof url!=='string'||!ALLOWED_URL.test(url))throw new Error('Diese Adresse ist nicht erlaubt.');
   const r=await fetcher(url,{redirect:'follow'});
   if(!r.ok)throw new Error('Download fehlgeschlagen ('+r.status+')');
   const len=Number(r.headers.get('content-length')||0);
   if(len>MAX_BYTES)throw new Error('Datei zu groß');
-  const buf=Buffer.from(await r.arrayBuffer());
+  let buf;
+  if(r.body?.getReader){
+    const rd=r.body.getReader(),parts=[];let got=0;
+    for(;;){const {done,value}=await rd.read();if(done)break;got+=value.length;if(got>MAX_BYTES)throw new Error('Datei zu groß');parts.push(value);onProgress({phase:'download',received:got,total:len});}
+    buf=Buffer.concat(parts);
+  }else buf=Buffer.from(await r.arrayBuffer());
+  onProgress({phase:'download',received:buf.length,total:len||buf.length});
   if(buf.length>MAX_BYTES||buf.length<1024*1024)throw new Error('Unerwartete Dateigröße');
   if(buf[0]!==0x4d||buf[1]!==0x5a)throw new Error('Keine Programmdatei');
   await fs.rm(tmpDir,{recursive:true,force:true});await fs.mkdir(tmpDir,{recursive:true});
   const file=path.join(tmpDir,path.basename(new URL(url).pathname));
   await fs.writeFile(file,buf);
+  onProgress({phase:'verify',received:buf.length,total:buf.length});
   const v=await verify(file);
   if(!v.ok){await fs.rm(tmpDir,{recursive:true,force:true});throw new Error(v.reason);}
   launch(file);

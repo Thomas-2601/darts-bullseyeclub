@@ -1,7 +1,7 @@
 # BullseyeClub als Windows-Programm
 
 ## Installieren
-1. `dist\BullseyeClub-Setup-1.8.2.exe` doppelklicken. Der Assistent fragt den Ordner ab (Standard: im Benutzerprofil, kein Administrator nÃ¶tig) und legt VerknÃ¼pfungen auf Desktop und im StartmenÃ¼ an.
+1. `dist\BullseyeClub-Setup-1.8.3.exe` doppelklicken. Der Assistent fragt den Ordner ab (Standard: im Benutzerprofil, kein Administrator nÃ¶tig) und legt VerknÃ¼pfungen auf Desktop und im StartmenÃ¼ an.
 2. â€žBullseyeClubâ€œ starten. Das Programm Ã¶ffnet ein eigenes Fenster, kein Browser nÃ¶tig.
 3. Ohne Installation geht auch `dist\win-unpacked\BullseyeClub.exe` (Ordner komplett kopieren).
 

@@ -896,7 +896,7 @@ const isDesktopApp=()=>/Electron/i.test(navigator.userAgent);
 function updBanner(){
  if(upd?.state!=='new'||(updLater&&!updRun))return '';
  let right;
- if(updRun?.state==='busy')right='<span>Lade und prüfe den Installer … (rund 120 MB, einen Moment)</span>';
+ if(updRun?.state==='busy'){const p=updRun.prog||{},mb=x=>(x/1048576).toFixed(1).replace('.',','),pct=p.total?Math.min(100,Math.round(100*p.received/p.total)):null,txt=p.phase==='verify'?'Signatur wird geprüft …':p.phase==='download'?'Lade Installer: '+mb(p.received)+' von '+mb(p.total||p.received)+' MB'+(pct!=null?' ('+pct+' %)':''):'Starte …';right='<span class="upd-prog"><span>'+txt+'</span><progress max="100" '+(p.phase==='verify'?'value="100"':pct!=null?'value="'+pct+'"':'')+' aria-label="Fortschritt des Updates"></progress></span>';}
  else if(updRun?.state==='started')right='<span>Der Installer startet. BullseyeClub schließt sich gleich, dann dem Installer folgen.</span>';
  else right='<span class="row">'+btn('upd-now','Jetzt aktualisieren','primary')+btn('upd-later','Später')+'</span>'+(updRun?.state==='error'?'<small class="bad">'+esc(updRun.msg)+'</small>':'');
  return '<div class="upd-banner" role="status"><span><b>Neue Version '+esc(upd.latest)+'</b> ist verfügbar (du hast '+esc(R.APP_VERSION)+').</span>'+right+'</div>';
@@ -906,10 +906,12 @@ async function updNow(){
  if(isDesktopApp()){
   const a2=updAsset(/Setup.*\.exe$/i);
   if(!a2){updRun={state:'error',msg:'Kein Installer am Release gefunden. Bitte die Downloadseite öffnen.'};return render();}
-  updRun={state:'busy'};render();
+  updRun={state:'busy',prog:{}};render();
+  const poll=setInterval(async()=>{try{const j=await (await fetch('/api/update/progress',{cache:'no-store'})).json();if(updRun?.state==='busy'){updRun.prog=j;const b=document.querySelector('.upd-banner');if(b)b.outerHTML=updBanner();}}catch(e){}},300);
   try{const r=await fetch('/api/update/install',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:a2.url})}),j=await r.json().catch(()=>({}));
    if(!r.ok)throw Error(j.error||'Update fehlgeschlagen');updRun={state:'started'};}
   catch(e){updRun={state:'error',msg:'Update nicht möglich: '+e.message+' – Du kannst den Installer auch unter Einstellungen → Updates laden.'};}
+  finally{clearInterval(poll);}
   render();return;
  }
  if(window.BullseyeAndroid){const a2=updAsset(/\.apk$/i);window.open(a2?a2.url:upd.page,'_blank');return;}
