@@ -1,3 +1,8 @@
+# 1.9.6 – 22.12.2026
+- Android: „Jetzt aktualisieren“ lädt die neue APK jetzt direkt in der App (mit Fortschrittsanzeige), prüft sie und übergibt sie dem Android-Installer. Kein Browser mehr nötig. Android fragt dabei immer selbst nach der Bestätigung, beim ersten Mal auch nach der Erlaubnis „Unbekannte Apps installieren“ für BullseyeClub. Nur Dateien aus den Releases dieses Projekts werden akzeptiert, und Android lässt nur Updates mit derselben Signatur zu. Klappt es nicht, bleibt der Weg über den Browser (Einstellungen → Updates).
+- Hinweis: Dieser Weg gilt erst ab dieser Version. Die erste Aktualisierung auf 1.9.6 läuft auf dem Handy noch über den Browser.
+- Windows: Auch unter Einstellungen → Updates lädt „Jetzt aktualisieren“ den Installer jetzt im Programm (vorher öffnete dort ein Link den Browser). Das gilt auch, wenn BullseyeClub in einem normalen Browser-Tab geöffnet ist, solange das PC-Programm läuft. Download, Signaturprüfung und Start laufen ohne Browser.
+
 # 1.9.5 – 22.12.2026
 - Autodarts: Würfe werden nach dem erkannten Feld verglichen statt nach dem ganzen Datensatz. Ändert Autodarts nachträglich Zeit, Sicherheit oder Koordinaten eines Darts, bucht die App ihn nicht mehr doppelt. Korrigiert oder löscht man einen Dart in Autodarts, bucht die App nichts Falsches nach.
 - Autodarts-Diagnose: Namen (zum Beispiel Spieler- oder Boardname) und Kennungen („…Id“, „…Key“) werden jetzt zuverlässig entfernt. Neue Tests dazu.

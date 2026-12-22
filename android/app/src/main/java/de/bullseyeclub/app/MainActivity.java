@@ -12,8 +12,21 @@ import android.view.Window;
 import android.webkit.*;
 import android.widget.EditText;
 import android.widget.Toast;
+import android.app.PendingIntent;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.IntentFilter;
+import android.content.pm.PackageInstaller;
+import android.content.pm.PackageInfo;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.regex.Pattern;
 
 public class MainActivity extends Activity {
     private static final int REQ_FILE = 1, REQ_SAVE = 2;
@@ -22,6 +35,13 @@ public class MainActivity extends Activity {
     private ValueCallback<Uri[]> chooser;
     private String pendingName, pendingText, pendingMime = "application/json";
     private byte[] pendingBytes;
+    // App-Update direkt in der App: nur Releases dieses Projekts, Prüfung der Datei, Installation über den Android-Installer.
+    private static final Pattern APK_URL = Pattern.compile("^https://github\\.com/Thomas-2601/darts-bullseyeclub/releases/download/v\\d+\\.\\d+\\.\\d+/BullseyeClub-\\d+\\.\\d+\\.\\d+\\.apk$");
+    private static final String ACTION_INSTALL = "de.bullseyeclub.app.INSTALL_RESULT";
+    private static final long MAX_APK = 120L * 1024 * 1024;
+    private volatile String apkStatus = "{\"state\":\"idle\"}";
+    private volatile boolean apkBusy = false;
+    private BroadcastReceiver installReceiver;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -75,7 +95,69 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
+        installReceiver = new BroadcastReceiver() {
+            @Override public void onReceive(Context c, Intent i) {
+                int st = i.getIntExtra(PackageInstaller.EXTRA_STATUS, -1);
+                if (st == PackageInstaller.STATUS_PENDING_USER_ACTION) {
+                    Intent confirm = (Intent) i.getParcelableExtra(Intent.EXTRA_INTENT);
+                    if (confirm != null) { confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); try { startActivity(confirm); } catch (Exception e) { apkError("Installer nicht erreichbar"); return; } }
+                    apkStatus = "{\"state\":\"confirm\"}";
+                } else if (st == PackageInstaller.STATUS_SUCCESS) {
+                    apkStatus = "{\"state\":\"done\"}";
+                } else {
+                    String msg = i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);
+                    apkError(msg == null ? "Installation abgebrochen" : msg);
+                }
+            }
+        };
+        registerReceiver(installReceiver, new IntentFilter(ACTION_INSTALL));
         web.loadUrl("http://127.0.0.1:" + LocalServer.PORT + "/web/");
+    }
+
+    private void apkError(String msg) {
+        apkBusy = false;
+        apkStatus = "{\"state\":\"error\",\"msg\":" + org.json.JSONObject.quote(msg) + "}";
+    }
+
+    private void apkDownloadAndInstall(String url) {
+        File dir = new File(getCacheDir(), "update"); dir.mkdirs();
+        File f = new File(dir, "BullseyeClub.apk");
+        try {
+            HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+            c.setConnectTimeout(15000); c.setReadTimeout(30000); c.setInstanceFollowRedirects(true);
+            if (c.getResponseCode() != 200) { apkError("Download fehlgeschlagen (" + c.getResponseCode() + ")"); return; }
+            long total = c.getContentLengthLong();
+            if (total > MAX_APK) { apkError("Datei zu groß"); return; }
+            long got = 0, lastTick = 0;
+            try (InputStream in = c.getInputStream(); FileOutputStream out = new FileOutputStream(f)) {
+                byte[] buf = new byte[65536]; int n;
+                while ((n = in.read(buf)) > 0) {
+                    got += n; if (got > MAX_APK) { apkError("Datei zu groß"); return; }
+                    out.write(buf, 0, n);
+                    long now = System.currentTimeMillis();
+                    if (now - lastTick > 150) { lastTick = now; apkStatus = "{\"state\":\"download\",\"received\":" + got + ",\"total\":" + Math.max(total, 0) + "}"; }
+                }
+            }
+            apkStatus = "{\"state\":\"verify\"}";
+            if (f.length() < 1024 * 1024) { apkError("Unerwartete Dateigröße"); return; }
+            PackageInfo info = getPackageManager().getPackageArchiveInfo(f.getAbsolutePath(), 0);
+            if (info == null || !getPackageName().equals(info.packageName)) { apkError("Die Datei ist keine BullseyeClub-App"); return; }
+            PackageInstaller pi = getPackageManager().getPackageInstaller();
+            int id = pi.createSession(new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL));
+            try (PackageInstaller.Session s = pi.openSession(id)) {
+                try (InputStream in = new FileInputStream(f); OutputStream out = s.openWrite("update.apk", 0, f.length())) {
+                    byte[] buf = new byte[65536]; int n;
+                    while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                    s.fsync(out);
+                }
+                Intent intent = new Intent(ACTION_INSTALL).setPackage(getPackageName());
+                int flags = PendingIntent.FLAG_UPDATE_CURRENT | (android.os.Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0);
+                s.commit(PendingIntent.getBroadcast(this, id, intent, flags).getIntentSender());
+            }
+            apkStatus = "{\"state\":\"install\"}";
+        } catch (Exception e) {
+            apkError("Update nicht möglich: " + e.getClass().getSimpleName());
+        } finally { apkBusy = false; }
     }
 
     /** Brücke für Dateien speichern (Sicherungen, Exporte), da Blob-Downloads im WebView nicht funktionieren. */
@@ -90,6 +172,14 @@ public class MainActivity extends Activity {
                 startActivityForResult(i, REQ_SAVE);
             });
         }
+        /** Update in der App: lädt den APK, prüft ihn und übergibt ihn dem Android-Installer. */
+        @JavascriptInterface public void downloadApk(final String url) {
+            if (url == null || !APK_URL.matcher(url).matches()) { apkError("Diese Adresse ist nicht erlaubt."); return; }
+            if (apkBusy) return;
+            apkBusy = true; apkStatus = "{\"state\":\"download\",\"received\":0,\"total\":0}";
+            new Thread(() -> apkDownloadAndInstall(url)).start();
+        }
+        @JavascriptInterface public String apkProgress() { return apkStatus; }
         /** Bilder (PNG): Inhalt kommt Base64-kodiert aus dem Web-Teil. */
         @JavascriptInterface public void saveBinary(final String name, final String base64, final String mime) {
             runOnUiThread(() -> {
@@ -120,5 +210,5 @@ public class MainActivity extends Activity {
     }
 
     @Override public void onBackPressed() { if (web.canGoBack()) web.goBack(); else super.onBackPressed(); }
-    @Override protected void onDestroy() { if (server != null) server.stop(); super.onDestroy(); }
+    @Override protected void onDestroy() { if (installReceiver != null) { try { unregisterReceiver(installReceiver); } catch (Exception ignored) {} } if (server != null) server.stop(); super.onDestroy(); }
 }

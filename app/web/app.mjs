@@ -1032,12 +1032,15 @@ async function updCheck(manual){
 }
 const updAsset=(re)=>(upd?.assets||[]).find(x=>re.test(x.name)&&!/-ci\./.test(x.name));
 let updLater=false,updRun=null;
-const isDesktopApp=()=>/Electron/i.test(navigator.userAgent);
+let desktopSvc=null;
+// PC-Programm: am Electron-Fenster oder daran erkennbar, dass der lokale Update-Dienst antwortet (auch im Browser-Tab).
+const isDesktopApp=()=>/Electron/i.test(navigator.userAgent)||desktopSvc===true;
+try{if(typeof fetch==='function'&&typeof location!=='undefined'&&/^https?:$/.test(location.protocol||''))fetch('/api/update/progress',{cache:'no-store'}).then(r=>{desktopSvc=r.ok;}).catch(()=>{});}catch(e){}
 function updBanner(){
  if(upd?.state!=='new'||(updLater&&!updRun))return '';
  let right;
- if(updRun?.state==='busy'){const p=updRun.prog||{},mb=x=>(x/1048576).toFixed(1).replace('.',','),pct=p.total?Math.min(100,Math.round(100*p.received/p.total)):null,txt=p.phase==='verify'?'Signatur wird geprüft …':p.phase==='download'?'Lade Installer: '+mb(p.received)+' von '+mb(p.total||p.received)+' MB'+(pct!=null?' ('+pct+' %)':''):'Starte …';right='<span class="upd-prog"><span>'+txt+'</span><progress max="100" '+(p.phase==='verify'?'value="100"':pct!=null?'value="'+pct+'"':'')+' aria-label="Fortschritt des Updates"></progress></span>';}
- else if(updRun?.state==='started')right='<span>Der Installer startet. BullseyeClub schließt sich gleich, dann dem Installer folgen.</span>';
+ if(updRun?.state==='busy'){const p=updRun.prog||{},mb=x=>(x/1048576).toFixed(1).replace('.',','),pct=p.total?Math.min(100,Math.round(100*p.received/p.total)):null,txt=p.phase==='verify'?(window.BullseyeAndroid?'Datei wird geprüft …':'Signatur wird geprüft …'):p.phase==='install'?'Übergebe an Android …':p.phase==='download'?'Lade Installer: '+mb(p.received)+' von '+mb(p.total||p.received)+' MB'+(pct!=null?' ('+pct+' %)':''):'Starte …';right='<span class="upd-prog"><span>'+txt+'</span><progress max="100" '+(p.phase==='verify'?'value="100"':pct!=null?'value="'+pct+'"':'')+' aria-label="Fortschritt des Updates"></progress></span>';}
+ else if(updRun?.state==='started')right=updRun.android?'<span>Android fragt jetzt nach der Bestätigung. Bitte mit „Installieren“ bestätigen, die App startet danach neu.</span>':'<span>Der Installer startet. BullseyeClub schließt sich gleich, dann dem Installer folgen.</span>';
  else right='<span class="row">'+btn('upd-now','Jetzt aktualisieren','primary')+btn('upd-later','Später')+'</span>'+(updRun?.state==='error'?'<small class="bad">'+esc(updRun.msg)+'</small>':'');
  return '<div class="upd-banner" role="status"><span><b>Neue Version '+esc(upd.latest)+'</b> ist verfügbar (du hast '+esc(R.APP_VERSION)+').</span>'+right+'</div>';
 }
@@ -1050,22 +1053,36 @@ async function updNow(){
   const poll=setInterval(async()=>{try{const j=await (await fetch('/api/update/progress',{cache:'no-store'})).json();if(updRun?.state==='busy'){updRun.prog=j;const b=document.querySelector('.upd-banner');if(b)b.outerHTML=updBanner();}}catch(e){}},300);
   try{const r=await fetch('/api/update/install',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:a2.url})}),j=await r.json().catch(()=>({}));
    if(!r.ok)throw Error(j.error||'Update fehlgeschlagen');updRun={state:'started'};}
-  catch(e){updRun={state:'error',msg:'Update nicht möglich: '+e.message+' – Du kannst den Installer auch unter Einstellungen → Updates laden.'};}
+  catch(e){updRun={state:'error',msg:'Update nicht möglich: '+e.message+' – Alternativ unter Einstellungen → Updates über „Alle Downloads“ von Hand laden.'};}
   finally{clearInterval(poll);}
   render();return;
+ }
+ if(window.BullseyeAndroid?.downloadApk){
+  const a2=updAsset(/\.apk$/i);
+  if(!a2){updRun={state:'error',msg:'Kein APK am Release gefunden. Bitte die Downloadseite öffnen.'};return render();}
+  updRun={state:'busy',prog:{}};render();
+  window.BullseyeAndroid.downloadApk(a2.url);
+  await new Promise(res=>{const t=setInterval(()=>{let j={};try{j=JSON.parse(window.BullseyeAndroid.apkProgress());}catch(e){}
+   if(j.state==='download')updRun={state:'busy',prog:{phase:'download',received:j.received,total:j.total}};
+   else if(j.state==='verify')updRun={state:'busy',prog:{phase:'verify'}};
+   else if(j.state==='install')updRun={state:'busy',prog:{phase:'install'}};
+   else if(j.state==='confirm'||j.state==='done'){updRun={state:'started',android:true};clearInterval(t);res();}
+   else if(j.state==='error'){updRun={state:'error',msg:(j.msg||'Update fehlgeschlagen')+' – Du kannst die APK-Datei auch unter Einstellungen → Updates im Browser laden.'};clearInterval(t);res();}
+   const b=document.querySelector('.upd-banner');if(b)b.outerHTML=updBanner();},300);});
+  return render();
  }
  if(window.BullseyeAndroid){const a2=updAsset(/\.apk$/i);window.open(a2?a2.url:upd.page,'_blank');return;}
  try{const regs=await navigator.serviceWorker?.getRegistrations?.();for(const r of regs??[])await r.update();}catch(e){}
  location.reload();
 }
 function updPanel(){
- const on=pref('updAuto',true),isAndroid=!!window.BullseyeAndroid,isDesktop=/Electron/i.test(navigator.userAgent);
+ const on=pref('updAuto',true),isAndroid=!!window.BullseyeAndroid,isDesktop=isDesktopApp();
  const want=isAndroid?/\.apk$/i:isDesktop?/Setup.*\.exe$/i:null,a2=want?updAsset(want):null;
  let st='<p class="muted">Du hast Version '+esc(R.APP_VERSION)+'. Die Prüfung läuft bei jedem Start und fragt nur öffentlich bei GitHub nach der neuesten Version, es werden keine Daten von dir gesendet.</p>';
  if(upd?.state==='busy')st='<p>Prüfe …</p>';
  else if(upd?.state==='error')st='<p class="bad">Prüfung nicht möglich: '+esc(upd.msg)+'</p>';
  else if(upd?.state==='current')st='<p class="ok">Du hast die neueste Version ('+esc(R.APP_VERSION)+').</p>';
- else if(upd?.state==='new')st='<p><b>Neue Version '+esc(upd.latest)+' ist da</b> (du hast '+esc(R.APP_VERSION)+').</p>'+(upd.notes?'<small class="muted">'+esc(upd.notes.split('\n').slice(0,4).join(' '))+'</small>':'')+'<div class="row">'+(a2?'<a class="btn primary" href="'+esc(a2.url)+'" target="_blank" rel="noopener">'+(isAndroid?'APK laden':'Installer laden')+' ('+Math.round(a2.size/1048576)+' MB)</a>':'')+'<a class="btn" href="'+esc(upd.page)+'" target="_blank" rel="noopener">Alle Downloads</a></div>'+(isDesktop?'<small class="muted">Installer starten, er ersetzt die alte Version. Deine Daten bleiben erhalten (vorher gern „Jetzt sichern“).</small>':!want?'<small class="muted">Die Web-App aktualisiert sich selbst: Seite einmal schließen und neu öffnen.</small>':'');
+ else if(upd?.state==='new')st='<p><b>Neue Version '+esc(upd.latest)+' ist da</b> (du hast '+esc(R.APP_VERSION)+').</p>'+(upd.notes?'<small class="muted">'+esc(upd.notes.split('\n').slice(0,4).join(' '))+'</small>':'')+'<div class="row">'+(a2?((isDesktop||isDesktopApp()||(isAndroid&&window.BullseyeAndroid?.downloadApk))&&updRun?.state!=='busy'&&updRun?.state!=='started'?btn('upd-now','Jetzt aktualisieren ('+Math.round(a2.size/1048576)+' MB)','primary'):(updRun?.state==='busy'||updRun?.state==='started')?'<span class="muted">Update läuft, siehe Hinweis oben.</span>':'<a class="btn primary" href="'+esc(a2.url)+'" target="_blank" rel="noopener">'+(isAndroid?'APK laden':'Installer laden')+' ('+Math.round(a2.size/1048576)+' MB)</a>'):'')+'<a class="btn" href="'+esc(upd.page)+'" target="_blank" rel="noopener">Alle Downloads</a></div>'+(updRun?.state==='error'?'<small class="bad">'+esc(updRun.msg)+'</small>':'')+(isDesktop?'<small class="muted">Das Update wird im Programm geladen und geprüft, danach startet der Installer und ersetzt die alte Version. Deine Daten bleiben erhalten (vorher gern „Jetzt sichern“).</small>':!want?'<small class="muted">Die Web-App aktualisiert sich selbst: Seite einmal schließen und neu öffnen.</small>':'');
  return card('Updates','<div class="row between"><b>Beim Start nach neuer Version suchen</b>'+btn('upd-auto',on?'an':'aus',on?'primary':'')+'</div>'+st+'<div class="row">'+btn('upd-check','Jetzt prüfen',upd?.state==='new'?'':'primary')+'</div>');
 }
 async function updStartup(){
