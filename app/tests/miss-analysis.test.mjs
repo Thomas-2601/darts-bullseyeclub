@@ -53,3 +53,19 @@ test('Zielmittelpunkt und Streuung aus Positionen',()=>{
   const s=spreadStats(recs)[0];
   assert.equal(s.n,6);assert.ok(s.meanX>7&&s.meanY<-4);assert.match(s.text,/rechts und unten/);assert.equal(s.enough,true);
 });
+
+import {weeklyReview} from '../modules/src/miss-analysis.mjs';
+test('Wochen-Rückblick: besser und schlechter je Zielfeld',()=>{
+  const now=Date.parse('2026-12-22T12:00:00Z'),day=86400000;
+  const mk=(daysAgo,target,hits)=>({id:'s'+daysAgo+target,playerId:'p',mode:'segment',startedAt:new Date(now-daysAgo*day).toISOString(),config:{target},events:hits.map(h=>({hit:h}))});
+  const trainings=[
+    mk(10,'T20',['T20','S20','S20','S1','S20','T20']),   // Vorwoche 2/6
+    mk(2,'T20',['T20','T20','T20','S20','T20','S5']),    // diese Woche 4/6
+    mk(9,'D16',['D16','D16','D16','S16','D16']),         // Vorwoche 4/5
+    mk(1,'D16',['S16','S8','S16','D16','S8'])            // diese Woche 1/5
+  ];
+  const r=weeklyReview({legs:[],trainings,playerId:'p',now});
+  assert.equal(r.enough,true);
+  assert.equal(r.improved[0].target,'T20');assert.equal(r.worse[0].target,'D16');
+  assert.ok(r.improved[0].diff>0.3&&r.worse[0].diff<-0.3);
+});

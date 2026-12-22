@@ -1,5 +1,5 @@
 // Nice to know: Dart-Begriffe, Spitznamen für Zahlen und Fakten. Reine Daten, keine Fragen.
-export const TAGS={zahl:'Zahlen & Spitznamen',feld:'Felder & Board',spiel:'Spielbegriffe',check:'Checkout & Finish',regel:'Regeln & Maße'};
+export const TAGS={zahl:'Zahlen & Spitznamen',feld:'Felder & Board',spiel:'Spielbegriffe',check:'Checkout & Finish',regel:'Regeln & Maße',mat:'Material & Profis'};
 export const KNOW=[
  {t:'170 – „Big Fish“',tag:'check',s:'Das höchste Checkout.',x:'Mit T20, T20 und dem Bullseye (DB) beendest du 170 Punkte in drei Darts. Das ist der höchste Rest, den man mit Double-Out in einer Aufnahme auschecken kann. Unter Spielern heißt er „Big Fish“.'},
  {t:'180 – „Maximum“',tag:'zahl',s:'Die höchste Aufnahme.',x:'Dreimal Triple 20 ergibt 180, die höchstmögliche Punktzahl mit drei Darts. Der Ansager ruft „One hundred and eighty!“. Auch „Ton Eighty“ (Ton 80) genannt.'},
@@ -28,6 +28,20 @@ export const KNOW=[
  {t:'Reihenfolge der Zahlen',tag:'feld',s:'20 – 1 – 18 – 4 – 13 – 6 – 10 – 15 – 2 – 17 – 3 – 19 – 7 – 16 – 8 – 11 – 14 – 9 – 12 – 5',x:'Die hohen und niedrigen Zahlen wechseln sich ab, damit ein ungenauer Wurf bestraft wird. Neben der 20 liegen die 1 und die 5.'},
  {t:'Höchste Punktzahl mit einem Dart',tag:'zahl',s:'60 Punkte.',x:'Das Triple 20. Das Bullseye bringt nur 50, das Triple 19 57.'},
  {t:'Kleinstes Checkout',tag:'check',s:'2 Punkte.',x:'Der kleinste mögliche Rest mit Double-Out ist 2 (Double 1). Mit 1 Punkt Rest geht es nicht, das ist ein Bust.'},
+ {t:'Baby Ton',tag:'zahl',s:'95 Punkte.',x:'Mit „Baby Ton“ ist im Ansagerjargon eine Aufnahme von 95 Punkten gemeint, also knapp unter einem Ton (100).'},
+ {t:'167 – höchstes Finish mit Bull',tag:'check',s:'T20, T19, Bullseye.',x:'Mit Triple 20, Triple 19 und dem Bullseye (60 + 57 + 50) checkst du 167 aus. Nur die 170 ist höher, und die geht ausschließlich mit T20, T20 und dem Bullseye.'},
+ {t:'Halbieren am Double',tag:'check',s:'Verfehlt? Der Rest halbiert sich.',x:'Triffst du statt D16 nur die Single 16, bleiben 16 Rest und du wirfst auf D8, danach D4, D2, D1. Deshalb sind Doubles wie D16 oder D20 beliebte Finishfelder, denn jeder Fehlversuch lässt dir noch ein Double.'},
+ {t:'Unmögliche Aufnahmen',tag:'zahl',s:'Diese Punktzahlen gehen mit drei Darts nicht.',x:'Mit drei Darts kannst du 163, 166, 169, 172, 173, 175, 176, 178 und 179 Punkte nicht erzielen. Zwischen 171 und 180 gehen nur 171, 174, 177 und 180.'},
+ {t:'Steel und Soft',tag:'mat',s:'Zwei Dartarten, zwei Boards.',x:'Steel Darts haben eine Metallspitze und werden auf ein Sisalboard geworfen. Soft Darts haben eine Kunststoffspitze und gehören an elektronische Boards. Die Zählweise ist gleich, die Pfeile sind bei Soft meist leichter.'},
+ {t:'Aufbau eines Darts',tag:'mat',s:'Spitze, Barrel, Shaft, Flight.',x:'Ein Dart besteht aus der Spitze (Point), dem Körper (Barrel), dem Schaft (Shaft) und dem Flügel (Flight). Das Gewicht steckt fast ganz im Barrel. Bei Steel sind bis 50 Gramm und 30,5 Zentimeter Länge erlaubt.'},
+ {t:'Sisalboard',tag:'mat',s:'Warum das Board „heilt“.',x:'Gute Steel-Boards bestehen aus gepressten Sisalfasern. Die Spitzen schieben die Fasern nur beiseite, sie schließen sich danach wieder. Ein gelegentliches Drehen des Boards verteilt die Abnutzung gleichmäßiger.'},
+ {t:'Maße des Boards',tag:'regel',s:'Wie groß ist die Scheibe?',x:'Die Spielfläche misst 34 Zentimeter im Durchmesser, die Doppelzone außen und die Triplezone innen sind je etwa 8 Millimeter breit. Das Bullseye hat gut 12 Millimeter Durchmesser, der Bull-Ring etwa 32 Millimeter. Darum ist das Treffen so schwer.'},
+ {t:'Flights und Wurfbild',tag:'mat',s:'Was der Flügel bewirkt.',x:'Größere, flächigere Flights bremsen und stabilisieren den Flug, schmale Flights fliegen schneller und gerader. Welche Form passt, hängt vom Wurfstil ab und lässt sich nur durch Ausprobieren finden.'},
+ {t:'Cricket',tag:'spiel',s:'Zahlen 15 bis 20 und Bull.',x:'In Cricket zählen nur 15 bis 20 und das Bull. Jede Zahl muss dreimal getroffen werden, um sie zu „schließen“. Triple zählt als drei Treffer, Double als zwei. Überschüssige Treffer auf eine offene Zahl bringen Punkte.'},
+ {t:'Around the Clock',tag:'spiel',s:'Eine Zahl nach der anderen.',x:'Du wirfst der Reihe nach auf 1, 2, 3 bis 20 und am Schluss aufs Bull. Wer zuerst durch ist, gewinnt. Ein gutes Training für Genauigkeit auf dem ganzen Board.'},
+ {t:'Erste TV-Neun-Darter',tag:'mat',s:'John Lowe 1984.',x:'Der erste Nine-Darter im Fernsehen gelang John Lowe 1984. Seitdem gab es auch bei Weltmeisterschaften mehrere. Er bleibt aber selten, weil er drei Maximum-Aufnahmen ähnlicher Qualität verlangt.'},
+ {t:'Phil Taylor',tag:'mat',s:'16 WM-Titel.',x:'Phil Taylor gewann 16 Weltmeistertitel (14 bei der PDC und 2 bei der BDO) und gilt für viele als der größte Spieler der Geschichte. Sein Spitzname ist „The Power“.'},
+ {t:'Wer erfand das Board?',tag:'mat',s:'Eine Erzählung aus Lancashire.',x:'Als Erfinder der heutigen Zahlenanordnung gilt der Zimmermann Brian Gamlin, 1896. Gesichert ist das nicht, die Geschichte wird aber oft erzählt. Die Anordnung bestraft knappe Fehlwürfe, weil neben hohen Zahlen niedrige liegen.'},
 ];
 export const SOURCE_NOTE='Redensarten und Spitznamen unterscheiden sich je nach Land und Kneipe. Die Zahlen und Regeln gelten für Steel Darts.';
 // Begriff des Tages: stabil für einen Kalendertag

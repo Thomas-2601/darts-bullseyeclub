@@ -1,3 +1,13 @@
+# 1.8.0 – 22.12.2026
+- Ansagen: Mit „Ansage“ an liest die App nach jeder Aufnahme die Punkte vor („Einhundertachtzig!“, „Überworfen“), dann Rest und – ab 170 – den Checkout-Weg. Beim Spielende wird der Sieger genannt.
+- Wochen-Rückblick (Übersicht und Statistik): die letzten 7 Tage gegen die Woche davor je Zielfeld, was besser und was schlechter wurde, mit Knopf zum gezielten Üben.
+- Spielerkarte als Bild (Statistik): Average, First 9, Checkout-Quote, Legs, Lieblings-Double, Streuung, Serie. Teilen über das Teilen-Menü oder als PNG speichern (auch in der Android-App).
+- Nice to know: 14 neue Einträge (167, Halbieren am Double, unmögliche Aufnahmen, Steel/Soft, Aufbau eines Darts, Cricket, Around the Clock …), neues Thema „Material & Profis“.
+- Updates: Einstellungen → Updates. Prüft auf Wunsch (auch automatisch beim Start, standardmäßig aus) bei GitHub nach einer neuen Version und bietet den Download an. Es werden keine Daten gesendet.
+- Vollsicherung mit Passwort (freiwillig): AES-256 mit PBKDF2, Passwort wird nirgends gespeichert. Verschlüsselte Dateien werden beim Prüfen erkannt.
+- Barrierefreiheit: „Zum Inhalt springen“-Link, Fokus wandert nach dem Seitenwechsel in den Inhalt, kräftigere Rahmen bei Eingabefeldern (Kontrast 3:1), Unterstützung für hohen Kontrast. Alle Designs erfüllen für Text WCAG AA (mind. 4,5:1).
+- Automatischer Build (GitHub): Tests bei jedem Push, Web-App wird bei jedem Stand auf GitHub Pages aktualisiert, bei einem Versions-Tag entstehen Installer und APK (unsigniert, mit „-ci“) am Release.
+
 # 1.7.0 – 22.12.2026
 - PWA-Seite (pwa/): `node pwa/build.mjs` baut den Ordner pwa/dist, den du auf einen Webserver mit https legst (GitHub Pages, Netlify …). Am Handy „Zum Home-Bildschirm“ bzw. „App installieren“. Beim ersten Öffnen lädt die App alle Dateien vor und läuft danach offline. Manifest und Service Worker überarbeitet (Versionierter Cache, alte Stände werden entfernt).
 

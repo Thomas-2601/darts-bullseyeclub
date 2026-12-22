@@ -20,7 +20,8 @@ public class MainActivity extends Activity {
     private WebView web;
     private LocalServer server;
     private ValueCallback<Uri[]> chooser;
-    private String pendingName, pendingText;
+    private String pendingName, pendingText, pendingMime = "application/json";
+    private byte[] pendingBytes;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -81,10 +82,22 @@ public class MainActivity extends Activity {
     private class Bridge {
         @JavascriptInterface public void save(final String name, final String text) {
             runOnUiThread(() -> {
-                pendingName = name; pendingText = text;
+                pendingName = name; pendingText = text; pendingBytes = null; pendingMime = "application/json";
                 Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
                 i.addCategory(Intent.CATEGORY_OPENABLE);
                 i.setType("application/json");
+                i.putExtra(Intent.EXTRA_TITLE, name);
+                startActivityForResult(i, REQ_SAVE);
+            });
+        }
+        /** Bilder (PNG): Inhalt kommt Base64-kodiert aus dem Web-Teil. */
+        @JavascriptInterface public void saveBinary(final String name, final String base64, final String mime) {
+            runOnUiThread(() -> {
+                try { pendingBytes = android.util.Base64.decode(base64, android.util.Base64.DEFAULT); } catch (Exception e) { return; }
+                pendingName = name; pendingText = null; pendingMime = mime;
+                Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                i.addCategory(Intent.CATEGORY_OPENABLE);
+                i.setType(mime);
                 i.putExtra(Intent.EXTRA_TITLE, name);
                 startActivityForResult(i, REQ_SAVE);
             });
@@ -96,13 +109,13 @@ public class MainActivity extends Activity {
             chooser.onReceiveValue(res == RESULT_OK && data != null ? WebChromeClient.FileChooserParams.parseResult(res, data) : null);
             chooser = null;
         } else if (req == REQ_SAVE) {
-            if (res == RESULT_OK && data != null && data.getData() != null && pendingText != null) {
+            if (res == RESULT_OK && data != null && data.getData() != null && (pendingText != null || pendingBytes != null)) {
                 try (OutputStream o = getContentResolver().openOutputStream(data.getData())) {
-                    o.write(pendingText.getBytes("UTF-8"));
+                    o.write(pendingBytes != null ? pendingBytes : pendingText.getBytes("UTF-8"));
                     Toast.makeText(this, "Gespeichert: " + pendingName, Toast.LENGTH_LONG).show();
                 } catch (Exception e) { Toast.makeText(this, "Speichern fehlgeschlagen", Toast.LENGTH_LONG).show(); }
             }
-            pendingText = null;
+            pendingText = null; pendingBytes = null;
         } else super.onActivityResult(req, res, data);
     }
 

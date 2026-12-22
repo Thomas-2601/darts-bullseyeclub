@@ -336,3 +336,13 @@ main label>.help{position:absolute;right:2px;top:0;margin:0}
 .know{padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
 .know h3{margin:4px 0 6px}.know p{margin:4px 0}
 .know-ctl label{flex:1;min-width:200px}
+
+.pcard{max-width:420px;margin:0 auto 12px}.pcard svg{width:100%;height:auto;border-radius:16px;display:block}
+
+a.btn{display:inline-flex;align-items:center;min-height:44px;padding:12px 15px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-weight:650;text-decoration:none}a.btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+
+.skip{position:absolute;left:-9999px;top:8px;z-index:100;background:var(--accent);color:var(--on-accent);padding:10px 14px;border-radius:8px;font-weight:700;text-decoration:none}.skip:focus{left:8px}
+main:focus{outline:none}
+input,select,textarea{border-color:color-mix(in srgb,var(--text) 45%,var(--bg))}
+input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
+@media (forced-colors:active){button,input,select,textarea{border:1px solid ButtonText}:focus-visible{outline:2px solid Highlight}}

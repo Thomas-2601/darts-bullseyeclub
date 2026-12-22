@@ -124,3 +124,21 @@ export function spreadStats(records,{minN=5}={}){
       text:'Im Schnitt '+(dir.length?Math.round(Math.hypot(mx,my))+' mm '+dir.join(' und '):'mittig')+' neben dem Zielmittelpunkt, Streuung ca. '+Math.round(sd)+' mm.',points:l};
   }).sort((a,b)=>b.n-a.n);
 }
+
+// Wochen-Rückblick: letzte 7 Tage gegen die 7 Tage davor, je Zielfeld (nur Felder mit genug Versuchen in beiden Wochen).
+export function weeklyReview({legs,trainings,playerId,now=Date.now(),days=7,minAttempts=4}={}){
+  const span=days*86400000,t1=now,t0=now-span,tp=now-2*span;
+  const inRange=(iso,a,b)=>{const t=Date.parse(iso??'');return Number.isFinite(t)&&t>a&&t<=b;};
+  const slice=(a,b)=>analyzeMisses({legs:(legs??[]).filter(l=>inRange(l.date,a,b)),trainings:(trainings??[]).filter(s=>inRange(s.startedAt,a,b)),playerId,minAttempts:1});
+  const cur=slice(t0,t1),prev=slice(tp,t0);
+  const before=new Map(prev.rows.map(r=>[r.target,r]));
+  const rows=[];
+  for(const r of cur.rows){const p=before.get(r.target);if(!p||r.attempts<minAttempts||p.attempts<minAttempts)continue;
+    rows.push({target:r.target,now:r.rate,before:p.rate,diff:r.rate-p.rate,attemptsNow:r.attempts,attemptsBefore:p.attempts});}
+  rows.sort((a,b)=>b.diff-a.diff);
+  return {
+    thisWeek:{attempts:cur.totalAttempts,rate:cur.overallRate},lastWeek:{attempts:prev.totalAttempts,rate:prev.overallRate},
+    improved:rows.filter(r=>r.diff>=0.05).slice(0,5),worse:rows.filter(r=>r.diff<=-0.05).slice(-5).reverse(),stable:rows.filter(r=>Math.abs(r.diff)<0.05).length,
+    enough:cur.totalAttempts>=minAttempts&&prev.totalAttempts>=minAttempts
+  };
+}
