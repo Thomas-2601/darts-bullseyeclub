@@ -4,8 +4,9 @@ import {randomUUID} from 'node:crypto';
 
 const HIT=/^[SDT](?:[1-9]|1\d|20)$/;
 const MISS_WORDS=new Set(['MISS','OUT','OUTSIDE','M','NONE','0','S0','D0','T0']);
-const BED={single:'S',singleinner:'S',singleouter:'S',inner:'S',outer:'S',double:'D',triple:'T'};
+const BED={single:'S',singleinner:'S',singleouter:'S',inner:'S',outer:'S',sgl:'S',double:'D',dbl:'D',triple:'T',tripple:'T',trp:'T'};
 
+const textOnly=v=>typeof v==='string'&&/[A-Za-z]/.test(v)?v:null;
 function token(v){
   if(typeof v==='number'&&Number.isInteger(v))v=String(v);
   if(typeof v!=='string')return null;
@@ -24,10 +25,10 @@ export function normalizeThrow(t){
   if(typeof t==='string'||typeof t==='number')return token(t);
   if(typeof t!=='object')return null;
   const seg=t.segment&&typeof t.segment==='object'?t.segment:t;
-  for(const v of [seg.name,t.field,t.hit,t.value,t.name,seg.field,seg.label]){const h=token(v);if(h)return h;}
-  const num=Number(seg.number??seg.num??t.number);
-  const bed=String(seg.bed??t.bed??seg.type??'').toLowerCase().replace(/[\s_-]/g,'');
-  let mult=Number(seg.multiplier??seg.mult??t.multiplier);
+  for(const v of [seg.name,t.field,t.hit,t.value,t.name,seg.field,seg.label,typeof t.segment==='string'?t.segment:null,textOnly(t.sector),textOnly(seg.sector),t.label,t.target]){const h=token(v);if(h)return h;}
+  const num=Number(seg.number??seg.num??seg.sector??t.number??t.num??t.sector);
+  const bed=String(seg.bed??t.bed??seg.ring??t.ring??seg.zone??t.zone??seg.area??t.area??seg.type??t.type??'').toLowerCase().replace(/[\s_-]/g,'');
+  let mult=Number(seg.multiplier??seg.mult??t.multiplier??t.mult);
   if(!Number.isInteger(mult)&&BED[bed]){mult={S:1,D:2,T:3}[BED[bed]];}
   if(bed==='outside'||bed==='out'||bed==='miss')return 'MISS';
   if(num===0)return 'MISS';
@@ -40,12 +41,26 @@ export function normalizeThrow(t){
 // Kleine Werte (alle unter 2) gelten als normiert auf den Boardradius (170 mm).
 export function extractPos(t){
   if(!t||typeof t!=='object')return null;
-  const c=[t.coords,t.coordinates,t.position,t.pos,t.point,t.location].find(v=>v&&typeof v==='object')??t;
+  let c=[t.coords,t.coordinates,t.position,t.pos,t.point,t.location,t.segment?.coords,t.segment?.coordinates].find(v=>v&&typeof v==='object')??t;
+  if(Array.isArray(c))c={x:c[0],y:c[1]};
   const x=Number(c.x),y=Number(c.y);
   if(!Number.isFinite(x)||!Number.isFinite(y))return null;
   const norm=Math.max(Math.abs(x),Math.abs(y))<=2;
   const k=norm?170:1;
   return {x:Math.round(x*k*10)/10,y:Math.round(y*k*10)/10,unit:norm?'norm':'mm'};
+}
+
+// Sucht die Wurfliste im Zustand: bekannte Namen, auch eine Ebene tiefer (data/state/…); unbekannt: null.
+const LIST_KEYS=['throws','darts','currentThrows','thrownDarts','dartThrows'];
+const NEST_KEYS=['data','state','payload','turn','currentTurn','game','match','board','current'];
+export function findThrows(d){
+  if(Array.isArray(d))return {list:d,path:'$'};
+  if(!d||typeof d!=='object')return {list:null,path:null};
+  const look=(o,p)=>{for(const k of LIST_KEYS){if(Array.isArray(o[k]))return {list:o[k],path:p+'.'+k};}return null;};
+  let r=look(d,'$');if(r)return r;
+  for(const k of NEST_KEYS){const o=d[k];if(o&&typeof o==='object'&&!Array.isArray(o)){r=look(o,'$.'+k);if(r)return r;
+    for(const k2 of NEST_KEYS){const o2=o[k2];if(o2&&typeof o2==='object'&&!Array.isArray(o2)){r=look(o2,'$.'+k+'.'+k2);if(r)return r;}}}}
+  return {list:null,path:null};
 }
 
 // ---- Diagnose: hält fest, wie die Daten wirklich aussehen (nur Struktur, keine Namen/IDs/Schlüssel) ----
@@ -74,7 +89,7 @@ export function redactThrow(v,depth=0){
 
 export function createAutodartsSource({fetcher=globalThis.fetch,base='http://127.0.0.1:3180',interval=700,timeoutMs=1500,keep=300}={}){
   const epoch=randomUUID().slice(0,8);
-  let seq=0,prev=null,timer=null,events=[],unknown=0,lastUnknown='',reachable=false,state='',error='',busy=false,polls=0;
+  let throwsPath=null,seq=0,prev=null,timer=null,events=[],unknown=0,lastUnknown='',reachable=false,state='',error='',busy=false,polls=0;
   const diag={paths:new Map(),samples:[],sampleKeys:new Set(),withThrows:0,topKeys:new Set(),lastScalars:{},firstAt:null};
   const sig=t=>JSON.stringify(t);
   async function pollOnce(){
@@ -90,7 +105,7 @@ export function createAutodartsSource({fetcher=globalThis.fetch,base='http://127
         const sc={};for(const [k,v] of Object.entries(d??{})){if(!SENSITIVE.test(k)&&SCALAR_OK.test(k)&&(typeof v!=='object'))sc[k]=typeof v==='string'?v.slice(0,40):v;}diag.lastScalars=sc;
       }catch{}
       state=String(d.status??d.event??'');
-      const list=Array.isArray(d.throws)?d.throws:[];
+      const found=findThrows(d);if(found.path)throwsPath=found.path;const list=found.list??[];
       if(list.length){diag.withThrows++;for(const t of list.slice(0,3)){const r=redactThrow(t),k=JSON.stringify(r);if(!diag.sampleKeys.has(k)&&diag.samples.length<8){diag.sampleKeys.add(k);diag.samples.push(r);}}}
       const sigs=list.map(sig);
       if(prev===null){prev=sigs;return;} // erster Stand = Ausgangslage, nichts buchen
@@ -109,8 +124,8 @@ export function createAutodartsSource({fetcher=globalThis.fetch,base='http://127
     pollOnce,
     start(){if(timer)return;pollOnce();timer=setInterval(pollOnce,interval);timer.unref?.();},
     stop(){clearInterval(timer);timer=null;},
-    status(){return {reachable,state,error,seq,unknown,lastUnknown,epoch,polls};},
-    diagnose(){return {schema:'bullseyeclub.autodarts-diagnose.v1',createdAt:new Date().toISOString(),base,reachable,error,polls,pollsWithThrows:diag.withThrows,firstSeen:diag.firstAt,hasThrowsKey:diag.topKeys.has('throws'),topLevelKeys:[...diag.topKeys].sort(),lastScalarValues:diag.lastScalars,recognizedThrows:seq,unrecognizedThrows:unknown,lastUnrecognized:lastUnknown?redactThrow((()=>{try{return JSON.parse(lastUnknown);}catch{return '(abgeschnitten)';}})()):null,throwSamples:diag.samples,structure:[...diag.paths].sort(([a],[b])=>a.localeCompare(b)).map(([k,n])=>k+' ×'+n),hinweis:'Enthält nur Struktur und Wurfdaten. Namen, IDs, Schlüssel und Tokens werden entfernt.'};},
+    status(){return {reachable,state,error,seq,unknown,lastUnknown,epoch,polls,throwsPath};},
+    diagnose(){return {schema:'bullseyeclub.autodarts-diagnose.v1',createdAt:new Date().toISOString(),base,reachable,error,polls,pollsWithThrows:diag.withThrows,firstSeen:diag.firstAt,hasThrowsKey:!!throwsPath,throwsPath,topLevelKeys:[...diag.topKeys].sort(),lastScalarValues:diag.lastScalars,recognizedThrows:seq,unrecognizedThrows:unknown,lastUnrecognized:lastUnknown?redactThrow((()=>{try{return JSON.parse(lastUnknown);}catch{return '(abgeschnitten)';}})()):null,throwSamples:diag.samples,structure:[...diag.paths].sort(([a],[b])=>a.localeCompare(b)).map(([k,n])=>k+' ×'+n),hinweis:'Enthält nur Struktur und Wurfdaten. Namen, IDs, Schlüssel und Tokens werden entfernt.'};},
     since(after){return events.filter(e=>e.seq>after);}
   };
 }

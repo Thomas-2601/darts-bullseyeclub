@@ -1,3 +1,8 @@
+# 1.9.3 – 22.12.2026
+- Autodarts-Anbindung robuster: Die Wurfliste wird auch gefunden, wenn Autodarts sie verschachtelt (zum Beispiel unter „data“ oder „state“) oder unter anderem Namen („darts“) liefert. Mehr Schreibweisen für Felder und Ringe, Position auch als Liste [x, y].
+- Im Spiel meldet die App jetzt ausdrücklich, wenn Autodarts Würfe schickt, die sie nicht lesen kann, oder wenn nach etwa 20 Sekunden keine Wurfliste zu finden ist, mit dem Hinweis, die Diagnose zu speichern und von Hand weiterzuspielen.
+- Neue Tests mit einem echten lokalen Test-Server: Fehler 500, Verbindungsabbruch, falsche Antwort, Wiederverbindung, Entnahme und doppelte Würfe.
+
 # 1.9.2 – 22.12.2026
 - Neue Karte „Deine Finish-Schwächen“ (Seite Checkout): wertet deine letzten Double-Out-Matches aus und zeigt die Doubles und Restzahlen mit der niedrigsten Quote. „Üben“ startet sofort das passende Training, „Schwächstes zuerst üben“ nimmt die schlechteste Quote. Ohne genug Daten erklärt die Karte, was dafür nötig ist.
 - Lizenz: Alle Rechte vorbehalten (Datei LICENSE).

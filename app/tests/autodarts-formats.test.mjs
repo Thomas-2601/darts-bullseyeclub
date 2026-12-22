@@ -1,0 +1,60 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import {normalizeThrow,extractPos,findThrows,createAutodartsSource} from '../tools/autodarts-source.mjs';
+
+test('Wurfliste wird auch in verschachtelten Zuständen gefunden',()=>{
+  const t=[{segment:{name:'T20'}}];
+  assert.equal(findThrows({throws:t}).path,'$.throws');
+  assert.equal(findThrows({data:{throws:t}}).path,'$.data.throws');
+  assert.equal(findThrows({state:{turn:{darts:t}}}).path,'$.state.turn.darts');
+  assert.equal(findThrows(t).path,'$');
+  assert.equal(findThrows({status:'x'}).list,null);
+  assert.equal(findThrows(null).list,null);
+});
+
+test('weitere Wurf-Schreibweisen werden erkannt',()=>{
+  const cases=[
+    [{segment:'T20'},'T20'],[{sector:19,ring:'triple'},'T19'],[{number:5,ring:'Double'},'D5'],
+    [{segment:{number:12,ring:'single'}},'S12'],[{sector:'D16'},'D16'],[{number:25,ring:'double'},'DB'],
+    [{number:25,mult:1},'SB'],[{number:20,bed:'Dbl'},'D20'],[{label:'S1'},'S1'],[{zone:'outside'},'MISS']
+  ];
+  for(const [i,o] of cases)assert.equal(normalizeThrow(i),o,JSON.stringify(i));
+  assert.deepEqual(extractPos({coords:[0,0.5]}),{x:0,y:85,unit:'norm'});
+  assert.deepEqual(extractPos({segment:{name:'S1'},coordinates:{x:10,y:-20}}),{x:10,y:-20,unit:'mm'});
+});
+
+function fake(states){let i=0;return async()=>{const d=states[Math.min(i++,states.length-1)];if(d instanceof Error)throw d;return {ok:true,json:async()=>d};};}
+
+test('Format-Varianten: verschachtelt, Entnahme, doppelte Würfe, unbekanntes Format',async()=>{
+  const T=n=>({segment:{name:n}});
+  const s=createAutodartsSource({fetcher:fake([
+    {data:{throws:[]}},{data:{throws:[T('T20')]}},{data:{throws:[T('T20'),T('T20')]}},
+    {data:{throws:[]}},{data:{throws:[T('T20')]}},{data:{throws:[{weird:true}]}}
+  ])});
+  for(let i=0;i<6;i++)await s.pollOnce();
+  assert.deepEqual(s.since(0).map(e=>e.hit),['T20','T20','T20']);
+  const st=s.status();assert.equal(st.throwsPath,'$.data.throws');assert.equal(st.unknown,1);
+});
+
+test('echter HTTP-Server: normale Würfe, Fehler 500, Abbruch und Wiederverbindung',async()=>{
+  let mode='ok',throws=[];
+  const srv=http.createServer((q,r)=>{
+    if(mode==='500'){r.writeHead(500);return r.end('x');}
+    if(mode==='drop'){return q.socket.destroy();}
+    if(mode==='html'){r.writeHead(200,{'Content-Type':'text/html'});return r.end('<html>');}
+    r.writeHead(200,{'Content-Type':'application/json'});r.end(JSON.stringify({status:'Throw detected',throws}));
+  });
+  await new Promise(r=>srv.listen(0,'127.0.0.1',r));
+  const s=createAutodartsSource({base:'http://127.0.0.1:'+srv.address().port,timeoutMs:800});
+  try{
+    await s.pollOnce();assert.equal(s.status().reachable,true);
+    throws=[{segment:{name:'D16'},coords:{x:0.1,y:0.2}}];await s.pollOnce();
+    assert.deepEqual(s.since(0).map(e=>e.hit),['D16']);assert.equal(s.since(0)[0].pos.unit,'norm');
+    for(const m of ['500','drop','html']){mode=m;await s.pollOnce();assert.equal(s.status().reachable,false,m);assert.ok(s.status().error,m);}
+    mode='ok';throws=[{segment:{name:'D16'}},{segment:{name:'S3'}}];await s.pollOnce();
+    assert.equal(s.status().reachable,true);assert.equal(s.since(0).length,1,'erster Stand nach Wiederverbindung ist nur Ausgangslage');
+    throws=[{segment:{name:'D16'}},{segment:{name:'S3'}},{segment:{name:'T1'}}];await s.pollOnce();
+    assert.deepEqual(s.since(0).map(e=>e.hit),['D16','T1']);
+  }finally{srv.close();}
+});

@@ -245,7 +245,7 @@ async function adStart(){
   const r=await Live.autodartsFeed(Number.MAX_SAFE_INTEGER);
   if(g!==adGen)return;
   if(!r.status.reachable){adMsg='Autodarts nicht erreichbar'+(r.status.error?' ('+r.status.error+')':'')+'. Läuft Autodarts Desktop?';render();return;}
-  adAfter=r.status.seq;adOn=true;adMsg='Verbunden. Neue Würfe aus Autodarts werden übernommen.';render();adTimer=setTimeout(adPoll,500);
+  adAfter=r.status.seq;adUnkSeen=r.status.unknown;adOn=true;adMsg='Verbunden. Neue Würfe aus Autodarts werden übernommen.';render();adTimer=setTimeout(adPoll,500);
  }catch(e){if(g===adGen){adMsg=e.message;render();}}
 }
 async function adTraining(d,ev){
@@ -258,6 +258,13 @@ const POSKEY='bullseyeclub.dartPos';
 const dartPos=()=>{try{return JSON.parse(localStorage.getItem(POSKEY)||'[]');}catch(e){return [];}};
 function saveDartPos(rec){try{const l=dartPos();l.push(rec);localStorage.setItem(POSKEY,JSON.stringify(l.slice(-3000)));}catch(e){}}
 const adPosMm=p=>p?{x:p.x,y:pref('adInvertY',false)?-p.y:p.y}:null;
+let adUnkSeen=0;
+// Meldet im Spiel, wenn Autodarts Daten liefert, die wir nicht lesen können (statt still nichts zu tun).
+function adFormatHint(st){
+ if(!st||!st.reachable)return;
+ if(st.unknown>adUnkSeen){adUnkSeen=st.unknown;adMsg='Autodarts hat einen Wurf gemeldet, den die App nicht lesen kann ('+st.unknown+'x). Bitte Darts vorerst von Hand eingeben und danach in den Einstellungen „Diagnose speichern“.';render();return;}
+ if(st.polls>=30&&!st.throwsPath&&!st.seq&&!adMsg.startsWith('Autodarts hat')){adMsg='Verbunden, aber die App findet in den Autodarts-Daten keine Wurfliste. Wirf einen Dart und speichere danach in den Einstellungen die Diagnose.';render();}
+}
 async function adPoll(){
  if(!adOn)return;const g=adGen;
  try{
@@ -279,6 +286,7 @@ async function adPoll(){
    catch(e){adMsg='Autodarts-Dart '+ev.hit+' nicht gebucht: '+e.message;}
    render();
   }
+  adFormatHint(r.status);
   if(!r.status.reachable&&adOn&&!r.events.length){adMsg='Autodarts nicht erreichbar. Warte auf Verbindung …';render();}
  }catch(e){if(g===adGen){adMsg='Autodarts: '+e.message;render();}}
  if(g===adGen&&adOn)adTimer=setTimeout(adPoll,500);
