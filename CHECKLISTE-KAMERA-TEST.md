@@ -7,6 +7,8 @@ Ziel: herausfinden, ob Würfe und Positionen richtig ankommen. Dauer etwa 30 Min
 2. Unter Einstellungen → „Jetzt sichern“ eine Sicherung anlegen.
 3. Autodarts Desktop starten, Kameras anschließen und kalibrieren, bis Autodarts selbst Darts erkennt.
 
+> Einfacher geht es in der App selbst: Einstellungen → Autodarts-Diagnose → **Kameratest öffnen**. Dort kannst du die Schritte abhaken, die ankommenden Würfe live sehen, jeden mit „stimmt“ oder „falsch“ bewerten und am Ende den **Testbericht** speichern (Datei `bullseyeclub-kameratest.json`). Diese Datei und die Diagnose-Datei an Claude geben.
+
 ## 1. Verbindung
 - [ ] Menü Werkzeuge → „Autodarts-Verbindung prüfen“: sagt „erreichbar“?
 - [ ] Einstellungen → Karte „Autodarts-Diagnose“: „Autodarts erreichbar: ja“?

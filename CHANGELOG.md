@@ -1,3 +1,9 @@
+# 1.9.4 – 22.12.2026
+- Neue Seite „Kameratest“ (Einstellungen → Autodarts-Diagnose → „Kameratest öffnen“): acht Schritte zum Abhaken, Live-Anzeige der ankommenden Würfe mit Feld und Position (ohne sie zu buchen), „stimmt“/„falsch“ je Wurf mit Trefferquote, Hinweis und Knopf bei gespiegelter Höhenachse, Testbericht als Datei.
+- Im Spiel: Liste „Letzte Autodarts-Würfe“ mit Zeit, Feld, Position und Status (gebucht, nicht gebucht, Ausbullen).
+- Handbuch: neuer Abschnitt zu Finish-Schwächen, Diagnose und Kameratest.
+- 8 neue Nice-to-know-Einträge (Double Out, Rest 1, 501 und 301, Summe der Zahlen, Gewicht der Darts, Game on, Anwurf, Doppelquote).
+
 # 1.9.3 – 22.12.2026
 - Autodarts-Anbindung robuster: Die Wurfliste wird auch gefunden, wenn Autodarts sie verschachtelt (zum Beispiel unter „data“ oder „state“) oder unter anderem Namen („darts“) liefert. Mehr Schreibweisen für Felder und Ringe, Position auch als Liste [x, y].
 - Im Spiel meldet die App jetzt ausdrücklich, wenn Autodarts Würfe schickt, die sie nicht lesen kann, oder wenn nach etwa 20 Sekunden keine Wurfliste zu finden ist, mit dem Hinweis, die Diagnose zu speichern und von Hand weiterzuspielen.

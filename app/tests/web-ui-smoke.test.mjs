@@ -100,4 +100,5 @@ test('UI wiring smoke with simulated DOM events (not a browser)',async()=>{
 
  for(let i=0;i<2;i++){nav('play');submit('match-form',{opponent:'solo',mode:'101',start:'straight',end:'double',legs:'1',sets:'1',starter:'alternate'});for(const h of ['T20','S1','MISS','MISS','MISS','MISS','D20'])act('hit:'+h);has('Match beendet');events.click({target:{closest:()=>({dataset:{action:'finish-match'}})}});}
  assert.ok(state().matches.length>=3);nav('checkout');has('Deine Finish-Schwächen');has('Schwächstes zuerst üben');act('finish-train:double:D20');assert.equal(state().active.session.config.target,'D20');act('discard');
+ nav('kameratest');has('Kameratest');has('0 von 8');act('ct-step:conn');has('1 von 8');act('ct-step:conn');has('0 von 8');act('ct-reset');has('Testbericht speichern');
 });
