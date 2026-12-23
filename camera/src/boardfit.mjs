@@ -64,17 +64,24 @@ function score(M,p,r,tpl=TPL){
  }
  return sc/wsum;
 }
-// Bull-Kandidaten: roter Kern, umgeben von einem grünen Ring (Suche über alle Stellen und vier Größen)
+// Bull-Kandidaten: ein geschlossener grüner Ring um die Mitte (der Kern kann rot, hell oder überbelichtet sein)
 function bullCandidates(M){
- const {w,h}=M,found=[];
- for(const a of [3,4,6,9,13]){
-  for(let y=Math.ceil(a*2.8);y<h-a*2.8;y+=2)for(let x=Math.ceil(a*2.8);x<w-a*2.8;x+=2){
-   const red=density(M,CLASS.R,x,y,a);if(red<0.35)continue;
-   const outer=density(M,CLASS.G,x,y,Math.round(a*2.8)),mid=density(M,CLASS.G,x,y,Math.round(a*1.5)),areaO=(2*Math.round(a*2.8)+1)**2,areaM=(2*Math.round(a*1.5)+1)**2;
-   const ring=(outer*areaO-mid*areaM)/(areaO-areaM);
-   const inner=density(M,CLASS.G,x,y,a);
-   const v=red*0.8+ring*2.2-inner*0.8;
-   if(ring>0.12)found.push({cx:x,cy:y,a,v,bw:a*5.2,bh:a*5.2});
+ const {w,h,lab}=M,found=[],DIRS=12;
+ const dirs=Array.from({length:DIRS},(_,k)=>[Math.cos(k/DIRS*2*Math.PI),Math.sin(k/DIRS*2*Math.PI)]);
+ for(const a of [3,4,6,9,13,18]){
+  const lo=Math.round(a*0.9),hi=Math.round(a*3.4),pad=hi+1;
+  for(let y=pad;y<h-pad;y+=2)for(let x=pad;x<w-pad;x+=2){
+   if(lab[y*w+x]===CLASS.G)continue;
+   if(density(M,CLASS.G,x,y,hi)<0.12||density(M,CLASS.G,x,y,Math.max(1,lo-1))>0.25)continue;
+   let n=0,sum=0,sq=0;
+   for(const [dx,dy] of dirs){
+    for(let d=lo;d<=hi;d++){const px=Math.round(x+dx*d),py=Math.round(y+dy*d);if(lab[py*w+px]===CLASS.G){n++;sum+=d;sq+=d*d;break;}}
+   }
+   if(n<DIRS-2)continue;
+   const m=sum/n,cv=Math.sqrt(Math.max(0,sq/n-m*m))/m;
+   if(cv>0.5)continue;
+   const red=density(M,CLASS.R,x,y,Math.max(1,Math.round(a*0.8)));
+   found.push({cx:x,cy:y,a:m/2,v:n/DIRS*2-cv*2+red*0.8,bw:m*2,bh:m*2});
   }
  }
  found.sort((p,q)=>q.v-p.v);
@@ -114,10 +121,10 @@ export function fitBoard(rgba,w,h){
  if(!cands.length)return {status:'none',reason:'Der Bull wurde im Bild nicht gefunden (grüner Ring mit rotem Kern)'};
  const results=[];
  for(const c of cands.slice(0,6)){
-  const sEst=c.a*1.1/6.35;
+  const sEst=c.a*2/6.35;
   const starts=[];
-  for(const sf of [0.8,1,1.25,1.6,2.0])for(const t of [0.4,0.55,0.7,0.85,1])for(let psi=0;psi<Math.PI;psi+=Math.PI/12)for(let th=0;th<Math.PI/5;th+=Math.PI/45)for(const gm of [-0.5,0,0.5]){
-   const g=gm/170;starts.push({cx:c.cx,cy:c.cy,s:sEst*sf*1.2,t,psi,th,gx:-Math.sin(psi)*g,gy:Math.cos(psi)*g});
+  for(const sf of [0.5,0.65,0.8,1,1.25])for(const t of [0.4,0.55,0.7,0.85,1])for(let psi=0;psi<Math.PI;psi+=Math.PI/12)for(let th=0;th<Math.PI/5;th+=Math.PI/45)for(const gm of [-0.5,0,0.5]){
+   const g=gm/170;starts.push({cx:c.cx,cy:c.cy,s:sEst*sf,t,psi,th,gx:-Math.sin(psi)*g,gy:Math.cos(psi)*g});
   }
   const scored=starts.map(p=>({p,v:score(M,p,5)})).sort((a,b)=>b.v-a.v).slice(0,12);
   for(const s0 of scored){

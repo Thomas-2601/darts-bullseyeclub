@@ -86,6 +86,11 @@ async function suggestFit(){
  }
  return false;
 }
+function noSuggestion(){
+ ed.fit=null;ed.found=null;ed.pts=defaultPts();
+ $('edHint').textContent='Kein automatischer Vorschlag möglich (Bull oder Boardmuster nicht sicher erkannt: Licht prüfen, Board ganz im Bild). Die Punkte sitzen als Grundstellung. Bitte Bull und äußere Punkte selbst setzen.';
+ draw();
+}
 function suggest(){
  const f=ed.frame,found=findBoard(f.data,f.width,f.height);ed.found=found;
  if(found.status!=='suggestion'){ed.pts=defaultPts();$('edHint').textContent='Kein automatischer Vorschlag: '+found.reason+'. Bitte die Punkte selbst setzen.';return;}
@@ -161,7 +166,7 @@ $('edCanvas').addEventListener('pointerdown',e=>{
 $('edCanvas').addEventListener('pointermove',e=>{if(ed.drag<0)return;const p=pos(e);ed.pts[ed.drag]=p;clampPts();draw();loupe(p);});
 const endDrag=()=>{ed.drag=-1;$('loupe').hidden=true;draw();};
 $('edCanvas').addEventListener('pointerup',endDrag);$('edCanvas').addEventListener('pointercancel',endDrag);
-$('edSuggest').addEventListener('click',async()=>{ed.theta=0;if(!(await suggestFit())){suggest();draw();}});
+$('edSuggest').addEventListener('click',async()=>{if(!(await suggestFit()))noSuggestion();});
 $('edSet20').addEventListener('click',()=>{ed.set20=!ed.set20;$('edSet20').textContent=ed.set20?'Jetzt die 20 im Bild anklicken':'20 anklicken';});
 const rot=d=>{if(ed.fit?.status==='suggestion'){ed.k=(ed.k+(d>0?1:9))%10;placeFromFit();draw();return;}if(ed.found?.status!=='suggestion')return;ed.theta+=d*Math.PI/180;const bull=ed.pts[0];placeFromFound();ed.pts[0]=bull;draw();};
 $('edRotL').addEventListener('click',()=>rot(-36));$('edRotR').addEventListener('click',()=>rot(36));
@@ -184,7 +189,7 @@ async function calibrate(device,saved){
  if(saved&&saved.width===ed.frame.width&&saved.height===ed.frame.height){ed.found=null;ed.fit=null;ed.pts=saved.pixels.map(p=>({...p}));$('edHint').textContent='Gespeicherte Kalibrierung geladen. Passen die Ringe noch? Dann einfach speichern, sonst nachziehen.';}
  else{ed.fit=null;ed.pts=defaultPts();draw();
   const ok=await suggestFit();
-  if(!ok){try{suggest();}catch(e){ed.pts=defaultPts();$('edHint').textContent='Automatischer Vorschlag nicht möglich: '+e.message;}}}
+  if(!ok)noSuggestion();}
  draw();
 }
 window.addEventListener('resize',()=>{if(!$('editor').hidden&&ed.frame){fitCanvas();draw();}});

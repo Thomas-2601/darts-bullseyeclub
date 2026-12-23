@@ -1,3 +1,9 @@
+# 1.12.1 – 23.12.2026
+- Bull-Erkennung repariert: Gesucht wird jetzt ein geschlossener grüner Ring um die Mitte. Der Kern darf rot, hell oder überbelichtet sein. Das war bei deiner dritten Kamera der Fehler (heller Bull-Kern). An deinem Bild von Kamera 3 liegen Board, Neigung und Ringe jetzt richtig.
+- Das Bild im großen Editor wird nicht mehr verzerrt dargestellt.
+- Wenn die App das Board nicht sicher findet, sagt sie es offen und setzt Grundstellung statt eines schlechten Vorschlags.
+- Die 20 bleibt ein Klick: Die automatische Erkennung über die Zahlen am Rand war an echten Bildern nicht zuverlässig genug und ist deshalb nicht eingebaut.
+
 # 1.12.0 – 23.12.2026
 - Die automatische Kalibrier-Erkennung wurde ersetzt: Die App sucht jetzt das ganze Boardmuster (Bull, Triple, Doppel, Felder) im Kamerabild und passt es samt Neigung und Perspektive an. Sie braucht dafür keinen Hinweis mehr zur Lage. Getestet an einem echten Kamerabild (Winmau, stark schräge Sicht): Board, Neigung und Ringe wurden ohne Hilfe gefunden.
 - Nur die Drehung ist wegen der Rot/Grün-Wiederholung auf 36° genau. Die App wählt die 20 nahe „oben“. Stimmt es nicht, „20 anklicken“ oder ↺ ↻ schaltet auf die richtige Lage.

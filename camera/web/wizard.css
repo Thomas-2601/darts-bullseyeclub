@@ -19,6 +19,6 @@ button.primary{background:#8ee05a;color:#10200a;border-color:#8ee05a;font-weight
 .ed-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 12px;background:#18221d;border-bottom:1px solid #2a3a31}
 .grow{flex:1}
 .ed-stage{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:6px}
-#edCanvas{touch-action:none;cursor:crosshair;max-width:100%;max-height:100%}
+#edCanvas{touch-action:none;cursor:crosshair;flex:none}
 #loupe{position:absolute;right:14px;top:14px;border:2px solid #8ee05a;border-radius:50%;background:#000;pointer-events:none}
 .ed-status{padding:6px 12px;background:#18221d;border-top:1px solid #2a3a31;min-height:2.4em}

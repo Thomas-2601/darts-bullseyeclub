@@ -44,3 +44,12 @@ test('Boardfit meldet ein Bild ohne Board ehrlich als nicht gefunden',()=>{
  assert.equal(fitBoard(img,W,H).status,'none');
  assert.throws(()=>fitBoard(new Uint8ClampedArray(10),W,H));
 });
+
+test('Boardfit findet den Bull auch mit überbelichtetem, hellem Kern',()=>{
+ const W=1280,H=720,img=render(W,H);
+ // Kern des Bull (innerer Ring) hell/rosa statt rot, wie bei überbelichteten Kameras
+ for(let Y=-8;Y<=8;Y+=0.1)for(let X=-8;X<=8;X+=0.1){if(Math.hypot(X,Y)>6.35)continue;const p=toPix(X,Y),x=Math.round(p.x),y=Math.round(p.y),o=(y*W+x)*4;img[o]=234;img[o+1]=191;img[o+2]=187;}
+ const fit=fitBoard(img,W,H);
+ assert.equal(fit.status,'suggestion',fit.reason);
+ const t0=toPix(0,0);assert.ok(Math.hypot(fit.bull.x-t0.x,fit.bull.y-t0.y)<4);
+});
