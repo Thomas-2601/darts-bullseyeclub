@@ -1,3 +1,6 @@
+# 1.11.1 – 23.12.2026
+- „Kameras einrichten“ nutzt jetzt die volle Breite des Fensters (vorher nur etwa eine Spalte).
+
 # 1.11.0 – 23.12.2026
 - Neuer Einrichtungsassistent (Menü „Kameras einrichten“): Board wählen, die gespeicherte Kalibrierung ist sofort da. Der Name des Boards wird gemerkt.
 - Automatischer Vorschlag für die Kalibrierung: Die App findet das Board im Kamerabild, erkennt die Drehung (die 20) und berechnet die sieben Referenzpunkte aus den Rot/Grün-Übergängen des Doppelrings. Im Test mit einem perspektivisch verzerrten Testbild liegen die Punkte auf wenige Pixel genau. Mit echten Kameras ist das ein Vorschlag, den du prüfst.
