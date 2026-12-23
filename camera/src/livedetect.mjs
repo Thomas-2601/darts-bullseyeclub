@@ -11,7 +11,7 @@ import {fieldAtPoint,classifyUncertainty} from './fusion.mjs';
 import {pixelToBoard} from './calibration.mjs';
 
 export const LIVE_DEFAULTS=Object.freeze({
- stableFrames:4,        // so viele ruhige Bildsätze nacheinander, bevor ausgewertet wird
+ stableFrames:2,        // so viele ruhige Bildsätze nacheinander, bevor ausgewertet wird (2 ≈ 220 ms: schnelle Darts im Abstand von 320 ms bleiben getrennt)
  pixelDiff:14,          // Grauwertunterschied (gemittelt), ab dem ein Pixel als bewegt gilt
  moveFraction:.006,     // Anteil bewegter Pixel der Boardfläche, ab dem das Bild als unruhig gilt
  dirtyFraction:.0015,   // Mindestanteil veränderter Pixel gegenüber der Referenz, damit überhaupt ausgewertet wird

@@ -1,3 +1,6 @@
+# 1.17.8 – 23.12.2026
+- Schnelle Darts: Die Erkennung wartet nur noch etwa 220 ms auf Ruhe statt etwa 550 ms. Zwei Darts im Abstand von etwa 320 ms werden so einzeln ausgewertet. Ein Test prüft drei Darts in dieser Folge.
+
 # 1.17.7 – 23.12.2026
 - Oben im Match: Modus (Autodarts, eigene Kamera oder manuell), Average und Checkout-Quote mit Anzahl und Prozent (z. B. 1/12 (8 %)) sowie die letzte Aufnahme.
 - Nur der Bereich des gewählten Modus wird gezeigt: Autodarts blendet die manuelle Eingabe aus, eigene Kamera blendet den Autodarts-Bereich ein.

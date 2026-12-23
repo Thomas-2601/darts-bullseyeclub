@@ -101,7 +101,7 @@ async function start(){
  msg(notes.join(' '));
  if(DETECT){
   if(cams.length<2)$('det').textContent='Erkennung aus: Es braucht mindestens 2 geöffnete, kalibrierte Kameras.';
-  else{engine=createEngine({cameras:cams.map(c=>({id:c.id,calibration:{...c.model,cameraId:c.id}})),settings:{stableFrames:5}});$('det').textContent='Erkennung: startet … Board bitte ruhig lassen.';tell({type:'ready',cameras:cams.length});}
+  else{engine=createEngine({cameras:cams.map(c=>({id:c.id,calibration:{...c.model,cameraId:c.id}})),settings:{stableFrames:2}});$('det').textContent='Erkennung: startet … Board bitte ruhig lassen.';tell({type:'ready',cameras:cams.length});}
  }
  frame(g);
 }
