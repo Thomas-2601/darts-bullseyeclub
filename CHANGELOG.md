@@ -1,3 +1,9 @@
+# 1.14.0 – 23.12.2026
+- Neu: geführter Testdurchlauf (Menü „Kamera & Hilfe“, auch über „Kameras einrichten“). 5 Runden zu je 3 Darts auf Triple 20, Triple 6, Triple 3, Triple 11 und Bull. Die App nennt das Zielfeld und zeigt auf der Dartscheibe das Ziel und die erkannten Darts als kleine Punkte.
+- Pro Dart siehst du, was erkannt wurde und wie weit es von der Feldmitte entfernt liegt. Du bestätigst („Stimmt“) oder korrigierst („steckte im Ziel“ oder durch Antippen der Scheibe an der echten Stelle).
+- Die App lernt daraus: Aus den Korrekturen berechnet sie den mittleren Versatz und gleicht ihn danach aus, wenn er einheitlich ist (mindestens 3 Korrekturen, nicht größer als 15 mm). Bei uneinheitlichen oder zu großen Abweichungen lernt sie nicht und sagt dir, warum. Ist die Höhenachse gespiegelt, schlägt sie das Umkehren vor.
+- Wichtig: Die Quelle sind die Würfe aus Autodarts. Die Korrektur verschiebt die angezeigten Positionen (Trefferbild, Spielansicht). Das Feld, das Autodarts meldet, bleibt unverändert.
+
 # 1.13.0 – 23.12.2026
 - Update komplett im Programm: „Jetzt aktualisieren“ lädt den Installer, prüft die Signatur, schließt BullseyeClub, installiert still im Hintergrund und startet danach von selbst mit der neuen Version. Es erscheint kein Installer-Fenster und keine Frage mehr. Getestet mit zwei Testversionen: Installation, stilles Update und automatischer Neustart.
 - Installer von Hand gestartet: Ist schon eine Version da, fragt er „Version X ist installiert. Auf Version Y aktualisieren?“ (Daten bleiben erhalten). Die Zertifikatsfrage kommt nur noch bei der allerersten Installation, nie bei Updates.

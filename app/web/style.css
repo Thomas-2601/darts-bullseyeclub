@@ -371,3 +371,5 @@ section.card .pcard svg{width:100%;max-width:100%;height:auto}
 body[data-page="kamera"] main #app>section.card{grid-column:1/-1;align-items:stretch;width:100%}
 body[data-page="kamera"] main #app>section.card>*{max-width:none;width:100%}
 .frame-slot.lab{height:calc(100vh - 250px);min-height:520px}
+
+.tl-target{fill:none;stroke:#ff3b30;stroke-width:2.2}.tl-fix{fill:#34c759;stroke:#fff;stroke-width:1}.tl-goal{font-size:1.15em}svg.tl-svg{cursor:crosshair}

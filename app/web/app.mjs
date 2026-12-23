@@ -19,6 +19,7 @@ import * as A from './active-conflict.mjs';
 import {STYLES} from '../engine/src/engine/styles.js';
 import {maxTargetForStyle} from '../engine/src/engine/strength-calibration.js';
 import * as R from './release-safety.mjs';
+import * as TL from './testlauf.mjs';
 import * as SC from './sparring-center.mjs';
 import * as TC from './tactical-checkout.mjs';
 import * as CV from './checkout-view.mjs';
@@ -51,7 +52,7 @@ const metric=(t,v,sub='')=>card('',`<small>${esc(t)}</small><div class="metric">
 const bar=(a,b)=>`<div class="bar"><span style="width:${Math.max(0,Math.min(100,a/b*100))}%"></span></div>`;
 const opts=()=>({playerId:db.profile.id,asOf:S.now()});
 const data=()=>{const matches=S.getAdaptedMatches(db);return {training:db.trainingSessionsV1,academy:db.academyAnswersV1,legs:matches.flatMap(m=>m.legs),matches,competitions:db.competitions};};
-const pages={home:'Übersicht',play:'Spielen',sparring:'Sparringscenter',wm:'WM-Challenge',training:'Training',know:'Nice to know',stats:'Statistik',career:'Karriere',checkout:'Checkout',recovery:'Checkout-Trainer PRO',settings:'Einstellungen',connections:'Autodarts & Kamera verbinden',camera:'Treffer der Kamera',level:'Leistungscenter',lab:'Messungen auswerten',lablong:'Trefferbild über Wochen',program:'Trainingsprogramm',club:'Freunde-Rangliste',development:'Entwicklungsplan',equipment:'Dart-Setups',cups:'Turniere',exam:'Checkout-Prüfung',kameratest:'Kameratest',help:'Hilfe & Version',more:'Mehr',kamera:'Kameras einrichten'};
+const pages={home:'Übersicht',play:'Spielen',sparring:'Sparringscenter',wm:'WM-Challenge',training:'Training',know:'Nice to know',stats:'Statistik',career:'Karriere',checkout:'Checkout',recovery:'Checkout-Trainer PRO',settings:'Einstellungen',connections:'Autodarts & Kamera verbinden',camera:'Treffer der Kamera',level:'Leistungscenter',lab:'Messungen auswerten',lablong:'Trefferbild über Wochen',program:'Trainingsprogramm',club:'Freunde-Rangliste',development:'Entwicklungsplan',equipment:'Dart-Setups',cups:'Turniere',exam:'Checkout-Prüfung',kameratest:'Kameratest',testlauf:'Testdurchlauf',help:'Hilfe & Version',more:'Mehr',kamera:'Kameras einrichten'};
 let cupId='',reviewMatchId='',followupMatchId='',swissId='',swissNotice='';
 let recoverySettings={source:'training',days:90,preferred:'auto'},recoveryVisit=M.createRecoveryVisit(80),recoveryQuiz=null;
 let sparSettings={type:'balanced',estimate:null,legs:3,starter:'alternate',engineStyle:'',preset:''};
@@ -257,7 +258,8 @@ async function adTraining(d,ev){
 const POSKEY='bullseyeclub.dartPos';
 const dartPos=()=>{try{return JSON.parse(localStorage.getItem(POSKEY)||'[]');}catch(e){return [];}};
 function saveDartPos(rec){try{const l=dartPos();l.push(rec);localStorage.setItem(POSKEY,JSON.stringify(l.slice(-3000)));}catch(e){}}
-const adPosMm=p=>p?{x:p.x,y:pref('adInvertY',false)?-p.y:p.y}:null;
+const adOff=()=>{try{return JSON.parse(localStorage.getItem('bullseyeclub.adOffset')||'null');}catch(e){return null;}};
+const adPosMm=p=>p?TL.applyOffset({x:p.x,y:pref('adInvertY',false)?-p.y:p.y},adOff()):null;
 let adUnkSeen=0;
 // Meldet im Spiel, wenn Autodarts Daten liefert, die wir nicht lesen können (statt still nichts zu tun).
 function adFormatHint(st){
@@ -961,7 +963,7 @@ function kamera(){
  if(!LC.localCameraAllowed(location)||window.BullseyeAndroid)return header('Kameras einrichten','Board wählen, Kameras kalibrieren und Erkennung testen')+card('Nur am PC','<p class="muted">Das Kamera-Labor gibt es nur im BullseyeClub-Programm am Windows-PC.</p>');
  if(!gvTried&&!localScan){gvTried=true;refreshLocalCamera();}
  const base=labBase();
- const tabs='<div class="row">'+LAB_TABS.map(t=>btn('lab-tab:'+t[0],t[1],labTab===t[0]?'primary':'')).join('')+'</div>';
+ const tabs='<div class="row">'+LAB_TABS.map(t=>btn('lab-tab:'+t[0],t[1],labTab===t[0]?'primary':'')).join('')+nav('testlauf','Testdurchlauf nach dem Kalibrieren')+'</div>';
  return header('Kameras einrichten','Der Assistent lädt die gespeicherte Kalibrierung deines Boards und schlägt neue Punkte automatisch vor. Du bestätigst nur oder korrigierst im großen Bild.')+card('',tabs+(base?'<div id="lab-slot" class="frame-slot lab"></div><small class="muted">Startet die Kamera nicht: Autodarts beenden, es kann nicht gleichzeitig auf dieselben Kameras zugreifen.</small>':'<p class="muted">Das Kamera-Labor wurde noch nicht gefunden. '+btn('local-camera-refresh','Erneut suchen','primary')+'</p>'));
 }
 const GV_ORDER=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
@@ -987,9 +989,9 @@ function gvHits(a,m){
  const recent=adLog.slice(0,cur.length).reverse(),ok=cur.length>0&&recent.length===cur.length&&recent.every((e,i)=>e.hit===cur[i].token&&e.pos);
  return {title,hits:cur.map((c,i)=>({...c,pos:ok?recent[i].pos:null}))};
 }
-function gvBoardSvg(hits,older=[]){
+function gvBoardSvg(hits,older=[],opt={}){
  const P=(r,d)=>[r*Math.sin(d*Math.PI/180),-r*Math.cos(d*Math.PI/180)],f=n=>n.toFixed(1);
- let s='<svg class="gv-svg" viewBox="-205 -205 410 410" role="img" aria-label="Dartscheibe mit den erkannten Treffern"><circle r="200" class="gv-bg"/>';
+ let s='<svg class="gv-svg'+(opt.cls?' '+opt.cls:'')+'" viewBox="-205 -205 410 410" role="img" aria-label="Dartscheibe mit den erkannten Treffern"><circle r="200" class="gv-bg"/>';
  for(let i=0;i<20;i++){
   const a0=i*18-9,a1=a0+18,light=i%2;
   for(const [r1,r2,c] of [[15.9,99,light?'l':'d'],[99,107,light?'g':'r'],[107,162,light?'l':'d'],[162,170,light?'g':'r']]){
@@ -999,6 +1001,8 @@ function gvBoardSvg(hits,older=[]){
   const [tx,ty]=P(186,i*18);s+='<text class="gv-num" x="'+f(tx)+'" y="'+f(ty)+'">'+GV_ORDER[i]+'</text>';
  }
  s+='<circle r="15.9" class="gv-g"/><circle r="6.35" class="gv-r"/>';
+ if(opt.target){const c=gvCenter(opt.target);if(c)s+='<circle class="tl-target" cx="'+f(c.x)+'" cy="'+f(c.y)+'" r="'+(opt.target==='DB'?11:14)+'"/>';}
+ (opt.fixes||[]).forEach(o=>{s+='<circle class="tl-fix" cx="'+f(o.x)+'" cy="'+f(-o.y)+'" r="4"/>';});
  older.forEach(o=>{s+='<circle class="gv-old" cx="'+f(o.x)+'" cy="'+f(-o.y)+'" r="2.4"/>';});
  hits.forEach((h,i)=>{
   const same=hits.slice(0,i).filter(o=>o.token===h.token&&!o.pos).length,c=h.pos?null:gvCenter(h.token);
@@ -1040,21 +1044,21 @@ const CT_STEPS=[
  ['bull','Bull','Ein Dart ins Bull. Position nahe 0 / 0.'],
  ['save','Bericht','Testbericht speichern und weitergeben.']
 ];
-let ctLog=[],ctAfter=null,ctOn=false,ctGen=0,ctTimer=null,ctMsg='';
+let ctTotal=0,ctLog=[],ctAfter=null,ctOn=false,ctGen=0,ctTimer=null,ctMsg='';
 const ctDone=()=>{try{return JSON.parse(localStorage.getItem(CT_KEY)||'{}');}catch(e){return {};}};
 const ctSave=o=>{try{localStorage.setItem(CT_KEY,JSON.stringify(o));}catch(e){}};
 async function ctPoll(g){
  if(g!==ctGen)return;
- if(page!=='kameratest'){ctOn=false;return;}
+ if(page!=='kameratest'&&page!=='testlauf'){ctOn=false;return;}
  try{
   const r=await Live.autodartsFeed(ctAfter===null?Number.MAX_SAFE_INTEGER:ctAfter);
   if(g!==ctGen)return;
   if(ctAfter===null){ctAfter=r.status.seq;}
-  else for(const ev of r.events){ctAfter=ev.seq;ctLog.unshift({hit:ev.hit,pos:adPosMm(ev.pos),at:ev.at,note:'nur angezeigt'});if(ctLog.length>40)ctLog.pop();adFormatHint(r.status);render();}
+  else for(const ev of r.events){ctAfter=ev.seq;ctLog.unshift({hit:ev.hit,pos:adPosMm(ev.pos),at:ev.at,note:'nur angezeigt',n:++ctTotal});if(ctLog.length>40)ctLog.pop();adFormatHint(r.status);render();}
   ctMsg=r.status.reachable?'':'Autodarts nicht erreichbar'+(r.status.error?' ('+r.status.error+')':'')+'.';
   if(r.status.unknown>adUnkSeen&&ctAfter!==null){adUnkSeen=r.status.unknown;ctMsg='Ein Wurf kam an, den die App nicht lesen kann. Bitte den Bericht speichern.';render();}
  }catch(e){ctMsg='Keine Verbindung: '+e.message;}
- if(g===ctGen&&page==='kameratest'){ctTimer=setTimeout(()=>ctPoll(g),600);ctTimer?.unref?.();}else ctOn=false;
+ if(g===ctGen&&(page==='kameratest'||page==='testlauf')){ctTimer=setTimeout(()=>ctPoll(g),600);ctTimer?.unref?.();}else ctOn=false;
 }
 function ctStart(){
  if(ctOn||typeof fetch!=='function'||typeof location==='undefined'||!/^https?:$/.test(location.protocol||''))return;
@@ -1065,6 +1069,46 @@ function ctReport(){
  return {schema:'bullseyeclub.kameratest.v1',createdAt:new Date().toISOString(),version:R.APP_VERSION,invertY:pref('adInvertY',false),
   steps:ctDone(),rating:{ok:rated.filter(e=>e.rated==='ok').length,bad:rated.filter(e=>e.rated==='bad').length},
   throws:ctLog.map(e=>({hit:e.hit,pos:e.pos,at:e.at,rated:e.rated??null}))};
+}
+const TL_KEY='bullseyeclub.testlauf';
+let tl={on:false,round:0,from:0,rounds:[],fix:{},pick:null};
+const tlName=t=>t==='DB'?'Bull (Mitte)':t==='SB'?'Single-Bull':({S:'Single ',D:'Double ',T:'Triple '}[t[0]]||'')+t.slice(1);
+const tlDarts=()=>ctLog.filter(e=>e.n>tl.from).reverse().slice(0,TL.DARTS_PER_ROUND);
+const tlLast=()=>{try{return JSON.parse(localStorage.getItem(TL_KEY)||'null');}catch(e){return null;}};
+function tlSamples(extra){
+ const out=[];
+ [...tl.rounds,...(extra?[extra]:[])].forEach(r=>r.darts.forEach((d,i)=>{const f=r.fix[i];if(f&&f.kind!=='ok'&&d.pos){const p=TL.actualPos(f,d,r.target);if(p)out.push({reported:d.pos,actual:p});}}));
+ return out;
+}
+const tlFmt=n=>n.toFixed(1).replace('.',',');
+function tlDartRows(target,darts,fix){
+ return '<table><tr><th>Dart</th><th>Erkannt</th><th>Abstand zur Feldmitte</th><th>Stimmt das?</th></tr>'+darts.map((d,i)=>{
+  const j=TL.judge(d,target),f=fix[i];
+  let st;
+  if(f?.kind==='ok')st='<b>bestätigt</b>';
+  else if(f?.kind==='target')st='<b>korrigiert:</b> steckte im Ziel';
+  else if(f?.kind==='point')st='<b>korrigiert:</b> Stelle markiert';
+  else if(tl.pick===i)st='<b>Tippe auf die Scheibe an die Stelle, wo der Dart steckt.</b>';
+  else st=btn('tl-ok:'+i,'Stimmt')+' '+btn('tl-target:'+i,'Falsch, steckte im Ziel')+' '+btn('tl-pick:'+i,'Falsch, steckte woanders');
+  return '<tr><td>'+(i+1)+'</td><td><b>'+esc(d.hit)+'</b> '+(j.ok?'✓':'<span class="muted">(Ziel '+esc(target)+')</span>')+'</td><td>'+(j.dist!=null?tlFmt(j.dist)+' mm':'<span class="muted">keine Position</span>')+'</td><td>'+st+'</td></tr>';
+ }).join('')+'</table>';
+}
+function testlauf(){
+ if(typeof document!=='undefined')ctStart();
+ const head=header('Testdurchlauf','Die App nennt dir ein Zielfeld, du wirfst 3 Darts. Dann siehst du, was erkannt wurde und wo. Korrigierst du Fehler, merkt sich die App den Versatz.'),last=tlLast(),off=adOff();
+ const learned=off?'<p>Gemerkte Korrektur: <b>'+tlFmt(off.x)+' mm</b> seitlich, <b>'+tlFmt(off.y)+' mm</b> in der Höhe. '+btn('tl-forget','Korrektur vergessen')+'</p>':'';
+ if(!tl.on)return head+card('Vorbereitung','<ol><li>Autodarts läuft und die Kameras sind kalibriert.</li><li>Die Darts kommen in 5 Runden zu je 3 Darts: <b>'+TL.PLAN.map(tlName).join(', ')+'</b>.</li><li>Nach jeder Runde die Darts aus dem Board ziehen.</li></ol>'+(ctMsg?'<p><b>'+esc(ctMsg)+'</b></p>':'')+learned+(last?'<p class="muted">Letzter Durchlauf ('+esc(adTime(last.at))+'): '+last.ok+' von '+last.darts+' Darts im Zielfeld erkannt, mittlerer Abstand '+(last.meanDist==null?'–':tlFmt(last.meanDist)+' mm')+'.</p>':'')+'<div class="row">'+btn('tl-start','Testdurchlauf starten','primary')+nav('kameratest','Kameratest (Fehlersuche)')+'</div>');
+ if(tl.round>=TL.PLAN.length){
+  const S2=TL.summarize(tl.rounds),est=TL.estimateOffset(tlSamples()),flip=TL.flipBetter(tl.rounds),ok=S2.darts?S2.ok/S2.darts:0;
+  let learn;
+  if(est.ok)learn='<p>Die gemeldeten Positionen liegen im Mittel <b>'+tlFmt(Math.abs(est.x))+' mm '+(est.x>0?'zu weit rechts':'zu weit links')+'</b> und <b>'+tlFmt(Math.abs(est.y))+' mm '+(est.y>0?'zu hoch':'zu tief')+'</b> (aus '+est.n+' Korrekturen). Die App kann das ab jetzt ausgleichen. Das verschiebt die angezeigten Positionen (Trefferbild, Spielansicht). Das Feld, das Autodarts meldet, bleibt wie es ist.</p><div class="row">'+btn('tl-learn','Korrektur merken','primary')+'</div>';
+  else learn='<p class="muted">'+esc(est.reason)+'</p>';
+  return head+card('Ergebnis','<div class="grid two">'+metric('Im Zielfeld erkannt',S2.ok+' von '+S2.darts,Math.round(ok*100)+' Prozent')+metric('Mittlerer Abstand zur Feldmitte',S2.meanDist==null?'–':tlFmt(S2.meanDist)+' mm','kleiner ist besser')+'</div>'+(flip?'<p><b>Die Höhenachse ist vermutlich gespiegelt</b> (Darts oben erscheinen unten). '+btn('ad-inv','Höhenachse umkehren ('+(pref('adInvertY',false)?'aktiv':'aus')+')')+'</p>':'')+learn+learned+'<div class="row">'+btn('tl-restart','Nochmal von vorn')+btn('tl-save','Ergebnis speichern und beenden','primary')+'</div>');
+ }
+ const target=TL.PLAN[tl.round],darts=tlDarts(),full=darts.length>=TL.DARTS_PER_ROUND;
+ const fixes=darts.map((d,i)=>{const f=tl.fix[i];return f?TL.actualPos(f,d,target):null;}).filter(Boolean);
+ const svg=gvBoardSvg(darts.map(d=>({token:d.hit,pos:d.pos})),[],{target,fixes,cls:'tl-svg'});
+ return head+card('Runde '+(tl.round+1)+' von '+TL.PLAN.length,'<p class="tl-goal">Steck die Darts in <b>'+esc(tlName(target))+'</b> ('+esc(target)+'). Darts erkannt: <b>'+darts.length+' von '+TL.DARTS_PER_ROUND+'</b>.'+(ctMsg?' <b>'+esc(ctMsg)+'</b>':'')+'</p><div class="gv-grid"><div>'+svg+'<small class="muted">Roter Ring = Ziel. Gelbe Punkte = erkannte Darts, grüne Punkte = deine Korrektur.</small></div><div>'+(darts.length?tlDartRows(target,darts,tl.fix):'<p class="muted">Warte auf den ersten Dart …</p>')+'</div></div><div class="row">'+btn('tl-next',full?'Weiter (Darts vorher entfernen)':'Runde überspringen',full?'primary':'quiet')+btn('tl-restart','Abbrechen','quiet')+'</div>');
 }
 function kameratest(){
  if(typeof document!=='undefined')ctStart();
@@ -1528,7 +1572,7 @@ function exam(){
 }
 
 function downloadJson(value,name){const blob=new Blob([JSON.stringify(value,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-const renderers={home,play,sparring,wm,training,know,stats,career,checkout,recovery,settings,kameratest,kamera,connections,camera,level,lab,lablong,program,club,development,equipment,cups,exam,help,more,active:()=>db.active?(db.active.kind==='match'?matchView(db.active):db.active.kind==='mode'?modeView(db.active):db.active.kind==='team'?teamMatchView(db.active):trainingView(db.active)):header('Keine laufende Einheit')+nav('home','Zur Übersicht')};
+const renderers={testlauf,home,play,sparring,wm,training,know,stats,career,checkout,recovery,settings,kameratest,kamera,connections,camera,level,lab,lablong,program,club,development,equipment,cups,exam,help,more,active:()=>db.active?(db.active.kind==='match'?matchView(db.active):db.active.kind==='mode'?modeView(db.active):db.active.kind==='team'?teamMatchView(db.active):trainingView(db.active)):header('Keine laufende Einheit')+nav('home','Zur Übersicht')};
 function render(){
  CH.installTooltips();queueMicrotask(()=>{FX.afterRender(page);try{applyHelp();}catch(e){}});
  clearTimeout(botTimer);if(document.body.dataset){document.body.dataset.page=page;document.body.dataset.theme=db.uiTheme??'dark';}applyPalette();const primary=['home','play','training','stats','more'],icons={home:'⌂',play:'◎',training:'⊕',stats:'▥',more:'•••'};$('#nav').innerHTML=groups.map(([label,keys])=>'<div class="nav-group"><small class="nav-heading">'+esc(label)+'</small>'+keys.map(p=>'<button data-nav="'+p+'" class="'+(primary.includes(p)?'nav-primary':'nav-secondary')+' '+(p===page||page==='active'&&p==='play'?'selected':'')+'"'+(p===page?' aria-current="page"':'')+'>'+(icons[p]?'<span class="nav-icon" aria-hidden="true">'+icons[p]+'</span>':'')+'<span>'+esc(pages[p])+'</span></button>').join('')+'</div>').join('')+'<button data-nav="more" class="nav-primary '+(!primary.includes(page)&&page!=='active'||page==='more'?'selected':'')+'"><span class="nav-icon">•••</span>Mehr</button>' ;$('#crumb').textContent=page==='active'?'Live / Aufnahme':pages[page];$('#profile').textContent=db.profile.name;
@@ -1669,6 +1713,15 @@ function doAction(a){
  if(k==='gv-toggle'){setPref('gvOff',!pref('gvOff',false));return render();}
  if(k==='ct-step'){const o=ctDone();o[v]=!o[v];ctSave(o);return render();}
  if(k==='ct-reset'){ctSave({});return render();}
+ if(k==='tl-start'){tl={on:true,round:0,from:ctTotal,rounds:[],fix:{},pick:null};return render();}
+ if(k==='tl-restart'){tl={on:false,round:0,from:0,rounds:[],fix:{},pick:null};return render();}
+ if(k==='tl-ok'){tl.fix[Number(v)]={kind:'ok'};return render();}
+ if(k==='tl-target'){tl.fix[Number(v)]={kind:'target'};return render();}
+ if(k==='tl-pick'){tl.pick=Number(v);return render();}
+ if(k==='tl-next'){const d=tlDarts().slice();tl.rounds.push({target:TL.PLAN[tl.round],darts:d.map(e=>({hit:e.hit,pos:e.pos})),fix:{...tl.fix}});tl.round++;tl.from=ctTotal;tl.fix={};tl.pick=null;return render();}
+ if(k==='tl-learn'){const est=TL.estimateOffset(tlSamples()),o=adOff()||{x:0,y:0};if(!est.ok)return render();try{localStorage.setItem('bullseyeclub.adOffset',JSON.stringify({x:(o.x||0)+est.x,y:(o.y||0)+est.y,n:est.n,at:new Date().toISOString()}));}catch(e){}notice('Korrektur gemerkt. Sie gilt ab dem nächsten Dart.');tl.on=false;return render();}
+ if(k==='tl-forget'){try{localStorage.removeItem('bullseyeclub.adOffset');}catch(e){}notice('Korrektur vergessen.');return render();}
+ if(k==='tl-save'){const S2=TL.summarize(tl.rounds);try{localStorage.setItem(TL_KEY,JSON.stringify({at:new Date().toISOString(),ok:S2.ok,darts:S2.darts,meanDist:S2.meanDist}));}catch(e){}tl.on=false;return render();}
  if(k==='ct-ok'||k==='ct-bad'){const e=ctLog[Number(v)];if(e)e.rated=k==='ct-ok'?'ok':'bad';return render();}
  if(k==='ct-clear'){ctLog=[];return render();}
  if(k==='ct-report'){downloadJson(ctReport(),'bullseyeclub-kameratest.json');const o=ctDone();o.save=true;ctSave(o);notice('Testbericht gespeichert.');return render();}
@@ -1781,6 +1834,7 @@ document.addEventListener('click',e=>{const svg=e.target.closest?.('#bullpad');i
 document.addEventListener('pointerdown',e=>{const b=e.target.closest?.('button[data-hold]');if(!b||!e.isTrusted)return;clearHolds();holdDone=false;b.classList.add('holding');holdTimer=setTimeout(()=>{holdTimer=null;holdDone=true;clearHolds();run(()=>doAction(b.dataset.action+'-direct'));},HOLD_MS);});
 document.addEventListener('pointerup',()=>{if(holdTimer)clearHolds();});
 document.addEventListener('pointercancel',()=>{if(holdTimer)clearHolds();});
+document.addEventListener('click',e=>{const sv=e.target.closest?.('svg.tl-svg');if(!sv||tl.pick==null)return;const r=sv.getBoundingClientRect(),x=(e.clientX-r.left)*410/r.width-205,y=(e.clientY-r.top)*410/r.height-205;tl.fix[tl.pick]={kind:'point',x,y:-y};tl.pick=null;render();});
 document.addEventListener('click',e=>{if(e.target.id==='dartboard'){const r=e.target.getBoundingClientRect(),hit=boardHit((e.clientX-r.left)*SIZE/r.width-SIZE/2,(e.clientY-r.top)*SIZE/r.height-SIZE/2);if(hit&&!(e.isTrusted&&repeatBlocked('hit:'+hit,{x:e.clientX,y:e.clientY,t:e.timeStamp})))run(()=>doAction('hit:'+hit));return;}const b=e.target.closest('button[data-action],button[data-nav]');if(!b)return;if(b.dataset.hold&&holdDone){holdDone=false;return;}if(!b.dataset.nav&&e.isTrusted&&repeatBlocked(b.dataset.action,{x:e.clientX,y:e.clientY,t:e.timeStamp}))return;run(()=>b.dataset.nav?go(b.dataset.nav):doAction(b.dataset.action));});
 document.addEventListener('input',e=>{if(e.target.id==='aim')aim=e.target.value;if(e.target.id==='know-q'){knowQ=e.target.value;render();const i=document.querySelector('#know-q');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length);}}});
 document.addEventListener('change',e=>{if(e.target.id==='cmp-player'){cmpPlayer=e.target.value;render();return;}if(e.target.dataset?.fix!==undefined){fixDart(Number(e.target.dataset.fix),e.target.value);return;}if(e.target.id==='full-import'){const file=e.target.files?.[0],seq=++fullSeq;fullPending=null;if(!file)return render();if(file.size>Full.MAX_BYTES*2){notice('Sicherung zu groß.');return;}file.text().then(async raw=>{if(CB.isEncryptedBackup(raw)){const pw=fullPw();if(!pw){fullEnc=raw;fullPending=null;render();return null;}raw=await CB.decryptBackup(raw,pw);}return Full.inspectSnapshot(raw);}).then(result=>{if(seq!==fullSeq||!result)return;fullPending=result;fullEnc=null;render();}).catch(err=>{if(seq===fullSeq)notice(err.message);});return;}if(e.target.id==='lablong-weeks'){const n=+e.target.value;if([4,8,12].includes(n))labLongWeeks=n;return render();}if(e.target.id==='lablong-session'){const n=+e.target.value;if(Number.isInteger(n)&&n>=0&&n<labSelection().sessions.length){labIndex=n;labTarget='';}return render();}if(e.target.id==='lablong-target'){if(labSelection().targets.includes(e.target.value))labTarget=e.target.value;return render();}if(e.target.id==='followup-select'){followupMatchId=e.target.value;return render();}if(e.target.id==='review-match-select'){reviewMatchId=e.target.value;return render();}if(e.target.id==='practice-group'){practiceGroup=e.target.value;return render();}if(e.target.id==='practice-days'){practiceDays=+e.target.value;return render();}if(e.target.id==='long-months'){longMonths=+e.target.value;return render();}if(e.target.id==='checkout-budget'){checkoutBudget=+e.target.value;return render();}if(e.target.id==='bridge-import'){const file=e.target.files?.[0],seq=++bridgeImportSeq;bridgePending=null;if(!file)return render();if(file.size>2*1024*1024){render();notice('Journal zu groß (2 MiB).');return;}file.text().then(raw=>{if(seq!==bridgeImportSeq)return;const parsed=JSON.parse(raw);bridgePending={raw:parsed,result:M.previewBridgeImport(db,parsed,{playerId:db.profile.id}),demo:false};render();}).catch(err=>{if(seq===bridgeImportSeq){bridgePending=null;render();notice(err.message);}});return;}if(e.target.id==='replan-goal'){replanGoal=e.target.value;replanPending=null;render();return;}if(e.target.id==='backup-import'){const file=e.target.files?.[0],seq=++backupImportSeq;backupPending=null;if(!file)return render();if(file.size>15*1024*1024){notice('Datei zu groß (15 MiB).');return;}file.text().then(raw=>{if(seq!==backupImportSeq)return;const parsed=JSON.parse(raw);backupPending={raw:parsed,preview:B.previewVerifiedBackup(db,parsed)};render();}).catch(err=>{if(seq===backupImportSeq){backupPending=null;render();notice(err.message);}});return;}if(e.target.id==='club-days'){clubDays=+e.target.value;render();return;}if(e.target.id==='program-select'){programId=e.target.value;render();return;}if(e.target.id==='aim-zoom'){aimZoomMm=+e.target.value;return render();}if(e.target.id==='precision-days'){precisionDays=+e.target.value;render();return;}if(e.target.id==='lab-session'){labIndex=+e.target.value;labTarget='';render();return;}if(e.target.id==='lab-target'){labTarget=e.target.value;render();return;}if(e.target.id==='lab-import'){const file=e.target.files?.[0];if(file){const seq=++labImportSeq;labPending=null;render();if(file.size>2_000_000){notice('Datei zu groß (2 MB).');return;}file.text().then(raw=>{if(seq!==labImportSeq)return;run(()=>{labPending=/\.csv$/i.test(file.name??'')?M.importLabCsv(raw,{playerId:db.profile.id}):M.normalizeLabSession(JSON.parse(raw),{playerId:db.profile.id});M.labHistory(db.labHistory??[],labPending);render();});}).catch(e=>{if(seq===labImportSeq)notice(e.message);});}return;}if(e.target.id==='level-days'){levelDays=+e.target.value;render();return;}if(e.target.id==='camera-group'){cameraGroup=e.target.value;cameraTarget='';render();return;}if(e.target.id==='camera-target'){cameraTarget=e.target.value;render();return;}if(e.target.id==='camera-import'){const file=e.target.files?.[0];if(file){const seq=++cameraImportSeq;cameraPending=null;render();if(file.size>2_000_000){notice('Datei zu groß (2 MB).');return;}file.text().then(raw=>{if(seq!==cameraImportSeq)return;run(()=>{cameraPending={records:M.normalizeCapture(JSON.parse(raw),{playerId:db.profile.id})};render();});}).catch(e=>{if(seq===cameraImportSeq)notice(e.message);});}return;}if(e.target.id==='legacy-import'){const file=e.target.files?.[0];if(file){if(file.size>2_000_000){notice('Datei zu groß.');return;}file.text().then(raw=>run(()=>{commit(S.archiveLegacy(db,raw));render();notice('Altarchiv gespeichert.');})).catch(e=>notice(e.message));}return;}if(e.target.id==='career-select'){careerId=e.target.value;render();}if(e.target.id==='know-tag'){knowTag=e.target.value;render();return;}if(e.target.id==='spread-target'){spreadTarget=e.target.value;render();return;}if(e.target.id==='spread-range'){spreadRange=e.target.value;render();return;}if(e.target.id==='spread-view'){spreadView=e.target.value;render();return;}if(e.target.id==='wm-round'){wmRound=e.target.value;render();return;}if(e.target.id==='stat-player'){statPlayer=e.target.value;duelOpponent='';render();}if(e.target.id==='report-days'){reportDays=+e.target.value;render();}if(e.target.id==='report-mode'){reportMode=e.target.value;render();}if(e.target.id==='duel-opponent'){duelOpponent=e.target.value;render();}});
