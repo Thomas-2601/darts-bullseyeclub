@@ -84,7 +84,7 @@ export function undoAction(a){
 export function finishMatch(d,endedAt=now()){
  const a=d.active,m=replay(a);if(!m.finished)throw Error('Match noch offen');
  const record=E.toRecord(m);
- const stored={id:a.id,playerIds:a.playerIds,date:endedAt,record,replayProof:{engineVersion:a.engineVersion,options:a.options,actions:a.actions}};
+ const stored={id:a.id,playerIds:a.playerIds,date:endedAt,record,replayProof:{engineVersion:a.engineVersion,options:a.options,actions:a.actions},...(a.positions?.length?{positions:a.positions}:{})};
  if(a.fixture?.doubleCupId){
   const c=(d.doubleCups??[]).find(c=>c.id===a.fixture.doubleCupId);if(!c)throw Error('Turnier fehlt');
   if(d.matches.some(r=>r.id===a.id))throw Error('Match bereits gespeichert');
@@ -104,6 +104,11 @@ export function finishMatch(d,endedAt=now()){
 export function getAdaptedMatches(d){
  const regular=d.matches.map(r=>M.adaptEngineMatch(r.record,{matchId:r.id,playerIds:r.playerIds,date:r.date}));
  return [...regular,...M.careerRecords(d.competitions)];
+}
+// Laufendes Match (noch nicht gespeichert) als vorläufiges Ergebnis für Statistik und Leistungscenter.
+export function getLiveAdapted(d,date=new Date().toISOString()){
+ const a=d.active;if(!a||a.kind!=='match')return [];
+ try{const m=replay(a);return [{...M.adaptEngineMatch(E.toRecord(m),{matchId:a.id,playerIds:a.playerIds,date}),live:true}];}catch(e){return [];}
 }
 export function getLegs(d){return getAdaptedMatches(d).flatMap(r=>r.legs);}
 export function legacyRead(storage){

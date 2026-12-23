@@ -465,3 +465,21 @@ body[data-page="kamera"] main #app>section.card>*{max-width:none;width:100%}
 
 .ad-board{display:grid;justify-items:center;gap:4px;margin:8px 0}
 .ad-board .ad-svg{width:min(100%,220px);height:auto}
+.ad-board .ad-svg{width:min(100%,380px)}
+
+/* TV-Spielstand: mittig, groß, alle Daten */
+.tv-board{text-align:center;padding:14px 16px}
+.tv-title{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.tv-grid{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px}
+.tv-player{padding:12px;border-radius:14px;border:1px solid var(--line);transition:box-shadow .3s}
+.tv-player.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.tv-name{font-size:18px;font-weight:700}
+.tv-rem{font-size:clamp(56px,8vw,110px);font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums}
+.tv-player.on .tv-rem{color:var(--accent)}
+.tv-stats{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;font-size:14px;color:var(--muted)}
+.tv-stats span{white-space:nowrap}
+.tv-last{margin-top:6px;font-size:14px}
+.tv-vs{font-size:22px;font-weight:800;color:var(--muted)}
+@media(max-width:800px){.tv-grid{grid-template-columns:1fr}.tv-vs{display:none}}
+/* Die TV-Ansicht ersetzt die einzelnen Spielerkarten */
+.ml-left:has(.tv-board) .scoreboard{display:none}

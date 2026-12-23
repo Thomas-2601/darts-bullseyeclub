@@ -54,7 +54,7 @@ const sec=t=>`<h2 class="settings-h">${esc(t)}</h2>`;
 const metric=(t,v,sub='')=>card('',`<small>${esc(t)}</small><div class="metric">${esc(v)}</div>${sub?'<small>'+esc(sub)+'</small>':''}`);
 const bar=(a,b)=>`<div class="bar"><span style="width:${Math.max(0,Math.min(100,a/b*100))}%"></span></div>`;
 const opts=()=>({playerId:db.profile.id,asOf:S.now()});
-const data=()=>{const matches=S.getAdaptedMatches(db);return {training:db.trainingSessionsV1,academy:db.academyAnswersV1,legs:matches.flatMap(m=>m.legs),matches,competitions:db.competitions};};
+const data=()=>{const matches=[...S.getAdaptedMatches(db),...S.getLiveAdapted(db)];return {training:db.trainingSessionsV1,academy:db.academyAnswersV1,legs:matches.flatMap(m=>m.legs),matches,competitions:db.competitions};};
 const pages={home:'Übersicht',play:'Spielen',sparring:'Sparringscenter',wm:'WM-Challenge',training:'Training',know:'Nice to know',stats:'Statistik',career:'Karriere',checkout:'Checkout',recovery:'Checkout-Trainer PRO',settings:'Einstellungen',connections:'Autodarts & Kamera verbinden',camera:'Treffer der Kamera',level:'Leistungscenter',lab:'Messungen auswerten',lablong:'Trefferbild über Wochen',program:'Trainingsprogramm',club:'Freunde-Rangliste',development:'Entwicklungsplan',equipment:'Dart-Setups',cups:'Turniere',exam:'Checkout-Prüfung',kameratest:'Kameratest',testlauf:'Testdurchlauf',help:'Hilfe & Version',more:'Mehr',kamera:'Kameras einrichten'};
 let cupId='',reviewMatchId='',followupMatchId='',swissId='',swissNotice='';
 let recoverySettings={source:'training',days:90,preferred:'auto'},recoveryVisit=M.createRecoveryVisit(80),recoveryQuiz=null;
@@ -82,7 +82,7 @@ let speechOn=pref('speech',false);
 const SAY={S:'',D:'Double ',T:'Triple '};
 function speak(t,o={}){if(!speechOn||typeof speechSynthesis==='undefined'||typeof SpeechSynthesisUtterance==='undefined')return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';u.rate=o.rate??1.05;u.pitch=o.pitch??1;u.volume=1;speechSynthesis.speak(u);}catch(e){}}
 // Euphorische Ansage: je höher die Punktzahl, desto begeisterter
-function excitedPhrase(pts){if(pts>=140)return{t:'Unglaublich! ',rate:1.2,pitch:1.9};if(pts>=100)return{t:'Wahnsinn! ',rate:1.18,pitch:1.8};if(pts>=60)return{t:'Stark! ',rate:1.14,pitch:1.7};if(pts>=26)return{t:'Super! ',rate:1.1,pitch:1.6};return{t:'',rate:1.05,pitch:1.4};}
+function excitedPhrase(pts){if(pts>=180)return{t:'Perfekt! Hundertachtzig! ',rate:1.25,pitch:2};if(pts>=140)return{t:'Unglaublich! ',rate:1.22,pitch:1.95};if(pts>=100)return{t:'Wahnsinn! Was für ein Wurf! ',rate:1.2,pitch:1.85};if(pts>=60)return{t:'Stark gemacht! ',rate:1.16,pitch:1.75};if(pts>=41)return{t:'Super! ',rate:1.12,pitch:1.65};if(pts>=26)return{t:'Gut! ',rate:1.1,pitch:1.55};if(pts===0)return{t:'Oh nein, null! ',rate:1,pitch:1.2};return{t:'',rate:1.05,pitch:1.4};}
 const sayHit=h=>h==='MISS'?'Kein Treffer':h==='DB'?'Bullseye':h==='SB'?'Bull':(SAY[h[0]]??'')+h.slice(1);
 function ding(hit){if(speechOn)speak(sayHit(hit));if(!soundOn)return;try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();const f=hit==='MISS'?180:hit==='DB'||hit==='SB'?880:hit[0]==='T'?780:hit[0]==='D'?660:520;const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(.12,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+.14);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+.15);}catch(e){}}
 let db,page='home',mult='S',aim='',question=null,answerFeedback=null,lesson='',careerId='',statPlayer='',wmRound='all',chartTab='avg',spreadTarget='*',spreadRange='all',spreadView='board',startBull='',botTimer=null,coachPlan=null,bootError=null,showBoard=(typeof innerWidth!=='undefined'&&innerWidth>=1000),plan4=null,reportDays=30,reportMode='all',duelOpponent='',cameraGroup='',cameraTarget='',cameraDemo=false,cameraPending=null,cameraImportSeq=0,levelDays=30,quickTotal=null,labPending=null,labDemoMode=false,labIndex=0,labTarget='',labImportSeq=0,programId='',clubDays=30,replanPending=null,replanGoal='auto',labDensityMode=false,backupPending=null,backupImportSeq=0,bridgePending=null,bridgeImportSeq=0;
@@ -310,6 +310,29 @@ function adFormatHint(st){
  if(st.unknown>adUnkSeen){adUnkSeen=st.unknown;adMsg='Autodarts hat einen Wurf gemeldet, den die App nicht lesen kann ('+st.unknown+'x). Bitte Darts vorerst von Hand eingeben und danach in den Einstellungen „Diagnose speichern“.';render();return;}
  if(st.polls>=30&&!st.throwsPath&&!st.seq&&!adMsg.startsWith('Autodarts hat')){adMsg='Verbunden, aber die App findet in den Autodarts-Daten keine Wurfliste. Wirf einen Dart und speichere danach in den Einstellungen die Diagnose.';render();}
 }
+// Position des Darts mit dem Match speichern (für Trefferkarte in Statistik und Spielansicht)
+function withPos(next,ev,pm,src){
+ if(!pm||next?.active?.kind!=='match')return next;
+ const n=S.replay(next.active).log.length;
+ return {...next,active:{...next.active,positions:[...(next.active.positions??[]),{n,hit:ev.hit,x:Math.round(pm.x*10)/10,y:Math.round(pm.y*10)/10,src}]}};
+}
+// TV-Spielstand: Punkte, Rest, Schnitt, Checkout und letzte Darts, mittig und groß
+function bestVisitOf(m,i){const g={};for(const d of m.log){if(d.player!==i)continue;g[d.visit]=(g[d.visit]??0)+(d.bust?0:(d.creditedPoints??d.points??0));}const v=Object.values(g);return v.length?Math.max(...v):0;}
+function tvBoard(m,mode){
+ if(m.finished)return '';
+ const cur=E.currentIndex(m),lab={ad:'Autodarts',cam:'Eigene Kamera',manual:'Manuell'}[mode];
+ const pl=m.players.map((x,i)=>{const ds=m.log.filter(d=>d.player===i),last=ds.slice(-3).map(d=>d.hit?.label??'').join(' · ');const co=liveCheckout(m,i);return '<div class="tv-player'+(i===cur?' on':'')+'"><div class="tv-name">'+esc(x.name)+(x.bot?' · BOT':'')+'</div><div class="tv-rem">'+(x.remaining)+'</div><div class="tv-stats"><span>Ø '+fmt(liveAverage(m,i))+'</span><span>Beste Aufn. '+bestVisitOf(m,i)+'</span><span>Darts '+ds.length+'</span><span>Checkout '+(co.att?co.hit+'/'+co.att+' ('+co.pct+' %)':'–')+'</span></div><div class="tv-last">'+(last?'Letzte Darts: '+esc(last):'noch keine Darts')+'</div></div>';}).join('<div class="tv-vs">VS</div>');
+ return '<section class="card tv-board"><div class="tv-title">'+esc(m.config.mode)+' · '+esc(m.config.end.toUpperCase())+' OUT · Set '+m.setNo+' · Leg '+m.legNo+' · '+esc(lab)+'</div><div class="tv-grid">'+pl+'</div></section>';
+}
+// Statistik: Trefferkarte aller Darts aus gespeicherten und laufenden Spielen
+function matchBoardCard(){
+ const all=[...db.matches.map(r=>({record:r.record,positions:r.positions??[]})),...(db.active?.kind==='match'?[{record:E.toRecord(S.replay(db.active)),positions:db.active.positions??[]}]:[])];
+ const counts={};let n=0;for(const r of all)for(const d of r.record.log){const l=d.hit?.label;if(!l)continue;counts[l]=(counts[l]??0)+1;n++;}
+ const pos=all.flatMap(r=>r.positions.map(p=>({token:p.hit,pos:{x:p.x,y:p.y}})));
+ if(!n)return card('Trefferkarte aller Spiele','<p class="muted">Noch keine Darts. Sobald du ein Spiel spielst, erscheinen hier alle Treffer.</p>');
+ const top=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,12).map(([k,v])=>'<span class="pill">'+esc(k)+' × '+v+'</span>').join(' ');
+ return card('Trefferkarte aller Spiele','<div class="ad-board">'+(pos.length?gvBoardSvg(pos,[],{cls:'ad-svg'}):'')+'<small class="muted">'+(pos.length?pos.length+' Darts mit Position':'Positionen fehlen bei diesen Darts')+' · insgesamt '+n+' Darts</small></div><p>'+top+'</p>');
+}
 async function liveHit(ev,src,g){
  if(pendingConflict)return;
  const pm=src==='cam'?TL.applyOffset(ev.pos,offOf(CAM_OFF)):adPosMm(ev.pos),am=db.active?.kind==='match'?S.replay(db.active):null,ent=adLogPush(ev,pm);
@@ -320,7 +343,7 @@ async function liveHit(ev,src,g){
  ent.note='Ausbullen';render();return;
  }
  if(pm&&db.active?.kind==='training'&&db.active.session?.config?.target)saveDartPos({t:db.active.session.config.target,h:ev.hit,x:pm.x,y:pm.y,at:ev.at});
- try{if(!(db.active?.kind==='training'||Live.eligible(db.active)))throw Error('Dieses Spiel nimmt gerade keine Kamera-Darts an');const next=db.active?.kind==='training'?await adTraining(db,ev):await Live.applyAutodarts(db,ev);if(g!=null&&g!==adGen)return;commit(next);adMsg=(src==='cam'?'Kamera: ':'Autodarts: ')+ev.hit;ent.note='gebucht';}
+ try{if(!(db.active?.kind==='training'||Live.eligible(db.active)))throw Error('Dieses Spiel nimmt gerade keine Kamera-Darts an');const next=db.active?.kind==='training'?await adTraining(db,ev):await Live.applyAutodarts(db,ev);if(g!=null&&g!==adGen)return;commit(withPos(next,ev,pm,src));adMsg=(src==='cam'?'Kamera: ':'Autodarts: ')+ev.hit;ent.note='gebucht';}
  catch(e){adMsg=(src==='cam'?'Kamera-Dart ':'Autodarts-Dart ')+ev.hit+' nicht gebucht: '+e.message;ent.note='nicht gebucht: '+e.message;}
  render();
 }
@@ -430,7 +453,7 @@ function matchView(a){
  const mode=adOn?'ad':camOn?'cam':'manual';
  const gvHtml=mode==='cam'?gvRaw:'';
  h+='<div class="match-layout'+(camOn?' cam-on':'')+(adOn?' ad-on':'')+'"><div class="ml-left">';
- h+=matchStrip(m,mode);h+=`<div class="scoreboard">${m.players.map((x,i)=>card('',`<small>${esc(x.name)}${x.bot?(m.config.strength?' · Ziel '+fmt(m.config.strength.target):' · BOT '+x.bot)+(m.config.botVersion===2?' · '+esc(x.type):''):''}</small><div class="big">${m.finished&&m.winner===i?0:x.remaining}</div><small>Legs ${x.legsInSet} · Sets ${x.setsWon}</small><div class="score-meta">Ø ${fmt(liveAverage(m,i))}${(()=>{const ld=lastDartOf(m,i);return ld?' · letzter Dart: '+esc(ld.label)+' = '+(ld.bust?'Bust':ld.pts+(ld.pts===1?' Punkt':' Punkte')):'';})()}</div>`,!m.finished&&i===E.currentIndex(m)?'active':'')).join('')}</div>`;
+ h+=tvBoard(m,mode);h+=matchStrip(m,mode);h+=`<div class="scoreboard">${m.players.map((x,i)=>card('',`<small>${esc(x.name)}${x.bot?(m.config.strength?' · Ziel '+fmt(m.config.strength.target):' · BOT '+x.bot)+(m.config.botVersion===2?' · '+esc(x.type):''):''}</small><div class="big">${m.finished&&m.winner===i?0:x.remaining}</div><small>Legs ${x.legsInSet} · Sets ${x.setsWon}</small><div class="score-meta">Ø ${fmt(liveAverage(m,i))}${(()=>{const ld=lastDartOf(m,i);return ld?' · letzter Dart: '+esc(ld.label)+' = '+(ld.bust?'Bust':ld.pts+(ld.pts===1?' Punkt':' Punkte')):'';})()}</div>`,!m.finished&&i===E.currentIndex(m)?'active':'')).join('')}</div>`;
  h+=gvHtml;
  if(last)h+=`<p class="muted">Letzter Dart: ${esc(m.players[last.player].name)} · ${esc(last.hit.label)} ${last.bust?' · BUST':last.checkout?' · CHECKOUT':''}</p>`;
  if(m.finished)return h+'</div></div>'+card('Sieger',`<div class="metric accent">${esc(m.players[m.winner].name)}</div><p>Ergebnis übernehmen, um es in deiner Statistik zu erfassen.</p><div class="row">${btn('finish-match','Ergebnis speichern','primary')}${btn('undo','Korrigieren')}</div>`)+reviewPanel([...S.getAdaptedMatches(db),M.adaptEngineMatch(E.toRecord(m),{matchId:a.id,date:S.now(),playerIds:a.playerIds})],a.id,false);
@@ -852,7 +875,7 @@ function reviewPanel(matches,id='',interactive=true){
 function stats(){
  const legs=S.getLegs(db),rows=M.summarizeLegs(legs),people=[{id:db.profile.id,name:db.profile.name},...db.friends,...rows.filter(x=>legs.some(l=>l.players.some(p=>p.playerId===x.playerId&&!p.isBot))&&!([db.profile.id,...db.friends.map(f=>f.id)].includes(x.playerId))).map(x=>({id:x.playerId,name:x.name}))];
  const chosen=statPlayer||db.profile.id,r=rows.find(x=>x.playerId===chosen),d=M.dashboardModel(data(),{...opts(),playerId:chosen}),legacy=S.legacyRead(localStorage),archive=db.legacyArchive?S.parseLegacyArchive(db.legacyArchive):null;
- return header('Leistungsanalyse','Echte Dartanzahl und gutgeschriebene Punkte. Unbekannte Zielversuche bleiben unbekannt.')+nav('level','Persönliches Leistungscenter','primary')+
+ return header('Leistungsanalyse','Echte Dartanzahl und gutgeschriebene Punkte. Unbekannte Zielversuche bleiben unbekannt.')+matchBoardCard()+nav('level','Persönliches Leistungscenter','primary')+
  (chosen===db.profile.id?reviewPanel(data().matches,reviewMatchId)+bestPanel(data()):'')+chartsPanel(legs,chosen)+(chosen===db.profile.id?goalsCard():'')+weekCard(legs,chosen)+cmpCard(rows,people,chosen)+(chosen===db.profile.id?profileCard()+csvCard():'')+missPanel(legs,chosen)+card('',`<label>Spieler<select id="stat-player">${choices(people.map(x=>[x.id,x.name]),chosen)}</select></label>`)+
  `<div class="grid">${metric('Average',fmt(r?.average3))}${metric('First 9',fmt(r?.first9Average))}${metric('Checkout-Darts',pct(r?.checkoutDartPct),(r?.checkoutAttempts??0)+' bekannte Versuche · '+pct(r?.checkoutClassificationCoverage)+' Abdeckung')}${metric('Doppel-Treffer',pct(r?.doubleTargetPct),(r?.knownDoubleTargets??0)+' bekannte Versuche · '+pct(r?.targetCoverage)+' Zielabdeckung')}${metric('Finishbare Aufnahmen',pct(r?.checkoutVisitPct))}${metric('180er',r?.n180??0)}</div>
  <div class="section">${performancePanel(legs,chosen,people)}${referenceCard(legs,chosen)}${card('Zeiträume',`<table><tr><th>Zeitraum</th><th>Average</th><th>Training</th></tr>${d.periods.map(p=>`<tr><td>${p.days} Tage</td><td>${fmt(p.x01?.average3)}</td><td>${p.trainingDarts} Darts</td></tr>`).join('')}</table>`)}${card('Trefferverteilung',r?Object.entries(r.hitCounts).sort((a,b)=>b[1]-a[1]).slice(0,15).map(([k,n])=>`<div class="row between"><span>${esc(k)}</span><b>${n}</b></div>${bar(n,Math.max(...Object.values(r.hitCounts)))}`).join(''):'Noch keine Treffer erfasst.')}${card('Erfolge',d.progress.achievements.map(a=>`<div class="row between"><span>${esc(a.name??a.title??a.id)}</span><small>${a.unlocked?'✓':a.actual+'/'+a.target}</small></div>`).join(''))}${card('Altbestand (getrennt)',legacy?.error?esc(legacy.error):legacy?'<p>'+legacy.legs.length+' alte X01-Legs · '+legacy.issues.length+' nicht auswertbare Datensätze</p>'+M.summarizeLegs(legacy.legs).map(x=>`<p>${esc(x.name)}: Ø ${fmt(x.average3)}</p>`).join(''):'Keine alten Daten auf diesem Browser-Ursprung gefunden.')}${archive?card('Importiertes Altarchiv (nicht zusammengeführt)', '<p>'+archive.legs.length+' X01-Legs · '+archive.issues.length+' Hinweise</p>'+M.summarizeLegs(archive.legs).map(x=>'<p>'+esc(x.name)+': Ø '+fmt(x.average3)+'</p>').join('')):''}</div>`;

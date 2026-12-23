@@ -1,3 +1,10 @@
+# 1.17.12 – 23.12.2026
+- TV-Spielstand im Match: mittig mit Restpunkten, Schnitt, bester Aufnahme, Darts, Checkout und letzten Darts.
+- Statistik zählt das laufende Match mit (markiert als vorläufig) und zeigt eine Trefferkarte aller Darts.
+- Autodarts-Positionen werden mit dem Match gespeichert.
+- Ansagen euphorischer bei guten Würfen, die Punktzahl wird immer angesagt.
+- Trefferkarte bei Autodarts größer.
+
 # 1.17.11 – 23.12.2026
 - Euphorische Punkteansage: je höher die Punktzahl, desto begeisterter.
 - Letzter Dart pro Spieler wird bei jedem Spieler angezeigt.
