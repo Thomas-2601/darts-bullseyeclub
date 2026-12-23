@@ -80,7 +80,7 @@ async function grab(device){
 }
 // ---------- Editor ----------
 const ed={frame:null,pts:[],theta:0,found:null,device:null,board:null,drag:-1,set20:false,scale:1,job:0,fit:null,k:0};
-const tellParent=open=>{try{parent.postMessage({bc:'editor',open},'*');}catch{}};
+const tellParent=open=>{document.documentElement.style.overflow=open?'hidden':'';try{parent.postMessage({bc:'editor',open},'*');}catch{}}; // im großen Editor keine Bildlaufleiste dahinter
 function runFit(){
  return new Promise(resolve=>{
   const f=ed.frame,id=++ed.job;
@@ -103,7 +103,7 @@ async function suggestFit(){
   ed.fit=fit;ed.found=null;
   ed.k=pickRotation(fit,{x:fit.params.cx,y:fit.params.cy-200});
   if(placeFromFit()){
-   $('edHint').textContent='Vorschlag aus dem Boardmuster (Übereinstimmung '+Math.round(Math.min(1,fit.score)*100)+' %). Prüfe die 20: liegt sie falsch, auf die 20 im Bild klicken („20 anklicken“) oder mit ↺ ↻ weiterschalten.';
+   $('edHint').textContent='Vorschlag aus dem Boardmuster (Übereinstimmung '+Math.round(Math.min(1,fit.score)*100)+' %)'+(fit.refined?', an den Feldkanten nachgezogen (Kantenwert '+Math.round(fit.edge.before)+' → '+Math.round(fit.edge.after)+(Math.abs(fit.k)>.02?', Linsenverzeichnung '+(fit.k<0?'tonnenförmig':'kissenförmig')+' ausgeglichen':'')+')':'')+'. Prüfe die 20: liegt sie falsch, auf die 20 im Bild klicken („20 anklicken“) oder mit ↺ ↻ weiterschalten.';
    draw();return true;
   }
  }

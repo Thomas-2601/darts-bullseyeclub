@@ -49,7 +49,10 @@ function project(p,X,Y){
  const ax=p.s*ux,ay=p.s*p.t*uy;
  const w=1+p.gx*vx+p.gy*vy;
  if(w<0.2)return null;
- return {x:p.cx+(cp*ax-sp*ay)/w,y:p.cy+(sp*ax+cp*ay)/w};
+ const x=p.cx+(cp*ax-sp*ay)/w,y=p.cy+(sp*ax+cp*ay)/w;
+ if(!p.k)return {x,y};
+ const dx=x-p.ix,dy=y-p.iy,f=1+p.k*(dx*dx+dy*dy)/(p.rn*p.rn);
+ return {x:p.ix+dx*f,y:p.iy+dy*f};
 }
 export const projectPoint=project;
 function score(M,p,r,tpl=TPL){
@@ -142,6 +145,7 @@ export function fitBoard(rgba,w,h){
 }
 // Pixel eines Brettpunktes (mm) für die Drehung k·36° (k ganzzahlig) zusätzlich zur gefundenen Lage
 export function refPixels(fit,refs,k=0){
+ if(fit.H){const d=k*Math.PI/5,c=Math.cos(d),s=Math.sin(d);return refs.map(r=>applyH(fit.H,c*r.x-s*r.y,s*r.x+c*r.y));}
  const p={...fit.params,th:fit.params.th+k*Math.PI/5};
  return refs.map(r=>project(p,r.x,r.y));
 }
@@ -152,4 +156,102 @@ export function pickRotation(fit,toward){
   const a=Math.atan2(p.x-fit.params.cx,-(p.y-fit.params.cy)),b=Math.atan2(toward.x-fit.params.cx,-(toward.y-fit.params.cy));
   const d=Math.abs(((a-b+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI);if(d<bd){bd=d;best=k;}}
  return best;
+}
+
+// ---------- Verfeinerung an den echten Kanten (Ringe und Feldgrenzen), mit Linsenverzeichnung ----------
+const WIRE_R=[6.35,15.9,99,107,162,170];
+function edgeTemplate(){
+ const pts=[];
+ for(const r of WIRE_R)for(let k=0;k<48;k++){const a=(k+.5)/48*2*Math.PI;pts.push({X:r*Math.sin(a),Y:-r*Math.cos(a),nx:Math.sin(a),ny:-Math.cos(a),wt:1});}
+ for(let i=0;i<20;i++){const a=(i*18-9)*Math.PI/180;for(const r of [24,42,62,82,93,116,130,146,156]){pts.push({X:r*Math.sin(a),Y:-r*Math.cos(a),nx:Math.cos(a),ny:Math.sin(a),wt:.7});}}
+ return pts;
+}
+const ETPL=edgeTemplate();
+function lumAt(rgba,w,h,x,y,out){
+ const x0=Math.floor(x),y0=Math.floor(y);
+ if(x0<0||y0<0||x0>=w-1||y0>=h-1)return false;
+ const fx=x-x0,fy=y-y0;
+ for(let c=0;c<3;c++){
+  const o=(y0*w+x0)*4+c,v=rgba[o]*(1-fx)*(1-fy)+rgba[o+4]*fx*(1-fy)+rgba[o+4*w]*(1-fx)*fy+rgba[o+4*w+4]*fx*fy;
+  out[c]=v;
+ }
+ return true;
+}
+// Mittlerer Farbsprung quer zu den Kanten des Musters; je höher, desto genauer liegt das Muster auf den Kanten.
+export function edgeScore(rgba,w,h,p){
+ let sc=0,ws=0;const A=[0,0,0],B=[0,0,0];
+ for(const q of ETPL){
+  const P=project(p,q.X,q.Y),Q=project(p,q.X+q.nx*1.2,q.Y+q.ny*1.2);
+  if(!P||!Q)continue;
+  const dx=Q.x-P.x,dy=Q.y-P.y,n=Math.hypot(dx,dy);if(n<1e-6)continue;
+  let sum=0,okc=0;
+  for(const d of [1,2,3]){ // mehrere Abstände: ergibt auch an scharfen Kanten ein Maximum genau auf der Kante
+   const ux=dx/n*d,uy=dy/n*d;
+   if(!lumAt(rgba,w,h,P.x+ux,P.y+uy,A)||!lumAt(rgba,w,h,P.x-ux,P.y-uy,B))continue;
+   sum+=Math.min((Math.abs(A[0]-B[0])+Math.abs(A[1]-B[1])+Math.abs(A[2]-B[2]))/3,110);okc++;
+  }
+  if(!okc)continue;
+  sc+=q.wt*sum/okc;ws+=q.wt;
+ }
+ return ws?sc/ws:0;
+}
+function solve(A,b){
+ const n=b.length;
+ for(let i=0;i<n;i++){
+  let m=i;for(let r=i+1;r<n;r++)if(Math.abs(A[r][i])>Math.abs(A[m][i]))m=r;
+  [A[i],A[m]]=[A[m],A[i]];[b[i],b[m]]=[b[m],b[i]];
+  if(Math.abs(A[i][i])<1e-12)return null;
+  for(let r=i+1;r<n;r++){const f=A[r][i]/A[i][i];for(let c=i;c<n;c++)A[r][c]-=f*A[i][c];b[r]-=f*b[i];}
+ }
+ const x=new Array(n).fill(0);
+ for(let i=n-1;i>=0;i--){let s=b[i];for(let c=i+1;c<n;c++)s-=A[i][c]*x[c];x[i]=s/A[i][i];}
+ return x;
+}
+export function applyH(H,X,Y){
+ const x=X/170,y=Y/170,h=H.h,w=h[6]*x+h[7]*y+1;
+ return {x:H.cx+H.s0*(h[0]*x+h[1]*y+h[2])/w,y:H.cy+H.s0*(h[3]*x+h[4]*y+h[5])/w};
+}
+// Beste Homographie (Brett-mm -> Pixel) zum verzeichneten Modell über das ganze Board
+export function homographyFor(p){
+ const pairs=[];
+ for(const r of [0,25,60,100,134,166,170])for(let k=0;k<(r?24:1);k++){const a=k/24*2*Math.PI,X=r*Math.sin(a),Y=-r*Math.cos(a),P=project(p,X,Y);if(P)pairs.push({X:X/170,Y:Y/170,P,wt:r>=99?1.5:1});}
+ const s0=170*p.s,cx=p.cx,cy=p.cy,A=Array.from({length:8},()=>new Array(8).fill(0)),b=new Array(8).fill(0);
+ const add=(row,t,wt)=>{for(let i=0;i<8;i++){b[i]+=wt*row[i]*t;for(let j=0;j<8;j++)A[i][j]+=wt*row[i]*row[j];}};
+ for(const q of pairs){const u=(q.P.x-cx)/s0,v=(q.P.y-cy)/s0;
+  add([q.X,q.Y,1,0,0,0,-q.X*u,-q.Y*u],u,q.wt);add([0,0,0,q.X,q.Y,1,-q.X*v,-q.Y*v],v,q.wt);}
+ const h=solve(A,b);if(!h)return null;
+ const H={h,cx,cy,s0};let worst=0;
+ for(const q of pairs){const m=applyH(H,q.X*170,q.Y*170);worst=Math.max(worst,Math.hypot(m.x-q.P.x,m.y-q.P.y)/p.s);}
+ return {H,worstMm:worst};
+}
+// Verfeinert eine Anpassung (fit.status 'suggestion') an den Kanten. Liefert eine neue Anpassung mit params, H und Kennzahlen.
+export function refineEdges(rgba,w,h,fit){
+ if(fit?.status!=='suggestion')return fit;
+ const base={...fit.params,ix:w/2,iy:h/2,rn:Math.hypot(w,h)/2,k:0};
+ const before=edgeScore(rgba,w,h,{...fit.params});
+ const keys=['cx','cy','s','t','psi','th','gx','gy','k'];
+ const climbEdge=p0=>{
+  let p={...p0},best=edgeScore(rgba,w,h,p),sc=1;
+  for(let round=0;round<400;round++){
+   const d={cx:.7*sc,cy:.7*sc,s:p.s*.004*sc,t:.012*sc,psi:.012*sc,th:.004*sc,gx:.00008*sc,gy:.00008*sc,k:.012*sc};
+   let improved=false;
+   for(const key of keys)for(const sg of [1,-1]){
+    const q={...p,[key]:p[key]+sg*d[key]};
+    if(q.t>1||q.t<.2||Math.abs(q.k)>.2)continue;
+    const v=edgeScore(rgba,w,h,q);if(v>best+1e-4){best=v;p=q;improved=true;}
+   }
+   if(!improved){sc*=.5;if(sc<.05)break;}
+  }
+  return {p,best};
+ };
+ // Mehrere Startwerte für die Verzeichnung, damit die Suche nicht im Nullpunkt hängen bleibt
+ let top=null;
+ for(const k0 of [0,-.1,.1,-.05,.05]){const r=climbEdge({...base,k:k0});if(!top||r.best>top.best)top=r;}
+ const p=top.p,best=top.best;
+ const drift=Math.hypot(p.cx-base.cx,p.cy-base.cy),sRel=Math.abs(p.s/base.s-1);
+ if(best<=before+.3)return {...fit,refined:false,refineNote:'Die Kanten lagen schon richtig.',edge:{before,after:before}};
+ if(drift>9||sRel>.07)return {...fit,refined:false,refineNote:'Die Verfeinerung wich zu weit ab und wurde verworfen.',edge:{before,after:best}};
+ const hh=homographyFor(p);
+ if(!hh)return {...fit,refined:false,refineNote:'Keine stabile Perspektive',edge:{before,after:best}};
+ return {...fit,params:p,H:hh.H,refined:true,k:p.k,distortionMm:hh.worstMm,edge:{before,after:best},bull:{x:p.cx,y:p.cy},refineNote:null};
 }

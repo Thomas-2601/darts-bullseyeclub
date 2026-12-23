@@ -63,3 +63,18 @@ test('Dart ziehen führt zum früheren Zustand zurück: kein Fehlalarm, nächste
  const again=feed(a.eng,a.afters,6);
  assert.equal(again.type,'dart');assert.equal(again.field,'T20');
 });
+
+// Echte Kameras: Sensorrauschen und flackernder Hintergrund (Lampenring) außerhalb des Boards dürfen die Erkennung nicht blockieren
+test('Bildrauschen und Flackern außerhalb des Boards verhindern die Erkennung nicht',()=>{
+ const a=setup({x:0,y:-103});let seed=7;const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff;};
+ const noisy=f=>{const g={width,height,data:f.data.slice()};
+  for(let i=0;i<g.data.length;i++){g.data[i]=Math.max(0,Math.min(255,g.data[i]+Math.round((rnd()-.5)*10)));}
+  for(let y=0;y<12;y++)for(let x=0;x<width;x++)g.data[y*width+x]=rnd()<.5?255:0; // Lampenring am Bildrand
+  return g;};
+ const run=(frames,n)=>{let ev=null;for(let i=0;i<n;i++){const e=a.eng.push(frames.map(noisy));if(e)ev=e;}return ev;};
+ assert.equal(run(blanks(),8),null);
+ const ev=run(a.afters,70);
+ assert.ok(ev,'kein Ereignis trotz Rauschen');
+ assert.ok(ev.type==='dart'||ev.type==='review',ev.type);
+ if(ev.type==='dart')assert.equal(ev.field,'T20');
+});

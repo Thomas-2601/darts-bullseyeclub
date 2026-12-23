@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {fitBoard,refPixels,pickRotation,classify,CLASS} from '../src/boardfit.mjs';
+import {fitBoard,refineEdges,refPixels,pickRotation,classify,CLASS} from '../src/boardfit.mjs';
 
 function color(X,Y){
  const r=Math.hypot(X,Y);
@@ -52,4 +52,25 @@ test('Boardfit findet den Bull auch mit überbelichtetem, hellem Kern',()=>{
  const fit=fitBoard(img,W,H);
  assert.equal(fit.status,'suggestion',fit.reason);
  const t0=toPix(0,0);assert.ok(Math.hypot(fit.bull.x-t0.x,fit.bull.y-t0.y)<4);
+});
+
+// Kamera mit Tonnenverzeichnung (wie Weitwinkel): die Verfeinerung an den Kanten muss besser liegen als die grobe Anpassung
+test('Kantenverfeinerung gleicht Linsenverzeichnung aus und verbessert die Lage',()=>{
+ const W=1280,H=720,rn=Math.hypot(W,H)/2,K=-0.08;
+ const toPixD=(X,Y)=>{const p=toPix(X,Y),dx=p.x-W/2,dy=p.y-H/2,f=1+K*(dx*dx+dy*dy)/(rn*rn);return {x:W/2+dx*f,y:H/2+dy*f};};
+ const img=new Uint8ClampedArray(W*H*4);
+ for(let i=0;i<W*H;i++){img[i*4]=120;img[i*4+1]=125;img[i*4+2]=118;img[i*4+3]=255;}
+ for(let Y=-205;Y<=205;Y+=0.15)for(let X=-205;X<=205;X+=0.15){const p=toPixD(X,Y),x=Math.round(p.x),y=Math.round(p.y);if(x<0||y<0||x>=W||y>=H)continue;const c=color(X,Y),o=(y*W+x)*4;img[o]=c[0];img[o+1]=c[1];img[o+2]=c[2];}
+ const fit=fitBoard(img,W,H);assert.equal(fit.status,'suggestion',fit.reason);
+ const rf=refineEdges(img,W,H,fit);
+ assert.equal(rf.refined,true,rf.refineNote);
+ assert.ok(rf.edge.after>rf.edge.before,'Kantenwert nicht besser');
+ assert.ok(rf.k<-0.04&&rf.k>-0.13,'Verzeichnung '+rf.k);
+ const pts=[...REFS,{x:120,y:-120},{x:-120,y:120},{x:0,y:-103},{x:103,y:0},{x:0,y:103},{x:-103,y:0},{x:80,y:80},{x:-80,y:-80}],kk=pickRotation(fit,toPixD(0,-170));
+ const err=f=>{const px=refPixels(f,pts,kk);return Math.max(...pts.map((r,i)=>{const t=toPixD(r.x,r.y);return Math.hypot(px[i].x-t.x,px[i].y-t.y);}));};
+ assert.ok(err(rf)<2.5,'fein '+err(rf));
+ assert.ok(err(rf)<err(fit),'nicht besser als grob: '+err(rf)+' vs '+err(fit));
+});
+test('Kantenverfeinerung lässt einen Fehlschlag unverändert',()=>{
+ assert.deepEqual(refineEdges(new Uint8ClampedArray(16),2,2,{status:'none'}),{status:'none'});
 });
