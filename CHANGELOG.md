@@ -1,3 +1,8 @@
+# 1.10.0 – 23.12.2026
+- Kamera-Labor direkt in der App: Menü „Kamera & Hilfe“ → Kamera-Labor. Kameras einrichten, Erkennung und Video Center laufen eingebettet in der App, ohne zweites Fenster. Das Labor bleibt dabei in seinem eigenen, getrennten Bereich (Kalibrierung und Kameras).
+- Neue Spielansicht im Match und beim Ausbullen: alle kalibrierten Kameras zu einem Bild zusammengesetzt, die 20 liegt oben (Draufsicht aus den gespeicherten Kalibrierungen). Daneben eine Dartscheibe mit den Darts der aktuellen oder letzten Aufnahme und ihren Punkten. Gemessene Positionen werden an der echten Stelle gezeichnet, sonst in der Feldmitte. Passt die gemessene Position nur gespiegelt zum Feld, bietet die App „Höhenachse umkehren“ an. Beim Ausbullen steht der Abstand zum Bull dabei.
+- Das Kamera-Labor darf nur noch von lokalen Seiten (127.0.0.1, localhost) eingebettet werden.
+
 # 1.9.9 – 23.12.2026
 - Kamera-Labor: Drei gleiche USB-Kameras an einem Hub ließen sich nicht gleichzeitig verbinden, obwohl der Gerätecheck alle drei zeigte. Ursache: Das Kamera-Labor forderte 640×480 an, dabei liefern die Kameras unkomprimiert und belegen viel mehr USB-Bandbreite. Jetzt wird wie im Gerätecheck 1280×720 mit 30 Bildern pro Sekunde angefordert (komprimiert), bei Fehlschlag folgen 15 Bilder und danach 640×480.
 

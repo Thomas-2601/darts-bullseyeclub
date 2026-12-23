@@ -6,6 +6,7 @@ import path from 'node:path';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const files=new Map([['/','web/index.html'],['/library','web/library.html'],['/library.mjs','web/library.mjs'],['/src/video-library.mjs','src/video-library.mjs'],['/rig','web/rig.html'],['/rig.mjs','web/rig.mjs'],['/src/rig-diagnostics.mjs','src/rig-diagnostics.mjs'],['/style.css','web/style.css'],['/app.mjs','web/app.mjs'],['/src/video-highlights.mjs','src/video-highlights.mjs'],['/src/folder-preference.mjs','src/folder-preference.mjs'],['/src/highlight-video.mjs','src/highlight-video.mjs'],['/src/calibration.mjs','src/calibration.mjs'],['/src/detect.mjs','src/detect.mjs'],['/src/fusion.mjs','src/fusion.mjs'],['/src/scene-state.mjs','src/scene-state.mjs'],['/src/visit-session.mjs','src/visit-session.mjs'],['/tools/synthetic.mjs','tools/synthetic.mjs']]);
 for(const name of ['camera-quality','technique-camera','calibration-profile','calibration-assistant','device-test','robust-recognition','scan-journal','board-geometry','evidence-set','shot-analysis','session-checkpoint'])files.set('/src/'+name+'.mjs','src/'+name+'.mjs');
+files.set('/gameview','web/gameview.html');files.set('/gameview.mjs','web/gameview.mjs');files.set('/gameview.css','web/gameview.css');files.set('/src/topview.mjs','src/topview.mjs');
 files.set('/autodarts','web/autodarts.html');files.set('/autodarts.mjs','web/autodarts.mjs');files.set('/src/autodarts-review.mjs','src/autodarts-review.mjs');
 files.set('/benchmark','web/benchmark.html');files.set('/benchmark.mjs','web/benchmark.mjs');files.set('/src/recognition-benchmark.mjs','src/recognition-benchmark.mjs');
 const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.mjs':'text/javascript; charset=utf-8'};
@@ -16,7 +17,7 @@ export function createLocalServer({transfer=null,appPort=null,live=null,monitor=
   res.setHeader('X-Content-Type-Options','nosniff');
   res.setHeader('Referrer-Policy','no-referrer');
   res.setHeader('Permissions-Policy','camera=(self), microphone=(), geolocation=()');
-  res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'");
+  res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; object-src 'none'; frame-ancestors 'self' http://127.0.0.1:* http://localhost:*; base-uri 'none'");
   const host=req.headers.host,port=res.socket.localPort;
   if(!['127.0.0.1:'+port,'localhost:'+port].includes(host)||req.headers['sec-fetch-site']==='cross-site'){res.writeHead(403);return res.end('Lokaler Zugriff erforderlich');}
   if(await handler(req,res,host))return;

@@ -51,7 +51,7 @@ const metric=(t,v,sub='')=>card('',`<small>${esc(t)}</small><div class="metric">
 const bar=(a,b)=>`<div class="bar"><span style="width:${Math.max(0,Math.min(100,a/b*100))}%"></span></div>`;
 const opts=()=>({playerId:db.profile.id,asOf:S.now()});
 const data=()=>{const matches=S.getAdaptedMatches(db);return {training:db.trainingSessionsV1,academy:db.academyAnswersV1,legs:matches.flatMap(m=>m.legs),matches,competitions:db.competitions};};
-const pages={home:'Übersicht',play:'Spielen',sparring:'Sparringscenter',wm:'WM-Challenge',training:'Training',know:'Nice to know',stats:'Statistik',career:'Karriere',checkout:'Checkout',recovery:'Checkout-Trainer PRO',settings:'Einstellungen',connections:'Kamera-Verbindung',camera:'Trefferbild',level:'Leistungscenter',lab:'Performance Lab',lablong:'Langzeit-Messlabor',program:'Trainingsprogramm',club:'Freunde-Rangliste',development:'Entwicklungsplan',equipment:'Dart-Setups',cups:'Turniere',exam:'Checkout-Prüfung',kameratest:'Kameratest',help:'Hilfe & Version',more:'Mehr'};
+const pages={home:'Übersicht',play:'Spielen',sparring:'Sparringscenter',wm:'WM-Challenge',training:'Training',know:'Nice to know',stats:'Statistik',career:'Karriere',checkout:'Checkout',recovery:'Checkout-Trainer PRO',settings:'Einstellungen',connections:'Kamera-Verbindung',camera:'Trefferbild',level:'Leistungscenter',lab:'Performance Lab',lablong:'Langzeit-Messlabor',program:'Trainingsprogramm',club:'Freunde-Rangliste',development:'Entwicklungsplan',equipment:'Dart-Setups',cups:'Turniere',exam:'Checkout-Prüfung',kameratest:'Kameratest',help:'Hilfe & Version',more:'Mehr',kamera:'Kamera-Labor'};
 let cupId='',reviewMatchId='',followupMatchId='',swissId='',swissNotice='';
 let recoverySettings={source:'training',days:90,preferred:'auto'},recoveryVisit=M.createRecoveryVisit(80),recoveryQuiz=null;
 let sparSettings={type:'balanced',estimate:null,legs:3,starter:'alternate',engineStyle:'',preset:''};
@@ -89,7 +89,7 @@ let dataWarning=null;try{const dup=S.duplicateIds(db);if(dup.count)dataWarning='
 function commit(next){if(liveLocal)cancelLive();if(bootError)throw Error('Speicher gesperrt: '+bootError);try{db=localSession.commit(next);}catch(e){if(e instanceof R.StaleStorageError){bootError=e.message;clearTimeout(botTimer);render();}throw e;}}
 function notice(t=''){ $('#notice').textContent=t;}
 function stopLocalCamera(){clearTimeout(localScanTimer);localScanAuto=false;localScanSeq++;localScanBusy=false;bridgeImportSeq++;}
-function go(p){ if(p!=='active')cancelLive();if(p!=='lab')stopLocalCamera(); closeConflict();if(!Object.hasOwn(pages,p)&&p!=='active')p='home';page=p;location.hash=p;render();if(p==='connections'&&LC.localCameraAllowed(location))refreshLocalCamera();window.scrollTo(0,0);if(p!=='active')document.getElementById?.('main')?.focus?.({preventScroll:true});}
+function go(p){ if(p!=='active')cancelLive();if(p!=='lab')stopLocalCamera(); closeConflict();if(!Object.hasOwn(pages,p)&&p!=='active')p='home';page=p;location.hash=p;render();if((p==='connections'||p==='kamera')&&LC.localCameraAllowed(location))refreshLocalCamera();window.scrollTo(0,0);if(p!=='active')document.getElementById?.('main')?.focus?.({preventScroll:true});}
 function active(){A.requireIdle(db);}
 const NUMW={180:'Einhundertachtzig',0:'Null'};
 function announce(prev,next){
@@ -375,6 +375,7 @@ function matchView(a){
  const plan=planOk?CV.checkoutPlan(p.remaining,3-m.visitDarts,m.config.end):null;
  const draftMode=a.inputMode==='visit',draft=a.pendingVisit??[],preview=draftMode&&!bot&&!m.finished?I.previewDraft(a):null;
  let h=header(m.finished?'Match beendet':m.config.mode+' · '+m.config.end.toUpperCase()+' OUT',`Set ${m.setNo} · Leg ${m.legNo}`);
+ if(!m.finished)h+=gameViewPanel(a,m);
  h+='<div class="match-layout"><div class="ml-left">';
  h+=`<div class="scoreboard">${m.players.map((x,i)=>card('',`<small>${esc(x.name)}${x.bot?(m.config.strength?' · Ziel '+fmt(m.config.strength.target):' · BOT '+x.bot)+(m.config.botVersion===2?' · '+esc(x.type):''):''}</small><div class="big">${m.finished&&m.winner===i?0:x.remaining}</div><small>Legs ${x.legsInSet} · Sets ${x.setsWon}</small><div class="score-meta">Ø ${fmt(liveAverage(m,i))}</div>`,!m.finished&&i===E.currentIndex(m)?'active':'')).join('')}</div>`;
  if(last)h+=`<p class="muted">Letzter Dart: ${esc(m.players[last.player].name)} · ${esc(last.hit.label)} ${last.bust?' · BUST':last.checkout?' · CHECKOUT':''}</p>`;
@@ -935,6 +936,88 @@ function syPanel(){
  }
  return '';
 }
+// ---- Spielansicht und Kamera-Labor in der App ----
+// Das Kamera-Labor läuft im eigenen Origin (Kalibrierung und Kameras bleiben dort getrennt). Wir zeigen es als eingebettetes Fenster,
+// das beim Neuzeichnen nicht neu geladen wird: ein einzelnes iframe liegt über einem Platzhalter der Seite.
+const LAB_TABS=[['rig','Kameras einrichten','/rig'],['rec','Erkennung','/'],['lib','Video Center','/library'],['gv','Spielansicht testen','/gameview']];
+let labTab='rig',gvTried=false;
+const labBase=()=>{const p=localScan?.cameraPort;return Number.isInteger(p)&&p>=1024&&p<=65535?'http://127.0.0.1:'+p:null;};
+function gvSync(){
+ try{
+  if(typeof document.querySelector!=='function'||typeof document.createElement!=='function')return;
+  const slot=document.querySelector('.frame-slot'),base=labBase();
+  let f=document.getElementById('app-frame');
+  if(!slot||!base||typeof slot.getBoundingClientRect!=='function'){f?.remove?.();return;}
+  const path=slot.id==='lab-slot'?(LAB_TABS.find(t=>t[0]===labTab)?.[2]??'/rig'):'/gameview',want=base+path;
+  if(!f){f=document.createElement('iframe');f.id='app-frame';f.setAttribute('allow',"camera 'src'");f.setAttribute('title','Kamera');document.body.appendChild(f);}
+  if(f.dataset.url!==want){f.dataset.url=want;f.src=want;}
+  const r=slot.getBoundingClientRect();
+  f.style.cssText='position:absolute;left:'+(r.left+window.scrollX)+'px;top:'+(r.top+window.scrollY)+'px;width:'+r.width+'px;height:'+r.height+'px;border:0;border-radius:12px;background:#0b100e;z-index:5';
+ }catch(e){}
+}
+try{window.addEventListener('resize',()=>gvSync());}catch(e){}
+function kamera(){
+ if(!LC.localCameraAllowed(location)||window.BullseyeAndroid)return header('Kamera-Labor','Kameras einrichten und Erkennung testen')+card('Nur am PC','<p class="muted">Das Kamera-Labor gibt es nur im BullseyeClub-Programm am Windows-PC.</p>');
+ if(!gvTried&&!localScan){gvTried=true;refreshLocalCamera();}
+ const base=labBase();
+ const tabs='<div class="row">'+LAB_TABS.map(t=>btn('lab-tab:'+t[0],t[1],labTab===t[0]?'primary':'')).join('')+'</div>';
+ return header('Kamera-Labor','Kameras einrichten, kalibrieren und Erkennung testen, direkt in der App.')+card('',tabs+(base?'<div id="lab-slot" class="frame-slot lab"></div><small class="muted">Startet die Kamera nicht: Autodarts beenden, es kann nicht gleichzeitig auf dieselben Kameras zugreifen.</small>':'<p class="muted">Das Kamera-Labor wurde noch nicht gefunden. '+btn('local-camera-refresh','Erneut suchen','primary')+'</p>'));
+}
+const GV_ORDER=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
+const gvTok=h=>!h||h.num===0||h.mult===0?'MISS':h.num===25?(h.mult===2?'DB':'SB'):'SDT'[h.mult-1]+h.num;
+// Mitte des Feldes in Brett-mm (y nach unten, 20 oben), falls keine echte Position bekannt ist.
+function gvCenter(token){
+ const l=String(token).toUpperCase();
+ if(l==='DB')return {x:0,y:0};if(l==='SB')return {x:0,y:-11};
+ const mm=/^([SDT])(\d{1,2})$/.exec(l),i=mm?GV_ORDER.indexOf(Number(mm[2])):-1;
+ if(i<0)return null;
+ const r={S:134,T:103,D:166}[mm[1]],a=i*18*Math.PI/180;
+ return {x:r*Math.sin(a),y:-r*Math.cos(a)};
+}
+function gvHits(a,m){
+ if(E.bullOffDue(m)||startBullOpen(a,m)){
+  const l=adLog.filter(e=>e.note==='Ausbullen').slice(0,2).reverse();
+  return {title:'Ausbullen',hits:l.map(e=>({token:e.hit,points:null,pos:e.pos,note:e.pos?Math.round(Math.hypot(e.pos.x,e.pos.y))+' mm vom Bull':'keine Position'}))};
+ }
+ const map=x=>({token:gvTok(x.hit),points:x.hit?.points??0});
+ let cur=m.log.filter(x=>x.visit===m.visitNo).map(map),title='Aktuelle Aufnahme';
+ for(const d of a.pendingVisit??[]){try{cur.push({token:String(d.hit).toUpperCase(),points:M.field(d.hit).points});}catch(e){}}
+ if(!cur.length&&m.visitNo>1){const prev=m.log.filter(x=>x.visit===m.visitNo-1);if(prev.length){cur=prev.map(map);title='Letzte Aufnahme';}}
+ const recent=adLog.slice(0,cur.length).reverse(),ok=cur.length>0&&recent.length===cur.length&&recent.every((e,i)=>e.hit===cur[i].token&&e.pos);
+ return {title,hits:cur.map((c,i)=>({...c,pos:ok?recent[i].pos:null}))};
+}
+function gvBoardSvg(hits){
+ const P=(r,d)=>[r*Math.sin(d*Math.PI/180),-r*Math.cos(d*Math.PI/180)],f=n=>n.toFixed(1);
+ let s='<svg class="gv-svg" viewBox="-205 -205 410 410" role="img" aria-label="Dartscheibe mit den erkannten Treffern"><circle r="200" class="gv-bg"/>';
+ for(let i=0;i<20;i++){
+  const a0=i*18-9,a1=a0+18,light=i%2;
+  for(const [r1,r2,c] of [[15.9,99,light?'l':'d'],[99,107,light?'g':'r'],[107,162,light?'l':'d'],[162,170,light?'g':'r']]){
+   const [x0,y0]=P(r2,a0),[x1,y1]=P(r2,a1),[x2,y2]=P(r1,a1),[x3,y3]=P(r1,a0);
+   s+='<path class="gv-'+c+'" d="M'+f(x0)+' '+f(y0)+'A'+r2+' '+r2+' 0 0 1 '+f(x1)+' '+f(y1)+'L'+f(x2)+' '+f(y2)+'A'+r1+' '+r1+' 0 0 0 '+f(x3)+' '+f(y3)+'Z"/>';
+  }
+  const [tx,ty]=P(186,i*18);s+='<text class="gv-num" x="'+f(tx)+'" y="'+f(ty)+'">'+GV_ORDER[i]+'</text>';
+ }
+ s+='<circle r="15.9" class="gv-g"/><circle r="6.35" class="gv-r"/>';
+ hits.forEach((h,i)=>{
+  const same=hits.slice(0,i).filter(o=>o.token===h.token&&!o.pos).length,c=h.pos?null:gvCenter(h.token);
+  const p=h.pos?{x:h.pos.x,y:-h.pos.y}:c?{x:c.x+same*12,y:c.y+same*5}:{x:-150+i*20,y:190};
+  s+='<g class="gv-dart'+(h.pos?' real':'')+'"><circle cx="'+f(p.x)+'" cy="'+f(p.y)+'" r="9"/><text x="'+f(p.x)+'" y="'+f(p.y)+'">'+(i+1)+'</text></g>';
+ });
+ return s+'</svg>';
+}
+function gvList(v){
+ const sum=v.hits.reduce((n,h)=>n+(h.points??0),0);
+ const flip=v.hits.filter(h=>h.pos&&boardHit(h.pos.x,-h.pos.y)!==h.token&&boardHit(h.pos.x,h.pos.y)===h.token).length;
+ return '<h3>'+esc(v.title)+'</h3>'+(v.hits.length?'<ol class="gv-list">'+v.hits.map(h=>'<li><b>'+esc(h.token)+'</b>'+(h.points!=null?' · '+h.points+' Punkte':'')+(h.note?' <small class="muted">'+esc(h.note)+'</small>':(h.pos?' <small class="muted">gemessen</small>':' <small class="muted">Feldmitte</small>'))+'</li>').join('')+'</ol>'+(v.title!=='Ausbullen'?'<p><b>Summe '+sum+'</b></p>':''):'<p class="muted">Noch kein Dart.</p>')+(flip?'<p class="notice">Die gemessene Position passt nur gespiegelt zum erkannten Feld. '+btn('ad-inv','Höhenachse umkehren')+'</p>':'');
+}
+function gameViewPanel(a,m){
+ if(!LC.localCameraAllowed(location)||window.BullseyeAndroid)return '';
+ if(pref('gvOff',false))return '<div class="row"><small class="muted">Spielansicht ausgeblendet.</small>'+btn('gv-toggle','Spielansicht einblenden')+'</div>';
+ if(!gvTried&&!localScan){gvTried=true;refreshLocalCamera();}
+ const base=labBase(),v=gvHits(a,m);
+ const cam=base?'<div id="gv-slot" class="frame-slot gv"></div>':'<div class="gv-nocam"><p class="muted">Das Kamera-Labor wurde noch nicht gefunden.</p>'+btn('local-camera-refresh','Erneut suchen')+'</div>';
+ return '<section class="card gv-panel"><div class="row between"><h2>Spielansicht</h2>'+btn('gv-toggle','Ausblenden','quiet')+'</div><div class="gv-grid"><div class="gv-cam">'+cam+'<small class="muted">Alle Kameras zusammengesetzt, die 20 liegt oben. Braucht gespeicherte Kalibrierungen (Kamera-Labor → Kalibrierung merken).</small></div><div class="gv-board">'+gvBoardSvg(v.hits)+gvList(v)+'</div></div></section>';
+}
 // ---- Wurfprotokoll und Kameratest ----
 const adLog=[];
 function adLogPush(ev,pm){const e={hit:ev.hit,pos:pm,at:ev.at,note:''};adLog.unshift(e);if(adLog.length>15)adLog.pop();return e;}
@@ -1185,7 +1268,7 @@ function cameraLinks(){
  const port=localScan?.cameraPort;
  if(!LC.localCameraAllowed(location)||!Number.isInteger(port)||port<1024||port>65535)return '<p class="muted">Lokalen Status aktualisieren, um die Adresse des gestarteten Camera Lab zu ermitteln.</p>';
  const base='http://127.0.0.1:'+port;
- return '<div class="row"><a class="link-button primary" href="'+base+'/rig" target="_blank" rel="noopener">Kameras einrichten</a><a class="link-button" href="'+base+'/" target="_blank" rel="noopener">Erkennung öffnen</a><a class="link-button" href="'+base+'/library" target="_blank" rel="noopener">Video Center</a></div>';
+ return '<div class="row">'+nav('kamera','Im Programm öffnen','primary')+'<a class="link-button" href="'+base+'/rig" target="_blank" rel="noopener">Kameras einrichten</a><a class="link-button" href="'+base+'/" target="_blank" rel="noopener">Erkennung öffnen</a><a class="link-button" href="'+base+'/library" target="_blank" rel="noopener">Video Center</a></div>';
 }
 function connections(){
  return header('Kamera & Eingabe','Lokale Verbindung am Windows-PC')+
@@ -1267,7 +1350,7 @@ async function refreshLocalCamera(){
  const seq=++localScanSeq;localScanBusy=true;localScanError='';
  try{const r=await LC.localCameraStatus(location);if(seq===localScanSeq)localScan=r;}
  catch(e){if(seq===localScanSeq)localScanError=e.message;}
- finally{if(seq===localScanSeq){localScanBusy=false;if(page==='lab'||page==='connections')render();if(localScanAuto&&page==='lab'){clearTimeout(localScanTimer);localScanTimer=setTimeout(refreshLocalCamera,4000);}}}
+ finally{if(seq===localScanSeq){localScanBusy=false;if(page==='lab'||page==='connections'||page==='kamera'||page==='active')render();if(localScanAuto&&page==='lab'){clearTimeout(localScanTimer);localScanTimer=setTimeout(refreshLocalCamera,4000);}}}
 }
 function lab(){
  const {sessions,session,targets,target,report:r}=labSelection(),mm=n=>n==null?'–':fmt(n)+' mm';
@@ -1443,12 +1526,12 @@ function exam(){
 }
 
 function downloadJson(value,name){const blob=new Blob([JSON.stringify(value,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-const renderers={home,play,sparring,wm,training,know,stats,career,checkout,recovery,settings,kameratest,connections,camera,level,lab,lablong,program,club,development,equipment,cups,exam,help,more,active:()=>db.active?(db.active.kind==='match'?matchView(db.active):db.active.kind==='mode'?modeView(db.active):db.active.kind==='team'?teamMatchView(db.active):trainingView(db.active)):header('Keine laufende Einheit')+nav('home','Zur Übersicht')};
+const renderers={home,play,sparring,wm,training,know,stats,career,checkout,recovery,settings,kameratest,kamera,connections,camera,level,lab,lablong,program,club,development,equipment,cups,exam,help,more,active:()=>db.active?(db.active.kind==='match'?matchView(db.active):db.active.kind==='mode'?modeView(db.active):db.active.kind==='team'?teamMatchView(db.active):trainingView(db.active)):header('Keine laufende Einheit')+nav('home','Zur Übersicht')};
 function render(){
  CH.installTooltips();queueMicrotask(()=>{FX.afterRender(page);try{applyHelp();}catch(e){}});
  clearTimeout(botTimer);if(document.body.dataset){document.body.dataset.page=page;document.body.dataset.theme=db.uiTheme??'dark';}applyPalette();const primary=['home','play','training','stats','more'],icons={home:'⌂',play:'◎',training:'⊕',stats:'▥',more:'•••'};$('#nav').innerHTML=groups.map(([label,keys])=>'<div class="nav-group"><small class="nav-heading">'+esc(label)+'</small>'+keys.map(p=>'<button data-nav="'+p+'" class="'+(primary.includes(p)?'nav-primary':'nav-secondary')+' '+(p===page||page==='active'&&p==='play'?'selected':'')+'"'+(p===page?' aria-current="page"':'')+'>'+(icons[p]?'<span class="nav-icon" aria-hidden="true">'+icons[p]+'</span>':'')+'<span>'+esc(pages[p])+'</span></button>').join('')+'</div>').join('')+'<button data-nav="more" class="nav-primary '+(!primary.includes(page)&&page!=='active'||page==='more'?'selected':'')+'"><span class="nav-icon">•••</span>Mehr</button>' ;$('#crumb').textContent=page==='active'?'Live / Aufnahme':pages[page];$('#profile').textContent=db.profile.name;
  if(bootError){$('#app').innerHTML=header('Speicher kann nicht gelesen werden',bootError)+'<p>Es wurden keine gespeicherten Daten überschrieben. Lade die Seite neu. Wenn das Problem bleibt, sichere die Originaldaten, bevor du etwas löschst.</p>'+btn('reload','Neu laden','primary')+btn('raw-recovery','Rohdaten sichern');return;}
- try{$('#app').innerHTML=updBanner()+(dataWarning?'<div class="notice" role="alert">'+esc(dataWarning)+' <button data-action="data-warning-ok">Verstanden</button></div>':'')+renderers[page]();const board=$('#dartboard');if(board?.getContext)drawBoard(board);const capture=$('#capture-board');if(page==='camera'&&capture?.getContext)drawCapture(capture,cameraState().report);const labBoard=$('#lab-board');if(page==='lab'&&labBoard?.getContext){const selection=labSelection();if(labDensityMode)drawDensity(labBoard,M.spatialDensity(selection.session,selection.target));else drawCapture(labBoard,selection.report);}const aimBoard=$('#aim-zoom-board');if(page==='lab'&&aimBoard?.getContext){const {session,target}=labSelection();drawAimZoom(aimBoard,M.labFieldDistance(session,target,{zoomMm:aimZoomMm}).zoom);}const longBoard=$('#lablong-board');if(page==='lablong'&&longBoard?.getContext){const rr=labLongReport();if(rr&&!rr.blocked)drawCapture(longBoard,rr);}if(!pendingConflict&&page==='active'&&db.active?.kind==='match'){const m=S.replay(db.active);if(!m.finished&&E.currentPlayer(m).bot!=null&&!E.bullOffDue(m)&&!startBullOpen(db.active,m))botTimer=setTimeout(()=>run(()=>doAction('bot')),850);}else if(!pendingConflict&&page==='active'&&db.active?.kind==='mode'){const m=V.replayMode(db.active);if(!m.finished&&m.players[m.turn].bot!=null)botTimer=setTimeout(()=>run(()=>doAction('bot')),850);}}catch(e){$('#app').innerHTML=header('Ansicht nicht verfügbar',e.message)+nav('home','Übersicht');}
+ try{$('#app').innerHTML=updBanner()+(dataWarning?'<div class="notice" role="alert">'+esc(dataWarning)+' <button data-action="data-warning-ok">Verstanden</button></div>':'')+renderers[page]();gvSync();const board=$('#dartboard');if(board?.getContext)drawBoard(board);const capture=$('#capture-board');if(page==='camera'&&capture?.getContext)drawCapture(capture,cameraState().report);const labBoard=$('#lab-board');if(page==='lab'&&labBoard?.getContext){const selection=labSelection();if(labDensityMode)drawDensity(labBoard,M.spatialDensity(selection.session,selection.target));else drawCapture(labBoard,selection.report);}const aimBoard=$('#aim-zoom-board');if(page==='lab'&&aimBoard?.getContext){const {session,target}=labSelection();drawAimZoom(aimBoard,M.labFieldDistance(session,target,{zoomMm:aimZoomMm}).zoom);}const longBoard=$('#lablong-board');if(page==='lablong'&&longBoard?.getContext){const rr=labLongReport();if(rr&&!rr.blocked)drawCapture(longBoard,rr);}if(!pendingConflict&&page==='active'&&db.active?.kind==='match'){const m=S.replay(db.active);if(!m.finished&&E.currentPlayer(m).bot!=null&&!E.bullOffDue(m)&&!startBullOpen(db.active,m))botTimer=setTimeout(()=>run(()=>doAction('bot')),850);}else if(!pendingConflict&&page==='active'&&db.active?.kind==='mode'){const m=V.replayMode(db.active);if(!m.finished&&m.players[m.turn].bot!=null)botTimer=setTimeout(()=>run(()=>doAction('bot')),850);}}catch(e){$('#app').innerHTML=header('Ansicht nicht verfügbar',e.message)+nav('home','Übersicht');}
 }
 function doAction(a){
  const [k,v]=a.split(/:(.*)/s),x=db.active,c=Profiles.ownCompetitions(db).find(y=>y.id===careerId);
@@ -1580,6 +1663,8 @@ function doAction(a){
  if(k==='board'){showBoard=!showBoard;return render();}
  if(k==='mult'){mult=v;return render();}
  if(k==='auto-single'){autoSingle=!autoSingle;setPref('autoSingle',autoSingle);if(autoSingle)mult='S';return render();}
+ if(k==='lab-tab'){if(LAB_TABS.some(t=>t[0]===v))labTab=v;return render();}
+ if(k==='gv-toggle'){setPref('gvOff',!pref('gvOff',false));return render();}
  if(k==='ct-step'){const o=ctDone();o[v]=!o[v];ctSave(o);return render();}
  if(k==='ct-reset'){ctSave({});return render();}
  if(k==='ct-ok'||k==='ct-bad'){const e=ctLog[Number(v)];if(e)e.rated=k==='ct-ok'?'ok':'bad';return render();}

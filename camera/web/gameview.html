@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spielansicht</title>
+<link rel="stylesheet" href="/gameview.css">
+</head>
+<body>
+<main class="gv">
+<canvas id="top" width="560" height="560" aria-label="Zusammengesetzte Draufsicht aller Kameras, die 20 liegt oben"></canvas>
+<p id="msg" role="status">Starte Kameras …</p>
+<div class="gv-bar"><label><input type="checkbox" id="grid" checked> Gitter</label><span id="info"></span></div>
+</main>
+<script type="module" src="/gameview.mjs"></script>
+</body>
+</html>
