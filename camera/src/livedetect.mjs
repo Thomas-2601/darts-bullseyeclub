@@ -6,7 +6,8 @@
 // Robust gegen echte Kameras: Nur die Boardfläche zählt (Lampenring, Umgebung und Flackern außerhalb werden ausgeblendet),
 // Rauschen wird durch 2×2-Mittelung gedämpft, Belichtungsänderungen werden herausgerechnet, und das Warten auf Ruhe hat ein Ende.
 import {detectNewLine} from './detect.mjs';
-import {fuseObservations} from './fusion.mjs';
+import {boardToPixel} from './board-geometry.mjs';
+import {fieldAtPoint,classifyUncertainty} from './fusion.mjs';
 import {pixelToBoard} from './calibration.mjs';
 
 export const LIVE_DEFAULTS=Object.freeze({
@@ -104,47 +105,58 @@ export function createEngine({cameras,settings={},detector={},fusion={}}){
   // Alle Kameras sehen nur Beleuchtungswechsel oder nichts: kein Ereignis.
   if(perCam.every(p=>p.reason==='broad-change'||p.reason==='no-change')){ref=cur;refS=curS;hist[hist.length-1]=cur;return null;}
   push();
-  const ok=obs.filter(x=>x.detection.ok);
-  if(ok.length>=2&&ok.some(x=>x.detection.lines.length>1)||(ok.length>=2&&new Set(ok.map(x=>x.detection.lines.length)).size>1)){
-   const many=matchDarts(ok,fusion);
-   if(many){const list=many.map(r=>({type:'dart',n,field:r.field,position:r.position,status:r.status,nearWire:!!r.nearWire,cameras:r.cameras,guardMm:r.guardMm,residualMm:r.residualMm,spreadMm:r.spreadMm,perCam}));return list.length===1?list[0]:{type:'darts',n,list,perCam};}
-   return {type:'review',n,reason:'multiple-components',perCam};
-  }
-  let r;
-  try{r=fuseObservations(obs,fusion);}catch(e){return {type:'review',n,reason:'error',perCam};}
-  if(r.position)return {type:'dart',n,field:r.field,position:r.position,status:r.status,nearWire:!!r.nearWire,cameras:r.cameras,guardMm:r.guardMm,residualMm:r.residualMm,spreadMm:r.spreadMm,perCam};
-  return {type:'review',n,reason:r.reason,perCam};
+  const found=confirmDarts(obs,cameras,o);
+  if(found.error)return {type:'review',n,reason:found.error,perCam};
+  if(found.list.length===0)return {type:'review',n,reason:'no-confirmed-dart',perCam};
+  const list=found.list.map(d=>({type:'dart',n,field:d.field,position:d.position,status:d.nearWire?'review':'proposal',nearWire:d.nearWire,cameras:d.support,guardMm:d.guardMm,residualMm:d.residualMm,spreadMm:0,perCam}));
+  return list.length===1?list[0]:{type:'darts',n,list,perCam};
  }
  return api;
 }
 
-// Mehrere neue Darts im selben Ruhebild: ordnet die Linien der Kameras einander zu, so dass jeder Dart von mindestens zwei Kameras
-// zu einem stimmigen Schnittpunkt führt. Gewählt wird die Zuordnung mit dem kleinsten Gesamtfehler.
-function matchDarts(ok,fusion){
- const K=Math.max(...ok.map(x=>x.detection.lines.length));
- if(K>4||K<1)return null;
- const cache=new Map(),fuseSet=(idx)=>{ // idx: je Kamera Linienindex oder -1
-  const key=idx.join(',');if(cache.has(key))return cache.get(key);
-  const sub=[];idx.forEach((li,ci)=>{if(li>=0)sub.push({cameraId:ok[ci].cameraId,calibration:ok[ci].calibration,detection:{ok:true,line:ok[ci].detection.lines[li]}});});
-  let res=null;
-  if(sub.length>=2){try{const r=fuseObservations(sub,fusion);if(r.position)res={...r,score:r.residualMm+r.spreadMm+10*(ok.length-sub.length)};}catch(e){}}
-  cache.set(key,res);return res;
- };
- const combos=[];
- const gen=(ci,cur)=>{if(ci===ok.length){if(cur.filter(v=>v>=0).length>=2)combos.push(cur.slice());return;}
-  for(let li=-1;li<ok[ci].detection.lines.length;li++){cur.push(li);gen(ci+1,cur);cur.pop();}};
- gen(0,[]);
- const valid=combos.map(c=>({c,r:fuseSet(c)})).filter(x=>x.r);
- let best=null;
- const dfs=(start,used,picked,score)=>{
-  if(picked.length===K){if(!best||score<best.score)best={score,picked:picked.slice()};return;}
-  for(let i=start;i<valid.length;i++){
-   const v=valid[i];if(v.c.some((li,ci)=>li>=0&&used[ci].has(li)))continue;
-   v.c.forEach((li,ci)=>{if(li>=0)used[ci].add(li);});picked.push(v);
-   dfs(i+1,used,picked,score+v.r.score);
-   picked.pop();v.c.forEach((li,ci)=>{if(li>=0)used[ci].delete(li);});
+
+// Jeder Dart wird aus einer Kamera abgeleitet, die anderen bestätigen ihn.
+// Beide Enden jeder erkannten Linie sind mögliche Tipps. Der echte Tipp liegt auf dem Board und trifft in den anderen
+// Kameras eine Linie. Das schwebende Flight-Ende verschiebt sich zwischen den Kameras (Parallaxe) und trifft dort nicht.
+function segDist(p,a,b){
+ const dx=b.x-a.x,dy=b.y-a.y,L=dx*dx+dy*dy;
+ let t=L>1e-9?((p.x-a.x)*dx+(p.y-a.y)*dy)/L:0;t=Math.max(0,Math.min(1,t));
+ return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy));
+}
+export function confirmDarts(obs,cameras,o={}){
+ const tol=o.confirmPx??8,mergeMm=o.mergeMm??4;
+ const usable=obs.filter(x=>x.detection?.ok&&x.detection.lines?.length);
+ if(usable.length<2)return {error:'too-few-cameras',list:[]};
+ const cands=[];
+ for(const c of usable){
+  for(const line of c.detection.lines){
+   let best=null;
+   for(const tip of [line.a,line.b]){
+    let B;try{B=pixelToBoard(c.calibration,tip);}catch(err){continue;}
+    let support=1;
+    for(const j of usable){
+     if(j===c)continue;
+     let P;try{P=boardToPixel(j.calibration,B);}catch(err){continue;}
+     if(!Number.isFinite(P.x)||!Number.isFinite(P.y))continue;
+     if(j.detection.lines.some(l2=>segDist(P,l2.a,l2.b)<=tol))support++;
+    }
+    if(!best||support>best.support||(support===best.support&&tip.y>best.tip.y))best={support,B,tip};
+   }
+   if(best&&best.support>=2)cands.push(best);
   }
- };
- dfs(0,ok.map(()=>new Set()),[],0);
- return best?best.picked.map(p=>p.r):null;
+ }
+ // Gleiche Stelle von mehreren Linien: die mit der meisten Bestätigung behalten
+ cands.sort((p,q)=>q.support-p.support);
+ const chosen=[];
+ for(const cd of cands){
+  if(chosen.some(x=>Math.hypot(x.B.x-cd.B.x,x.B.y-cd.B.y)<mergeMm))continue;
+  chosen.push(cd);
+ }
+ const calError=Math.max(...usable.map(x=>x.calibration.validation?.max??3));
+ const list=chosen.map(cd=>{
+  const guard=Math.min(30,Math.max(3,calError+1));
+  const {field,nearWire}=classifyUncertainty(cd.B,guard);
+  return {field,position:cd.B,nearWire,support:cd.support,guardMm:guard,residualMm:0};
+ });
+ return {list};
 }

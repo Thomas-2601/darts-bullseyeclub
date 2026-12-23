@@ -1,3 +1,9 @@
+# 1.16.2 – 23.12.2026
+- Die Kamera-Erkennung arbeitet jetzt anders: Jede Kamera liefert ihre Darts, und die anderen Kameras bestätigen sie. Vorher wurden die Linien aller Kameras kombiniert, und bei mehreren Darts gab es Verwechslungen (z. B. Darts auf S1, S5, S15 wurden falsch zugeordnet).
+- Beide Enden jeder Linie gelten als möglicher Tipp. Der echte Tipp liegt auf dem Board und trifft in den anderen Kameras eine Linie. Das schwebende Flight-Ende verschiebt sich zwischen den Kameras und wird deshalb verworfen.
+- Ein Dart zählt nur, wenn mindestens zwei Kameras ihn bestätigen. Gleiche Stellen werden zusammengefasst.
+- Grenze: Getestet nur mit synthetischen Bildern. Ob es an deinen echten Kameras stimmt, zeigt erst dein Test.
+
 # 1.16.1 – 23.12.2026
 - Die Kamera-Erkennung erkennt jetzt echte Darts. In deinem Bild meldeten alle drei Kameras „mehrdeutig“, weil ein echter Dart im Kamerabild in mehrere Teile zerfällt (Schaftringe, durchsichtige Flights, Schatten) und die Erkennung genau ein Teil verlangte. Nun werden nahe beieinander liegende Teile zu einem Dart zusammengefasst, und kleine Reste daneben (Schatten, Flackern) stören nicht mehr.
 - Neuer Test: ein in Stücke zerfallener Dart mit Schattenfleck wird als T20 erkannt (ohne die Änderung schlug er fehl).
