@@ -80,7 +80,9 @@ const setPref=(k,v)=>{try{localStorage.setItem('bullseyeclub.'+k,v?'1':'0');}cat
 let autoSingle=pref('autoSingle',false),soundOn=pref('sound',false),audioCtx=null;
 let speechOn=pref('speech',false);
 const SAY={S:'',D:'Double ',T:'Triple '};
-function speak(t){if(!speechOn||typeof speechSynthesis==='undefined'||typeof SpeechSynthesisUtterance==='undefined')return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';u.rate=1.05;speechSynthesis.speak(u);}catch(e){}}
+function speak(t,o={}){if(!speechOn||typeof speechSynthesis==='undefined'||typeof SpeechSynthesisUtterance==='undefined')return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';u.rate=o.rate??1.05;u.pitch=o.pitch??1;u.volume=1;speechSynthesis.speak(u);}catch(e){}}
+// Euphorische Ansage: je höher die Punktzahl, desto begeisterter
+function excitedPhrase(pts){if(pts>=140)return{t:'Unglaublich! ',rate:1.2,pitch:1.9};if(pts>=100)return{t:'Wahnsinn! ',rate:1.18,pitch:1.8};if(pts>=60)return{t:'Stark! ',rate:1.14,pitch:1.7};if(pts>=26)return{t:'Super! ',rate:1.1,pitch:1.6};return{t:'',rate:1.05,pitch:1.4};}
 const sayHit=h=>h==='MISS'?'Kein Treffer':h==='DB'?'Bullseye':h==='SB'?'Bull':(SAY[h[0]]??'')+h.slice(1);
 function ding(hit){if(speechOn)speak(sayHit(hit));if(!soundOn)return;try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();const f=hit==='MISS'?180:hit==='DB'||hit==='SB'?880:hit[0]==='T'?780:hit[0]==='D'?660:520;const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(.12,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+.14);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+.15);}catch(e){}}
 let db,page='home',mult='S',aim='',question=null,answerFeedback=null,lesson='',careerId='',statPlayer='',wmRound='all',chartTab='avg',spreadTarget='*',spreadRange='all',spreadView='board',startBull='',botTimer=null,coachPlan=null,bootError=null,showBoard=(typeof innerWidth!=='undefined'&&innerWidth>=1000),plan4=null,reportDays=30,reportMode='all',duelOpponent='',cameraGroup='',cameraTarget='',cameraDemo=false,cameraPending=null,cameraImportSeq=0,levelDays=30,quickTotal=null,labPending=null,labDemoMode=false,labIndex=0,labTarget='',labImportSeq=0,programId='',clubDays=30,replanPending=null,replanGoal='auto',labDensityMode=false,backupPending=null,backupImportSeq=0,bridgePending=null,bridgeImportSeq=0;
@@ -102,6 +104,7 @@ function announce(prev,next){
   const a=prev?.kind==='match'?S.replay(prev):null,b=S.replay(next),n0=a?a.visits.length:0;
   if(b.visits.length<=n0)return;
   const v=b.visits.at(-1),who=b.players[v.player],parts=[];
+  const ex=excitedPhrase(v.bust?0:v.points);
   if(v.bust)parts.push('Überworfen');
   else if(v.points===180)parts.push(NUMW[180]+'!');
   else parts.push(who.name+', '+v.points+(v.points===1?' Punkt':' Punkte'));
@@ -113,7 +116,7 @@ function announce(prev,next){
     if(p.remaining<=170&&(p.opened||b.config.start==='straight')){const r=E.bestRoute(p.remaining,b.config.end,3);const list=Array.isArray(r)?r:r?.route;if(list?.length)parts.push('Weg: '+list.map(sayHit).join(', '));}
    }
   }
-  speak(parts.join('. '));
+  speak(ex.t+parts.join('. '),{rate:ex.rate,pitch:ex.pitch});
  }catch(e){}
 }
 function updateActive(a){quickTotal=null;const prev=db.active;commit({...db,active:a});announce(prev,a);}
@@ -252,6 +255,8 @@ function matchStrip(m,mode='manual'){
  const seg=[['ad','Autodarts','mode-ad'],['cam','Eigene Kamera','mode-cam'],['manual','Manuelle Eingabe','mode-manual']].map(([k,t,a])=>`<button data-action="${a}" class="${k===mode?'on':''}" aria-pressed="${k===mode}">${t}</button>`).join('');
  return `<div class="match-strip"><div class="mode-switch" role="group" aria-label="Eingabeart"><small class="muted">Eingabe: ${label}</small><div class="mode-seg">${seg}</div></div>${cells}${lastTxt}</div>`;
 }
+// Letzter geworfener Dart eines Spielers: Feld und Punkte
+function lastDartOf(m,i){const d=[...m.log].reverse().find(x=>x.player===i);if(!d)return null;return {label:d.hit?.label??'',pts:d.bust?0:(d.creditedPoints??d.points??0),bust:!!d.bust};}
 function liveAverage(m,i){const ds=m.log.filter(d=>d.player===i);return ds.length?3*ds.reduce((n,d)=>n+(d.creditedPoints??d.points??0),0)/ds.length:null;}
 function quickPanel(a){
  const options=quickTotal==null?[]:Q.quickSuggestions(a,quickTotal);
@@ -425,7 +430,7 @@ function matchView(a){
  const mode=adOn?'ad':camOn?'cam':'manual';
  const gvHtml=mode==='cam'?gvRaw:'';
  h+='<div class="match-layout'+(camOn?' cam-on':'')+(adOn?' ad-on':'')+'"><div class="ml-left">';
- h+=matchStrip(m,mode);h+=`<div class="scoreboard">${m.players.map((x,i)=>card('',`<small>${esc(x.name)}${x.bot?(m.config.strength?' · Ziel '+fmt(m.config.strength.target):' · BOT '+x.bot)+(m.config.botVersion===2?' · '+esc(x.type):''):''}</small><div class="big">${m.finished&&m.winner===i?0:x.remaining}</div><small>Legs ${x.legsInSet} · Sets ${x.setsWon}</small><div class="score-meta">Ø ${fmt(liveAverage(m,i))}</div>`,!m.finished&&i===E.currentIndex(m)?'active':'')).join('')}</div>`;
+ h+=matchStrip(m,mode);h+=`<div class="scoreboard">${m.players.map((x,i)=>card('',`<small>${esc(x.name)}${x.bot?(m.config.strength?' · Ziel '+fmt(m.config.strength.target):' · BOT '+x.bot)+(m.config.botVersion===2?' · '+esc(x.type):''):''}</small><div class="big">${m.finished&&m.winner===i?0:x.remaining}</div><small>Legs ${x.legsInSet} · Sets ${x.setsWon}</small><div class="score-meta">Ø ${fmt(liveAverage(m,i))}${(()=>{const ld=lastDartOf(m,i);return ld?' · letzter Dart: '+esc(ld.label)+' = '+(ld.bust?'Bust':ld.pts+(ld.pts===1?' Punkt':' Punkte')):'';})()}</div>`,!m.finished&&i===E.currentIndex(m)?'active':'')).join('')}</div>`;
  h+=gvHtml;
  if(last)h+=`<p class="muted">Letzter Dart: ${esc(m.players[last.player].name)} · ${esc(last.hit.label)} ${last.bust?' · BUST':last.checkout?' · CHECKOUT':''}</p>`;
  if(m.finished)return h+'</div></div>'+card('Sieger',`<div class="metric accent">${esc(m.players[m.winner].name)}</div><p>Ergebnis übernehmen, um es in deiner Statistik zu erfassen.</p><div class="row">${btn('finish-match','Ergebnis speichern','primary')}${btn('undo','Korrigieren')}</div>`)+reviewPanel([...S.getAdaptedMatches(db),M.adaptEngineMatch(E.toRecord(m),{matchId:a.id,date:S.now(),playerIds:a.playerIds})],a.id,false);

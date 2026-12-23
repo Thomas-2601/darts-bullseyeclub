@@ -1,3 +1,7 @@
+# 1.17.11 – 23.12.2026
+- Euphorische Punkteansage: je höher die Punktzahl, desto begeisterter.
+- Letzter Dart pro Spieler wird bei jedem Spieler angezeigt.
+
 # 1.17.10 – 23.12.2026
 - Autodarts-Bereich: Trefferkarte mit den letzten Würfen mit Position von Autodarts.
 
