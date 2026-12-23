@@ -7,8 +7,8 @@ android {
         applicationId "de.bullseyeclub.app"
         minSdk 24
         targetSdk 31
-        versionCode 10907
-        versionName "1.9.7"
+        versionCode 10908
+        versionName "1.9.8"
     }
     signingConfigs {
         release {

@@ -10,6 +10,7 @@ import {createScanJournal,addScan,resolveScan,scanSummary} from '/src/scan-journ
 import {assessRobustScene} from '/src/robust-recognition.mjs';
 import {inspectCamera} from '/src/camera-quality.mjs';
 import {DEVICE_CHECKS,deviceReport} from '/src/device-test.mjs';
+import {cameraError} from '/src/rig-diagnostics.mjs';
 import {grayscaleRGBA} from '/src/detect.mjs';
 import {recognize} from '/src/fusion.mjs';
 import {assessScene,stablePair} from '/src/scene-state.mjs';
@@ -159,12 +160,25 @@ $('permission').addEventListener('click',()=>guard(async g=>{
  const m=media();let stream;try{stream=await m.getUserMedia({video:true,audio:false});}finally{stream?.getTracks().forEach(t=>t.stop());}
  if(g!==generation)return;devices=(await m.enumerateDevices()).filter(d=>d.kind==='videoinput'&&d.deviceId);hydrate();note(devices.length+' Videoquellen gefunden. Wähle unterschiedliche Kameras.');
 }));
+// Mehrere gleiche USB-Kameras teilen sich die Bandbreite eines Anschlusses: bei Fehlschlag mit weniger Last neu versuchen.
+const CAM_TRIES=[{w:640,h:480,fps:15},{w:640,h:480,fps:10},{w:320,h:240,fps:15},{w:1280,h:720,fps:10}];
+async function openCamera(id,n){
+ let last;
+ for(const t of CAM_TRIES){
+  try{return await media().getUserMedia({video:{deviceId:{exact:id},width:{ideal:t.w},height:{ideal:t.h},frameRate:{ideal:t.fps}},audio:false});}
+  catch(e){last=e;if(e?.name!=='NotReadableError'&&e?.name!=='AbortError')break;await new Promise(r=>setTimeout(r,400));}
+ }
+ const msg=last?.name==='NotReadableError'
+  ?'Kamera '+n+' lässt sich nicht öffnen. Mögliche Ursachen: Autodarts oder ein anderes Programm hält die Kamera. Mehrere Kameras hängen am selben USB-Anschluss oder Hub (jede Kamera an einen eigenen Anschluss direkt am PC, vorne und hinten mischen). Oder die USB-Bandbreite reicht nicht.'
+  :cameraError(last).hint;
+ const err=new Error(msg);err.name=last?.name||'Error';throw err;
+}
 async function connect(c){
  const g=generation,id=c.select.value;calibrationId=null;if(!id)throw Error('Kamera auswählen');
  if(technique.device()===id)throw Error('Kamera wird für Wurftechnik verwendet. Zusatzkamera zuerst trennen.');
  if(cams.some(x=>x!==c&&x.device===id))throw Error('Kamera bereits verwendet');
  stopCam(c);for(const x of cams)x.before=null;clearPending();
- c.requested=id;technique.refresh();let stream;try{stream=await media().getUserMedia({video:{deviceId:{exact:id},width:{ideal:640},height:{ideal:480}},audio:false});}finally{c.requested=null;}
+ c.requested=id;technique.refresh();let stream;try{stream=await openCamera(id,cams.indexOf(c)+1);}finally{c.requested=null;}
  if(g!==generation){stream.getTracks().forEach(t=>t.stop());return;}
  c.stream=stream;c.device=id;c.video.srcObject=stream;
  try{await c.video.play();if(g!==generation)return;for(const t of stream.getVideoTracks())t.addEventListener('ended',()=>{if(c.stream!==stream)return;videoHighlights.disable();generation++;stopAuto();if(sessionOpen())interrupted=true;stopCam(c);for(const x of cams)x.before=null;clearPending();note('Kamera getrennt. Bitte neu verbinden und kalibrieren.');});text(c.note,'Verbunden · Kalibrierbild aufnehmen.');}

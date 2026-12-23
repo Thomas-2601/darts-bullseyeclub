@@ -1,3 +1,7 @@
+# 1.9.8 – 23.12.2026
+- Kamera-Labor: Wenn sich eine Kamera nicht öffnen lässt („Could not start video source“), versucht die App es automatisch mit weniger USB-Bandbreite noch einmal (15 und 10 Bilder pro Sekunde, kleinere Auflösung, zuletzt 1280×720). Mehrere gleiche USB-Kameras teilen sich die Bandbreite eines Anschlusses, bisher forderte die App 30 Bilder pro Sekunde an.
+- Die Fehlermeldung nennt jetzt die Kameranummer und die wahrscheinlichen Ursachen (Autodarts hält die Kamera, gemeinsamer USB-Anschluss oder Hub, Bandbreite).
+
 # 1.9.7 – 22.12.2026
 - Android-Update in der App: Die Größenprüfung lehnte die kleine APK (etwa 0,6 MB) fälschlich ab. Korrigiert. Wer 1.9.6 auf dem Handy hat, aktualisiert einmal über „Alle Downloads“ oder den Browser, danach läuft es in der App.
 
