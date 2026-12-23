@@ -442,3 +442,23 @@ body[data-page="kamera"] main #app>section.card>*{max-width:none;width:100%}
 .match-layout:not(.ad-on) .mode-ad{max-height:64px;overflow:hidden}
 .match-layout:not(.cam-on) .mode-cam{display:none}
 .match-layout.ad-on .mode-cam{display:none}
+
+/* Eingabe-Spalte: nie breiter als ihre Spalte, Zahlenfeld passt sich an */
+.match-layout .ml-right{min-width:0;max-width:100%;overflow:hidden}
+.match-layout .ml-right .keypad{grid-template-columns:repeat(5,minmax(0,1fr))}
+.match-layout .ml-right .keypad button{min-width:0;padding-left:4px;padding-right:4px}
+.match-layout.cam-on .ml-right .keypad button{min-height:40px}
+.match-layout .ml-right .mult{grid-template-columns:repeat(3,minmax(0,1fr))}
+/* Eingabe in der schmalen Spalte: Board oben, Tasten darunter (nicht nebeneinander) */
+.match-layout .ml-right .entry{grid-template-columns:minmax(0,1fr)}
+.match-layout.cam-on .ml-right .entry-board #dartboard{width:min(100%,240px)}
+
+/* Moduswahl oben im Match */
+.mode-switch{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.mode-seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.mode-seg button{border:0;border-radius:0;background:transparent;padding:6px 12px;font-size:13px;color:var(--muted)}
+.mode-seg button+button{border-left:1px solid var(--line)}
+.mode-seg button.on{background:var(--accent);color:var(--on-accent)}
+.match-strip{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.match-strip .strip-last{grid-column:1/-1}
+.match-strip .strip-p small,.match-strip .strip-last small{overflow-wrap:anywhere}

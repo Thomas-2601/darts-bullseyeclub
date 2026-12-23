@@ -249,7 +249,8 @@ function matchStrip(m,mode='manual'){
  const cells=m.players.map((x,i)=>{const c=liveCheckout(m,i),avg=liveAverage(m,i);return `<div class="strip-p"><small>${esc(x.name)}</small><span class="strip-avg">Ø ${fmt(avg)}</span><span class="strip-co">Checkout ${c.att?c.hit+'/'+c.att+' ('+c.pct+' %)':'–'}</span></div>`;}).join('');
  const lv=lastVisitInfo(m);
  const lastTxt=lv?`<div class="strip-last"><small>Letzte Aufnahme · ${esc(lv.name)}</small><span>${lv.darts.map(esc).join(' · ')} = <b>${lv.sum}</b></span></div>`:'<div class="strip-last"><small>Letzte Aufnahme</small><span>noch keine</span></div>';
- return `<div class="match-strip"><span class="mode-badge mode-${mode}">${label}</span>${cells}${lastTxt}</div>`;
+ const seg=[['ad','Autodarts','mode-ad'],['cam','Eigene Kamera','mode-cam'],['manual','Manuelle Eingabe','mode-manual']].map(([k,t,a])=>`<button data-action="${a}" class="${k===mode?'on':''}" aria-pressed="${k===mode}">${t}</button>`).join('');
+ return `<div class="match-strip"><div class="mode-switch" role="group" aria-label="Eingabeart"><small class="muted">Eingabe: ${label}</small><div class="mode-seg">${seg}</div></div>${cells}${lastTxt}</div>`;
 }
 function liveAverage(m,i){const ds=m.log.filter(d=>d.player===i);return ds.length?3*ds.reduce((n,d)=>n+(d.creditedPoints??d.points??0),0)/ds.length:null;}
 function quickPanel(a){
@@ -1804,6 +1805,9 @@ function doAction(a){
  if(k==='gv-toggle'){setPref('gvOff',!pref('gvOff',false));return render();}
  if(k==='ct-step'){const o=ctDone();o[v]=!o[v];ctSave(o);return render();}
  if(k==='ct-reset'){ctSave({});return render();}
+ if(k==='mode-ad'){setPref('camDetect',false);camMsg='';if(!adOn)adStart();return render();}
+ if(k==='mode-cam'){if(adOn)adStop('Autodarts ausgeschaltet.');setPref('camDetect',true);camReady=false;camMsg='';return render();}
+ if(k==='mode-manual'){if(adOn)adStop('Autodarts ausgeschaltet.');setPref('camDetect',false);camMsg='';return render();}
  if(k==='cam-toggle'){setPref('camDetect',!pref('camDetect',true));camReady=false;camMsg='';return render();}
  if(k==='tl-start'){tl={on:true,round:0,from:ctTotal,rounds:[],fix:{},pick:null};return render();}
  if(k==='tl-restart'){tl={on:false,round:0,from:0,rounds:[],fix:{},pick:null};return render();}

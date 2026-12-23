@@ -1,3 +1,8 @@
+# 1.17.9 – 23.12.2026
+- Moduswahl oben im Match: Autodarts, Eigene Kamera oder Manuelle Eingabe lassen sich direkt umschalten. Nur der Bereich des gewählten Modus wird gezeigt.
+- Dart-Erkennung: Ein Flight zählt nur noch einmal. Doppelte Teilstücke desselben Darts erzeugen keinen zweiten Treffer mehr.
+- Eingabe im Kamerabetrieb: Board und Tasten stehen untereinander und ragen nicht mehr aus der Spalte.
+
 # 1.17.8 – 23.12.2026
 - Schnelle Darts: Die Erkennung wartet nur noch etwa 220 ms auf Ruhe statt etwa 550 ms. Zwei Darts im Abstand von etwa 320 ms werden so einzeln ausgewertet. Ein Test prüft drei Darts in dieser Folge.
 

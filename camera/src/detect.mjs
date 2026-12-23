@@ -64,7 +64,7 @@ export function detectNewLine(before,after,settled,settings={}){
 // Der Flight zerfließt, der Schaft ist eine saubere Linie, oft in zwei bis drei Stücke zerfallen.
 // Dünne Stücke, deren Enden nah beieinander liegen und die in dieselbe Richtung zeigen, werden zusammengefügt.
 // Die Spitze ist das Schaftende, das vom Flight wegzeigt. Ohne Flight ist die Spitze nicht eindeutig: dann fail('no-flight').
-export const SHAFT_DEFAULTS=Object.freeze({shaftWidth:5,flightWidth:7,joinGap:6,joinCos:.9,minFragment:12});
+export const SHAFT_DEFAULTS=Object.freeze({shaftWidth:5,flightWidth:7,joinGap:6,joinCos:.9,minFragment:12,maxFlightDistance:160});
 export function detectShafts(before,after,settled,settings={}){
  const o={...DEFAULTS,...SHAFT_DEFAULTS,...settings};
  [before,after,settled].forEach(frame);
@@ -86,9 +86,10 @@ export function detectShafts(before,after,settled,settings={}){
   if(q.length>=o.minFragment){const pts=q.map(c=>({x:c%w,y:(c/w)|0}));comps.push({pts,p:pca(pts)});}
  }
  if(!comps.length)return fail('no-component');
- const flightC=comps.reduce((b,c)=>(!b||c.pts.length>b.pts.length)?c:b,null);
- if(flightC.p.widthRms<o.flightWidth)return fail('not-elongated');
- const thin=comps.filter(c=>c!==flightC&&c.p.widthRms<=o.shaftWidth);
+ // Mehrere Darts: jeder breite Teil ist ein Flight. Jeder Schaft gehört zum nächsten Flight.
+ const flights=comps.filter(c=>c.p.widthRms>=o.flightWidth);
+ if(!flights.length)return fail('not-elongated');
+ const thin=comps.filter(c=>!flights.includes(c)&&c.p.widthRms<=o.shaftWidth);
  // Stücke zusammenfügen: nahe Enden, gleiche Richtung
  const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
  const dir=p=>{const dx=p.b.x-p.a.x,dy=p.b.y-p.a.y,L=Math.hypot(dx,dy)||1;return [dx/L,dy/L];};
@@ -104,7 +105,14 @@ export function detectShafts(before,after,settled,settings={}){
  }
  const shafts=thin.map(c=>c.p).filter(p=>p.length>=o.minLength&&p.elongation>=o.minElongation&&p.pixels>=o.minPixels);
  if(!shafts.length)return fail('not-elongated');
- const fx=flightC.p.a.x/2+flightC.p.b.x/2,fy=flightC.p.a.y/2+flightC.p.b.y/2;
- const tips=shafts.map(s=>Math.hypot(s.a.x-fx,s.a.y-fy)>Math.hypot(s.b.x-fx,s.b.y-fy)?s.a:s.b);
- return {ok:true,reason:null,...info,tips,lines:shafts.map((s,i)=>({...s,tips:[tips[i]]}))};
+ const cen=p=>({x:p.a.x/2+p.b.x/2,y:p.a.y/2+p.b.y/2});
+ const fc=flights.map(f=>cen(f.p));
+ const near=s=>{const m={x:s.a.x/2+s.b.x/2,y:s.a.y/2+s.b.y/2};let best=null;fc.forEach((c,k)=>{const d=Math.hypot(m.x-c.x,m.y-c.y);if(!best||d<best.d)best={d,c,k};});return best;};
+ // Ein Flight gehört zu genau einem Dart: Schaftstücke desselben Flights werden auf das längste reduziert (keine Doppelerkennung).
+ const byFlight=new Map();
+ for(const s of shafts){const n=near(s);if(!n||n.d>o.maxFlightDistance)continue;const prev=byFlight.get(n.k);if(!prev||s.pixels>prev.s.pixels)byFlight.set(n.k,{s,c:n.c});}
+ const keep=[],tips=[];
+ for(const {s,c} of byFlight.values()){keep.push(s);tips.push(Math.hypot(s.a.x-c.x,s.a.y-c.y)>Math.hypot(s.b.x-c.x,s.b.y-c.y)?s.a:s.b);}
+ if(!keep.length)return fail('no-flight');
+ return {ok:true,reason:null,...info,tips,lines:keep.map((s,i)=>({...s,tips:[tips[i]]}))};
 }
