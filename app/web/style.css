@@ -462,3 +462,6 @@ body[data-page="kamera"] main #app>section.card>*{max-width:none;width:100%}
 .match-strip{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
 .match-strip .strip-last{grid-column:1/-1}
 .match-strip .strip-p small,.match-strip .strip-last small{overflow-wrap:anywhere}
+
+.ad-board{display:grid;justify-items:center;gap:4px;margin:8px 0}
+.ad-board .ad-svg{width:min(100%,220px);height:auto}

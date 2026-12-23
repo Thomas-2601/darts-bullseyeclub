@@ -266,7 +266,13 @@ function livePanel(a){
 let adOn=false,adTimer=null,adAfter=0,adMsg='',adGen=0;
 function adPanel(a){
  if(!LC.localCameraAllowed(location)||!(Live.eligible(a)||(a?.kind==='training'&&!M.evaluate(a.session).done)))return '';
- return card('Autodarts · Würfe übernehmen','<p class="muted">Die Darts kommen direkt aus der installierten Autodarts-App (Board Manager, Port 3180) und werden gebucht. Autodarts muss laufen. Nicht gleichzeitig manuell eingeben. Fehlwürfe lassen sich mit Zurück korrigieren.</p>'+(adMsg?'<p>'+esc(adMsg)+'</p>':'')+(adOn?btn('ad-off','Autodarts ausschalten'):btn('ad-on','Autodarts einschalten','primary'))+adLogHtml());
+ return card('Autodarts · Würfe übernehmen','<p class="muted">Die Darts kommen direkt aus der installierten Autodarts-App (Board Manager, Port 3180) und werden gebucht. Autodarts muss laufen. Nicht gleichzeitig manuell eingeben. Fehlwürfe lassen sich mit Zurück korrigieren.</p>'+(adMsg?'<p>'+esc(adMsg)+'</p>':'')+adBoardHtml()+(adOn?btn('ad-off','Autodarts ausschalten'):btn('ad-on','Autodarts einschalten','primary'))+adLogHtml());
+}
+// Trefferkarte der letzten Autodarts-Würfe (nur Würfe mit Position)
+function adBoardHtml(){
+ const hits=adLog.filter(e=>e.pos).slice(0,3).reverse().map(e=>({token:e.hit,pos:e.pos}));
+ if(!hits.length)return '<p class="muted">Trefferkarte: sobald Autodarts einen Wurf mit Position meldet.</p>';
+ return '<div class="ad-board">'+gvBoardSvg(hits,[],{cls:'ad-svg'})+'<small class="muted">Letzte '+hits.length+' Würfe mit Position von Autodarts</small></div>';
 }
 function adStop(msg){adOn=false;adGen++;clearTimeout(adTimer);adTimer=null;if(msg!==undefined)adMsg=msg;}
 async function adStart(){

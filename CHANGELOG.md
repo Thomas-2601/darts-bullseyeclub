@@ -1,3 +1,6 @@
+# 1.17.10 – 23.12.2026
+- Autodarts-Bereich: Trefferkarte mit den letzten Würfen mit Position von Autodarts.
+
 # 1.17.9 – 23.12.2026
 - Moduswahl oben im Match: Autodarts, Eigene Kamera oder Manuelle Eingabe lassen sich direkt umschalten. Nur der Bereich des gewählten Modus wird gezeigt.
 - Dart-Erkennung: Ein Flight zählt nur noch einmal. Doppelte Teilstücke desselben Darts erzeugen keinen zweiten Treffer mehr.
