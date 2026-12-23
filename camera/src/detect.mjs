@@ -1,5 +1,5 @@
 // A deliberately conservative detector of one new narrow component in grayscale frames.
-export const DEFAULTS=Object.freeze({threshold:24,motionThreshold:12,maxMotionFraction:.004,maxChangedFraction:.035,minPixels:20,minLength:18,minElongation:5,maxComponents:1});
+export const DEFAULTS=Object.freeze({threshold:24,motionThreshold:12,maxMotionFraction:.004,maxChangedFraction:.035,minPixels:20,minLength:18,minElongation:5,maxComponents:1,mergeRadius:0,dominance:0,multi:false});
 function frame(f){
  if(!f||!Number.isInteger(f.width)||!Number.isInteger(f.height)||f.width<32||f.height<32||f.width>1920||f.height>1080||!(f.data instanceof Uint8Array||f.data instanceof Uint8ClampedArray)||f.data.length!==f.width*f.height)throw Error('Graustufenbild 32x32 bis 1920x1080 erwartet');
  return f;
@@ -29,17 +29,33 @@ export function detectNewLine(before,after,settled,settings={}){
  if(info.motionFraction>o.maxMotionFraction||motion>Math.max(10,changed*.15))return fail('motion');
  if(info.changedFraction>o.maxChangedFraction)return fail('broad-change');
  if(changed<o.minPixels)return fail('no-change');
- // 8-neighbour flood fill, with bounded total pixels from frame size and changed fraction.
- const q=new Int32Array(changed),parts=[];
- for(let i=0;i<n;i++)if(mask[i]){
-  let tail=1,head=0;q[0]=i;mask[i]=0;const pts=[];
+ // Ein echter Dart zerfällt im Bild oft in Teile (Schaftringe, durchsichtige Flights). Darum wird die Maske vor dem Zusammenfassen
+ // um mergeRadius Pixel aufgeweitet; gezählt werden aber nur die echten Änderungspixel.
+ const R=Math.max(0,Math.min(12,Math.round(o.mergeRadius))),dil=new Uint8Array(n);
+ if(R>0){
+  const tmp=new Uint8Array(n);
+  for(let y=0;y<h;y++){const row=y*w;let nx=-1e9;for(let x=w-1;x>=0;x--){if(mask[row+x])nx=x;tmp[row+x]=(nx-x<=R)?1:0;}let lx=-1e9;for(let x=0;x<w;x++){if(mask[row+x])lx=x;if(x-lx<=R)tmp[row+x]=1;}}
+  for(let x=0;x<w;x++){let ny=-1e9;for(let y=h-1;y>=0;y--){if(tmp[y*w+x])ny=y;if(ny-y<=R)dil[y*w+x]=1;}let ly=-1e9;for(let y=0;y<h;y++){if(tmp[y*w+x])ly=y;if(y-ly<=R)dil[y*w+x]=1;}}
+ }else dil.set(mask);
+ const q=new Int32Array(n),parts=[];
+ for(let i=0;i<n;i++)if(dil[i]){
+  let tail=1,head=0;q[0]=i;dil[i]=0;const pts=[];
   while(head<tail){
-   const cur=q[head++],x=cur%w,y=Math.floor(cur/w);pts.push({x,y});
-   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X=x+dx,Y=y+dy;if(X<0||X>=w||Y<0||Y>=h)continue;const k=Y*w+X;if(mask[k]){mask[k]=0;q[tail++]=k;}}
+   const cur=q[head++],x=cur%w,y=Math.floor(cur/w);if(mask[cur])pts.push({x,y});
+   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X=x+dx,Y=y+dy;if(X<0||X>=w||Y<0||Y>=h)continue;const k=Y*w+X;if(dil[k]){dil[k]=0;q[tail++]=k;}}
   }
   if(pts.length>=o.minPixels)parts.push(pca(pts));
  }
+ // Ein großer Bestandteil mit nur kleinen Resten daneben (Schatten, Flackern) zählt als ein Dart.
+
+ if(o.multi&&parts.length>1){ // mehrere Darts gleichzeitig: alle ausreichend großen, langgestreckten Teile liefern
+  parts.sort((p,r)=>r.pixels-p.pixels);
+  const lines=parts.filter(p=>p.pixels>=parts[0].pixels*Math.max(.1,o.dominance)&&p.length>=o.minLength&&p.elongation>=o.minElongation);
+  if(!lines.length)return fail('not-elongated');
+  return {ok:true,reason:null,...info,line:lines[0],lines};
+ }
+ if(parts.length>1){parts.sort((p,r)=>r.pixels-p.pixels);if(parts.slice(1).every(p=>p.pixels<=parts[0].pixels*o.dominance))parts.length=1;}
  if(parts.length!==1)return fail(parts.length?'multiple-components':'no-component');
  const line=parts[0];if(line.length<o.minLength||line.elongation<o.minElongation)return fail('not-elongated');
- return {ok:true,reason:null,...info,line};
+ return {ok:true,reason:null,...info,line,lines:[line]};
 }

@@ -1,3 +1,9 @@
+# 1.16.1 – 23.12.2026
+- Die Kamera-Erkennung erkennt jetzt echte Darts. In deinem Bild meldeten alle drei Kameras „mehrdeutig“, weil ein echter Dart im Kamerabild in mehrere Teile zerfällt (Schaftringe, durchsichtige Flights, Schatten) und die Erkennung genau ein Teil verlangte. Nun werden nahe beieinander liegende Teile zu einem Dart zusammengefasst, und kleine Reste daneben (Schatten, Flackern) stören nicht mehr.
+- Neuer Test: ein in Stücke zerfallener Dart mit Schattenfleck wird als T20 erkannt (ohne die Änderung schlug er fehl).
+- Mehrere Darts auf einmal: Stecken nach einer Ruhephase zwei oder drei neue Darts im Board (schnell geworfen), ordnet die App die Linien der Kameras einander zu und meldet jeden Dart einzeln. Gewählt wird die Zuordnung mit dem kleinsten Gesamtfehler; passt nichts zusammen, meldet sie „bitte von Hand eingeben“.
+- Neuer Test: drei Darts im selben Ruhebild werden alle drei richtig erkannt.
+
 # 1.16.0 – 23.12.2026
 - Die Kalibrierung zieht die Ringe jetzt an den echten Feldkanten nach. Nach dem Mustervergleich sucht der Assistent die Parameter, bei denen Bull-Ring, Triple, Doppel und die Feldgrenzen genau auf den Farbkanten im Bild liegen. Dabei rechnet er auch die Linsenverzeichnung (Weitwinkel: tonnen- oder kissenförmig) mit ein.
 - Aus dem verzeichneten Modell wird die beste Perspektive über das ganze Board berechnet und als Kalibrierung gespeichert. Die 7 Punkte liegen damit nicht mehr nur am Rand richtig, sondern passen über das ganze Board möglichst gut.

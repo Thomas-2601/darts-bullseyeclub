@@ -78,3 +78,29 @@ test('Bildrauschen und Flackern außerhalb des Boards verhindern die Erkennung n
  assert.ok(ev.type==='dart'||ev.type==='review',ev.type);
  if(ev.type==='dart')assert.equal(ev.field,'T20');
 });
+
+// Echter Dart zerfällt im Bild in Teile (Schaft, Flights, Schatten): wird trotzdem als ein Dart erkannt
+test('Zerfallener Dart mit Lücken und Schattenrest wird als ein Dart erkannt',()=>{
+ const a=setup({x:0,y:-103});
+ feed(a.eng,blanks(),5);
+ const holes=a.afters.map((f,ci)=>{const g={width,height,data:f.data.slice()},b=blanks()[ci];
+  // Lücken in die Dart-Linie schneiden: an jeder 12. Stelle entlang der Änderungspixel einen Streifen zurücksetzen
+  let k=0;for(let y=0;y<height;y++)for(let x=0;x<width;x++){const i=y*width+x;if(f.data[i]!==b.data[i]){if(Math.floor(k/40)%3===1)g.data[i]=b.data[i];k++;}}
+  for(let y=300;y<304;y++)for(let x=100;x<110;x++)g.data[y*width+x]=Math.max(0,g.data[y*width+x]-60); // kleiner Schattenfleck
+  return g;});
+ const ev=feed(a.eng,holes,8);
+ assert.ok(ev&&ev.type==='dart',JSON.stringify(ev&&{t:ev.type,r:ev.reason,p:ev.perCam}));
+ assert.equal(ev.field,'T20');
+});
+
+// Drei Darts fliegen innerhalb einer Ruhephase ein: alle drei werden einander zugeordnet und einzeln gemeldet
+test('Drei neue Darts im selben Ruhebild werden alle erkannt',()=>{
+ const a=setup({x:0,y:-103}),b=makeViews({x:60,y:-60}),c=makeViews({x:-70,y:50});
+ feed(a.eng,blanks(),5);
+ const all=a.afters.map((f,i)=>merge(merge(f,b[i].after),c[i].after));
+ const ev=feed(a.eng,all,8);
+ assert.ok(ev,'kein Ereignis');
+ assert.equal(ev.type,'darts',JSON.stringify(ev.type+' '+ev.reason+' '+JSON.stringify(ev.perCam)));
+ assert.equal(ev.list.length,3);
+ for(const p of [{x:0,y:-103},{x:60,y:-60},{x:-70,y:50}])assert.ok(ev.list.some(d=>Math.hypot(d.position.x-p.x,d.position.y-p.y)<2.5),'fehlt '+JSON.stringify(p));
+});

@@ -47,7 +47,7 @@ function detect(ctx,frames){
  try{
   const grays=frames.map((d,i)=>grayscaleRGBA(cams[i].w,cams[i].h,d));
   const ev=engine.push(grays);
-  if(ev?.type==='dart'){marks.push({x:ev.position.x,y:ev.position.y,nearWire:ev.nearWire});tell({type:'dart',n:++sent,hit:ev.field,pos:{x:ev.position.x,y:-ev.position.y},nearWire:ev.nearWire,cameras:ev.cameras,guardMm:ev.guardMm,at:new Date().toISOString()});recent.unshift('Dart '+ev.field+' ('+ev.cameras+' Kameras)');}
+  if(ev?.type==='dart'||ev?.type==='darts'){for(const d of ev.type==='darts'?ev.list:[ev]){marks.push({x:d.position.x,y:d.position.y,nearWire:d.nearWire});tell({type:'dart',n:++sent,hit:d.field,pos:{x:d.position.x,y:-d.position.y},nearWire:d.nearWire,cameras:d.cameras,guardMm:d.guardMm,at:new Date().toISOString()});recent.unshift('Dart '+d.field+' ('+d.cameras+' Kameras)');}}
   else if(ev?.type==='review'){const t=REASONS[ev.reason]||ev.reason;tell({type:'review',reason:ev.reason,text:t,perCam:ev.perCam});recent.unshift('Unsicher: '+t+' ['+ev.perCam.map(p=>p.id.slice(2)*1+1+':'+p.reason).join(' ')+']');}
   else if(ev?.type==='removed'){marks=[];tell({type:'removed'});recent.unshift('Darts entfernt');}
   if(recent.length>3)recent.length=3;
