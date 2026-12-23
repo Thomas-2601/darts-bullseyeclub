@@ -365,8 +365,8 @@ section.card .pcard svg{width:100%;max-width:100%;height:auto}
 .gv-bg{fill:var(--surface-deep)}.gv-l{fill:color-mix(in srgb,var(--text) 85%,var(--bg))}.gv-d{fill:color-mix(in srgb,var(--bg) 60%,var(--surface-deep))}
 .gv-g{fill:var(--accent)}.gv-r{fill:var(--bad)}
 .gv-num{fill:var(--text);font:bold 13px system-ui;text-anchor:middle;dominant-baseline:middle}
-.gv-dart circle{fill:var(--bg);stroke:var(--text);stroke-width:2;opacity:.92}.gv-dart.real circle{stroke:var(--accent);stroke-width:3}
-.gv-dart text{fill:var(--text);font:bold 11px system-ui;text-anchor:middle;dominant-baseline:middle}
+.gv-dart circle{fill:#ffd23f;stroke:#1b1f1a;stroke-width:1;opacity:.96}.gv-dart.real circle{fill:#ff5a3c;stroke:#fff;stroke-width:1.2}.gv-old{fill:#ffd23f;opacity:.45}
+.gv-dart text{fill:var(--text);font:bold 9px system-ui;text-anchor:middle;dominant-baseline:middle}
 .gv-list{margin:6px 0;padding-left:22px;font-size:1.05em}
 body[data-page="kamera"] main #app>section.card{grid-column:1/-1;align-items:stretch;width:100%}
 body[data-page="kamera"] main #app>section.card>*{max-width:none;width:100%}

@@ -987,7 +987,7 @@ function gvHits(a,m){
  const recent=adLog.slice(0,cur.length).reverse(),ok=cur.length>0&&recent.length===cur.length&&recent.every((e,i)=>e.hit===cur[i].token&&e.pos);
  return {title,hits:cur.map((c,i)=>({...c,pos:ok?recent[i].pos:null}))};
 }
-function gvBoardSvg(hits){
+function gvBoardSvg(hits,older=[]){
  const P=(r,d)=>[r*Math.sin(d*Math.PI/180),-r*Math.cos(d*Math.PI/180)],f=n=>n.toFixed(1);
  let s='<svg class="gv-svg" viewBox="-205 -205 410 410" role="img" aria-label="Dartscheibe mit den erkannten Treffern"><circle r="200" class="gv-bg"/>';
  for(let i=0;i<20;i++){
@@ -999,10 +999,11 @@ function gvBoardSvg(hits){
   const [tx,ty]=P(186,i*18);s+='<text class="gv-num" x="'+f(tx)+'" y="'+f(ty)+'">'+GV_ORDER[i]+'</text>';
  }
  s+='<circle r="15.9" class="gv-g"/><circle r="6.35" class="gv-r"/>';
+ older.forEach(o=>{s+='<circle class="gv-old" cx="'+f(o.x)+'" cy="'+f(-o.y)+'" r="2.4"/>';});
  hits.forEach((h,i)=>{
   const same=hits.slice(0,i).filter(o=>o.token===h.token&&!o.pos).length,c=h.pos?null:gvCenter(h.token);
   const p=h.pos?{x:h.pos.x,y:-h.pos.y}:c?{x:c.x+same*12,y:c.y+same*5}:{x:-150+i*20,y:190};
-  s+='<g class="gv-dart'+(h.pos?' real':'')+'"><circle cx="'+f(p.x)+'" cy="'+f(p.y)+'" r="9"/><text x="'+f(p.x)+'" y="'+f(p.y)+'">'+(i+1)+'</text></g>';
+  s+='<g class="gv-dart'+(h.pos?' real':'')+'"><circle cx="'+f(p.x)+'" cy="'+f(p.y)+'" r="3.6"/><text x="'+f(p.x+8)+'" y="'+f(p.y-6)+'">'+(i+1)+'</text></g>';
  });
  return s+'</svg>';
 }
@@ -1017,7 +1018,7 @@ function gameViewPanel(a,m){
  if(!gvTried&&!localScan){gvTried=true;refreshLocalCamera();}
  const base=labBase(),v=gvHits(a,m);
  const cam=base?'<div id="gv-slot" class="frame-slot gv"></div>':'<div class="gv-nocam"><p class="muted">Das Kamera-Labor wurde noch nicht gefunden.</p>'+btn('local-camera-refresh','Erneut suchen')+'</div>';
- return '<section class="card gv-panel"><div class="row between"><h2>Spielansicht</h2>'+btn('gv-toggle','Ausblenden','quiet')+'</div><div class="gv-grid"><div class="gv-cam">'+cam+'<small class="muted">Alle Kameras zusammengesetzt, die 20 liegt oben. Braucht gespeicherte Kalibrierungen (Kamera-Labor → Kalibrierung merken).</small></div><div class="gv-board">'+gvBoardSvg(v.hits)+gvList(v)+'</div></div></section>';
+ return '<section class="card gv-panel"><div class="row between"><h2>Spielansicht</h2>'+btn('gv-toggle','Ausblenden','quiet')+'</div><div class="gv-grid"><div class="gv-cam">'+cam+'<small class="muted">Alle Kameras zusammengesetzt, die 20 liegt oben. Braucht gespeicherte Kalibrierungen (Kamera-Labor → Kalibrierung merken).</small></div><div class="gv-board">'+gvBoardSvg(v.hits,adLog.slice(v.hits.length,40).filter(e=>e.pos).map(e=>e.pos))+gvList(v)+'</div></div></section>';
 }
 // ---- Wurfprotokoll und Kameratest ----
 const adLog=[];
@@ -1124,7 +1125,7 @@ function updBanner(){
  if(upd?.state!=='new'||(updLater&&!updRun))return '';
  let right;
  if(updRun?.state==='busy'){const p=updRun.prog||{},mb=x=>(x/1048576).toFixed(1).replace('.',','),pct=p.total?Math.min(100,Math.round(100*p.received/p.total)):null,txt=p.phase==='verify'?(window.BullseyeAndroid?'Datei wird geprüft …':'Signatur wird geprüft …'):p.phase==='install'?'Übergebe an Android …':p.phase==='download'?'Lade Installer: '+mb(p.received)+' von '+mb(p.total||p.received)+' MB'+(pct!=null?' ('+pct+' %)':''):'Starte …';right='<span class="upd-prog"><span>'+txt+'</span><progress max="100" '+(p.phase==='verify'?'value="100"':pct!=null?'value="'+pct+'"':'')+' aria-label="Fortschritt des Updates"></progress></span>';}
- else if(updRun?.state==='started')right=updRun.android?'<span>Android fragt jetzt nach der Bestätigung. Bitte mit „Installieren“ bestätigen, die App startet danach neu.</span>':'<span>Der Installer startet. BullseyeClub schließt sich gleich, dann dem Installer folgen.</span>';
+ else if(updRun?.state==='started')right=updRun.android?'<span>Android fragt jetzt nach der Bestätigung. Bitte mit „Installieren“ bestätigen, die App startet danach neu.</span>':'<span>Das Update wird jetzt im Hintergrund installiert. BullseyeClub schließt sich kurz und startet danach von selbst mit der neuen Version. Nichts weiter tun.</span>';
  else right='<span class="row">'+btn('upd-now','Jetzt aktualisieren','primary')+btn('upd-later','Später')+'</span>'+(updRun?.state==='error'?'<small class="bad">'+esc(updRun.msg)+'</small>':'');
  return '<div class="upd-banner" role="status"><span><b>Neue Version '+esc(upd.latest)+'</b> ist verfügbar (du hast '+esc(R.APP_VERSION)+').</span>'+right+'</div>';
 }

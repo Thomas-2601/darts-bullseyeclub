@@ -9,6 +9,8 @@ import {spawn,execFile} from 'node:child_process';
 export const ALLOWED_URL=/^https:\/\/github\.com\/Thomas-2601\/darts-bullseyeclub\/releases\/download\/v\d+\.\d+\.\d+\/BullseyeClub-Setup-\d+\.\d+\.\d+\.exe$/;
 export const CERT_SHA1='08DEBA4F6A1B1E2BEAA5D5921FB3B558EFC03663';
 export const MAX_BYTES=400*1024*1024;
+// Stiller Update-Lauf: ohne Fragen installieren und danach BullseyeClub von selbst wieder starten.
+export const INSTALLER_ARGS=Object.freeze(['/S','--updated','--force-run']);
 
 // Prüft per Windows (Get-AuthenticodeSignature). Gibt {ok,reason} zurück.
 export function verifySignature(file,exec=execFile){
@@ -25,7 +27,7 @@ export function verifySignature(file,exec=execFile){
   });
 }
 
-export async function installUpdate({url,fetcher=globalThis.fetch,tmpDir=path.join(os.tmpdir(),'BullseyeClub-Update'),verify=verifySignature,launch=f=>{spawn(f,[],{detached:true,stdio:'ignore'}).unref();},platform=process.platform,onProgress=()=>{}}){
+export async function installUpdate({url,fetcher=globalThis.fetch,tmpDir=path.join(os.tmpdir(),'BullseyeClub-Update'),verify=verifySignature,launch=f=>{spawn(f,[...INSTALLER_ARGS],{detached:true,stdio:'ignore'}).unref();},platform=process.platform,onProgress=()=>{}}){
   if(platform!=='win32')throw new Error('Das automatische Update gibt es nur unter Windows.');
   if(typeof url!=='string'||!ALLOWED_URL.test(url))throw new Error('Diese Adresse ist nicht erlaubt.');
   const r=await fetcher(url,{redirect:'follow'});

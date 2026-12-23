@@ -31,3 +31,8 @@ test('Update: meldet Fortschritt beim Laden und beim Prüfen',async()=>{
   assert.deepEqual(dl.slice(0,3),[700000,1500000,big.length]);assert.equal(seen.at(-1).phase,'verify');assert.equal(seen[0].total,big.length);
   await fs.rm(dir,{recursive:true,force:true});
 });
+
+test('Update startet den Installer still und lässt BullseyeClub danach von selbst neu starten',async()=>{
+  const {INSTALLER_ARGS}=await import('../tools/update-install.mjs');
+  assert.deepEqual([...INSTALLER_ARGS],['/S','--updated','--force-run']);
+});

@@ -1,3 +1,9 @@
+# 1.13.0 – 23.12.2026
+- Update komplett im Programm: „Jetzt aktualisieren“ lädt den Installer, prüft die Signatur, schließt BullseyeClub, installiert still im Hintergrund und startet danach von selbst mit der neuen Version. Es erscheint kein Installer-Fenster und keine Frage mehr. Getestet mit zwei Testversionen: Installation, stilles Update und automatischer Neustart.
+- Installer von Hand gestartet: Ist schon eine Version da, fragt er „Version X ist installiert. Auf Version Y aktualisieren?“ (Daten bleiben erhalten). Die Zertifikatsfrage kommt nur noch bei der allerersten Installation, nie bei Updates.
+- Trefferscheibe: Treffer sind jetzt kleine Punkte mit Nummer (rot = von der Kamera gemessen, gelb = aus den Spielzügen), frühere Würfe dieses Spiels erscheinen blass dazu.
+- Hinweis: Der geführte Testdurchlauf nach dem Kalibrieren („steck einen Dart in Feld XY“) ist für 1.14 vorgemerkt.
+
 # 1.12.1 – 23.12.2026
 - Bull-Erkennung repariert: Gesucht wird jetzt ein geschlossener grüner Ring um die Mitte. Der Kern darf rot, hell oder überbelichtet sein. Das war bei deiner dritten Kamera der Fehler (heller Bull-Kern). An deinem Bild von Kamera 3 liegen Board, Neigung und Ringe jetzt richtig.
 - Das Bild im großen Editor wird nicht mehr verzerrt dargestellt.
