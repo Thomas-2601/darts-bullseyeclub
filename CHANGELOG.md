@@ -1,3 +1,13 @@
+# 1.17.0 – 23.12.2026
+- Neue Seitenleiste: Jeder Menüpunkt hat ein eigenes Symbol. Die Gruppen sind Spielen, Training, Auswertung, Kamera und System.
+- Kopfzeile: Version und Update-Status. Ein Klick auf „Update verfügbar“ öffnet die Installation. Die App sucht alle 30 Sekunden nach, fragt GitHub aber höchstens alle 10 Minuten, weil GitHub anonym nur 60 Anfragen pro Stunde erlaubt.
+- Einstellungen in Abschnitte gegliedert: Profil, Spielregeln & Anzeige, Spieler, Kamera & Handy, Daten & Updates.
+- Der grüne Balken beim Scrollen der Seitenleiste sitzt jetzt richtig, auch nach dem Klick auf das Logo.
+- Kleinere Karten und Schriften auf dem Computer, die Seiten wirken damit ruhiger.
+- Neue Aufnahme-Funktion in der Spielansicht: „Leeres Board merken“ und „Aufnahme für Fehlersuche speichern“. Die Datei enthält die Kamerabilder und die Kalibrierung, damit die Dart-Erkennung mit echten Bildern geprüft werden kann.
+- Handbuch und Update-Verlauf sind jetzt in der App unter „Hilfe & Version“. Das alte Handbuch (Stand Windows Test R4) ist überholt.
+- Grenze: Die Dart-Erkennung mit deinen echten Kameras ist noch nicht gelöst. Bitte schick die Aufnahme, dann kann ich sie nachstellen.
+
 # 1.16.2 – 23.12.2026
 - Die Kamera-Erkennung arbeitet jetzt anders: Jede Kamera liefert ihre Darts, und die anderen Kameras bestätigen sie. Vorher wurden die Linien aller Kameras kombiniert, und bei mehreren Darts gab es Verwechslungen (z. B. Darts auf S1, S5, S15 wurden falsch zugeordnet).
 - Beide Enden jeder Linie gelten als möglicher Tipp. Der echte Tipp liegt auf dem Board und trifft in den anderen Kameras eine Linie. Das schwebende Flight-Ende verschiebt sich zwischen den Kameras und wird deshalb verworfen.

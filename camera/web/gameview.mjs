@@ -6,7 +6,7 @@ import {createEngine} from '/src/livedetect.mjs';
 import {grayscaleRGBA} from '/src/detect.mjs';
 const $=id=>document.getElementById(id);
 const SIZE=560,RADIUS=200,MS=110;
-const cams=[];let timer=null,gen=0,show=true,engine=null,marks=[],epoch=Date.now().toString(36),sent=0,lastState='',recent=[];
+const cams=[];let lastFrames=null,refFrames=null,timer=null,gen=0,show=true,engine=null,marks=[],epoch=Date.now().toString(36),sent=0,lastState='',recent=[];
 const DETECT=new URLSearchParams(location.search).get('detect')==='1';
 const parentOrigin=(()=>{try{return location.ancestorOrigins?.[0]||new URL(document.referrer).origin;}catch(e){return '';}})();
 const tell=o=>{try{if(parentOrigin&&parent!==window)parent.postMessage({bc:'cam',epoch,...o},parentOrigin);}catch(e){}};
@@ -14,6 +14,19 @@ const msg=t=>{$('msg').textContent=t;};
 function stop(){gen++;engine=null;marks=[];clearTimeout(timer);for(const c of cams){c.stream?.getTracks().forEach(t=>t.stop());}cams.length=0;}
 window.addEventListener('pagehide',stop);
 $('grid').addEventListener('change',e=>{show=e.target.checked;});
+// Aufnahmen für die Fehlersuche: leeres Board merken, dann Wurf stecken lassen und Aufnahme speichern.
+// Die Datei enthält die Kamerabilder als PNG und die Kalibrierung, damit der Erkennung offline nachgegangen werden kann.
+function pngOf(frame,w,h){const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(frame),w,h),0,0);return c.toDataURL('image/png');}
+function shot(frames){return frames?cams.map((c,i)=>({id:c.id,w:c.w,h:c.h,png:pngOf(frames[i],c.w,c.h),model:c.model})):null;}
+$('save-ref').addEventListener('click',()=>{if(!lastFrames){msg('Noch kein Kamerabild da.');return;}refFrames=lastFrames;msg('Leeres Board gemerkt. Jetzt Darts stecken und „Aufnahme für Fehlersuche speichern“ drücken.');});
+$('save-now').addEventListener('click',()=>{
+ if(!lastFrames){msg('Noch kein Kamerabild da.');return;}
+ const data={schema:'bullseyeclub.aufnahme.v1',createdAt:new Date().toISOString(),note:'Erkennung im Kamera-Origin, offline prüfbar',ref:shot(refFrames),now:shot(lastFrames)};
+ const url=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
+ const a=document.createElement('a');a.href=url;a.download='bullseyeclub-aufnahme-'+Date.now()+'.json';a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),2000);
+ msg(refFrames?'Aufnahme gespeichert (mit leerem Board als Vergleich).':'Aufnahme gespeichert, aber ohne „Leeres Board“ gemerkt.');
+});
 function newestBoard(list){return [...list].sort((a,b)=>Date.parse(b.savedAt)-Date.parse(a.savedAt))[0]?.boardId;}
 async function open(p,i,g,notes){
  const label='Kamera '+(i+1);
@@ -62,6 +75,7 @@ function frame(g){
  try{
   const frames=cams.map(c=>{c.ctx.drawImage(c.video,0,0,c.w,c.h);return c.ctx.getImageData(0,0,c.w,c.h).data;});
   const img=ctx.createImageData(SIZE,SIZE);compose(img.data,cams.map(c=>c.lookup),frames);ctx.putImageData(img,0,0);
+  lastFrames=frames;
   if(show)drawGrid(ctx);
   if(engine)detect(ctx,frames);
  }catch(e){msg('Anzeige gestört: '+String(e.message??e).slice(0,80));}

@@ -96,6 +96,9 @@ export function init(c){
   if(typeof document==='undefined'||typeof document.addEventListener!=='function'||typeof addEventListener!=='function'||typeof document.createElement!=='function')return;
   document.addEventListener('click',onSquashClick,true);
   document.addEventListener('click',onProgress,true);
+  // Die Pille sitzt in festen Koordinaten; scrollt die Seitenleiste, muss sie neu gesetzt werden.
+  for(const el of [document.querySelector('nav'),document.querySelector('aside')])el?.addEventListener('scroll',()=>requestAnimationFrame(glide),{passive:true});
+  addEventListener('resize',()=>requestAnimationFrame(glide));
   document.addEventListener('pointerdown',onHold);
   document.addEventListener('pointermove',onMagnet);
   document.addEventListener('pointermove',onTilt);

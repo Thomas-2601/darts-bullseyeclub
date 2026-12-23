@@ -373,3 +373,24 @@ body[data-page="kamera"] main #app>section.card>*{max-width:none;width:100%}
 .frame-slot.lab{height:calc(100vh - 250px);min-height:520px}
 
 .tl-target{fill:none;stroke:#ff3b30;stroke-width:2.2}.tl-fix{fill:#34c759;stroke:#fff;stroke-width:1}.tl-goal{font-size:1.15em}svg.tl-svg{cursor:crosshair}
+
+/* Kopfzeile und Abschnitte */
+#topinfo{display:flex;align-items:center;gap:8px;margin-left:auto;margin-right:10px;flex-wrap:wrap;justify-content:flex-end}
+.ver-chip{font-size:12px;color:var(--muted);padding:4px 9px;border:1px solid var(--line);border-radius:999px;white-space:nowrap}
+.upd-chip{font:inherit;font-size:12px;font-weight:600;padding:5px 12px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);cursor:pointer;white-space:nowrap}
+.upd-chip.ok{background:transparent;color:var(--accent);font-weight:500;cursor:default}
+.upd-chip.quiet{background:transparent;color:var(--muted);border-color:var(--line);font-weight:500;cursor:default}
+.upd-chip.bad{background:transparent;color:var(--bad);border-color:var(--bad);font-weight:500;cursor:default}
+.settings-h{grid-column:1/-1;margin:22px 0 -6px;font-size:12px;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);font-weight:600}
+
+/* Seitenlayout: kompakter, damit große Felder nicht erschlagen */
+.nav-icon svg{display:block;width:18px;height:18px}
+@media(max-width:800px){nav .nav-primary .nav-icon svg{width:22px;height:22px}}
+@media(min-width:801px){
+ main{max-width:1280px;padding:0 28px 35px}
+ body:not([data-page="active"]) main #app{gap:12px}
+ .card{padding:14px 16px;border-radius:14px}
+ .metric{font-size:24px;letter-spacing:-.6px}
+ h1{font-size:clamp(22px,2.4vw,28px);margin:0 0 4px}
+ .hero{padding:16px 20px}
+}
