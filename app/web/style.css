@@ -483,3 +483,10 @@ body[data-page="kamera"] main #app>section.card>*{max-width:none;width:100%}
 @media(max-width:800px){.tv-grid{grid-template-columns:1fr}.tv-vs{display:none}}
 /* Die TV-Ansicht ersetzt die einzelnen Spielerkarten */
 .ml-left:has(.tv-board) .scoreboard{display:none}
+
+/* Trefferkarte vergrößert */
+.zoomable{cursor:zoom-in}
+.zoom-ov{position:fixed;inset:0;background:rgba(0,0,0,.78);display:grid;place-items:center;z-index:1000;padding:16px}
+.zoom-box{width:min(92vw,80vh);background:var(--surface,#131913);border:1px solid var(--line);border-radius:16px;padding:12px;display:grid;gap:10px}
+.zoom-tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.zoom-big{width:100%;height:auto}

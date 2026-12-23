@@ -268,25 +268,35 @@ function livePanel(a){
  if(!LC.localCameraAllowed(location)||!Live.eligible(a))return '';
  return card('Eigene Kamera · Live-Test','<p class="muted">Nur bestätigter einzelner Dart. Vor jedem Wurf hier freigeben, im Camera Lab koppeln und Feld bestätigen. Nicht gleichzeitig manuell eingeben.</p>'+ (liveMessage?'<p>'+esc(liveMessage)+'</p>':'')+(liveLocal?'<p>Warte auf '+esc(liveLocal.context.playerName)+' · Dart '+liveLocal.context.dartNo+'</p>'+btn('live-cancel','Kamera-Anfrage abbrechen') :btn('live-arm',liveBusy?'Verbindung …':'Nächsten Kameradart freigeben','primary',liveBusy?'disabled':'')));
 }
-let adOn=false,adTimer=null,adAfter=0,adMsg='',adGen=0;
+let adOn=false,adTimer=null,adAfter=0,adMsg='',adGen=0,adInstall=false,adAutoTried=false;
 function adPanel(a){
  if(!LC.localCameraAllowed(location)||!(Live.eligible(a)||(a?.kind==='training'&&!M.evaluate(a.session).done)))return '';
- return card('Autodarts · Würfe übernehmen','<p class="muted">Die Darts kommen direkt aus der installierten Autodarts-App (Board Manager, Port 3180) und werden gebucht. Autodarts muss laufen. Nicht gleichzeitig manuell eingeben. Fehlwürfe lassen sich mit Zurück korrigieren.</p>'+(adMsg?'<p>'+esc(adMsg)+'</p>':'')+adBoardHtml()+(adOn?btn('ad-off','Autodarts ausschalten'):btn('ad-on','Autodarts einschalten','primary'))+adLogHtml());
+ return card('Autodarts · Würfe übernehmen','<p class="muted">Die Darts kommen direkt aus der installierten Autodarts-App (Board Manager, Port 3180) und werden gebucht. Autodarts muss laufen. Nicht gleichzeitig manuell eingeben. Fehlwürfe lassen sich mit Zurück korrigieren.</p>'+(adMsg?'<p>'+esc(adMsg)+'</p>':'')+adBoardHtml()+(adOn?btn('ad-off','Autodarts ausschalten'):btn('ad-on','Autodarts einschalten','primary')+(adInstall?'':' '+btn('ad-app-start','Autodarts aus der App starten','quiet')))+(adInstall?'<p>Autodarts ist auf diesem PC nicht installiert. <a href="https://autodarts.io" target="_blank" rel="noopener">Autodarts herunterladen (autodarts.io)</a></p>':'')+adLogHtml());
 }
 // Trefferkarte der letzten Autodarts-Würfe (nur Würfe mit Position)
 function adBoardHtml(){
  const hits=adLog.filter(e=>e.pos).slice(0,3).reverse().map(e=>({token:e.hit,pos:e.pos}));
  if(!hits.length)return '<p class="muted">Trefferkarte: sobald Autodarts einen Wurf mit Position meldet.</p>';
- return '<div class="ad-board">'+gvBoardSvg(hits,[],{cls:'ad-svg'})+'<small class="muted">Letzte '+hits.length+' Würfe mit Position von Autodarts</small></div>';
+ return '<div class="ad-board zoomable" title="Anklicken zum Vergrößern">'+gvBoardSvg(hits,[],{cls:'ad-svg'})+'<small class="muted">Letzte '+hits.length+' Würfe mit Position von Autodarts</small></div>';
 }
 function adStop(msg){adOn=false;adGen++;clearTimeout(adTimer);adTimer=null;if(msg!==undefined)adMsg=msg;}
+async function adAppStart(){
+ try{
+  const r=await fetch('/api/autodarts-feed/start',{method:'POST',cache:'no-store'});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok){adMsg=d.error||'Autodarts konnte nicht gestartet werden.';render();return;}
+  if(d.installed===false){adInstall=true;adMsg='Autodarts ist nicht installiert.';render();return;}
+  adInstall=false;adMsg=d.already?'Autodarts läuft bereits.':'Autodarts startet … das dauert einen Moment.';render();
+  setTimeout(()=>{if(!adOn)adStart();},5000);
+ }catch(e){adMsg='Autodarts-Start nur im PC-Programm möglich.';render();}
+}
 async function adStart(){
  if(adOn)return;
  const g=++adGen;adMsg='Verbinde mit Autodarts …';render();
  try{
   const r=await Live.autodartsFeed(Number.MAX_SAFE_INTEGER);
   if(g!==adGen)return;
-  if(!r.status.reachable){adMsg='Autodarts nicht erreichbar'+(r.status.error?' ('+r.status.error+')':'')+'. Läuft Autodarts Desktop?';render();return;}
+  if(!r.status.reachable){adMsg='Autodarts läuft nicht'+(r.status.error?' ('+r.status.error+')':'')+'. Starte es mit dem Knopf oder öffne Autodarts Desktop.';render();return;}
   adAfter=r.status.seq;adUnkSeen=r.status.unknown;adOn=true;adMsg='Verbunden. Neue Würfe aus Autodarts werden übernommen.';render();adTimer=setTimeout(adPoll,500);
  }catch(e){if(g===adGen){adMsg=e.message;render();}}
 }
@@ -331,8 +341,31 @@ function matchBoardCard(){
  const pos=all.flatMap(r=>r.positions.map(p=>({token:p.hit,pos:{x:p.x,y:p.y}})));
  if(!n)return card('Trefferkarte aller Spiele','<p class="muted">Noch keine Darts. Sobald du ein Spiel spielst, erscheinen hier alle Treffer.</p>');
  const top=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,12).map(([k,v])=>'<span class="pill">'+esc(k)+' × '+v+'</span>').join(' ');
- return card('Trefferkarte aller Spiele','<div class="ad-board">'+(pos.length?gvBoardSvg(pos,[],{cls:'ad-svg'}):'')+'<small class="muted">'+(pos.length?pos.length+' Darts mit Position':'Positionen fehlen bei diesen Darts')+' · insgesamt '+n+' Darts</small></div><p>'+top+'</p>');
+ return card('Trefferkarte aller Spiele','<div class="ad-board zoomable">'+(pos.length?gvBoardSvg(pos,[],{cls:'ad-svg'}):'')+'<small class="muted">'+(pos.length?pos.length+' Darts mit Position':'Positionen fehlen bei diesen Darts')+' · insgesamt '+n+' Darts</small></div><p>'+top+'</p>');
 }
+// Trefferkarte vergrößern, als Bild speichern oder kopieren
+async function svgPng(svg){
+ for(const el of [svg,...svg.querySelectorAll('*')]){const c=getComputedStyle(el);el.setAttribute('style','fill:'+c.fill+';stroke:'+c.stroke+';stroke-width:'+c.strokeWidth+';opacity:'+c.opacity);}
+ svg.setAttribute('xmlns','http://www.w3.org/2000/svg');svg.setAttribute('width','1200');svg.setAttribute('height','1200');
+ const xml=new XMLSerializer().serializeToString(svg);
+ const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml);await img.decode();
+ const cv=document.createElement('canvas');cv.width=1200;cv.height=1200;const x=cv.getContext('2d');x.fillStyle='#101410';x.fillRect(0,0,1200,1200);x.drawImage(img,0,0,1200,1200);
+ svg.setAttribute('width','100%');svg.removeAttribute('height');
+ return new Promise(res=>cv.toBlob(res,'image/png'));
+}
+function zoomOpen(src){
+ const ov=document.createElement('div');ov.className='zoom-ov';
+ ov.innerHTML='<div class="zoom-box" role="dialog" aria-label="Trefferkarte vergrößert"><div class="zoom-tools"><button data-z="save">Als Bild speichern</button><button data-z="copy">Bild kopieren</button><button data-z="close">Schließen</button></div><div class="zoom-svg"></div></div>';
+ const svg=src.cloneNode(true);svg.removeAttribute('class');svg.setAttribute('class','zoom-big');
+ ov.querySelector('.zoom-svg').appendChild(svg);document.body.appendChild(ov);
+ ov.addEventListener('click',async e=>{
+  const z=e.target.dataset?.z;
+  if(e.target===ov||z==='close'){ov.remove();return;}
+  if(z==='save'){const b=await svgPng(svg);const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='trefferkarte.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
+  if(z==='copy'){try{const b=await svgPng(svg);await navigator.clipboard.write([new ClipboardItem({'image/png':b})]);e.target.textContent='Kopiert ✓';}catch(err){e.target.textContent='Kopieren nicht möglich, bitte speichern';}}
+ });
+}
+document.addEventListener('click',e=>{const z=e.target.closest?.('.zoomable');if(z&&z.querySelector('svg'))zoomOpen(z.querySelector('svg'));});
 async function liveHit(ev,src,g){
  if(pendingConflict)return;
  const pm=src==='cam'?TL.applyOffset(ev.pos,offOf(CAM_OFF)):adPosMm(ev.pos),am=db.active?.kind==='match'?S.replay(db.active):null,ent=adLogPush(ev,pm);
@@ -453,6 +486,7 @@ function matchView(a){
  const mode=adOn?'ad':camOn?'cam':'manual';
  const gvHtml=mode==='cam'?gvRaw:'';
  h+='<div class="match-layout'+(camOn?' cam-on':'')+(adOn?' ad-on':'')+'"><div class="ml-left">';
+ if(!adOn&&!adAutoTried&&!m.finished&&pref('adDefault',true)){adAutoTried=true;setTimeout(()=>{if(page==='active'&&!adOn)adStart();},200);}
  h+=(pref('tvView',false)?tvBoard(m,mode):'');h+=matchStrip(m,mode);h+=`<div class="scoreboard">${m.players.map((x,i)=>card('',`<small>${esc(x.name)}${x.bot?(m.config.strength?' · Ziel '+fmt(m.config.strength.target):' · BOT '+x.bot)+(m.config.botVersion===2?' · '+esc(x.type):''):''}</small><div class="big">${m.finished&&m.winner===i?0:x.remaining}</div><small>Legs ${x.legsInSet} · Sets ${x.setsWon}</small><div class="score-meta">Ø ${fmt(liveAverage(m,i))}${(()=>{const ld=lastDartOf(m,i);return ld?' · letzter Dart: '+esc(ld.label)+' = '+(ld.bust?'Bust':ld.pts+(ld.pts===1?' Punkt':' Punkte')):'';})()}</div>`,!m.finished&&i===E.currentIndex(m)?'active':'')).join('')}</div>`;
  h+=gvHtml;
  if(last)h+=`<p class="muted">Letzter Dart: ${esc(m.players[last.player].name)} · ${esc(last.hit.label)} ${last.bust?' · BUST':last.checkout?' · CHECKOUT':''}</p>`;
@@ -1265,7 +1299,14 @@ function topInfo(){
   st==='busy'?'<span class="upd-chip quiet">prüft …</span>':
   st==='current'?'<span class="upd-chip ok">aktuell</span>':
   st==='error'?'<span class="upd-chip bad" title="'+esc(upd.msg)+'">Update-Prüfung nicht möglich</span>':'';
- el.innerHTML=chip+'<span class="ver-chip">v'+esc(R.APP_VERSION)+'</span>';
+ el.innerHTML=adChip()+chip+'<span class="ver-chip">v'+esc(R.APP_VERSION)+'</span>';
+}
+// Autodarts-Status in der Kopfzeile: verbunden, nicht gestartet, nicht installiert oder unbekannt
+function adChip(){
+ if(adOn)return '<span class="upd-chip ok" title="Würfe kommen aus Autodarts">Autodarts verbunden</span>';
+ if(adInstall)return '<a class="upd-chip bad" href="https://autodarts.io" target="_blank" rel="noopener">Autodarts nicht installiert</a>';
+ if(/läuft nicht|nicht erreichbar/.test(adMsg))return '<button class="upd-chip bad" data-action="ad-app-start" title="Autodarts aus der App starten">Autodarts läuft nicht · starten</button>';
+ return '<span class="upd-chip quiet" title="Autodarts wird beim Öffnen eines Spiels geprüft">Autodarts: nicht geprüft</span>';
 }
 function updBanner(){
  // Auf Seiten außer Übersicht, Einstellungen und Hilfe reicht der Status in der Kopfzeile.
@@ -1839,9 +1880,10 @@ function doAction(a){
  if(k==='gv-toggle'){setPref('gvOff',!pref('gvOff',false));return render();}
  if(k==='ct-step'){const o=ctDone();o[v]=!o[v];ctSave(o);return render();}
  if(k==='ct-reset'){ctSave({});return render();}
- if(k==='mode-ad'){setPref('camDetect',false);camMsg='';if(!adOn)adStart();return render();}
- if(k==='mode-cam'){if(adOn)adStop('Autodarts ausgeschaltet.');setPref('camDetect',true);camReady=false;camMsg='';return render();}
- if(k==='mode-manual'){if(adOn)adStop('Autodarts ausgeschaltet.');setPref('camDetect',false);camMsg='';return render();}
+ if(k==='ad-app-start'){adAppStart();return;}
+ if(k==='mode-ad'){setPref('adDefault',true);setPref('camDetect',false);camMsg='';if(!adOn)adStart();return render();}
+ if(k==='mode-cam'){setPref('adDefault',false);if(adOn)adStop('Autodarts ausgeschaltet.');setPref('camDetect',true);camReady=false;camMsg='';return render();}
+ if(k==='mode-manual'){setPref('adDefault',false);if(adOn)adStop('Autodarts ausgeschaltet.');setPref('camDetect',false);camMsg='';return render();}
  if(k==='cam-toggle'){setPref('camDetect',!pref('camDetect',true));camReady=false;camMsg='';return render();}
  if(k==='tl-start'){tl={on:true,round:0,from:ctTotal,rounds:[],fix:{},pick:null};return render();}
  if(k==='tl-restart'){tl={on:false,round:0,from:0,rounds:[],fix:{},pick:null};return render();}

@@ -1,6 +1,23 @@
 // Autodarts-Datenquelle: liest die Würfe aus dem lokalen Board Manager (Autodarts Desktop, Port 3180).
 // Nur Lesezugriff auf http://127.0.0.1:3180/api/state. Kein Login, kein Token, keine Cloud.
 import {randomUUID} from 'node:crypto';
+import {spawn} from 'node:child_process';
+import {existsSync} from 'node:fs';
+import {join} from 'node:path';
+
+// Wo Autodarts Desktop auf diesem PC liegen kann (Standard-Installation des Board Managers).
+export function autodartsExeCandidates(env=process.env){
+ const la=env.LOCALAPPDATA||'',pf=env.ProgramFiles||'C:\\Program Files';
+ return [join(la,'autodarts-desktop','current','autodarts-desktop.exe'),join(la,'autodarts-desktop','autodarts-desktop.exe'),join(pf,'Autodarts Desktop','autodarts-desktop.exe')];
+}
+// Startet Autodarts Desktop, falls es nicht läuft. Nur eine feste, bekannte Programmdatei; kein Argument von außen.
+export function startAutodartsApp(source,{env=process.env,exists=existsSync,launch=spawn}={}){
+ if(source.status().reachable)return {ok:true,already:true};
+ const exe=autodartsExeCandidates(env).find(p=>exists(p));
+ if(!exe)return {ok:true,installed:false,download:'https://autodarts.io'};
+ try{const child=launch(exe,[],{detached:true,stdio:'ignore',windowsHide:false});child.unref();}catch(e){return {ok:false,error:'Autodarts konnte nicht gestartet werden: '+e.message};}
+ return {ok:true,installed:true,started:true};
+}
 
 const HIT=/^[SDT](?:[1-9]|1\d|20)$/;
 const MISS_WORDS=new Set(['MISS','OUT','OUTSIDE','M','NONE','0','S0','D0','T0']);
@@ -138,10 +155,14 @@ export function autodartsHandler(source){
   return async(req,res,pathname,host)=>{
     if(!pathname.startsWith('/api/autodarts-feed/'))return false;
     const reply=(c,d)=>{res.writeHead(c,{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(d));return true;};
-    if(req.method!=='GET')return reply(405,{error:'Nur lesen'});
     const site=req.headers['sec-fetch-site'];
     if(site&&!['same-origin','none'].includes(site))return reply(403,{error:'Nur gleicher lokaler Ursprung'});
     if(req.headers.origin&&req.headers.origin!=='http://'+host)return reply(403,{error:'Nur gleicher lokaler Ursprung'});
+    if(pathname==='/api/autodarts-feed/start'){
+      if(req.method!=='POST')return reply(405,{error:'Nur POST'});
+      const r=startAutodartsApp(source);return reply(r.ok===false?500:200,r);
+    }
+    if(req.method!=='GET')return reply(405,{error:'Nur lesen'});
     if(pathname==='/api/autodarts-feed/status')return reply(200,source.status());
     if(pathname==='/api/autodarts-feed/diagnose')return reply(200,source.diagnose());
     if(pathname==='/api/autodarts-feed/events'){

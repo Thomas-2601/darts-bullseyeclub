@@ -1,3 +1,9 @@
+# 1.17.14 – 24.12.2026
+- Trefferkarte in der Statistik: anklicken zum Vergrößern, als Bild speichern oder kopieren.
+- Autodarts ist Standard: beim Öffnen eines Spiels verbindet die App automatisch.
+- Autodarts aus der App starten, wenn es nicht läuft. Ist es nicht installiert, steht ein Hinweis mit Download-Link da.
+- Autodarts-Status in der Kopfzeile: verbunden, läuft nicht oder nicht installiert.
+
 # 1.17.13 – 24.12.2026
 - TV-Ansicht im Match als optionaler Schalter (Eingabe-Leiste "TV-Ansicht"), standardmäßig aus.
 
