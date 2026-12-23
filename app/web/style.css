@@ -368,3 +368,6 @@ section.card .pcard svg{width:100%;max-width:100%;height:auto}
 .gv-dart circle{fill:var(--bg);stroke:var(--text);stroke-width:2;opacity:.92}.gv-dart.real circle{stroke:var(--accent);stroke-width:3}
 .gv-dart text{fill:var(--text);font:bold 11px system-ui;text-anchor:middle;dominant-baseline:middle}
 .gv-list{margin:6px 0;padding-left:22px;font-size:1.05em}
+body[data-page="kamera"] main #app>section.card{align-items:stretch;width:100%}
+body[data-page="kamera"] main #app>section.card>*{max-width:none;width:100%}
+.frame-slot.lab{height:calc(100vh - 250px);min-height:520px}

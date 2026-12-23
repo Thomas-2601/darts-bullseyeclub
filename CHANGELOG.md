@@ -1,3 +1,6 @@
+# 1.10.1 – 23.12.2026
+- Kamera-Labor in der App nutzt jetzt die volle Fensterbreite und fast die ganze Fensterhöhe.
+
 # 1.10.0 – 23.12.2026
 - Kamera-Labor direkt in der App: Menü „Kamera & Hilfe“ → Kamera-Labor. Kameras einrichten, Erkennung und Video Center laufen eingebettet in der App, ohne zweites Fenster. Das Labor bleibt dabei in seinem eigenen, getrennten Bereich (Kalibrierung und Kameras).
 - Neue Spielansicht im Match und beim Ausbullen: alle kalibrierten Kameras zu einem Bild zusammengesetzt, die 20 liegt oben (Draufsicht aus den gespeicherten Kalibrierungen). Daneben eine Dartscheibe mit den Darts der aktuellen oder letzten Aufnahme und ihren Punkten. Gemessene Positionen werden an der echten Stelle gezeichnet, sonst in der Feldmitte. Passt die gemessene Position nur gespiegelt zum Feld, bietet die App „Höhenachse umkehren“ an. Beim Ausbullen steht der Abstand zum Bull dabei.
