@@ -258,7 +258,9 @@ async function adTraining(d,ev){
 const POSKEY='bullseyeclub.dartPos';
 const dartPos=()=>{try{return JSON.parse(localStorage.getItem(POSKEY)||'[]');}catch(e){return [];}};
 function saveDartPos(rec){try{const l=dartPos();l.push(rec);localStorage.setItem(POSKEY,JSON.stringify(l.slice(-3000)));}catch(e){}}
-const adOff=()=>{try{return JSON.parse(localStorage.getItem('bullseyeclub.adOffset')||'null');}catch(e){return null;}};
+const AD_OFF='bullseyeclub.adOffset',CAM_OFF='bullseyeclub.camOffset';
+const offOf=k=>{try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}};
+const adOff=()=>offOf(AD_OFF);
 const adPosMm=p=>p?TL.applyOffset({x:p.x,y:pref('adInvertY',false)?-p.y:p.y},adOff()):null;
 let adUnkSeen=0;
 // Meldet im Spiel, wenn Autodarts Daten liefert, die wir nicht lesen können (statt still nichts zu tun).
@@ -266,6 +268,20 @@ function adFormatHint(st){
  if(!st||!st.reachable)return;
  if(st.unknown>adUnkSeen){adUnkSeen=st.unknown;adMsg='Autodarts hat einen Wurf gemeldet, den die App nicht lesen kann ('+st.unknown+'x). Bitte Darts vorerst von Hand eingeben und danach in den Einstellungen „Diagnose speichern“.';render();return;}
  if(st.polls>=30&&!st.throwsPath&&!st.seq&&!adMsg.startsWith('Autodarts hat')){adMsg='Verbunden, aber die App findet in den Autodarts-Daten keine Wurfliste. Wirf einen Dart und speichere danach in den Einstellungen die Diagnose.';render();}
+}
+async function liveHit(ev,src,g){
+ if(pendingConflict)return;
+ const pm=src==='cam'?TL.applyOffset(ev.pos,offOf(CAM_OFF)):adPosMm(ev.pos),am=db.active?.kind==='match'?S.replay(db.active):null,ent=adLogPush(ev,pm);
+ if(am&&(E.bullOffDue(am)||startBullOpen(db.active,am))){
+ const humans=am.players.map((p,i)=>p.bot==null?i:-1).filter(i=>i>=0),who=humans.find(i=>!bullPad.pos[i]);
+ if(!pm){adMsg='Ausbullen: keine Position erhalten. Bitte am Board antippen.';}
+ else if(who!==undefined){bullPad.pos[who]={x:pm.x,y:pm.y};am.players.forEach((p,i)=>{if(p.bot!=null&&!bullPad.pos[i]&&humans.every(h=>bullPad.pos[h]))bullPad.pos[i]=bullSample(p.bot);});adMsg='Ausbullen gemessen: '+Math.round(Math.hypot(pm.x,pm.y))+' mm';}
+ ent.note='Ausbullen';render();return;
+ }
+ if(pm&&db.active?.kind==='training'&&db.active.session?.config?.target)saveDartPos({t:db.active.session.config.target,h:ev.hit,x:pm.x,y:pm.y,at:ev.at});
+ try{if(!(db.active?.kind==='training'||Live.eligible(db.active)))throw Error('Dieses Spiel nimmt gerade keine Kamera-Darts an');const next=db.active?.kind==='training'?await adTraining(db,ev):await Live.applyAutodarts(db,ev);if(g!=null&&g!==adGen)return;commit(next);adMsg=(src==='cam'?'Kamera: ':'Autodarts: ')+ev.hit;ent.note='gebucht';}
+ catch(e){adMsg=(src==='cam'?'Kamera-Dart ':'Autodarts-Dart ')+ev.hit+' nicht gebucht: '+e.message;ent.note='nicht gebucht: '+e.message;}
+ render();
 }
 async function adPoll(){
  if(!adOn)return;const g=adGen;
@@ -276,17 +292,7 @@ async function adPoll(){
   for(const ev of r.events){
    if(g!==adGen||pendingConflict)break;
    adAfter=ev.seq;
-   const pm=adPosMm(ev.pos),am=db.active?.kind==='match'?S.replay(db.active):null,ent=adLogPush(ev,pm);
-   if(am&&(E.bullOffDue(am)||startBullOpen(db.active,am))){
-    const humans=am.players.map((p,i)=>p.bot==null?i:-1).filter(i=>i>=0),who=humans.find(i=>!bullPad.pos[i]);
-    if(!pm){adMsg='Ausbullen: Autodarts liefert keine Position. Bitte am Board antippen.';}
-    else if(who!==undefined){bullPad.pos[who]={x:pm.x,y:pm.y};am.players.forEach((p,i)=>{if(p.bot!=null&&!bullPad.pos[i]&&humans.every(h=>bullPad.pos[h]))bullPad.pos[i]=bullSample(p.bot);});adMsg='Ausbullen gemessen: '+Math.round(Math.hypot(pm.x,pm.y))+' mm';}
-    ent.note='Ausbullen';render();continue;
-   }
-   if(pm&&db.active?.kind==='training'&&db.active.session?.config?.target)saveDartPos({t:db.active.session.config.target,h:ev.hit,x:pm.x,y:pm.y,at:ev.at});
-   try{const next=db.active?.kind==='training'?await adTraining(db,ev):await Live.applyAutodarts(db,ev);if(g!==adGen)return;commit(next);adMsg='Autodarts: '+ev.hit;ent.note='gebucht';}
-   catch(e){adMsg='Autodarts-Dart '+ev.hit+' nicht gebucht: '+e.message;ent.note='nicht gebucht: '+e.message;}
-   render();
+   await liveHit(ev,'ad',g);
   }
   adFormatHint(r.status);
   if(!r.status.reachable&&adOn&&!r.events.length){adMsg='Autodarts nicht erreichbar. Warte auf Verbindung …';render();}
@@ -950,7 +956,7 @@ function gvSync(){
   const slot=document.querySelector('.frame-slot'),base=labBase();
   let f=document.getElementById('app-frame');
   if(!slot||!base||typeof slot.getBoundingClientRect!=='function'){f?.remove?.();return;}
-  const path=slot.id==='lab-slot'?(LAB_TABS.find(t=>t[0]===labTab)?.[2]??'/rig'):'/gameview',want=base+path;
+  const path=slot.id==='lab-slot'?(LAB_TABS.find(t=>t[0]===labTab)?.[2]??'/rig'):'/gameview',want=base+path+(path==='/gameview'&&pref('camDetect',true)&&(page==='active'||page==='testlauf')?'?detect=1':'');
   if(!f){f=document.createElement('iframe');f.id='app-frame';f.setAttribute('allow',"camera 'src'");f.setAttribute('title','Kamera');document.body.appendChild(f);}
   if(f.dataset.url!==want){f.dataset.url=want;f.src=want;}
   if(frameFull){f.style.cssText='position:fixed;left:0;top:0;width:100vw;height:100vh;border:0;background:#0b100e;z-index:100';return;}
@@ -958,7 +964,19 @@ function gvSync(){
   f.style.cssText='position:absolute;left:'+(r.left+window.scrollX)+'px;top:'+(r.top+window.scrollY)+'px;width:'+r.width+'px;height:'+r.height+'px;border:0;border-radius:12px;background:#0b100e;z-index:5';
  }catch(e){}
 }
-try{window.addEventListener('resize',()=>gvSync());window.addEventListener('message',e=>{if(e.origin!==labBase()||e.data?.bc!=='editor')return;frameFull=e.data.open===true;gvSync();});}catch(e){}
+let camMsg='',camReady=false;
+function camEvent(d){
+ if(d.type==='ready'){camReady=true;camMsg='Kamera-Erkennung bereit ('+d.cameras+' Kameras). Das Board muss ruhig sein.';return render();}
+ if(d.type==='review'){camMsg='Dart nicht sicher erkannt ('+String(d.text||d.reason).slice(0,80)+'). Bitte von Hand eingeben.';return render();}
+ if(d.type==='removed'){camMsg='Darts entfernt.';return render();}
+ if(d.type!=='dart'||typeof d.hit!=='string'||!d.pos||!Number.isFinite(d.pos.x)||!Number.isFinite(d.pos.y))return;
+ const ev={id:'cam-'+String(d.epoch).slice(0,12)+'-'+Number(d.n),hit:d.hit,pos:{x:d.pos.x,y:d.pos.y},at:d.at};
+ camMsg='Kamera erkannt: '+d.hit+(d.nearWire?' (knapp an der Linie)':'');
+ if(page==='testlauf'){ctLog.unshift({hit:ev.hit,pos:TL.applyOffset(ev.pos,offOf(CAM_OFF)),at:ev.at,note:'nur angezeigt',n:++ctTotal,src:'cam'});if(ctLog.length>40)ctLog.pop();return render();}
+ if(page==='active'&&!adOn){liveHit(ev,'cam',null);return;}
+ render();
+}
+try{window.addEventListener('resize',()=>gvSync());window.addEventListener('message',e=>{if(e.origin!==labBase())return;if(e.data?.bc==='editor'){frameFull=e.data.open===true;gvSync();}else if(e.data?.bc==='cam')camEvent(e.data);else if(e.data?.bc==='wizard'&&e.data.next==='testlauf'){frameFull=false;location.hash='#testlauf';}});}catch(e){}
 function kamera(){
  if(!LC.localCameraAllowed(location)||window.BullseyeAndroid)return header('Kameras einrichten','Board wählen, Kameras kalibrieren und Erkennung testen')+card('Nur am PC','<p class="muted">Das Kamera-Labor gibt es nur im BullseyeClub-Programm am Windows-PC.</p>');
  if(!gvTried&&!localScan){gvTried=true;refreshLocalCamera();}
@@ -1022,7 +1040,7 @@ function gameViewPanel(a,m){
  if(!gvTried&&!localScan){gvTried=true;refreshLocalCamera();}
  const base=labBase(),v=gvHits(a,m);
  const cam=base?'<div id="gv-slot" class="frame-slot gv"></div>':'<div class="gv-nocam"><p class="muted">Das Kamera-Labor wurde noch nicht gefunden.</p>'+btn('local-camera-refresh','Erneut suchen')+'</div>';
- return '<section class="card gv-panel"><div class="row between"><h2>Spielansicht</h2>'+btn('gv-toggle','Ausblenden','quiet')+'</div><div class="gv-grid"><div class="gv-cam">'+cam+'<small class="muted">Alle Kameras zusammengesetzt, die 20 liegt oben. Braucht gespeicherte Kalibrierungen (Kamera-Labor → Kalibrierung merken).</small></div><div class="gv-board">'+gvBoardSvg(v.hits,adLog.slice(v.hits.length,40).filter(e=>e.pos).map(e=>e.pos))+gvList(v)+'</div></div></section>';
+ return '<section class="card gv-panel"><div class="row between"><h2>Spielansicht</h2>'+btn('gv-toggle','Ausblenden','quiet')+'</div><div class="gv-grid"><div class="gv-cam">'+cam+'<small class="muted">Alle Kameras zusammengesetzt, die 20 liegt oben. Braucht gespeicherte Kalibrierungen (Kamera-Labor → Kalibrierung merken).</small><div class="row">'+btn('cam-toggle','Kamera-Erkennung: '+(pref('camDetect',true)?'an':'aus'),pref('camDetect',true)?'':'quiet')+'</div>'+(pref('camDetect',true)&&camMsg?'<p><small>'+esc(camMsg)+'</small></p>':'')+'</div><div class="gv-board">'+gvBoardSvg(v.hits,adLog.slice(v.hits.length,40).filter(e=>e.pos).map(e=>e.pos))+gvList(v)+'</div></div></section>';
 }
 // ---- Wurfprotokoll und Kameratest ----
 const adLog=[];
@@ -1077,7 +1095,7 @@ const tlDarts=()=>ctLog.filter(e=>e.n>tl.from).reverse().slice(0,TL.DARTS_PER_RO
 const tlLast=()=>{try{return JSON.parse(localStorage.getItem(TL_KEY)||'null');}catch(e){return null;}};
 function tlSamples(extra){
  const out=[];
- [...tl.rounds,...(extra?[extra]:[])].forEach(r=>r.darts.forEach((d,i)=>{const f=r.fix[i];if(f&&f.kind!=='ok'&&d.pos){const p=TL.actualPos(f,d,r.target);if(p)out.push({reported:d.pos,actual:p});}}));
+ [...tl.rounds,...(extra?[extra]:[])].forEach(r=>r.darts.forEach((d,i)=>{const f=r.fix[i];if(f&&f.kind!=='ok'&&d.pos){const p=TL.actualPos(f,d,r.target);if(p)out.push({reported:d.pos,actual:p,src:d.src||'ad'});}}));
  return out;
 }
 const tlFmt=n=>n.toFixed(1).replace('.',',');
@@ -1093,11 +1111,16 @@ function tlDartRows(target,darts,fix){
   return '<tr><td>'+(i+1)+'</td><td><b>'+esc(d.hit)+'</b> '+(j.ok?'✓':'<span class="muted">(Ziel '+esc(target)+')</span>')+'</td><td>'+(j.dist!=null?tlFmt(j.dist)+' mm':'<span class="muted">keine Position</span>')+'</td><td>'+st+'</td></tr>';
  }).join('')+'</table>';
 }
+function camSlot(){
+ if(!LC.localCameraAllowed(location)||window.BullseyeAndroid)return '';
+ if(!gvTried&&!localScan){gvTried=true;refreshLocalCamera();}
+ return labBase()?'<div id="tl-slot" class="frame-slot gv"></div>':'';
+}
 function testlauf(){
  if(typeof document!=='undefined')ctStart();
  const head=header('Testdurchlauf','Die App nennt dir ein Zielfeld, du wirfst 3 Darts. Dann siehst du, was erkannt wurde und wo. Korrigierst du Fehler, merkt sich die App den Versatz.'),last=tlLast(),off=adOff();
- const learned=off?'<p>Gemerkte Korrektur: <b>'+tlFmt(off.x)+' mm</b> seitlich, <b>'+tlFmt(off.y)+' mm</b> in der Höhe. '+btn('tl-forget','Korrektur vergessen')+'</p>':'';
- if(!tl.on)return head+card('Vorbereitung','<ol><li>Autodarts läuft und die Kameras sind kalibriert.</li><li>Die Darts kommen in 5 Runden zu je 3 Darts: <b>'+TL.PLAN.map(tlName).join(', ')+'</b>.</li><li>Nach jeder Runde die Darts aus dem Board ziehen.</li></ol>'+(ctMsg?'<p><b>'+esc(ctMsg)+'</b></p>':'')+learned+(last?'<p class="muted">Letzter Durchlauf ('+esc(adTime(last.at))+'): '+last.ok+' von '+last.darts+' Darts im Zielfeld erkannt, mittlerer Abstand '+(last.meanDist==null?'–':tlFmt(last.meanDist)+' mm')+'.</p>':'')+'<div class="row">'+btn('tl-start','Testdurchlauf starten','primary')+nav('kameratest','Kameratest (Fehlersuche)')+'</div>');
+ const off2=offOf(CAM_OFF),learned=off2&&!off?'<p>Gemerkte Korrektur (Kamera): <b>'+tlFmt(off2.x)+' mm</b> seitlich, <b>'+tlFmt(off2.y)+' mm</b> in der Höhe. '+btn('tl-forget','Korrektur vergessen')+'</p>':off?'<p>Gemerkte Korrektur: <b>'+tlFmt(off.x)+' mm</b> seitlich, <b>'+tlFmt(off.y)+' mm</b> in der Höhe. '+btn('tl-forget','Korrektur vergessen')+'</p>':'';
+ if(!tl.on)return head+card('Vorbereitung','<ol><li>Autodarts läuft und die Kameras sind kalibriert.</li><li>Die Darts kommen in 5 Runden zu je 3 Darts: <b>'+TL.PLAN.map(tlName).join(', ')+'</b>.</li><li>Nach jeder Runde die Darts aus dem Board ziehen.</li></ol>'+(camSlot()||'')+(camReady?'<p><small class="muted">'+esc(camMsg)+'</small></p>':ctMsg?'<p><b>'+esc(ctMsg)+'</b></p>':'')+learned+(last?'<p class="muted">Letzter Durchlauf ('+esc(adTime(last.at))+'): '+last.ok+' von '+last.darts+' Darts im Zielfeld erkannt, mittlerer Abstand '+(last.meanDist==null?'–':tlFmt(last.meanDist)+' mm')+'.</p>':'')+'<div class="row">'+btn('tl-start','Testdurchlauf starten','primary')+nav('kameratest','Kameratest (Fehlersuche)')+'</div>');
  if(tl.round>=TL.PLAN.length){
   const S2=TL.summarize(tl.rounds),est=TL.estimateOffset(tlSamples()),flip=TL.flipBetter(tl.rounds),ok=S2.darts?S2.ok/S2.darts:0;
   let learn;
@@ -1108,7 +1131,7 @@ function testlauf(){
  const target=TL.PLAN[tl.round],darts=tlDarts(),full=darts.length>=TL.DARTS_PER_ROUND;
  const fixes=darts.map((d,i)=>{const f=tl.fix[i];return f?TL.actualPos(f,d,target):null;}).filter(Boolean);
  const svg=gvBoardSvg(darts.map(d=>({token:d.hit,pos:d.pos})),[],{target,fixes,cls:'tl-svg'});
- return head+card('Runde '+(tl.round+1)+' von '+TL.PLAN.length,'<p class="tl-goal">Steck die Darts in <b>'+esc(tlName(target))+'</b> ('+esc(target)+'). Darts erkannt: <b>'+darts.length+' von '+TL.DARTS_PER_ROUND+'</b>.'+(ctMsg?' <b>'+esc(ctMsg)+'</b>':'')+'</p><div class="gv-grid"><div>'+svg+'<small class="muted">Roter Ring = Ziel. Gelbe Punkte = erkannte Darts, grüne Punkte = deine Korrektur.</small></div><div>'+(darts.length?tlDartRows(target,darts,tl.fix):'<p class="muted">Warte auf den ersten Dart …</p>')+'</div></div><div class="row">'+btn('tl-next',full?'Weiter (Darts vorher entfernen)':'Runde überspringen',full?'primary':'quiet')+btn('tl-restart','Abbrechen','quiet')+'</div>');
+ return head+card('Runde '+(tl.round+1)+' von '+TL.PLAN.length,(camSlot()||'')+'<p class="tl-goal">Steck die Darts in <b>'+esc(tlName(target))+'</b> ('+esc(target)+'). Darts erkannt: <b>'+darts.length+' von '+TL.DARTS_PER_ROUND+'</b>.'+(!camReady&&ctMsg?' <b>'+esc(ctMsg)+'</b>':'')+(camMsg?' <small class="muted">'+esc(camMsg)+'</small>':'')+'</p><div class="gv-grid"><div>'+svg+'<small class="muted">Roter Ring = Ziel. Gelbe Punkte = erkannte Darts, grüne Punkte = deine Korrektur.</small></div><div>'+(darts.length?tlDartRows(target,darts,tl.fix):'<p class="muted">Warte auf den ersten Dart …</p>')+'</div></div><div class="row">'+btn('tl-next',full?'Weiter (Darts vorher entfernen)':'Runde überspringen',full?'primary':'quiet')+btn('tl-restart','Abbrechen','quiet')+'</div>');
 }
 function kameratest(){
  if(typeof document!=='undefined')ctStart();
@@ -1226,7 +1249,7 @@ function bkPanel(){
  return card('Automatische Sicherung',`<form id="bk-form"><div class="form"><label><input type="checkbox" name="enabled" ${c.enabled?'checked':''}> Automatisch sichern</label><label>Sicherungsordner<input name="dir" value="${esc(c.dir)}"></label><label>Alle … Stunden<input type="number" name="every" min="1" max="168" value="${c.everyHours}"></label><label>Anzahl Sicherungen behalten<input type="number" name="keep" min="1" max="365" value="${c.keep}"></label><label>Älter als … Tage löschen (0 = nie)<input type="number" name="maxAge" min="0" max="3650" value="${c.maxAgeDays}"></label></div><div class="row"><button class="primary">Einstellungen speichern</button>${btn('bk-pick','Ordner wählen …')}${btn('bk-now','Jetzt sichern')}${btn('bk-clean','Jetzt aufräumen')}</div></form><p class="muted">Aufgeräumt wird nach jeder Sicherung: es bleiben die neuesten Sicherungen, ältere werden gelöscht. Die neueste bleibt immer. Gelöscht werden nur Dateien dieser App (bullseyeclub-backup-….json) in diesem Ordner.</p>${bkMsg?'<p><b>'+esc(bkMsg)+'</b></p>':''}${files.length?'<small class="muted">'+files.length+' Sicherungen im Ordner:</small><ul>'+files.slice(0,8).map(f=>'<li>'+esc(f.name)+' <small class="muted">('+kb(f.size)+')</small></li>').join('')+(files.length>8?'<li class="muted">… und '+(files.length-8)+' weitere</li>':'')+'</ul>':'<small class="muted">Noch keine Sicherung im Ordner.</small>'}`);
 }
 function fullBackupPanel(){return card('Vollständige Sicherung · alle Profile','<p>Komplette lokale App-Daten einschließlich laufender Einheit, Einstellungen, Wettbewerben und Kamera-Messdaten als eine Datei sichern. Kein Video und keine Kalibrierung aus der separaten Kamera-Origin.</p>'+'<label>Passwort (freiwillig, verschlüsselt die Datei)<input type="password" id="full-pw" autocomplete="new-password" placeholder="mindestens '+CB.MIN_PASSWORD+' Zeichen"></label>'+btn('full-export','Vollständiges Backup erstellen','primary',fullBusy?'disabled':'')+'<label>Vollständige Sicherung prüfen<input type="file" id="full-import" accept=".json,application/json"></label>'+(fullEnc?'<p class="notice">Diese Sicherung ist verschlüsselt. Passwort oben eintragen und auf „Entschlüsseln“ tippen.</p>'+btn('full-decrypt','Entschlüsseln und prüfen','primary')+btn('full-cancel','Abbrechen'):'')+'<small class="muted">Merke dir das Passwort: Es gibt keine Wiederherstellung. Die automatische Sicherung in den Ordner am PC bleibt unverschlüsselt, damit sie ohne Eingabe läuft.</small><p class="muted">Wiederherstellung nur in einer unbenutzten App (z. B. anderer Browser/alternativer Port). Keine Daten überschreiben. Prüfsumme schützt vor versehentlicher Beschädigung, nicht vor absichtlicher Manipulation.</p>'+(fullPending?'<p>'+fullPending.summary.profiles+' Profile · '+fullPending.summary.matches+' X01-Matches · '+fullPending.summary.training+' Trainings · '+fullPending.summary.measurements+' Messsitzungen · laufend: '+esc(fullPending.summary.active??'nein')+'</p>'+fullPending.summary.warnings.map(x=>'<p class="muted">'+esc(x)+'</p>').join('')+(Full.pristine(db)?btn('full-restore','Vollständig wiederherstellen','primary'):'<p class="notice">Bestehende Daten erkannt. Nur selektiven Import verwenden oder einen unbenutzten Browser öffnen.</p>')+btn('full-cancel','Abbrechen'):'') );}
-function settings(){const d=db.matchDefaults??{};return header('Einstellungen','Profile, Anzeige, Kamera und Datensicherung.')+card('Spielerprofile','<div class="row between"><b>'+esc(db.profile.name)+'</b><span class="pill">Aktiv</span></div>'+db.friends.map(p=>'<div class="row between spacer"><span>'+esc(p.name)+'</span>'+btn('profile-switch:'+p.id,'Aktivieren')+'</div>').join('')+'<p class="muted">Alle Spieler behalten ihre ID. Gemeinsame Matches werden für beide ausgewertet, Training und Kameramessungen bleiben beim gewählten Profil. Vor einem Profilwechsel beende oder verwerfe die laufende Einheit ausdrücklich.</p>')+card('Kamera & Eingabe',nav('connections','Kamera-Einstellungen öffnen','primary'))+card('Standardregeln (aktives Profil)','<form id="match-defaults-form"><div class="form">'+select('mode','Startpunkte',E.X01_MODES.map(x=>[x,x]),d.mode??501)+select('start','In-Regel',rules,d.start??'straight')+select('end','Out-Regel',rules,d.end??'double')+select('legs','Gewinnlegs',[1,2,3,4,5].map(x=>[x,x]),d.legs??1)+select('sets','Gewinnsets',[1,2,3,4,5].map(x=>[x,x]),d.sets??1)+select('starter','Anwurf',[['alternate','Wechselnd'],['random','Zufällig'],['fixed','Fest'],['loser','Verlierer'],['winner','Gewinner']],d.starter??'alternate')+'</div><button class="primary">Vorgaben speichern</button></form>')+card('Darstellung',palettePicker())+card('Dein Profil',`<form id="profile-form"><label>Spielername<input name="name" value="${esc(db.profile.name)}" required maxlength="80"></label><button class="primary spacer">Speichern</button></form>`)+card('Weiteres Spielerprofil erstellen',`<form id="friend-form"><div class="row"><label>Name<input name="name" required maxlength="80"></label><button class="primary">Hinzufügen</button></div></form>${db.friends.map(f=>'<p>'+esc(f.name)+'</p>').join('')}`)+syPanel()+bkPanel()+updPanel()+adDiagCard()+fullBackupPanel()+card('Datensicherung',`<p class="muted">Lokal im Browser. Export als Sicherung; Selektive Wiederherstellung von Training, Akademie, abgeschlossenen Prüfungen, Performance-Lab, Entwicklungszyklen Dart-Setups, Materialvergleichen, Kamera-Journalen, nachprüfbaren X01-Matches und verknüpften Doppel-K.o.-Turnieren. Ältere Bot- oder Zufalls-Anwurf-Spiele ohne Replay-Nachweis werden übersprungen; Karriere und aktive Einheiten bleiben unverändert.</p><label>Alt-App JSON als schreibgeschütztes Archiv einlesen<input id="legacy-import" type="file" accept="application/json,.json"></label><p class="muted">Alte X01-Statistik bleibt getrennt. Das Archiv überschreibt keine Spiele.</p>${btn('export','JSON sichern')}<label>Eigene Sicherung prüfen<input type="file" id="backup-import" accept=".json,application/json"></label>${backupPending?'<p>Quelle: '+esc(backupPending.preview.sourceName)+' · Ziel: '+esc(db.profile.name)+'</p><p class="muted">Lokale Profil-ID ist kein Identitätsnachweis. Nur deine eigene Sicherung übernehmen.</p>'+Object.entries(backupPending.preview.summary).map(([k,v])=>'<p>'+esc(({trainingSessionsV1:'Training',academyAnswersV1:'Akademie',checkoutExams:'Prüfungen',labHistory:'Lab-Sitzungen',developmentCycles:'Entwicklungszyklen',equipmentSetups:'Dart-Setups',matches:'X01-Matches',doubleCups:'Doppel-K.o.-Turniere',captureJournals:'Kamera-Journale',equipmentTrials:'Materialvergleiche',matchFollowups:'Match-Nachtraining',friends:'Freunde und Profile',trainingPrograms:'Trainingsprogramme',seasonMissions:'Saison-Missionen',teamMatches:'Teamspiele',modeMatches:'Modus-Partien',competitions:'Ligen und Gruppen',swissTournaments:'Schweizer Turniere'})[k]??k)+': '+v.added+' neu, '+v.duplicates+' vorhanden, '+v.skipped+' übersprungen</p>').join('')+'<p class="muted">Nicht importiert: '+Object.entries(backupPending.preview.skipped).map(([k,v])=>esc(k)+': '+v).join(' · ')+' · Profil, Einstellungen, rollierende Ziele, aktive Einheit und Altarchiv bleiben unverändert.</p>'+btn('backup-apply','Eigene Sicherung übernehmen','primary')+btn('backup-cancel','Abbrechen'):''} <a href="../legacy/index.html">Original-App öffnen</a>`);}
+function settings(){const d=db.matchDefaults??{};return header('Einstellungen','Profile, Anzeige, Kamera und Datensicherung.')+card('Spielerprofile','<div class="row between"><b>'+esc(db.profile.name)+'</b><span class="pill">Aktiv</span></div>'+db.friends.map(p=>'<div class="row between spacer"><span>'+esc(p.name)+'</span>'+btn('profile-switch:'+p.id,'Aktivieren')+'</div>').join('')+'<p class="muted">Alle Spieler behalten ihre ID. Gemeinsame Matches werden für beide ausgewertet, Training und Kameramessungen bleiben beim gewählten Profil. Vor einem Profilwechsel beende oder verwerfe die laufende Einheit ausdrücklich.</p>')+card('Kamera & Eingabe',nav('connections','Kamera-Einstellungen öffnen','primary'))+card('Standardregeln (aktives Profil)','<form id="match-defaults-form"><div class="form">'+select('mode','Startpunkte',E.X01_MODES.map(x=>[x,x]),d.mode??501)+select('start','In-Regel',rules,d.start??'straight')+select('end','Out-Regel',rules,d.end??'double')+select('legs','Gewinnlegs',[1,2,3,4,5].map(x=>[x,x]),d.legs??1)+select('sets','Gewinnsets',[1,2,3,4,5].map(x=>[x,x]),d.sets??1)+select('starter','Anwurf',[['alternate','Wechselnd'],['random','Zufällig'],['fixed','Fest'],['loser','Verlierer'],['winner','Gewinner']],d.starter??'alternate')+'</div><button class="primary">Vorgaben speichern</button></form>')+card('Darstellung',palettePicker())+((LC.localCameraAllowed(location)&&!window.BullseyeAndroid)?card('Fenster oder Vollbild','<p>Im PC-Programm schaltest du mit <b>F11</b> zwischen Fenster und Vollbild um. Im Vollbild beendet <b>F11</b> oder <b>Esc</b> den Vollbildmodus. Das Menü (mit dem Punkt „Vollbild“) öffnest du mit der Taste <b>Alt</b>. Die App merkt sich deine Wahl und startet beim nächsten Mal genauso. Standard ist das normale Fenster.</p>'):'')+card('Dein Profil',`<form id="profile-form"><label>Spielername<input name="name" value="${esc(db.profile.name)}" required maxlength="80"></label><button class="primary spacer">Speichern</button></form>`)+card('Weiteres Spielerprofil erstellen',`<form id="friend-form"><div class="row"><label>Name<input name="name" required maxlength="80"></label><button class="primary">Hinzufügen</button></div></form>${db.friends.map(f=>'<p>'+esc(f.name)+'</p>').join('')}`)+syPanel()+bkPanel()+updPanel()+adDiagCard()+fullBackupPanel()+card('Datensicherung',`<p class="muted">Lokal im Browser. Export als Sicherung; Selektive Wiederherstellung von Training, Akademie, abgeschlossenen Prüfungen, Performance-Lab, Entwicklungszyklen Dart-Setups, Materialvergleichen, Kamera-Journalen, nachprüfbaren X01-Matches und verknüpften Doppel-K.o.-Turnieren. Ältere Bot- oder Zufalls-Anwurf-Spiele ohne Replay-Nachweis werden übersprungen; Karriere und aktive Einheiten bleiben unverändert.</p><label>Alt-App JSON als schreibgeschütztes Archiv einlesen<input id="legacy-import" type="file" accept="application/json,.json"></label><p class="muted">Alte X01-Statistik bleibt getrennt. Das Archiv überschreibt keine Spiele.</p>${btn('export','JSON sichern')}<label>Eigene Sicherung prüfen<input type="file" id="backup-import" accept=".json,application/json"></label>${backupPending?'<p>Quelle: '+esc(backupPending.preview.sourceName)+' · Ziel: '+esc(db.profile.name)+'</p><p class="muted">Lokale Profil-ID ist kein Identitätsnachweis. Nur deine eigene Sicherung übernehmen.</p>'+Object.entries(backupPending.preview.summary).map(([k,v])=>'<p>'+esc(({trainingSessionsV1:'Training',academyAnswersV1:'Akademie',checkoutExams:'Prüfungen',labHistory:'Lab-Sitzungen',developmentCycles:'Entwicklungszyklen',equipmentSetups:'Dart-Setups',matches:'X01-Matches',doubleCups:'Doppel-K.o.-Turniere',captureJournals:'Kamera-Journale',equipmentTrials:'Materialvergleiche',matchFollowups:'Match-Nachtraining',friends:'Freunde und Profile',trainingPrograms:'Trainingsprogramme',seasonMissions:'Saison-Missionen',teamMatches:'Teamspiele',modeMatches:'Modus-Partien',competitions:'Ligen und Gruppen',swissTournaments:'Schweizer Turniere'})[k]??k)+': '+v.added+' neu, '+v.duplicates+' vorhanden, '+v.skipped+' übersprungen</p>').join('')+'<p class="muted">Nicht importiert: '+Object.entries(backupPending.preview.skipped).map(([k,v])=>esc(k)+': '+v).join(' · ')+' · Profil, Einstellungen, rollierende Ziele, aktive Einheit und Altarchiv bleiben unverändert.</p>'+btn('backup-apply','Eigene Sicherung übernehmen','primary')+btn('backup-cancel','Abbrechen'):''} <a href="../legacy/index.html">Original-App öffnen</a>`);}
 function careerPortfolio(){
  const r=M.careerCenter(db.competitions,opts()),t=r.totals;
  return card('Karriere-Übersicht',`<div class="grid two">${metric('Titel',t.titles)}${metric('Aufstiege',t.promotions)}${metric('Saisons beendet',t.completedSeasons)}${metric('Match-Siege',t.wins+' / '+t.played)}</div>`+
@@ -1713,14 +1736,15 @@ function doAction(a){
  if(k==='gv-toggle'){setPref('gvOff',!pref('gvOff',false));return render();}
  if(k==='ct-step'){const o=ctDone();o[v]=!o[v];ctSave(o);return render();}
  if(k==='ct-reset'){ctSave({});return render();}
+ if(k==='cam-toggle'){setPref('camDetect',!pref('camDetect',true));camReady=false;camMsg='';return render();}
  if(k==='tl-start'){tl={on:true,round:0,from:ctTotal,rounds:[],fix:{},pick:null};return render();}
  if(k==='tl-restart'){tl={on:false,round:0,from:0,rounds:[],fix:{},pick:null};return render();}
  if(k==='tl-ok'){tl.fix[Number(v)]={kind:'ok'};return render();}
  if(k==='tl-target'){tl.fix[Number(v)]={kind:'target'};return render();}
  if(k==='tl-pick'){tl.pick=Number(v);return render();}
- if(k==='tl-next'){const d=tlDarts().slice();tl.rounds.push({target:TL.PLAN[tl.round],darts:d.map(e=>({hit:e.hit,pos:e.pos})),fix:{...tl.fix}});tl.round++;tl.from=ctTotal;tl.fix={};tl.pick=null;return render();}
- if(k==='tl-learn'){const est=TL.estimateOffset(tlSamples()),o=adOff()||{x:0,y:0};if(!est.ok)return render();try{localStorage.setItem('bullseyeclub.adOffset',JSON.stringify({x:(o.x||0)+est.x,y:(o.y||0)+est.y,n:est.n,at:new Date().toISOString()}));}catch(e){}notice('Korrektur gemerkt. Sie gilt ab dem nächsten Dart.');tl.on=false;return render();}
- if(k==='tl-forget'){try{localStorage.removeItem('bullseyeclub.adOffset');}catch(e){}notice('Korrektur vergessen.');return render();}
+ if(k==='tl-next'){const d=tlDarts().slice();tl.rounds.push({target:TL.PLAN[tl.round],darts:d.map(e=>({hit:e.hit,pos:e.pos,src:e.src||'ad'})),fix:{...tl.fix}});tl.round++;tl.from=ctTotal;tl.fix={};tl.pick=null;return render();}
+ if(k==='tl-learn'){const smp=tlSamples(),est=TL.estimateOffset(smp),key=(smp[0]?.src==='cam')?CAM_OFF:AD_OFF,o=offOf(key)||{x:0,y:0};if(!est.ok)return render();try{localStorage.setItem(key,JSON.stringify({x:(o.x||0)+est.x,y:(o.y||0)+est.y,n:est.n,at:new Date().toISOString()}));}catch(e){}notice('Korrektur gemerkt. Sie gilt ab dem nächsten Dart.');tl.on=false;return render();}
+ if(k==='tl-forget'){try{localStorage.removeItem(AD_OFF);localStorage.removeItem(CAM_OFF);}catch(e){}notice('Korrektur vergessen.');return render();}
  if(k==='tl-save'){const S2=TL.summarize(tl.rounds);try{localStorage.setItem(TL_KEY,JSON.stringify({at:new Date().toISOString(),ok:S2.ok,darts:S2.darts,meanDist:S2.meanDist}));}catch(e){}tl.on=false;return render();}
  if(k==='ct-ok'||k==='ct-bad'){const e=ctLog[Number(v)];if(e)e.rated=k==='ct-ok'?'ok':'bad';return render();}
  if(k==='ct-clear'){ctLog=[];return render();}

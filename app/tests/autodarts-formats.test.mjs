@@ -81,3 +81,19 @@ test('Diagnose gibt keine Namen oder IDs aus',async()=>{
   for(const x of ['Max Mustermann','Keller','abc12','"p1"','"K"'])assert.ok(!txt.includes(x),x);
   assert.ok(txt.includes('T20'));
 });
+
+test('Autodarts Desktop (echtes Format): segmentName, segmentNumber, coordsX/coordsY',()=>{
+ const real=[
+  [{bed:'singleInner',multiplier:1,points:7,segmentName:'S7',segmentNumber:7,coordsX:-0.3449130205278868,coordsY:-0.4414580925048046},'S7'],
+  [{bed:'singleOuter',multiplier:1,points:20,segmentName:'S20',segmentNumber:20,coordsX:0.04556964804083676,coordsY:0.7668817243540611},'S20'],
+  [{bed:'double',multiplier:2,points:40,segmentName:'D20',segmentNumber:20,coordsX:0,coordsY:0.97},'D20'],
+  [{bed:'double',multiplier:2,points:10,segmentName:'D5',segmentNumber:5,coordsX:-0.3,coordsY:0.9},'D5'],
+  [{bed:'triple',multiplier:3,points:60,segmentName:'T20',segmentNumber:20},'T20'],
+  [{bed:'outside',multiplier:0,points:0,segmentName:'Miss',segmentNumber:0},'MISS'],
+  [{bed:'singleBull',multiplier:1,points:25,segmentName:'25',segmentNumber:25},'SB'],
+  [{bed:'doubleBull',multiplier:2,points:50,segmentName:'Bull',segmentNumber:25},'DB']
+ ];
+ for(const [t,o] of real)assert.equal(normalizeThrow(t),o,JSON.stringify(t));
+ const p=extractPos(real[1][0]);
+ assert.equal(p.unit,'norm');assert.ok(Math.abs(p.x-7.7)<.1&&Math.abs(p.y-130.4)<.2,JSON.stringify(p)); // 20 liegt oben: y positiv
+});

@@ -13,6 +13,29 @@ let devices=[],boardId=localStorage.getItem(BOARD_KEY)||'';
 function profiles(){try{return readProfiles(localStorage);}catch(e){msg('Gespeicherte Kalibrierung nicht lesbar: '+e.message);return [];}}
 function fillBoards(){const l=$('boards');l.textContent='';for(const b of [...new Set(profiles().map(p=>p.boardId))]){const o=document.createElement('option');o.value=b;l.appendChild(o);}}
 function curBoard(){const b=$('board').value.trim();if(!b){msg('Bitte zuerst einen Board-Namen eintragen.');return null;}localStorage.setItem(BOARD_KEY,b);boardId=b;return b;}
+// Nach dem Speichern: Sind alle gefundenen Kameras (mindestens 2) kalibriert, geht es automatisch weiter zum Testdurchlauf der Erkennung.
+let nextTimer=null;
+function afterSave(){
+ const b=$('board').value.trim(),ps=profiles().filter(p=>p.boardId===b),todo=devices.filter(d=>!ps.some(p=>p.deviceId===d.deviceId));
+ clearTimeout(nextTimer);
+ const go=()=>{try{parent.postMessage({bc:'wizard',next:'testlauf'},'*');}catch(e){}};
+ const old=$('nextStep');if(old)old.remove();
+ const box=document.createElement('div');box.id='nextStep';box.className='next-step';
+ if(ps.length>=2&&!todo.length){
+  box.innerHTML='<strong>Alle Kameras sind kalibriert.</strong> Nächster Schritt: Erkennung testen. Du wirfst Darts auf vorgegebene Felder und siehst, was erkannt wurde.';
+  const go1=document.createElement('button');go1.className='primary';go1.textContent='Jetzt Erkennung testen';go1.addEventListener('click',()=>{clearTimeout(nextTimer);go();});
+  const stay=document.createElement('button');stay.textContent='Noch hier bleiben';stay.addEventListener('click',()=>{clearTimeout(nextTimer);box.querySelector('small').textContent='';});
+  const sm=document.createElement('small');sm.className='muted';sm.textContent=' Es geht in 6 Sekunden automatisch weiter.';
+  box.append(document.createElement('br'),go1,stay,sm);
+  nextTimer=setTimeout(go,6000);
+ }else if(ps.length>=2){
+  box.innerHTML='<strong>Gespeichert.</strong> Noch nicht kalibriert: '+todo.map(d=>String(d.label||'Kamera').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c])).join(', ')+'. Danach geht es zum Testdurchlauf der Erkennung. Mit '+ps.length+' Kameras kannst du schon jetzt testen.';
+  const go1=document.createElement('button');go1.textContent='Jetzt schon Erkennung testen';go1.addEventListener('click',go);box.append(document.createElement('br'),go1);
+ }else{
+  box.innerHTML='<strong>Gespeichert.</strong> Für die Erkennung braucht es mindestens 2 kalibrierte Kameras. Kalibriere jetzt die nächste Kamera.';
+ }
+ $('cams').before(box);
+}
 function renderCams(){
  const root=$('cams');root.textContent='';
  const b=$('board').value.trim(),ps=profiles().filter(p=>p.boardId===b);
@@ -177,7 +200,7 @@ $('edSave').addEventListener('click',()=>{
   const verified=[0,90,180,270].map(a=>boardToPixel(m,{x:107*Math.sin(a*Math.PI/180),y:-107*Math.cos(a*Math.PI/180)}));
   const p=createProfile({deviceId:ed.device.deviceId,boardId:ed.board,width:ed.frame.width,height:ed.frame.height,pixels:ed.pts,verifiedPixels:verified,savedAt:new Date().toISOString()});
   saveProfile(localStorage,p);
-  $('editor').hidden=true;ed.job=0;tellParent(false);msg('Gespeichert. Diese Kamera ist jetzt für „'+ed.board+'“ kalibriert.');fillBoards();renderCams();
+  $('editor').hidden=true;ed.job=0;tellParent(false);msg('Gespeichert. Diese Kamera ist jetzt für „'+ed.board+'“ kalibriert.');fillBoards();renderCams();afterSave();
  }catch(e){$('edStatus').textContent='Speichern nicht möglich: '+(/Modell ungültig|nicht eindeutig|Prüfpunkte/.test(e.message)?'Die Punkte passen nicht zu einer ebenen Perspektive (über 3 mm Abweichung). Bitte einzelne Punkte nachziehen oder „Vorschlag neu“ drücken.':e.message);}
 });
 async function calibrate(device,saved){

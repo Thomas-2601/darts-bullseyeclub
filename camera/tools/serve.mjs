@@ -6,7 +6,7 @@ import path from 'node:path';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const files=new Map([['/','web/index.html'],['/library','web/library.html'],['/library.mjs','web/library.mjs'],['/src/video-library.mjs','src/video-library.mjs'],['/rig','web/rig.html'],['/rig.mjs','web/rig.mjs'],['/src/rig-diagnostics.mjs','src/rig-diagnostics.mjs'],['/style.css','web/style.css'],['/app.mjs','web/app.mjs'],['/src/video-highlights.mjs','src/video-highlights.mjs'],['/src/folder-preference.mjs','src/folder-preference.mjs'],['/src/highlight-video.mjs','src/highlight-video.mjs'],['/src/calibration.mjs','src/calibration.mjs'],['/src/detect.mjs','src/detect.mjs'],['/src/fusion.mjs','src/fusion.mjs'],['/src/scene-state.mjs','src/scene-state.mjs'],['/src/visit-session.mjs','src/visit-session.mjs'],['/tools/synthetic.mjs','tools/synthetic.mjs']]);
 for(const name of ['camera-quality','technique-camera','calibration-profile','calibration-assistant','device-test','robust-recognition','scan-journal','board-geometry','evidence-set','shot-analysis','session-checkpoint'])files.set('/src/'+name+'.mjs','src/'+name+'.mjs');
-files.set('/gameview','web/gameview.html');files.set('/gameview.mjs','web/gameview.mjs');files.set('/gameview.css','web/gameview.css');files.set('/src/topview.mjs','src/topview.mjs');
+files.set('/gameview','web/gameview.html');files.set('/gameview.mjs','web/gameview.mjs');files.set('/gameview.css','web/gameview.css');files.set('/src/topview.mjs','src/topview.mjs');for(const name of ['livedetect','detect','fusion','calibration'])files.set('/src/'+name+'.mjs','src/'+name+'.mjs');
 files.set('/assistent','web/wizard.html');files.set('/wizard.mjs','web/wizard.mjs');files.set('/wizard.css','web/wizard.css');files.set('/src/boardfinder.mjs','src/boardfinder.mjs');files.set('/fitworker.mjs','web/fitworker.mjs');files.set('/src/boardfit.mjs','src/boardfit.mjs');
 files.set('/autodarts','web/autodarts.html');files.set('/autodarts.mjs','web/autodarts.mjs');files.set('/src/autodarts-review.mjs','src/autodarts-review.mjs');
 files.set('/benchmark','web/benchmark.html');files.set('/benchmark.mjs','web/benchmark.mjs');files.set('/src/recognition-benchmark.mjs','src/recognition-benchmark.mjs');
@@ -38,7 +38,7 @@ export function createLocalServer({transfer=null,appPort=null,live=null,monitor=
    }catch(e){return reply(400,{error:'Messsitzung abgelehnt: '+e.message});}
   }
   if(req.method!=='GET'){res.writeHead(403);return res.end('Lokaler Zugriff erforderlich');}
-  const target=files.get(req.url);
+  const target=files.get(/^\/gameview\?[A-Za-z0-9=&%._-]{0,120}$/.test(req.url)?'/gameview':req.url); // nur die Spielansicht nimmt Abfrageparameter (board, detect)
   if(!target){res.writeHead(404);return res.end('Nicht gefunden');}
   try{const b=await fs.readFile(path.join(root,target));res.writeHead(200,{'Content-Type':mime[path.extname(target)]});res.end(b);}catch{res.writeHead(500);res.end('Datei fehlt');}
  });

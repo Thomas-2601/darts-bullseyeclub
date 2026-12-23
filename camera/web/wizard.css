@@ -22,3 +22,5 @@ button.primary{background:#8ee05a;color:#10200a;border-color:#8ee05a;font-weight
 #edCanvas{touch-action:none;cursor:crosshair;flex:none}
 #loupe{position:absolute;right:14px;top:14px;border:2px solid #8ee05a;border-radius:50%;background:#000;pointer-events:none}
 .ed-status{padding:6px 12px;background:#18221d;border-top:1px solid #2a3a31;min-height:2.4em}
+
+.next-step{margin:10px 0;padding:10px 12px;border:1px solid #2f7a4a;border-radius:10px;background:#12261a}.next-step button{margin:6px 8px 0 0}

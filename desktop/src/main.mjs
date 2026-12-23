@@ -36,11 +36,16 @@ function openWindow(url,opts={}){
   return w;
 }
 
+// Fenster oder Vollbild: Die Wahl wird gemerkt (Datei im Programmordner des Benutzers), Standard ist Fenster.
+const winFile=()=>path.join(app.getPath('userData'),'fenster.json');
+const readWin=()=>{try{return JSON.parse(fs.readFileSync(winFile(),'utf8'))||{};}catch(e){return {};}};
+const saveWin=o=>{try{fs.writeFileSync(winFile(),JSON.stringify({...readWin(),...o}));}catch(e){}};
+function setFull(on){if(win){win.setFullScreen(on);}saveWin({fullscreen:on});}
 function buildMenu(){
   const t=[
     {label:'BullseyeClub',submenu:[
       {label:'Neu laden',accelerator:'CmdOrCtrl+R',click:()=>win?.webContents.reload()},
-      {label:'Vollbild',accelerator:'F11',click:()=>win?.setFullScreen(!win.isFullScreen())},
+      {label:'Vollbild (beenden mit F11 oder Esc)',type:'checkbox',checked:readWin().fullscreen===true,accelerator:'F11',click:m=>setFull(m.checked)},
       {label:'Größer',accelerator:'CmdOrCtrl+Plus',click:()=>win?.webContents.setZoomLevel(win.webContents.getZoomLevel()+0.5)},
       {label:'Kleiner',accelerator:'CmdOrCtrl+-',click:()=>win?.webContents.setZoomLevel(win.webContents.getZoomLevel()-0.5)},
       {label:'Normale Größe',accelerator:'CmdOrCtrl+0',click:()=>win?.webContents.setZoomLevel(0)},
@@ -64,8 +69,12 @@ async function main(){
     const url=wc.getURL();cb(permission==='media'&&url.startsWith('http://127.0.0.1:'));
   });
   buildMenu();
-  win=openWindow(servers.appUrl);
+  win=openWindow(servers.appUrl,{fullscreen:readWin().fullscreen===true});
   win.on('closed',()=>{win=null;});
+  // Esc beendet den Vollbildmodus (nur dann, sonst bleibt Esc für die Seite).
+  win.webContents.on('before-input-event',(e,i)=>{if(i.type==='keyDown'&&i.key==='Escape'&&win.isFullScreen()){e.preventDefault();setFull(false);buildMenu();}});
+  win.on('enter-full-screen',()=>{saveWin({fullscreen:true});});
+  win.on('leave-full-screen',()=>{saveWin({fullscreen:false});buildMenu();});
 }
 
 let closing=false;

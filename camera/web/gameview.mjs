@@ -2,11 +2,16 @@
 // Läuft im Kamera-Origin (hier liegen die gespeicherten Kalibrierprofile) und wird von der App eingebettet.
 import {readProfiles,restoreProfile} from '/src/calibration-profile.mjs';
 import {buildLookup,compose} from '/src/topview.mjs';
+import {createEngine} from '/src/livedetect.mjs';
+import {grayscaleRGBA} from '/src/detect.mjs';
 const $=id=>document.getElementById(id);
 const SIZE=560,RADIUS=200,MS=110;
-const cams=[];let timer=null,gen=0,show=true;
+const cams=[];let timer=null,gen=0,show=true,engine=null,marks=[],epoch=Date.now().toString(36),sent=0,lastState='',recent=[];
+const DETECT=new URLSearchParams(location.search).get('detect')==='1';
+const parentOrigin=(()=>{try{return location.ancestorOrigins?.[0]||new URL(document.referrer).origin;}catch(e){return '';}})();
+const tell=o=>{try{if(parentOrigin&&parent!==window)parent.postMessage({bc:'cam',epoch,...o},parentOrigin);}catch(e){}};
 const msg=t=>{$('msg').textContent=t;};
-function stop(){gen++;clearTimeout(timer);for(const c of cams){c.stream?.getTracks().forEach(t=>t.stop());}cams.length=0;}
+function stop(){gen++;engine=null;marks=[];clearTimeout(timer);for(const c of cams){c.stream?.getTracks().forEach(t=>t.stop());}cams.length=0;}
 window.addEventListener('pagehide',stop);
 $('grid').addEventListener('change',e=>{show=e.target.checked;});
 function newestBoard(list){return [...list].sort((a,b)=>Date.parse(b.savedAt)-Date.parse(a.savedAt))[0]?.boardId;}
@@ -20,7 +25,7 @@ async function open(p,i,g,notes){
   if(video.videoWidth!==p.width||video.videoHeight!==p.height){stream.getTracks().forEach(t=>t.stop());notes.push(label+': Auflösung '+video.videoWidth+'×'+video.videoHeight+' passt nicht zur Kalibrierung ('+p.width+'×'+p.height+'). Neu kalibrieren.');return;}
   const r=restoreProfile(p,{deviceId:p.deviceId,boardId:p.boardId,width:p.width,height:p.height,cameraId:'gv'+i});
   const canvas=document.createElement('canvas');canvas.width=p.width;canvas.height=p.height;
-  cams.push({stream,video,ctx:canvas.getContext('2d',{willReadFrequently:true}),w:p.width,h:p.height,lookup:buildLookup(r.report.model,{size:SIZE,radiusMm:RADIUS,width:p.width,height:p.height})});
+  cams.push({id:'gv'+i,model:r.report.model,stream,video,ctx:canvas.getContext('2d',{willReadFrequently:true}),w:p.width,h:p.height,lookup:buildLookup(r.report.model,{size:SIZE,radiusMm:RADIUS,width:p.width,height:p.height})});
  }catch(e){notes.push(label+': '+(e?.name==='NotReadableError'?'lässt sich nicht öffnen (belegt?)':String(e?.message??e).slice(0,80)));}
 }
 function drawGrid(ctx){
@@ -31,6 +36,26 @@ function drawGrid(ctx){
  ctx.fillStyle='rgba(255,255,255,.9)';ctx.font='bold 18px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('20',c,c-184*k);
  ctx.restore();
 }
+function drawMarks(ctx){
+ const k=SIZE/(2*RADIUS),c=SIZE/2;
+ ctx.save();
+ marks.forEach((m,i)=>{const x=c+m.x*k,y=c+m.y*k;ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fillStyle=m.nearWire?'#ffb020':'#ff3b30';ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle='#fff';ctx.stroke();ctx.fillStyle='#fff';ctx.font='bold 13px system-ui';ctx.textAlign='left';ctx.fillText(String(i+1),x+8,y-6);});
+ ctx.restore();
+}
+const REASONS={'too-few-cameras':'zu wenige Kameras sahen den Dart','disagreement':'Kameras widersprechen sich','parallel-lines':'Kameras zu ähnlich ausgerichtet','unstable-or-ambiguous':'Bild unruhig oder mehrdeutig','outside-calibrated-area':'außerhalb des Boards','calibration':'Kalibrierung ungültig','error':'Fehler'};
+function detect(ctx,frames){
+ try{
+  const grays=frames.map((d,i)=>grayscaleRGBA(cams[i].w,cams[i].h,d));
+  const ev=engine.push(grays);
+  if(ev?.type==='dart'){marks.push({x:ev.position.x,y:ev.position.y,nearWire:ev.nearWire});tell({type:'dart',n:++sent,hit:ev.field,pos:{x:ev.position.x,y:-ev.position.y},nearWire:ev.nearWire,cameras:ev.cameras,guardMm:ev.guardMm,at:new Date().toISOString()});recent.unshift('Dart '+ev.field+' ('+ev.cameras+' Kameras)');}
+  else if(ev?.type==='review'){const t=REASONS[ev.reason]||ev.reason;tell({type:'review',reason:ev.reason,text:t,perCam:ev.perCam});recent.unshift('Unsicher: '+t+' ['+ev.perCam.map(p=>p.id.slice(2)*1+1+':'+p.reason).join(' ')+']');}
+  else if(ev?.type==='removed'){marks=[];tell({type:'removed'});recent.unshift('Darts entfernt');}
+  if(recent.length>3)recent.length=3;
+  const st=engine.state;
+  if(ev||st!==lastState){lastState=st;$('det').textContent='Erkennung: '+st+(recent.length?' · '+recent[0]:'');}
+  drawMarks(ctx);
+ }catch(e){$('det').textContent='Erkennung gestört: '+String(e.message??e).slice(0,80);engine=null;}
+}
 function frame(g){
  if(g!==gen)return;
  const canvas=$('top'),ctx=canvas.getContext('2d');
@@ -38,6 +63,7 @@ function frame(g){
   const frames=cams.map(c=>{c.ctx.drawImage(c.video,0,0,c.w,c.h);return c.ctx.getImageData(0,0,c.w,c.h).data;});
   const img=ctx.createImageData(SIZE,SIZE);compose(img.data,cams.map(c=>c.lookup),frames);ctx.putImageData(img,0,0);
   if(show)drawGrid(ctx);
+  if(engine)detect(ctx,frames);
  }catch(e){msg('Anzeige gestört: '+String(e.message??e).slice(0,80));}
  timer=setTimeout(()=>frame(g),MS);
 }
@@ -56,6 +82,10 @@ async function start(){
  $('info').textContent='Board '+boardId+' · '+cams.length+' von '+list.length+' Kameras';
  if(!cams.length){msg(notes.join(' ')||'Keine Kamera geöffnet.');return;}
  msg(notes.join(' '));
+ if(DETECT){
+  if(cams.length<2)$('det').textContent='Erkennung aus: Es braucht mindestens 2 geöffnete, kalibrierte Kameras.';
+  else{engine=createEngine({cameras:cams.map(c=>({id:c.id,calibration:{...c.model,cameraId:c.id}})),settings:{stableFrames:5}});$('det').textContent='Erkennung: startet … Board bitte ruhig lassen.';tell({type:'ready',cameras:cams.length});}
+ }
  frame(g);
 }
 start();

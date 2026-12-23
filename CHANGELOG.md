@@ -1,3 +1,13 @@
+# 1.15.0 – 23.12.2026
+- Neu: eigene Dart-Erkennung mit den Kameras, ohne Autodarts. In der Spielansicht (und im Testdurchlauf) beobachten die kalibrierten Kameras das Board. Sobald es ruhig ist, vergleichen sie das Bild mit dem davor. Ein neuer schmaler Gegenstand ist ein Dart. Aus den Blickrichtungen der Kameras wird die Position berechnet, daraus das Feld. Der Dart wird gebucht, beim Ausbullen als Messung übernommen, im Testdurchlauf angezeigt. Auf der Draufsicht erscheint er als roter Punkt (gelb = knapp an der Linie).
+- Sicherheiten: Hand im Bild, Beleuchtungswechsel und gezogene Darts werden nie als Wurf gewertet. Ein gezogener Dart wird als „Darts entfernt“ erkannt. Sind sich die Kameras nicht einig oder sieht nur eine den Dart, bucht die App nichts und sagt „nicht sicher erkannt, bitte von Hand eingeben“. In der Spielansicht gibt es den Schalter „Kamera-Erkennung an/aus“. Läuft Autodarts, hat Autodarts Vorrang.
+- Der Testdurchlauf lernt getrennt für Autodarts und Kamera.
+- Nach dem Kalibrieren geht es automatisch weiter: Sind alle gefundenen Kameras (mindestens 2) kalibriert, öffnet der Assistent nach 6 Sekunden den Testdurchlauf, wo du die Erkennung mit echten Darts prüfst (Knopf „Jetzt Erkennung testen“ oder „Noch hier bleiben“). Sind noch Kameras offen, sagt er welche.
+- Fenster oder Vollbild: Die Wahl wird jetzt gemerkt, Standard ist das normale Fenster. F11 schaltet um, im Vollbild beendet auch Esc den Modus. Das Menü öffnest du mit Alt. Eine Erklärung steht unter Einstellungen.
+- Repariert: Autodarts-Würfe wurden nicht gelesen („Wurf gemeldet, den die App nicht lesen kann“). Autodarts Desktop liefert die Felder als segmentName/segmentNumber und die Position als coordsX/coordsY. Beides wird jetzt erkannt, auch die Position (y nach oben, normiert auf den Boardradius). Geprüft an den echten Würfen S7, S20, S18, S5 aus deiner Diagnose.
+- Repariert: Die Spielansicht nimmt jetzt Parameter an (bisher lieferte der Kamera-Server dafür „Nicht gefunden“).
+- Hinweis: Getestet ist die Erkennung mit nachgebauten Kamerabildern (Position auf 0,2 mm genau). Mit deinen echten Kameras und Darts ist sie noch nicht geprüft. Die Weitwinkel-Verzerrung ist weiter nicht berücksichtigt.
+
 # 1.14.0 – 23.12.2026
 - Neu: geführter Testdurchlauf (Menü „Kamera & Hilfe“, auch über „Kameras einrichten“). 5 Runden zu je 3 Darts auf Triple 20, Triple 6, Triple 3, Triple 11 und Bull. Die App nennt das Zielfeld und zeigt auf der Dartscheibe das Ziel und die erkannten Darts als kleine Punkte.
 - Pro Dart siehst du, was erkannt wurde und wie weit es von der Feldmitte entfernt liegt. Du bestätigst („Stimmt“) oder korrigierst („steckte im Ziel“ oder durch Antippen der Scheibe an der echten Stelle).

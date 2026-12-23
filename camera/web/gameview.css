@@ -4,3 +4,5 @@ html,body{margin:0;height:100%;overflow:hidden;background:#101714;color:#e8efe9;
 #msg{flex:none;margin:0;text-align:center;font-size:12px;color:#b8c7bd;max-height:4.2em;overflow:hidden}
 #msg:empty{display:none}
 .gv-bar{flex:none;display:flex;gap:12px;align-items:center;font-size:12px;color:#9fb0a5}
+
+#det{flex:none;margin:0;text-align:center;font-size:12px;color:#9fe3b0;max-height:3.2em;overflow:hidden}#det:empty{display:none}

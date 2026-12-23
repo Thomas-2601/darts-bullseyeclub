@@ -25,8 +25,8 @@ export function normalizeThrow(t){
   if(typeof t==='string'||typeof t==='number')return token(t);
   if(typeof t!=='object')return null;
   const seg=t.segment&&typeof t.segment==='object'?t.segment:t;
-  for(const v of [seg.name,t.field,t.hit,t.value,t.name,seg.field,seg.label,typeof t.segment==='string'?t.segment:null,textOnly(t.sector),textOnly(seg.sector),t.label,t.target]){const h=token(v);if(h)return h;}
-  const num=Number(seg.number??seg.num??seg.sector??t.number??t.num??t.sector);
+  for(const v of [seg.name,t.segmentName,seg.segmentName,t.field,t.hit,t.value,t.name,seg.field,seg.label,typeof t.segment==='string'?t.segment:null,textOnly(t.sector),textOnly(seg.sector),t.label,t.target]){const h=token(v);if(h)return h;}
+  const num=Number(seg.number??seg.num??seg.segmentNumber??seg.sector??t.number??t.segmentNumber??t.num??t.sector);
   const bed=String(seg.bed??t.bed??seg.ring??t.ring??seg.zone??t.zone??seg.area??t.area??seg.type??t.type??'').toLowerCase().replace(/[\s_-]/g,'');
   let mult=Number(seg.multiplier??seg.mult??t.multiplier??t.mult);
   if(!Number.isInteger(mult)&&BED[bed]){mult={S:1,D:2,T:3}[BED[bed]];}
@@ -43,6 +43,7 @@ export function extractPos(t){
   if(!t||typeof t!=='object')return null;
   let c=[t.coords,t.coordinates,t.position,t.pos,t.point,t.location,t.segment?.coords,t.segment?.coordinates].find(v=>v&&typeof v==='object')??t;
   if(Array.isArray(c))c={x:c[0],y:c[1]};
+  if(c===t&&Number.isFinite(Number(t.coordsX))&&Number.isFinite(Number(t.coordsY)))c={x:t.coordsX,y:t.coordsY}; // Autodarts Desktop: coordsX/coordsY, normiert auf den Boardradius, y nach oben
   const x=Number(c.x),y=Number(c.y);
   if(!Number.isFinite(x)||!Number.isFinite(y))return null;
   const norm=Math.max(Math.abs(x),Math.abs(y))<=2;
