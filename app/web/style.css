@@ -408,3 +408,37 @@ body[data-page="kamera"] main #app>section.card>*{max-width:none;width:100%}
 .gv-g{fill:#16794a}
 .gv-r{fill:#b3302c}
 .gv-num{fill:#f3efe2;font-size:12px}
+
+/* Matchkopf: Average, Checkout-Quote und letzte Aufnahme immer oben */
+.match-strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,1.6fr);gap:10px;margin:0 0 12px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.match-strip .strip-p{display:flex;flex-direction:column;gap:2px;min-width:0}
+.match-strip small{color:var(--muted);font-size:12px}
+.match-strip .strip-avg{font-size:20px;font-weight:700;color:var(--accent)}
+.match-strip .strip-co{font-size:14px;color:var(--text)}
+.match-strip .strip-last{display:flex;flex-direction:column;gap:2px;min-width:0}
+.match-strip .strip-last span{font-size:14px;overflow-wrap:anywhere}
+@media(max-width:800px){.match-strip{grid-template-columns:1fr 1fr}.match-strip .strip-last{grid-column:1/-1}}
+/* Spielansicht ohne Autodarts: kleiner */
+.gv-panel.gv-small .frame-slot.gv{max-width:300px;max-height:300px}
+.gv-panel.gv-small .gv-svg{max-width:260px}
+/* Kamerabetrieb: Eingabe schmaler und kompakter */
+@media(min-width:801px){
+ .match-layout.cam-on{grid-template-columns:minmax(320px,1fr) minmax(300px,360px)}
+ .match-layout.cam-on .ml-right canvas{max-width:300px;margin:0 auto}
+ .match-layout.cam-on .ml-right .card{padding:10px 12px}
+}
+
+/* Modus-Anzeige und Ausblendung je nach Eingabeart */
+.match-strip .mode-badge{grid-column:1/-1;justify-self:start;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid var(--accent);color:var(--accent)}
+.match-strip .mode-badge.mode-manual{border-color:var(--line);color:var(--muted)}
+.match-strip .mode-badge.mode-cam{border-color:var(--series-3);color:var(--series-3)}
+@media(min-width:801px){
+ .match-strip{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.6fr)}
+ .match-strip .mode-badge{grid-column:1/-1}
+}
+/* Autodarts läuft: keine manuelle Eingabe (nur Korrigieren bleibt), keine Kamera-Anzeige */
+.match-layout.ad-on .ml-right .spacer,.match-layout.ad-on .ml-right .aim-detail,.match-layout.ad-on .ml-right .draft-status{display:none}
+/* Eigene Kamera: Autodarts nur als kleine Zeile, Live-Test nur mit Kamera */
+.match-layout:not(.ad-on) .mode-ad{max-height:64px;overflow:hidden}
+.match-layout:not(.cam-on) .mode-cam{display:none}
+.match-layout.ad-on .mode-cam{display:none}

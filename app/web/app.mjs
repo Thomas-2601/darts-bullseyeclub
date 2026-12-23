@@ -225,6 +225,32 @@ function keypad(disabled=false){
  return '<div class="row between entry-head"><small>Trefferfeld wählen</small><span class="entry-toggles">'+btn('auto-single','Single nach Dart: '+(autoSingle?'an':'aus'),'quiet'+(autoSingle?' on':''))+btn('sound','Ton: '+(soundOn?'an':'aus'),'quiet'+(soundOn?' on':''))+btn('speech','Ansage: '+(speechOn?'an':'aus'),'quiet'+(speechOn?' on':''))+btn('board',showBoard?'Board ausblenden':'Dartboard anzeigen','quiet')+'</span></div><div class="entry">'+board+'<div class="entry-keys"><div class="mult">'+mulBtn('S','Single')+mulBtn('D','Double')+mulBtn('T','Triple')+'</div><div class="keypad">'+Array.from({length:20},(_,i)=>20-i).map(n=>key(mult+n,n,mult==='S'?'':mult+' · '+n*mu,mult+n)).join('')+'</div><div class="keypad-extra">'+key('MISS','0','Fehlwurf','Fehlwurf','miss')+key('SB','25','Bull','Single Bull')+key('DB','50','Bullseye','Double Bull')+btn('undo','Korrigieren','quiet')+'</div><small class="muted kbd-hint">Tastatur: S / D / T, Zahl, B = Bull, 0 = Fehl, Enter = Aufnahme beenden, Rücktaste = Korrigieren</small></div></div>';
 }
 function quick3Row(){const q=(l,h,t)=>'<button data-action="quick3:'+h+'" class="quiet" title="'+t+'"><b>'+l+'</b><small>'+t+'</small></button>';return '<div class="quick3"><small class="muted">Ganze Aufnahme in einem Tipp (nur wenn genau so geworfen):</small><div class="quick3-row">'+q('180','T20,T20,T20','3× T20')+q('140','T20,T20,S20','2× T20 · S20')+q('100','T20,S20,S20','T20 · 2× S20')+q('60','S20,S20,S20','3× S20')+q('26','S20,S5,S1','S20 · S5 · S1')+q('0','MISS,MISS,MISS','3× Fehl')+'</div></div>';}
+// Checkout-Versuche: jede Aufnahme, die mit höchstens 170 Rest begann. Gelungen, wenn in dieser Aufnahme ein Checkout fiel.
+function liveCheckout(m,i){
+ const start=Number(m.config.mode)||501;let rem=start,att=0,hit=0;
+ const visits=new Map();
+ for(const d of m.log){if(d.player!==i)continue;if(!visits.has(d.visit))visits.set(d.visit,[]);visits.get(d.visit).push(d);}
+ for(const vs of visits.values()){
+  const before=rem;
+  if(before<=170&&before>=2){att++;if(vs.some(d=>d.checkout))hit++;}
+  if(vs.some(d=>d.bust))rem=before;else rem-=vs.reduce((n,d)=>n+(d.creditedPoints??d.points??0),0);
+  if(rem<0)rem=before;
+ }
+ return {att,hit,pct:att?Math.round(100*hit/att):null};
+}
+// Letzte abgeschlossene Aufnahme (alle Spieler): Name, Würfe und Summe.
+function lastVisitInfo(m){
+ const done=m.log.filter(d=>d.visit<m.visitNo);if(!done.length)return null;
+ const last=done.at(-1).visit;const ds=done.filter(d=>d.visit===last);
+ return {name:m.players[ds[0].player].name,darts:ds.map(d=>d.hit.label),sum:ds.reduce((n,d)=>n+(d.creditedPoints??d.points??0),0)};
+}
+function matchStrip(m,mode='manual'){
+ const label={ad:'Autodarts läuft',cam:'Eigene Kamera',manual:'Manuelle Eingabe'}[mode];
+ const cells=m.players.map((x,i)=>{const c=liveCheckout(m,i),avg=liveAverage(m,i);return `<div class="strip-p"><small>${esc(x.name)}</small><span class="strip-avg">Ø ${fmt(avg)}</span><span class="strip-co">Checkout ${c.att?c.hit+'/'+c.att+' ('+c.pct+' %)':'–'}</span></div>`;}).join('');
+ const lv=lastVisitInfo(m);
+ const lastTxt=lv?`<div class="strip-last"><small>Letzte Aufnahme · ${esc(lv.name)}</small><span>${lv.darts.map(esc).join(' · ')} = <b>${lv.sum}</b></span></div>`:'<div class="strip-last"><small>Letzte Aufnahme</small><span>noch keine</span></div>';
+ return `<div class="match-strip"><span class="mode-badge mode-${mode}">${label}</span>${cells}${lastTxt}</div>`;
+}
 function liveAverage(m,i){const ds=m.log.filter(d=>d.player===i);return ds.length?3*ds.reduce((n,d)=>n+(d.creditedPoints??d.points??0),0)/ds.length:null;}
 function quickPanel(a){
  const options=quickTotal==null?[]:Q.quickSuggestions(a,quickTotal);
@@ -386,9 +412,13 @@ function matchView(a){
  const plan=planOk?CV.checkoutPlan(p.remaining,3-m.visitDarts,m.config.end):null;
  const draftMode=a.inputMode==='visit',draft=a.pendingVisit??[],preview=draftMode&&!bot&&!m.finished?I.previewDraft(a):null;
  let h=header(m.finished?'Match beendet':m.config.mode+' · '+m.config.end.toUpperCase()+' OUT',`Set ${m.setNo} · Leg ${m.legNo}`);
- const gvHtml=m.finished?'':gameViewPanel(a,m);
- h+='<div class="match-layout"><div class="ml-left">';
- h+=`<div class="scoreboard">${m.players.map((x,i)=>card('',`<small>${esc(x.name)}${x.bot?(m.config.strength?' · Ziel '+fmt(m.config.strength.target):' · BOT '+x.bot)+(m.config.botVersion===2?' · '+esc(x.type):''):''}</small><div class="big">${m.finished&&m.winner===i?0:x.remaining}</div><small>Legs ${x.legsInSet} · Sets ${x.setsWon}</small><div class="score-meta">Ø ${fmt(liveAverage(m,i))}</div>`,!m.finished&&i===E.currentIndex(m)?'active':'')).join('')}</div>`;
+ const gvRaw=m.finished?'':gameViewPanel(a,m);
+ const camOn=gvRaw.includes('gv-panel')&&pref('camDetect',true);
+ // Ein Modus gilt: Autodarts, sonst eigene Kamera, sonst manuell. Nur dessen Bereiche werden gezeigt.
+ const mode=adOn?'ad':camOn?'cam':'manual';
+ const gvHtml=mode==='cam'?gvRaw:'';
+ h+='<div class="match-layout'+(camOn?' cam-on':'')+(adOn?' ad-on':'')+'"><div class="ml-left">';
+ h+=matchStrip(m,mode);h+=`<div class="scoreboard">${m.players.map((x,i)=>card('',`<small>${esc(x.name)}${x.bot?(m.config.strength?' · Ziel '+fmt(m.config.strength.target):' · BOT '+x.bot)+(m.config.botVersion===2?' · '+esc(x.type):''):''}</small><div class="big">${m.finished&&m.winner===i?0:x.remaining}</div><small>Legs ${x.legsInSet} · Sets ${x.setsWon}</small><div class="score-meta">Ø ${fmt(liveAverage(m,i))}</div>`,!m.finished&&i===E.currentIndex(m)?'active':'')).join('')}</div>`;
  h+=gvHtml;
  if(last)h+=`<p class="muted">Letzter Dart: ${esc(m.players[last.player].name)} · ${esc(last.hit.label)} ${last.bust?' · BUST':last.checkout?' · CHECKOUT':''}</p>`;
  if(m.finished)return h+'</div></div>'+card('Sieger',`<div class="metric accent">${esc(m.players[m.winner].name)}</div><p>Ergebnis übernehmen, um es in deiner Statistik zu erfassen.</p><div class="row">${btn('finish-match','Ergebnis speichern','primary')}${btn('undo','Korrigieren')}</div>`)+reviewPanel([...S.getAdaptedMatches(db),M.adaptEngineMatch(E.toRecord(m),{matchId:a.id,date:S.now(),playerIds:a.playerIds})],a.id,false);
@@ -405,7 +435,7 @@ function matchView(a){
  h+=adBadge()+fixPanel(a);
  h+='</div><div class="ml-right">';
  h+=card(bot?'Computer':'Eingabe',`${bot?'<p class="muted">Computer wirft automatisch …</p>'+btn('bot','Computer jetzt werfen'): `<div class="row between">${inputTools}</div>${draftStatus}<details class="aim-detail" ${aim?'open':''}><summary>Ziel erfassen (optional)</summary><label>Zielfeld<input id="aim" value="${esc(aim)}" placeholder="D20, T19 oder DB" maxlength="4" autocapitalize="characters"></label></details><div class="spacer">${(!draftMode&&m.visitDarts===0&&a.kind==='match')?quick3Row():''}${keypad(preview?.terminal)}</div>${draftMode?btn('confirm-draft','Aufnahme bestätigen','full primary',draft.length?'':'disabled')+ (m.visitDarts===0&&!draft.length?'<div class="quick-combos"><small>Exakte Kombinationen übernehmen, nur wenn so geworfen:</small><div class="row">'+btn('combo:S20,S20,S20','60 · 3× S20')+btn('combo:T20,T20,T20','180 · 3× T20')+btn('combo:MISS,MISS,MISS','0 · 3× Fehl')+'</div></div>'+quickPanel(a):''):btn('end','Aufnahme beenden','full',''+(!m.visitDarts?'disabled':''))}`}`);
- return h+(!bot?livePanel(a)+adPanel(a):'')+'</div></div>'+`<div class="row">${nav('home','Pausieren')}${btn('discard','Verwerfen (halten)','danger hold','data-hold="1"')}</div>`;
+ return h+(!bot?'<div class="mode-cam">'+livePanel(a)+'</div><div class="mode-ad">'+adPanel(a)+'</div>':'')+'</div></div>'+`<div class="row">${nav('home','Pausieren')}${btn('discard','Verwerfen (halten)','danger hold','data-hold="1"')}</div>`;
 }
 function shootoutView(a){
  const m=V.replayMode(a),p=m.players[m.turn],rows=Shoot.standings(m).rows;
@@ -1044,7 +1074,7 @@ function gameViewPanel(a,m){
  if(!gvTried&&!localScan){gvTried=true;refreshLocalCamera();}
  const base=labBase(),v=gvHits(a,m);
  const cam=base?'<div id="gv-slot" class="frame-slot gv"></div>':'<div class="gv-nocam"><p class="muted">Das Kamera-Labor wurde noch nicht gefunden.</p>'+btn('local-camera-refresh','Erneut suchen')+'</div>';
- return '<section class="card gv-panel"><div class="row between"><h2>Spielansicht</h2>'+btn('gv-toggle','Ausblenden','quiet')+'</div><div class="gv-grid"><div class="gv-cam">'+cam+'<small class="muted">Alle Kameras zusammengesetzt, die 20 liegt oben. Braucht gespeicherte Kalibrierungen (Kamera-Labor → Kalibrierung merken).</small><div class="row">'+btn('cam-toggle','Kamera-Erkennung: '+(pref('camDetect',true)?'an':'aus'),pref('camDetect',true)?'':'quiet')+'</div>'+(pref('camDetect',true)&&camMsg?'<p><small>'+esc(camMsg)+'</small></p>':'')+'</div><div class="gv-board">'+gvBoardSvg(v.hits,adLog.slice(v.hits.length,40).filter(e=>e.pos).map(e=>e.pos))+gvList(v)+'</div></div></section>';
+ return '<section class="card gv-panel'+(adOn?'':' gv-small')+'"><div class="row between"><h2>Spielansicht</h2>'+btn('gv-toggle','Ausblenden','quiet')+'</div><div class="gv-grid"><div class="gv-cam">'+cam+'<small class="muted">Alle Kameras zusammengesetzt, die 20 liegt oben. Braucht gespeicherte Kalibrierungen (Kamera-Labor → Kalibrierung merken).</small><div class="row">'+btn('cam-toggle','Kamera-Erkennung: '+(pref('camDetect',true)?'an':'aus'),pref('camDetect',true)?'':'quiet')+'</div>'+(pref('camDetect',true)&&camMsg?'<p><small>'+esc(camMsg)+'</small></p>':'')+'</div><div class="gv-board">'+gvBoardSvg(v.hits,adLog.slice(v.hits.length,40).filter(e=>e.pos).map(e=>e.pos))+gvList(v)+'</div></div></section>';
 }
 // ---- Wurfprotokoll und Kameratest ----
 const adLog=[];

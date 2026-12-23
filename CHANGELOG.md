@@ -1,3 +1,9 @@
+# 1.17.7 – 23.12.2026
+- Oben im Match: Modus (Autodarts, eigene Kamera oder manuell), Average und Checkout-Quote mit Anzahl und Prozent (z. B. 1/12 (8 %)) sowie die letzte Aufnahme.
+- Nur der Bereich des gewählten Modus wird gezeigt: Autodarts blendet die manuelle Eingabe aus, eigene Kamera blendet den Autodarts-Bereich ein.
+- Ohne Autodarts ist die Spielansicht kleiner.
+- Bei Kamerabetrieb ist die Eingabe schmaler.
+
 # 1.17.6 – 23.12.2026
 - Dart-Erkennung: Wenn alle drei Kameras denselben Dart sehen, wird er jetzt auch dann übernommen, wenn er nah am Draht steckt. Bisher kam dafür eine Prüfmeldung.
 - Ohne Übereinstimmung aller Kameras bleibt die Prüfmeldung wie bisher.
