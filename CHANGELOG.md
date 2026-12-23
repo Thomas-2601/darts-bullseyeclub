@@ -1,3 +1,6 @@
+# 1.9.9 – 23.12.2026
+- Kamera-Labor: Drei gleiche USB-Kameras an einem Hub ließen sich nicht gleichzeitig verbinden, obwohl der Gerätecheck alle drei zeigte. Ursache: Das Kamera-Labor forderte 640×480 an, dabei liefern die Kameras unkomprimiert und belegen viel mehr USB-Bandbreite. Jetzt wird wie im Gerätecheck 1280×720 mit 30 Bildern pro Sekunde angefordert (komprimiert), bei Fehlschlag folgen 15 Bilder und danach 640×480.
+
 # 1.9.8 – 23.12.2026
 - Kamera-Labor: Wenn sich eine Kamera nicht öffnen lässt („Could not start video source“), versucht die App es automatisch mit weniger USB-Bandbreite noch einmal (15 und 10 Bilder pro Sekunde, kleinere Auflösung, zuletzt 1280×720). Mehrere gleiche USB-Kameras teilen sich die Bandbreite eines Anschlusses, bisher forderte die App 30 Bilder pro Sekunde an.
 - Die Fehlermeldung nennt jetzt die Kameranummer und die wahrscheinlichen Ursachen (Autodarts hält die Kamera, gemeinsamer USB-Anschluss oder Hub, Bandbreite).

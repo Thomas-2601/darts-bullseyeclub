@@ -160,8 +160,9 @@ $('permission').addEventListener('click',()=>guard(async g=>{
  const m=media();let stream;try{stream=await m.getUserMedia({video:true,audio:false});}finally{stream?.getTracks().forEach(t=>t.stop());}
  if(g!==generation)return;devices=(await m.enumerateDevices()).filter(d=>d.kind==='videoinput'&&d.deviceId);hydrate();note(devices.length+' Videoquellen gefunden. Wähle unterschiedliche Kameras.');
 }));
-// Mehrere gleiche USB-Kameras teilen sich die Bandbreite eines Anschlusses: bei Fehlschlag mit weniger Last neu versuchen.
-const CAM_TRIES=[{w:640,h:480,fps:15},{w:640,h:480,fps:10},{w:320,h:240,fps:15},{w:1280,h:720,fps:10}];
+// Bei Fehlschlag mit anderen Werten neu versuchen.
+// Wie im Gerätecheck (dort laufen drei Kameras): 1280x720 liefern die Kameras komprimiert (MJPEG), kleine Auflösungen unkomprimiert und damit mit mehr USB-Last.
+const CAM_TRIES=[{w:1280,h:720,fps:30},{w:1280,h:720,fps:15},{w:640,h:480,fps:15},{w:640,h:480,fps:10}];
 async function openCamera(id,n){
  let last;
  for(const t of CAM_TRIES){
