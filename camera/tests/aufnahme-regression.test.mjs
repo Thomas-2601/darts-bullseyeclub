@@ -39,6 +39,7 @@ test('Aufnahme: Spitzen stimmen über die Kameras überein und ergeben Single Bu
  const d=found.list[0];
  assert.equal(d.field,'SB');
  assert.ok(d.support>=2,'mindestens zwei Kameras bestätigen');
+ assert.equal(d.nearWire,false,'alle drei Kameras stimmen überein: kein Prüfhinweis mehr');
  for(let i=0;i<ids.length;i++){
   const best=Math.min(...boardTipsOf(dets[i],i).map(b=>Math.hypot(b.x-d.position.x,b.y-d.position.y)));
   assert.ok(best<2,'Kamera '+ids[i]+' weicht ab: '+best.toFixed(2)+' mm');

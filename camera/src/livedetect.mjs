@@ -157,7 +157,10 @@ export function confirmDarts(obs,cameras,o={}){
  }
  const calError=Math.max(...usable.map(x=>x.calibration.validation?.max??3));
  const list=chosen.map(cd=>{
-  const guard=Math.min(30,Math.max(3,calError+1));
+  // Stimmen alle Kameras überein (mindestens drei), ist die Position genau genug für eine enge Drahtgrenze von 2 mm.
+  // Sonst gilt die breitere Grenze aus der Kalibrierung. So wird ein gut bestätigter Dart nicht unnötig zur Prüfung.
+  const full=usable.length>=3&&cd.support>=usable.length;
+  const guard=full?2:Math.min(30,Math.max(3,calError+1));
   const {field,nearWire}=classifyUncertainty(cd.B,guard);
   return {field,position:cd.B,nearWire,support:cd.support,guardMm:guard,residualMm:0};
  });

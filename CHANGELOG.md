@@ -1,3 +1,7 @@
+# 1.17.6 – 23.12.2026
+- Dart-Erkennung: Wenn alle drei Kameras denselben Dart sehen, wird er jetzt auch dann übernommen, wenn er nah am Draht steckt. Bisher kam dafür eine Prüfmeldung.
+- Ohne Übereinstimmung aller Kameras bleibt die Prüfmeldung wie bisher.
+
 # 1.17.5 – 23.12.2026
 - Dart-Erkennung: Der Regressionstest mit der echten Aufnahme läuft jetzt mit einem kleinen Ausschnitt (413 KB statt 3,6 MB).
 - Die alte Anleitung app/web/handbuch.html leitet jetzt auf „Hilfe & Version“ weiter.
