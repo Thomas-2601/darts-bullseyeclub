@@ -386,9 +386,10 @@ function matchView(a){
  const plan=planOk?CV.checkoutPlan(p.remaining,3-m.visitDarts,m.config.end):null;
  const draftMode=a.inputMode==='visit',draft=a.pendingVisit??[],preview=draftMode&&!bot&&!m.finished?I.previewDraft(a):null;
  let h=header(m.finished?'Match beendet':m.config.mode+' · '+m.config.end.toUpperCase()+' OUT',`Set ${m.setNo} · Leg ${m.legNo}`);
- if(!m.finished)h+=gameViewPanel(a,m);
+ const gvHtml=m.finished?'':gameViewPanel(a,m);
  h+='<div class="match-layout"><div class="ml-left">';
  h+=`<div class="scoreboard">${m.players.map((x,i)=>card('',`<small>${esc(x.name)}${x.bot?(m.config.strength?' · Ziel '+fmt(m.config.strength.target):' · BOT '+x.bot)+(m.config.botVersion===2?' · '+esc(x.type):''):''}</small><div class="big">${m.finished&&m.winner===i?0:x.remaining}</div><small>Legs ${x.legsInSet} · Sets ${x.setsWon}</small><div class="score-meta">Ø ${fmt(liveAverage(m,i))}</div>`,!m.finished&&i===E.currentIndex(m)?'active':'')).join('')}</div>`;
+ h+=gvHtml;
  if(last)h+=`<p class="muted">Letzter Dart: ${esc(m.players[last.player].name)} · ${esc(last.hit.label)} ${last.bust?' · BUST':last.checkout?' · CHECKOUT':''}</p>`;
  if(m.finished)return h+'</div></div>'+card('Sieger',`<div class="metric accent">${esc(m.players[m.winner].name)}</div><p>Ergebnis übernehmen, um es in deiner Statistik zu erfassen.</p><div class="row">${btn('finish-match','Ergebnis speichern','primary')}${btn('undo','Korrigieren')}</div>`)+reviewPanel([...S.getAdaptedMatches(db),M.adaptEngineMatch(E.toRecord(m),{matchId:a.id,date:S.now(),playerIds:a.playerIds})],a.id,false);
  const bullWhy=E.bullOffDue(m)?'leg':startBullOpen(a,m)?'start':'';

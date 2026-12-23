@@ -1,3 +1,9 @@
+# 1.17.1 – 23.12.2026
+- Spielansicht: Die Kamera-Ansicht ist kleiner. Standard ist eine Kamera (von oben auf das Board umgerechnet, die 20 liegt oben). Über „Ansicht“ wählst du Kamera 1, 2, 3 oder alle zusammen.
+- Spielansicht steht unter der Punktetafel, nicht mehr darüber.
+- Board in der Spielansicht in den Originalfarben (Creme, Schwarz, Grün, Rot).
+- Logo-Balken korrigiert: Die grüne Markierung der Seitenleiste sitzt jetzt auf dem gewählten Menüpunkt, auch nach dem Scrollen.
+
 # 1.17.0 – 23.12.2026
 - Neue Seitenleiste: Jeder Menüpunkt hat ein eigenes Symbol. Die Gruppen sind Spielen, Training, Auswertung, Kamera und System.
 - Kopfzeile: Version und Update-Status. Ein Klick auf „Update verfügbar“ öffnet die Installation. Die App sucht alle 30 Sekunden nach, fragt GitHub aber höchstens alle 10 Minuten, weil GitHub anonym nur 60 Anfragen pro Stunde erlaubt.

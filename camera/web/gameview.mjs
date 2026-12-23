@@ -14,6 +14,7 @@ const msg=t=>{$('msg').textContent=t;};
 function stop(){gen++;engine=null;marks=[];clearTimeout(timer);for(const c of cams){c.stream?.getTracks().forEach(t=>t.stop());}cams.length=0;}
 window.addEventListener('pagehide',stop);
 $('grid').addEventListener('change',e=>{show=e.target.checked;});
+let viewSel='0';const vs=$('view');if(vs)vs.addEventListener('change',e=>{viewSel=e.target.value;});
 // Aufnahmen für die Fehlersuche: leeres Board merken, dann Wurf stecken lassen und Aufnahme speichern.
 // Die Datei enthält die Kamerabilder als PNG und die Kalibrierung, damit der Erkennung offline nachgegangen werden kann.
 function pngOf(frame,w,h){const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(frame),w,h),0,0);return c.toDataURL('image/png');}
@@ -74,7 +75,9 @@ function frame(g){
  const canvas=$('top'),ctx=canvas.getContext('2d');
  try{
   const frames=cams.map(c=>{c.ctx.drawImage(c.video,0,0,c.w,c.h);return c.ctx.getImageData(0,0,c.w,c.h).data;});
-  const img=ctx.createImageData(SIZE,SIZE);compose(img.data,cams.map(c=>c.lookup),frames);ctx.putImageData(img,0,0);
+  // Standard: nur Kamera 1 (von oben auf das Board umgerechnet, die 20 liegt oben). „alle“ setzt alle Kameras zusammen.
+  const sel=viewSel==='all'?cams.map((_,i)=>i):[Math.min(cams.length-1,+viewSel||0)];
+  const img=ctx.createImageData(SIZE,SIZE);compose(img.data,sel.map(i=>cams[i].lookup),sel.map(i=>frames[i]));ctx.putImageData(img,0,0);
   lastFrames=frames;
   if(show)drawGrid(ctx);
   if(engine)detect(ctx,frames);

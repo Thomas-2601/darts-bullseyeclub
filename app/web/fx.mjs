@@ -23,8 +23,10 @@ function glide(){
   let pill=document.getElementById('navpill');
   if(!pill){pill=document.createElement('span');pill.id='navpill';pill.setAttribute('aria-hidden','true');aside.appendChild(pill);}
   if(!sel||innerWidth<=800){pill.style.opacity='0';return;}
-  const a=aside.getBoundingClientRect(),r=sel.getBoundingClientRect();
-  pill.style.opacity='1';pill.style.width=r.width+'px';pill.style.height=r.height+'px';pill.style.transform=`translate(${r.left-a.left+aside.scrollLeft}px,${r.top-a.top+aside.scrollTop}px)`;
+  // Bezug ist der tatsächliche Positionierungs-Container der Pille (nicht immer die Seitenleiste): dessen Scroll-Stand zählt mit.
+  const op=pill.offsetParent||aside,o=op.getBoundingClientRect(),r=sel.getBoundingClientRect();
+  const x=r.left-o.left+(op.scrollLeft||0)-(op.clientLeft||0),y=r.top-o.top+(op.scrollTop||0)-(op.clientTop||0);
+  pill.style.opacity='1';pill.style.width=r.width+'px';pill.style.height=r.height+'px';pill.style.transform=`translate(${x}px,${y}px)`;
 }
 
 // 5 Skeleton handoff: beim Seitenwechsel blendet ein Platzhalter weich in den Inhalt über.
