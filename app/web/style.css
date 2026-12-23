@@ -194,8 +194,11 @@ nav button.selected{animation:bc-pop .32s cubic-bezier(.2,.8,.2,1)}
  body:not([data-page="active"]) main #app>section.card:has(table),body:not([data-page="active"]) main #app>section.card:has(canvas),body:not([data-page="active"]) main #app>section.card:has(svg),body:not([data-page="active"]) main #app>section.card:has(.scoreboard),body:not([data-page="active"]) main #app>section.card:has(.wide){grid-column:1/-1}
  body:not([data-page="active"]) main #app>.section,body:not([data-page="active"]) main #app>.grid{margin:0}
 }
-@media(min-width:2100px){
+@media(min-width:1500px){
  body:not([data-page="active"]) main #app{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(min-width:2200px){
+ body:not([data-page="active"]) main #app{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 /* Kartenkopf und Abstände überall einheitlich */
 .card h2{margin:0 0 12px;font-size:18px}
@@ -387,10 +390,10 @@ body[data-page="kamera"] main #app>section.card>*{max-width:none;width:100%}
 .nav-icon svg{display:block;width:18px;height:18px}
 @media(max-width:800px){nav .nav-primary .nav-icon svg{width:22px;height:22px}}
 @media(min-width:801px){
- main{max-width:1280px;padding:0 28px 35px}
- body:not([data-page="active"]) main #app{gap:12px}
- .card{padding:14px 16px;border-radius:14px}
- .metric{font-size:24px;letter-spacing:-.6px}
+ main{max-width:none;width:100%;padding:0 clamp(18px,2vw,44px) 35px}
+ body:not([data-page="active"]) main #app{gap:10px}
+ .card{padding:10px 12px;border-radius:12px}
+ .metric{font-size:20px;letter-spacing:-.4px}
  h1{font-size:clamp(22px,2.4vw,28px);margin:0 0 4px}
  .hero{padding:16px 20px}
 }

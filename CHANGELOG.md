@@ -1,3 +1,7 @@
+# 1.17.2 – 23.12.2026
+- Layout: Der Inhalt nutzt auf großen Monitoren die ganze Breite (vorher bei 1280 px gedeckelt).
+- Kacheln und Karten sind kleiner. Ab 1500 px Breite drei Spalten, ab 2200 px vier Spalten.
+
 # 1.17.1 – 23.12.2026
 - Spielansicht: Die Kamera-Ansicht ist kleiner. Standard ist eine Kamera (von oben auf das Board umgerechnet, die 20 liegt oben). Über „Ansicht“ wählst du Kamera 1, 2, 3 oder alle zusammen.
 - Spielansicht steht unter der Punktetafel, nicht mehr darüber.
