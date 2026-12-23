@@ -1,3 +1,6 @@
+# 1.17.13 – 24.12.2026
+- TV-Ansicht im Match als optionaler Schalter (Eingabe-Leiste "TV-Ansicht"), standardmäßig aus.
+
 # 1.17.12 – 23.12.2026
 - TV-Spielstand im Match: mittig mit Restpunkten, Schnitt, bester Aufnahme, Darts, Checkout und letzten Darts.
 - Statistik zählt das laufende Match mit (markiert als vorläufig) und zeigt eine Trefferkarte aller Darts.
