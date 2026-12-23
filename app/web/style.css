@@ -172,7 +172,7 @@ nav button.selected{animation:bc-pop .32s cubic-bezier(.2,.8,.2,1)}
 .kbd-hint{display:none}
 .match-layout{display:block}
 @media(min-width:1000px){
- .match-layout{display:grid;grid-template-columns:minmax(320px,5fr) minmax(460px,7fr);gap:22px;align-items:start}
+ .match-layout{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:22px;align-items:start}
  .ml-left{position:sticky;top:12px}
  .ml-left .scoreboard{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
  .ml-left .scoreboard .big{font-size:clamp(56px,6vw,104px)}
@@ -490,3 +490,38 @@ body[data-page="kamera"] main #app>section.card>*{max-width:none;width:100%}
 .zoom-box{width:min(92vw,80vh);background:var(--surface,#131913);border:1px solid var(--line);border-radius:16px;padding:12px;display:grid;gap:10px}
 .zoom-tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .zoom-big{width:100%;height:auto}
+
+/* Einstellungen: kompakter, Abschnitte statt großer Kästen */
+body[data-page="settings"] .card{padding:12px 14px;margin-bottom:10px}
+body[data-page="settings"] .card h2{font-size:15px;margin:0 0 6px}
+body[data-page="settings"] .card p{margin:4px 0}
+body[data-page="settings"] .settings-h{margin:18px 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+body[data-page="settings"] .form{gap:8px}
+body[data-page="settings"] .form label,body[data-page="settings"] label{font-size:13px}
+body[data-page="settings"] input[type=range]{width:100%}
+
+/* Autodarts-Status in der Kopfzeile */
+.ad-chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 11px;font-size:13px;border:1px solid var(--line);background:transparent;color:var(--text);cursor:default;white-space:nowrap}
+.ad-chip .ad-dot{width:8px;height:8px;border-radius:50%;background:currentColor;display:inline-block}
+.ad-chip.ok{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);font-weight:600}
+.ad-chip.ok .ad-dot{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent);animation:ad-pulse 2s infinite}
+.ad-chip.warn{border-color:#c98a1b;color:#e0a53a}
+.ad-chip.bad{border-color:var(--bad);color:var(--bad)}
+.ad-chip.ready{border-color:var(--accent);color:var(--accent);cursor:pointer}
+.ad-chip.quiet{color:var(--muted)}
+button.ad-chip{font:inherit}
+@keyframes ad-pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* Sicherungen: kompakt nebeneinander */
+#bk-form .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 12px}
+#bk-form input[type=checkbox]{width:16px;height:16px;min-height:0;margin-right:6px;vertical-align:middle}
+#bk-form label:first-child{display:flex;align-items:center;font-size:13px}
+
+/* Seitenleiste ausblendbar */
+.nav-toggle{border:1px solid var(--line);background:transparent;color:var(--text);border-radius:8px;padding:2px 9px;font-size:16px;cursor:pointer}
+body.nav-hidden aside{display:none}
+
+/* Spielansicht: Spalten nie breiter als der Bereich */
+.ml-left,.ml-right{min-width:0;max-width:100%}
+
+@media (max-width:1000px){.match-layout,.match-layout.cam-on,.match-layout.ad-on{grid-template-columns:minmax(0,1fr)}}

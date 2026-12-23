@@ -1,3 +1,14 @@
+# 1.18.0 – 24.12.2026
+- Ansage: Stimme und Lautstärke wählbar, mit Probe-Knopf.
+- Einstellungen: Update steht oben, Abschnitte kompakter.
+- Autodarts als Standard, Trefferkarte vergrößern, Start aus der App, Status in der Kopfzeile (wie 1.17.14).
+- Autodarts-Status in der Kopfzeile ist jetzt live: grün bei „verbunden“, rot bei „läuft nicht“, mit Ein-Klick-Start nach kurzer Rückfrage.
+- Spielerprofile lassen sich direkt im Spiel anlegen, ohne in die Einstellungen zu wechseln.
+- Sicherungen zusammengelegt und kompakter: Automatische Sicherung, vollständige Sicherung und Teil-Sicherung (JSON).
+- Handy-Abgleich und Kamera stehen ganz unten in den Einstellungen.
+- Seitenleiste ausblendbar über das ☰-Symbol in der Kopfzeile.
+- Spielansicht: Spalten passen jetzt in die Breite, kein horizontales Scrollen mehr.
+
 # 1.17.14 – 24.12.2026
 - Trefferkarte in der Statistik: anklicken zum Vergrößern, als Bild speichern oder kopieren.
 - Autodarts ist Standard: beim Öffnen eines Spiels verbindet die App automatisch.
