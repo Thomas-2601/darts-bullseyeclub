@@ -940,7 +940,7 @@ function syPanel(){
 // Das Kamera-Labor läuft im eigenen Origin (Kalibrierung und Kameras bleiben dort getrennt). Wir zeigen es als eingebettetes Fenster,
 // das beim Neuzeichnen nicht neu geladen wird: ein einzelnes iframe liegt über einem Platzhalter der Seite.
 const LAB_TABS=[['wiz','Einrichtungsassistent','/assistent'],['rig','Gerätecheck','/rig'],['rec','Erkennung testen','/'],['lib','Video Center','/library'],['gv','Spielansicht testen','/gameview']];
-let labTab='wiz',gvTried=false;
+let labTab='wiz',gvTried=false,frameFull=false;
 const labBase=()=>{const p=localScan?.cameraPort;return Number.isInteger(p)&&p>=1024&&p<=65535?'http://127.0.0.1:'+p:null;};
 function gvSync(){
  try{
@@ -951,11 +951,12 @@ function gvSync(){
   const path=slot.id==='lab-slot'?(LAB_TABS.find(t=>t[0]===labTab)?.[2]??'/rig'):'/gameview',want=base+path;
   if(!f){f=document.createElement('iframe');f.id='app-frame';f.setAttribute('allow',"camera 'src'");f.setAttribute('title','Kamera');document.body.appendChild(f);}
   if(f.dataset.url!==want){f.dataset.url=want;f.src=want;}
+  if(frameFull){f.style.cssText='position:fixed;left:0;top:0;width:100vw;height:100vh;border:0;background:#0b100e;z-index:100';return;}
   const r=slot.getBoundingClientRect();
   f.style.cssText='position:absolute;left:'+(r.left+window.scrollX)+'px;top:'+(r.top+window.scrollY)+'px;width:'+r.width+'px;height:'+r.height+'px;border:0;border-radius:12px;background:#0b100e;z-index:5';
  }catch(e){}
 }
-try{window.addEventListener('resize',()=>gvSync());}catch(e){}
+try{window.addEventListener('resize',()=>gvSync());window.addEventListener('message',e=>{if(e.origin!==labBase()||e.data?.bc!=='editor')return;frameFull=e.data.open===true;gvSync();});}catch(e){}
 function kamera(){
  if(!LC.localCameraAllowed(location)||window.BullseyeAndroid)return header('Kameras einrichten','Board wählen, Kameras kalibrieren und Erkennung testen')+card('Nur am PC','<p class="muted">Das Kamera-Labor gibt es nur im BullseyeClub-Programm am Windows-PC.</p>');
  if(!gvTried&&!localScan){gvTried=true;refreshLocalCamera();}

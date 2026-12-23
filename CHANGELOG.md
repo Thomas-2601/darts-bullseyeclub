@@ -1,3 +1,11 @@
+# 1.12.0 – 23.12.2026
+- Die automatische Kalibrier-Erkennung wurde ersetzt: Die App sucht jetzt das ganze Boardmuster (Bull, Triple, Doppel, Felder) im Kamerabild und passt es samt Neigung und Perspektive an. Sie braucht dafür keinen Hinweis mehr zur Lage. Getestet an einem echten Kamerabild (Winmau, stark schräge Sicht): Board, Neigung und Ringe wurden ohne Hilfe gefunden.
+- Nur die Drehung ist wegen der Rot/Grün-Wiederholung auf 36° genau. Die App wählt die 20 nahe „oben“. Stimmt es nicht, „20 anklicken“ oder ↺ ↻ schaltet auf die richtige Lage.
+- Die Berechnung läuft im Hintergrund, die Seite bleibt bedienbar. Dauert einige Sekunden.
+- Punkte in der Korrekturansicht deutlich kleiner.
+- Beim Kalibrieren geht die Kamera-Ansicht über das ganze App-Fenster.
+- Verständlichere Fehlermeldung, wenn die Punkte nicht zusammenpassen.
+
 # 1.11.1 – 23.12.2026
 - „Kameras einrichten“ nutzt jetzt die volle Breite des Fensters (vorher nur etwa eine Spalte).
 

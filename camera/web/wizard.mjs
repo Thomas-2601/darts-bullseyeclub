@@ -4,6 +4,7 @@ import {createProfile,saveProfile,readProfiles,deleteProfile,PROFILE_REFS} from 
 import {calibrateCamera} from '/src/calibration.mjs';
 import {boardOverlay,boardToPixel,suggestOuterEdge} from '/src/board-geometry.mjs';
 import {findBoard,pixelFromEllipse,thetaFromPoint,estimateTheta,refineFromRing} from '/src/boardfinder.mjs';
+import {refPixels,pickRotation} from '/src/boardfit.mjs';
 import {cameraError} from '/src/rig-diagnostics.mjs';
 const $=id=>document.getElementById(id);
 const BOARD_KEY='darts-wizard-board',LABELS=['Bull','20','6','3','11','18','16'];
@@ -55,7 +56,36 @@ async function grab(device){
  throw last;
 }
 // ---------- Editor ----------
-const ed={frame:null,pts:[],theta:0,found:null,device:null,board:null,drag:-1,set20:false,scale:1};
+const ed={frame:null,pts:[],theta:0,found:null,device:null,board:null,drag:-1,set20:false,scale:1,job:0,fit:null,k:0};
+const tellParent=open=>{try{parent.postMessage({bc:'editor',open},'*');}catch{}};
+function runFit(){
+ return new Promise(resolve=>{
+  const f=ed.frame,id=++ed.job;
+  let w;try{w=new Worker('/fitworker.mjs',{type:'module'});}catch{resolve(null);return;}
+  const copy=f.data.slice().buffer,t=setTimeout(()=>{w.terminate();resolve(null);},45000);
+  w.onmessage=e=>{clearTimeout(t);w.terminate();resolve(id===ed.job&&e.data.ok?e.data.fit:null);};
+  w.onerror=()=>{clearTimeout(t);w.terminate();resolve(null);};
+  w.postMessage({buffer:copy,width:f.width,height:f.height},[copy]);
+ });
+}
+function placeFromFit(){
+ const px=refPixels(ed.fit,PROFILE_REFS,ed.k);
+ if(px.some(p=>!p)){return false;}
+ ed.pts=px;clampPts();return true;
+}
+async function suggestFit(){
+ $('edHint').textContent='Berechne Vorschlag aus dem Bild … (einige Sekunden)';ed.fit=null;draw();
+ const fit=await runFit();
+ if(fit&&fit.status==='suggestion'){
+  ed.fit=fit;ed.found=null;
+  ed.k=pickRotation(fit,{x:fit.params.cx,y:fit.params.cy-200});
+  if(placeFromFit()){
+   $('edHint').textContent='Vorschlag aus dem Boardmuster (Übereinstimmung '+Math.round(Math.min(1,fit.score)*100)+' %). Prüfe die 20: liegt sie falsch, auf die 20 im Bild klicken („20 anklicken“) oder mit ↺ ↻ weiterschalten.';
+   draw();return true;
+  }
+ }
+ return false;
+}
 function suggest(){
  const f=ed.frame,found=findBoard(f.data,f.width,f.height);ed.found=found;
  if(found.status!=='suggestion'){ed.pts=defaultPts();$('edHint').textContent='Kein automatischer Vorschlag: '+found.reason+'. Bitte die Punkte selbst setzen.';return;}
@@ -102,10 +132,10 @@ function draw(){
   ctx.strokeStyle='rgba(255,255,255,.45)';ctx.beginPath();ov.spokes.forEach(s=>{ctx.moveTo(s[0].x,s[0].y);ctx.lineTo(s[1].x,s[1].y);});ctx.stroke();
   try{const t=boardToPixel(m,{x:0,y:-186});ctx.fillStyle='#fff';ctx.font='bold '+Math.round(f.width/40)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('20',t.x,t.y);}catch{}
  }
- const r=Math.max(7,f.width/110);
+ const r=Math.max(3.5,f.width/300);
  ed.pts.forEach((p,i)=>{
-  ctx.beginPath();ctx.arc(p.x,p.y,r,0,7);ctx.fillStyle=i===ed.drag?'#ff5a5a':'rgba(255,90,60,.85)';ctx.fill();ctx.lineWidth=lw;ctx.strokeStyle='#fff';ctx.stroke();
-  ctx.fillStyle='#fff';ctx.font='bold '+Math.round(r*1.5)+'px system-ui';ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.fillText(LABELS[i],p.x+r+3,p.y-r);
+  ctx.beginPath();ctx.arc(p.x,p.y,r,0,7);ctx.fillStyle=i===ed.drag?'#ff5a5a':'rgba(255,90,60,.9)';ctx.fill();ctx.lineWidth=Math.max(1,lw*0.6);ctx.strokeStyle='#fff';ctx.stroke();
+  ctx.fillStyle='#fff';ctx.font='bold '+Math.round(r*3)+'px system-ui';ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.fillText(LABELS[i],p.x+r+2,p.y-r);
  });
  const st=$('edStatus');
  if(error)st.textContent='Punkte passen nicht zusammen: '+error;
@@ -124,35 +154,37 @@ function loupe(p){
 }
 $('edCanvas').addEventListener('pointerdown',e=>{
  const p=pos(e);
- if(ed.set20){ed.set20=false;$('edSet20').textContent='20 anklicken';if(ed.found?.status==='suggestion'){ed.theta=thetaFromPoint(ed.found,p);const bull=ed.pts[0];placeFromFound();ed.pts[0]=bull;}else ed.pts[1]=p;draw();return;}
- const lim=26/ed.scale;let best=-1,bd=lim;ed.pts.forEach((q,i)=>{const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<bd){bd=d;best=i;}});
+ if(ed.set20){ed.set20=false;$('edSet20').textContent='20 anklicken';if(ed.fit?.status==='suggestion'){ed.k=pickRotation(ed.fit,p);placeFromFit();}else if(ed.found?.status==='suggestion'){ed.theta=thetaFromPoint(ed.found,p);const bull=ed.pts[0];placeFromFound();ed.pts[0]=bull;}else ed.pts[1]=p;draw();return;}
+ const lim=20/ed.scale;let best=-1,bd=lim;ed.pts.forEach((q,i)=>{const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<bd){bd=d;best=i;}});
  ed.drag=best;if(best>=0){$('edCanvas').setPointerCapture(e.pointerId);loupe(p);}draw();
 });
 $('edCanvas').addEventListener('pointermove',e=>{if(ed.drag<0)return;const p=pos(e);ed.pts[ed.drag]=p;clampPts();draw();loupe(p);});
 const endDrag=()=>{ed.drag=-1;$('loupe').hidden=true;draw();};
 $('edCanvas').addEventListener('pointerup',endDrag);$('edCanvas').addEventListener('pointercancel',endDrag);
-$('edSuggest').addEventListener('click',()=>{ed.theta=0;suggest();draw();});
+$('edSuggest').addEventListener('click',async()=>{ed.theta=0;if(!(await suggestFit())){suggest();draw();}});
 $('edSet20').addEventListener('click',()=>{ed.set20=!ed.set20;$('edSet20').textContent=ed.set20?'Jetzt die 20 im Bild anklicken':'20 anklicken';});
-const rot=d=>{if(ed.found?.status!=='suggestion')return;ed.theta+=d*Math.PI/180;const bull=ed.pts[0];placeFromFound();ed.pts[0]=bull;draw();};
-$('edRotL').addEventListener('click',()=>rot(-18));$('edRotR').addEventListener('click',()=>rot(18));
-$('edCancel').addEventListener('click',()=>{$('editor').hidden=true;});
+const rot=d=>{if(ed.fit?.status==='suggestion'){ed.k=(ed.k+(d>0?1:9))%10;placeFromFit();draw();return;}if(ed.found?.status!=='suggestion')return;ed.theta+=d*Math.PI/180;const bull=ed.pts[0];placeFromFound();ed.pts[0]=bull;draw();};
+$('edRotL').addEventListener('click',()=>rot(-36));$('edRotR').addEventListener('click',()=>rot(36));
+$('edCancel').addEventListener('click',()=>{$('editor').hidden=true;ed.job=0;tellParent(false);});
 $('edSave').addEventListener('click',()=>{
  try{
   const {m,error}=model();if(error)throw Error(error);
   const verified=[0,90,180,270].map(a=>boardToPixel(m,{x:107*Math.sin(a*Math.PI/180),y:-107*Math.cos(a*Math.PI/180)}));
   const p=createProfile({deviceId:ed.device.deviceId,boardId:ed.board,width:ed.frame.width,height:ed.frame.height,pixels:ed.pts,verifiedPixels:verified,savedAt:new Date().toISOString()});
   saveProfile(localStorage,p);
-  $('editor').hidden=true;msg('Gespeichert. Diese Kamera ist jetzt für „'+ed.board+'“ kalibriert.');fillBoards();renderCams();
- }catch(e){$('edStatus').textContent='Speichern nicht möglich: '+e.message;}
+  $('editor').hidden=true;ed.job=0;tellParent(false);msg('Gespeichert. Diese Kamera ist jetzt für „'+ed.board+'“ kalibriert.');fillBoards();renderCams();
+ }catch(e){$('edStatus').textContent='Speichern nicht möglich: '+(/Modell ungültig|nicht eindeutig|Prüfpunkte/.test(e.message)?'Die Punkte passen nicht zu einer ebenen Perspektive (über 3 mm Abweichung). Bitte einzelne Punkte nachziehen oder „Vorschlag neu“ drücken.':e.message);}
 });
 async function calibrate(device,saved){
  const b=curBoard();if(!b)return;msg('Öffne Kamera …');
  try{ed.frame=await grab(device);}catch(e){msg(cameraError(e).hint+' (Autodarts beendet? Kamera nicht von anderem Programm belegt?)');return;}
  msg('');ed.device=device;ed.board=b;ed.theta=0;ed.set20=false;
  $('edTitle').textContent='Kalibrieren: '+(device.label||'Kamera');
- $('editor').hidden=false;fitCanvas();
- if(saved&&saved.width===ed.frame.width&&saved.height===ed.frame.height){ed.found=null;ed.pts=saved.pixels.map(p=>({...p}));$('edHint').textContent='Gespeicherte Kalibrierung geladen. Passen die Ringe noch? Dann einfach speichern, sonst nachziehen.';}
- else{try{suggest();}catch(e){ed.pts=defaultPts();$('edHint').textContent='Automatischer Vorschlag nicht möglich: '+e.message;}}
+ $('editor').hidden=false;tellParent(true);fitCanvas();
+ if(saved&&saved.width===ed.frame.width&&saved.height===ed.frame.height){ed.found=null;ed.fit=null;ed.pts=saved.pixels.map(p=>({...p}));$('edHint').textContent='Gespeicherte Kalibrierung geladen. Passen die Ringe noch? Dann einfach speichern, sonst nachziehen.';}
+ else{ed.fit=null;ed.pts=defaultPts();draw();
+  const ok=await suggestFit();
+  if(!ok){try{suggest();}catch(e){ed.pts=defaultPts();$('edHint').textContent='Automatischer Vorschlag nicht möglich: '+e.message;}}}
  draw();
 }
 window.addEventListener('resize',()=>{if(!$('editor').hidden&&ed.frame){fitCanvas();draw();}});
