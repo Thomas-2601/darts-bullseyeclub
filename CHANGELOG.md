@@ -1,3 +1,9 @@
+# 1.17.3 – 23.12.2026
+- Dart-Erkennung: Der Schaft wird jetzt getrennt vom Flight erkannt. Spitze ist das Schaftende am Board, dünne Schaftstücke werden zusammengefügt. Test mit deiner echten Aufnahme (Single Bull, drei Kameras, Abweichung unter 1 mm).
+- Fremdfäden außerhalb des Boards werden nicht mehr als Dart gewertet.
+- Spielansicht: Die Knöpfe „Ansicht“, „Gitter“ und die Aufnahme-Knöpfe brechen in der schmalen Kachel jetzt um und sind vollständig sichtbar.
+- Alle 25 Seiten und Fenster geprüft (1280 und 2560 px): kein Überlauf, keine Schrift unter 11 px, keine fehlerhaften Umlaute.
+
 # 1.17.2 – 23.12.2026
 - Layout: Der Inhalt nutzt auf großen Monitoren die ganze Breite (vorher bei 1280 px gedeckelt).
 - Kacheln und Karten sind kleiner. Ab 1500 px Breite drei Spalten, ab 2200 px vier Spalten.

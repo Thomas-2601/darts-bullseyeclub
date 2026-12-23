@@ -5,7 +5,7 @@
 // Eine Hand im Bild (großer Unterschied) wird als Entnehmen gewertet, nie als Wurf.
 // Robust gegen echte Kameras: Nur die Boardfläche zählt (Lampenring, Umgebung und Flackern außerhalb werden ausgeblendet),
 // Rauschen wird durch 2×2-Mittelung gedämpft, Belichtungsänderungen werden herausgerechnet, und das Warten auf Ruhe hat ein Ende.
-import {detectNewLine} from './detect.mjs';
+import {detectNewLine,detectShafts} from './detect.mjs';
 import {boardToPixel} from './board-geometry.mjs';
 import {fieldAtPoint,classifyUncertainty} from './fusion.mjs';
 import {pixelToBoard} from './calibration.mjs';
@@ -96,8 +96,11 @@ export function createEngine({cameras,settings={},detector={},fusion={}}){
   if(hand>=o.handFraction){ref=cur;refS=curS;hist=[cur];return {type:'removed',n,count:null};}
   const obs=cameras.map((c,i)=>{
    let detection;
-   try{ // erst großzügig zusammenfassen (zerfallene Darts), bei Klumpen feiner (dicht beieinander steckende Darts)
-    for(const R of [5,3,0]){detection=detectNewLine(base[i],cur[i],cur[i],{mergeRadius:R,dominance:.3,multi:true,...detector});if(detection.ok||detection.reason==='motion'||detection.reason==='broad-change'||detection.reason==='no-change')break;}
+   try{ // zuerst der Schaft (Flight und Schaft getrennt, Spitze = Schaftende am Board), sonst die alte Zusammenfassung
+    detection=detectShafts(base[i],cur[i],cur[i],{...detector});
+    if(!detection.ok&&detection.reason!=='motion'&&detection.reason!=='broad-change'&&detection.reason!=='no-change'){
+     for(const R of [5,3,0]){detection=detectNewLine(base[i],cur[i],cur[i],{mergeRadius:R,dominance:.3,multi:true,...detector});if(detection.ok||detection.reason==='motion'||detection.reason==='broad-change'||detection.reason==='no-change')break;}
+    }
    }catch(e){detection={ok:false,reason:'error',line:null};}
    return {cameraId:c.id,calibration:c.calibration,detection};
   });
@@ -131,7 +134,7 @@ export function confirmDarts(obs,cameras,o={}){
  for(const c of usable){
   for(const line of c.detection.lines){
    let best=null;
-   for(const tip of [line.a,line.b]){
+   for(const tip of (line.tips??[line.a,line.b])){
     let B;try{B=pixelToBoard(c.calibration,tip);}catch(err){continue;}
     let support=1;
     for(const j of usable){

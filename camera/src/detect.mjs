@@ -59,3 +59,52 @@ export function detectNewLine(before,after,settled,settings={}){
  const line=parts[0];if(line.length<o.minLength||line.elongation<o.minElongation)return fail('not-elongated');
  return {ok:true,reason:null,...info,line,lines:[line]};
 }
+
+// Schaft-Erkennung: Ein Dart besteht im Bild aus einem breiten Flight und einem dünnen, langen Schaft.
+// Der Flight zerfließt, der Schaft ist eine saubere Linie, oft in zwei bis drei Stücke zerfallen.
+// Dünne Stücke, deren Enden nah beieinander liegen und die in dieselbe Richtung zeigen, werden zusammengefügt.
+// Die Spitze ist das Schaftende, das vom Flight wegzeigt. Ohne Flight ist die Spitze nicht eindeutig: dann fail('no-flight').
+export const SHAFT_DEFAULTS=Object.freeze({shaftWidth:5,flightWidth:7,joinGap:6,joinCos:.9,minFragment:12});
+export function detectShafts(before,after,settled,settings={}){
+ const o={...DEFAULTS,...SHAFT_DEFAULTS,...settings};
+ [before,after,settled].forEach(frame);
+ if([after,settled].some(f=>f.width!==before.width||f.height!==before.height))throw Error('Bildabmessungen stimmen nicht überein');
+ const {width:w,height:h,data}=before,n=data.length,mask=new Uint8Array(n);let changed=0,motion=0;
+ for(let i=0;i<n;i++){if(Math.abs(after.data[i]-settled.data[i])>=o.motionThreshold)motion++;
+  if(Math.abs(data[i]-after.data[i])>=o.threshold&&Math.abs(data[i]-settled.data[i])>=o.threshold){mask[i]=1;changed++;}}
+ const info={changedFraction:changed/n,motionFraction:motion/n};
+ const fail=reason=>({ok:false,reason,...info,tips:[],lines:[]});
+ if(info.motionFraction>o.maxMotionFraction||motion>Math.max(10,changed*.15))return fail('motion');
+ if(info.changedFraction>o.maxChangedFraction)return fail('broad-change');
+ if(changed<o.minPixels)return fail('no-change');
+ // Zusammenhangskomponenten ohne Aufweitung (Flight und Schaft bleiben getrennt)
+ const seen=new Uint8Array(n),comps=[];
+ for(let i=0;i<n;i++)if(mask[i]&&!seen[i]){
+  const q=[i];seen[i]=1;let head=0;
+  while(head<q.length){const cur=q[head++],x=cur%w,y=(cur/w)|0;
+   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X=x+dx,Y=y+dy;if(X<0||X>=w||Y<0||Y>=h)continue;const k=Y*w+X;if(mask[k]&&!seen[k]){seen[k]=1;q.push(k);}}}
+  if(q.length>=o.minFragment){const pts=q.map(c=>({x:c%w,y:(c/w)|0}));comps.push({pts,p:pca(pts)});}
+ }
+ if(!comps.length)return fail('no-component');
+ const flightC=comps.reduce((b,c)=>(!b||c.pts.length>b.pts.length)?c:b,null);
+ if(flightC.p.widthRms<o.flightWidth)return fail('not-elongated');
+ const thin=comps.filter(c=>c!==flightC&&c.p.widthRms<=o.shaftWidth);
+ // Stücke zusammenfügen: nahe Enden, gleiche Richtung
+ const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+ const dir=p=>{const dx=p.b.x-p.a.x,dy=p.b.y-p.a.y,L=Math.hypot(dx,dy)||1;return [dx/L,dy/L];};
+ let merged=true;
+ while(merged){merged=false;
+  outer:for(let i=0;i<thin.length;i++)for(let j=i+1;j<thin.length;j++){
+   const A=thin[i],B=thin[j],da=dir(A.p),db=dir(B.p);
+   const gap=Math.min(dist(A.p.a,B.p.a),dist(A.p.a,B.p.b),dist(A.p.b,B.p.a),dist(A.p.b,B.p.b));
+   if(gap<=o.joinGap&&Math.abs(da[0]*db[0]+da[1]*db[1])>=o.joinCos){
+    thin.splice(j,1);A.pts=A.pts.concat(B.pts);A.p=pca(A.pts);merged=true;break outer;
+   }
+  }
+ }
+ const shafts=thin.map(c=>c.p).filter(p=>p.length>=o.minLength&&p.elongation>=o.minElongation&&p.pixels>=o.minPixels);
+ if(!shafts.length)return fail('not-elongated');
+ const fx=flightC.p.a.x/2+flightC.p.b.x/2,fy=flightC.p.a.y/2+flightC.p.b.y/2;
+ const tips=shafts.map(s=>Math.hypot(s.a.x-fx,s.a.y-fy)>Math.hypot(s.b.x-fx,s.b.y-fy)?s.a:s.b);
+ return {ok:true,reason:null,...info,tips,lines:shafts.map((s,i)=>({...s,tips:[tips[i]]}))};
+}

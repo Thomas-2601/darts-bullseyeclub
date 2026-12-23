@@ -3,6 +3,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#101714;color:#e8efe9;
 #top{flex:1 1 0;min-height:0;max-width:100%;aspect-ratio:1;border-radius:50%;background:#0b100e}
 #msg{flex:none;margin:0;text-align:center;font-size:12px;color:#b8c7bd;max-height:4.2em;overflow:hidden}
 #msg:empty{display:none}
-.gv-bar{flex:none;display:flex;gap:12px;align-items:center;font-size:12px;color:#9fb0a5}
+.gv-bar{flex:none;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:12px;color:#9fb0a5}
+.gv-bar #info{flex-basis:100%}
+.gv-bar button,.gv-bar select{font:inherit;min-height:30px}
 
 #det{flex:none;margin:0;text-align:center;font-size:12px;color:#9fe3b0;max-height:3.2em;overflow:hidden}#det:empty{display:none}
