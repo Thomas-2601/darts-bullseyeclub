@@ -11,6 +11,7 @@
     "test": "node --test tests/*.test.mjs",
     "test:app": "npm --prefix app test",
     "test:camera": "npm --prefix camera test",
-    "test:geraet": "node app/tools/geraete-check.mjs"
+    "test:geraet": "node app/tools/geraete-check.mjs",
+    "bump": "node tools/bump-version.mjs"
   }
 }

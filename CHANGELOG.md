@@ -1,3 +1,9 @@
+# 1.17.5 – 23.12.2026
+- Dart-Erkennung: Der Regressionstest mit der echten Aufnahme läuft jetzt mit einem kleinen Ausschnitt (413 KB statt 3,6 MB).
+- Die alte Anleitung app/web/handbuch.html leitet jetzt auf „Hilfe & Version“ weiter.
+- Neues Werkzeug: npm run bump -- <Version> <Notizdatei> setzt Versionsstand, Android-Code, Changelog und Prüfsummen in einem Schritt.
+- Die Regel „Dart nahe am Draht wird zur Prüfung angezeigt“ bleibt bewusst unverändert.
+
 # 1.17.4 – 23.12.2026
 - Update-Hinweis erscheint als großes Banner nur noch auf Übersicht, Einstellungen und Hilfe. Der Status in der Kopfzeile bleibt überall sichtbar.
 
