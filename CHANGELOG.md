@@ -1,3 +1,9 @@
+# 1.11.0 – 23.12.2026
+- Neuer Einrichtungsassistent (Menü „Kameras einrichten“): Board wählen, die gespeicherte Kalibrierung ist sofort da. Der Name des Boards wird gemerkt.
+- Automatischer Vorschlag für die Kalibrierung: Die App findet das Board im Kamerabild, erkennt die Drehung (die 20) und berechnet die sieben Referenzpunkte aus den Rot/Grün-Übergängen des Doppelrings. Im Test mit einem perspektivisch verzerrten Testbild liegen die Punkte auf wenige Pixel genau. Mit echten Kameras ist das ein Vorschlag, den du prüfst.
+- Große Korrekturansicht im ganzen Fenster: Ringe und 20 liegen als Überlagerung auf dem Bild, Punkte lassen sich ziehen (mit Lupe), „20 anklicken“ und Drehen in 18°-Schritten korrigieren die Lage. Gespeichert wird nur, wenn die Punkte zusammenpassen (höchstens 3 mm Abweichung).
+- Menü aufgeräumt und klarer benannt: „Kameras einrichten“ (vorher Kamera-Labor), „Autodarts & Kamera verbinden“, „Treffer der Kamera“, „Messungen auswerten“, „Trefferbild über Wochen“. Gerätecheck, Erkennung und Video Center bleiben als Reiter in „Kameras einrichten“.
+
 # 1.10.1 – 23.12.2026
 - Kamera-Labor in der App nutzt jetzt die volle Fensterbreite und fast die ganze Fensterhöhe.
 

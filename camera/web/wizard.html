@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Einrichtungsassistent</title>
+<link rel="stylesheet" href="/wizard.css">
+</head>
+<body>
+<main class="wz">
+<h1>Einrichtungsassistent</h1>
+<p class="lead">Wähle dein Board. Die gespeicherte Kalibrierung wird geladen. Neue Kameras richtest du in zwei Schritten ein: Kamera öffnen, Vorschlag prüfen und bei Bedarf in der großen Ansicht korrigieren.</p>
+<section class="panel">
+ <h2>1 · Board</h2>
+ <div class="row"><input id="board" list="boards" maxlength="60" aria-label="Board-Name" placeholder="z. B. Keller"><datalist id="boards"></datalist><button id="find" class="primary">Kameras suchen</button></div>
+ <p id="boardInfo" class="muted"></p>
+</section>
+<section class="panel">
+ <h2>2 · Kameras</h2>
+ <p class="muted">Autodarts muss beendet sein, es kann nicht gleichzeitig auf dieselben Kameras zugreifen. Die Kalibrierung ist pro Kamera und Board gespeichert und wird in der Spielansicht automatisch benutzt.</p>
+ <p id="msg" role="status"></p>
+ <div id="cams"></div>
+</section>
+</main>
+<div id="editor" hidden>
+ <div class="ed-bar">
+  <strong id="edTitle">Kalibrieren</strong>
+  <span id="edHint" class="muted"></span>
+  <span class="grow"></span>
+  <button id="edSuggest">Vorschlag neu</button>
+  <button id="edSet20">20 anklicken</button>
+  <button id="edRotL" title="18° links">↺</button><button id="edRotR" title="18° rechts">↻</button>
+  <button id="edCancel">Abbrechen</button>
+  <button id="edSave" class="primary">Passt – speichern</button>
+ </div>
+ <div class="ed-stage"><canvas id="edCanvas"></canvas><canvas id="loupe" width="160" height="160" hidden></canvas></div>
+ <div id="edStatus" class="ed-status" role="status"></div>
+</div>
+<script type="module" src="/wizard.mjs"></script>
+</body>
+</html>
