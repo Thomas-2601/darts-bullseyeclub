@@ -1203,6 +1203,8 @@ function topInfo(){
  el.innerHTML=chip+'<span class="ver-chip">v'+esc(R.APP_VERSION)+'</span>';
 }
 function updBanner(){
+ // Auf Seiten außer Übersicht, Einstellungen und Hilfe reicht der Status in der Kopfzeile.
+ if(!['home','settings','help'].includes(page)&&!updRun)return '';
  if(upd?.state!=='new'||(updLater&&!updRun))return '';
  let right;
  if(updRun?.state==='busy'){const p=updRun.prog||{},mb=x=>(x/1048576).toFixed(1).replace('.',','),pct=p.total?Math.min(100,Math.round(100*p.received/p.total)):null,txt=p.phase==='verify'?(window.BullseyeAndroid?'Datei wird geprüft …':'Signatur wird geprüft …'):p.phase==='install'?'Übergebe an Android …':p.phase==='download'?'Lade Installer: '+mb(p.received)+' von '+mb(p.total||p.received)+' MB'+(pct!=null?' ('+pct+' %)':''):'Starte …';right='<span class="upd-prog"><span>'+txt+'</span><progress max="100" '+(p.phase==='verify'?'value="100"':pct!=null?'value="'+pct+'"':'')+' aria-label="Fortschritt des Updates"></progress></span>';}

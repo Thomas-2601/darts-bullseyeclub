@@ -1,3 +1,6 @@
+# 1.17.4 – 23.12.2026
+- Update-Hinweis erscheint als großes Banner nur noch auf Übersicht, Einstellungen und Hilfe. Der Status in der Kopfzeile bleibt überall sichtbar.
+
 # 1.17.3 – 23.12.2026
 - Dart-Erkennung: Der Schaft wird jetzt getrennt vom Flight erkannt. Spitze ist das Schaftende am Board, dünne Schaftstücke werden zusammengefügt. Test mit deiner echten Aufnahme (Single Bull, drei Kameras, Abweichung unter 1 mm).
 - Fremdfäden außerhalb des Boards werden nicht mehr als Dart gewertet.
