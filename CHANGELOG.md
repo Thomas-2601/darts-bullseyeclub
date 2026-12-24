@@ -1,3 +1,6 @@
+# 1.18.2 – 24.12.2026
+- Fehlerpaket im Spiel: ein Knopf im Autodarts-Bereich speichert Autodarts-Status, Diagnose und Spielstand ohne Namen als eine Datei für die Fehlersuche.
+
 # 1.18.1 – 24.12.2026
 - Seitenleiste neu sortiert: Lab, Trefferbild über Wochen und Treffer der Kamera stehen unter Auswertung, Kamera enthält nur Einrichtung und Test.
 - Seitenleiste mit etwas kompakteren Einträgen.

@@ -279,7 +279,7 @@ function livePanel(a){
 let adOn=false,adTimer=null,adAfter=0,adMsg='',adGen=0,adInstall=false,adAutoTried=false;
 function adPanel(a){
  if(!LC.localCameraAllowed(location)||!(Live.eligible(a)||(a?.kind==='training'&&!M.evaluate(a.session).done)))return '';
- return card('Autodarts · Würfe übernehmen','<p class="muted">Die Darts kommen direkt aus der installierten Autodarts-App (Board Manager, Port 3180) und werden gebucht. Autodarts muss laufen. Nicht gleichzeitig manuell eingeben. Fehlwürfe lassen sich mit Zurück korrigieren.</p>'+(adMsg?'<p>'+esc(adMsg)+'</p>':'')+adBoardHtml()+(adOn?btn('ad-off','Autodarts ausschalten'):btn('ad-on','Autodarts einschalten','primary')+(adInstall?'':' '+btn('ad-app-start','Autodarts aus der App starten','quiet')))+(adInstall?'<p>Autodarts ist auf diesem PC nicht installiert. <a href="https://autodarts.io" target="_blank" rel="noopener">Autodarts herunterladen (autodarts.io)</a></p>':'')+adLogHtml());
+ return card('Autodarts · Würfe übernehmen','<p class="muted">Die Darts kommen direkt aus der installierten Autodarts-App (Board Manager, Port 3180) und werden gebucht. Autodarts muss laufen. Nicht gleichzeitig manuell eingeben. Fehlwürfe lassen sich mit Zurück korrigieren.</p>'+(adMsg?'<p>'+esc(adMsg)+'</p>':'')+adBoardHtml()+btn('error-bundle','Fehlerpaket speichern (für Fehlersuche)','quiet')+(adOn?btn('ad-off','Autodarts ausschalten'):btn('ad-on','Autodarts einschalten','primary')+(adInstall?'':' '+btn('ad-app-start','Autodarts aus der App starten','quiet')))+(adInstall?'<p>Autodarts ist auf diesem PC nicht installiert. <a href="https://autodarts.io" target="_blank" rel="noopener">Autodarts herunterladen (autodarts.io)</a></p>':'')+adLogHtml());
 }
 // Trefferkarte der letzten Autodarts-Würfe (nur Würfe mit Position)
 function adBoardHtml(){
@@ -1193,6 +1193,25 @@ function ctStart(){
  if(ctOn||typeof fetch!=='function'||typeof location==='undefined'||!/^https?:$/.test(location.protocol||''))return;
  ctOn=true;const g=++ctGen;ctAfter=null;setTimeout(()=>ctPoll(g),0)?.unref?.();
 }
+// Fehlerpaket: Diagnose, Spielstand ohne Namen und Zeitpunkt. Als Datei speichern, damit es sich gezielt prüfen lässt.
+async function fehlerPaket(){
+ let diag=null;
+ try{const r=await fetch('/api/autodarts-feed/diagnose',{cache:'no-store'});if(r.ok)diag=await r.json();}catch(e){}
+ const m=db.active;
+ let rec=null;try{rec=m?E.toRecord(S.replay(m)):null;}catch(e){rec=null;}
+ const log=rec?.log??[];
+ return {schema:'bullseyeclub.fehlerpaket.v1',createdAt:new Date().toISOString(),version:R.APP_VERSION,page,
+  autodartsStatus:adLive.reachable===true?'verbunden':adLive.reachable===false?'getrennt':'unbekannt',
+  autodartsDiagnose:diag,
+  spiel:m?{kind:m.kind??null,mode:m.mode??m.config?.mode??null,anzahlWuerfe:log.length,
+   letzteWuerfe:log.slice(-30).map(e=>({hit:e.hit?.label??e.hit??null,punkte:e.points??e.creditedPoints??null,bust:!!e.bust,checkout:!!e.checkout})),
+   positionen:(m.positions??[]).slice(-15).map(p=>({hit:p.hit??null,x:p.x??null,y:p.y??null,src:p.src??null}))}:null,
+  hinweis:'Enthält keine Namen, IDs oder Schlüssel. Kamerabilder sind nicht enthalten.'};
+}
+async function fehlerPaketSave(){
+ try{const j=await fehlerPaket();downloadJson(j,'bullseyeclub-fehlerpaket.json');notice('Fehlerpaket gespeichert. Die Datei kannst du mir schicken.');}
+ catch(e){notice('Fehlerpaket nicht möglich: '+e.message);}
+}
 function ctReport(){
  const rated=ctLog.filter(e=>e.rated);
  return {schema:'bullseyeclub.kameratest.v1',createdAt:new Date().toISOString(),version:R.APP_VERSION,invertY:pref('adInvertY',false),
@@ -1931,6 +1950,7 @@ function doAction(a){
  if(k==='ct-clear'){ctLog=[];return render();}
  if(k==='ct-report'){downloadJson(ctReport(),'bullseyeclub-kameratest.json');const o=ctDone();o.save=true;ctSave(o);notice('Testbericht gespeichert.');return render();}
  if(k==='ad-diag-refresh'){adDiagLoad();return;}
+ if(k==='error-bundle'){fehlerPaketSave();return;}
  if(k==='ad-diag-save'){(async()=>{try{const r=await fetch('/api/autodarts-feed/diagnose',{cache:'no-store'});if(!r.ok)throw Error('Nur im PC-Programm');downloadJson(await r.json(),'bullseyeclub-autodarts-diagnose.json');notice('Diagnose gespeichert.');}catch(e){notice('Diagnose nicht möglich: '+e.message);}})();return;}
  if(k==='upd-now'){updNow();return;}
  if(k==='upd-later'){updLater=true;render();return;}
