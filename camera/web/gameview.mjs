@@ -20,6 +20,13 @@ let viewSel='0';const vs=$('view');if(vs)vs.addEventListener('change',e=>{viewSe
 function pngOf(frame,w,h){const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(frame),w,h),0,0);return c.toDataURL('image/png');}
 function shot(frames){return frames?cams.map((c,i)=>({id:c.id,w:c.w,h:c.h,png:pngOf(frames[i],c.w,c.h),model:c.model})):null;}
 $('save-ref').addEventListener('click',()=>{if(!lastFrames){msg('Noch kein Kamerabild da.');return;}refFrames=lastFrames;msg('Leeres Board gemerkt. Jetzt Darts stecken und „Aufnahme für Fehlersuche speichern“ drücken.');});
+// Schnappschuss für das Fehlerpaket: aktuelle Bilder aller Kameras als JPEG, nur auf Anfrage der App
+function jpgOf(frame,w,h){const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(frame),w,h),0,0);return c.toDataURL('image/jpeg',0.85);}
+window.addEventListener('message',e=>{
+ if(e.source!==parent||(parentOrigin&&e.origin!==parentOrigin)||e.data?.bc!=='cam-cmd'||e.data.cmd!=='snapshot')return;
+ const now=lastFrames?cams.map((c,i)=>({id:c.id,w:c.w,h:c.h,jpeg:jpgOf(lastFrames[i],c.w,c.h)})):null;
+ tell({type:'snapshot',id:String(e.data.id??''),at:new Date().toISOString(),now});
+});
 $('save-now').addEventListener('click',()=>{
  if(!lastFrames){msg('Noch kein Kamerabild da.');return;}
  const data={schema:'bullseyeclub.aufnahme.v1',createdAt:new Date().toISOString(),note:'Erkennung im Kamera-Origin, offline prüfbar',ref:shot(refFrames),now:shot(lastFrames)};

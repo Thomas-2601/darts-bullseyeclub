@@ -1087,7 +1087,7 @@ function camEvent(d){
  if(page==='active'&&!adOn){liveHit(ev,'cam',null);return;}
  render();
 }
-try{window.addEventListener('resize',()=>gvSync());window.addEventListener('message',e=>{if(e.origin!==labBase())return;if(e.data?.bc==='editor'){frameFull=e.data.open===true;gvSync();}else if(e.data?.bc==='cam')camEvent(e.data);else if(e.data?.bc==='wizard'&&e.data.next==='testlauf'){frameFull=false;location.hash='#testlauf';}});}catch(e){}
+try{window.addEventListener('resize',()=>gvSync());window.addEventListener('message',e=>{if(e.origin!==labBase())return;if(e.data?.bc==='editor'){frameFull=e.data.open===true;gvSync();}else if(e.data?.bc==='cam'){if(e.data.type==='snapshot')snapWait?.(e.data);else camEvent(e.data);}else if(e.data?.bc==='wizard'&&e.data.next==='testlauf'){frameFull=false;location.hash='#testlauf';}});}catch(e){}
 function kamera(){
  if(!LC.localCameraAllowed(location)||window.BullseyeAndroid)return header('Kameras einrichten','Board wählen, Kameras kalibrieren und Erkennung testen')+card('Nur am PC','<p class="muted">Das Kamera-Labor gibt es nur im BullseyeClub-Programm am Windows-PC.</p>');
  if(!gvTried&&!localScan){gvTried=true;refreshLocalCamera();}
@@ -1193,7 +1193,21 @@ function ctStart(){
  if(ctOn||typeof fetch!=='function'||typeof location==='undefined'||!/^https?:$/.test(location.protocol||''))return;
  ctOn=true;const g=++ctGen;ctAfter=null;setTimeout(()=>ctPoll(g),0)?.unref?.();
 }
+// Aktuelle Kamerabilder über das eingebettete Kamerafenster holen (nur wenn die eigene Kamera läuft)
+let snapWait=null;
+function kameraSchnappschuss(){
+ const f=document.getElementById('app-frame'),base=labBase();
+ if(!f?.contentWindow||!base||!String(f.dataset.url||'').startsWith(base+'/gameview'))return Promise.resolve(null);
+ const id=String(Date.now());
+ return new Promise(res=>{const t=setTimeout(()=>{snapWait=null;res(null);},4000);snapWait=d=>{if(d.id!==id)return;clearTimeout(t);snapWait=null;res(d);};f.contentWindow.postMessage({bc:'cam-cmd',cmd:'snapshot',id},base);});
+}
 // Fehlerpaket: Diagnose, Spielstand ohne Namen und Zeitpunkt. Als Datei speichern, damit es sich gezielt prüfen lässt.
+async function kameraPaket(){
+ const snap=await kameraSchnappschuss();
+ if(!snap)return {hinweis:'Eigene Kamera läuft gerade nicht. Im Modus „Eigene Kamera“ liegen Bilder im Paket.'};
+ if(!snap.now)return {zeit:snap.at,hinweis:'Kamera läuft, aber es liegt noch kein Bild vor.'};
+ return {zeit:snap.at,bilder:snap.now};
+}
 async function fehlerPaket(){
  let diag=null;
  try{const r=await fetch('/api/autodarts-feed/diagnose',{cache:'no-store'});if(r.ok)diag=await r.json();}catch(e){}
@@ -1203,10 +1217,11 @@ async function fehlerPaket(){
  return {schema:'bullseyeclub.fehlerpaket.v1',createdAt:new Date().toISOString(),version:R.APP_VERSION,page,
   autodartsStatus:adLive.reachable===true?'verbunden':adLive.reachable===false?'getrennt':'unbekannt',
   autodartsDiagnose:diag,
+  kamera:await kameraPaket(),
   spiel:m?{kind:m.kind??null,mode:m.mode??m.config?.mode??null,anzahlWuerfe:log.length,
    letzteWuerfe:log.slice(-30).map(e=>({hit:e.hit?.label??e.hit??null,punkte:e.points??e.creditedPoints??null,bust:!!e.bust,checkout:!!e.checkout})),
    positionen:(m.positions??[]).slice(-15).map(p=>({hit:p.hit??null,x:p.x??null,y:p.y??null,src:p.src??null}))}:null,
-  hinweis:'Enthält keine Namen, IDs oder Schlüssel. Kamerabilder sind nicht enthalten.'};
+  hinweis:'Enthält keine Namen, IDs oder Schlüssel. Kamerabilder nur, wenn die eigene Kamera läuft.'};
 }
 async function fehlerPaketSave(){
  try{const j=await fehlerPaket();downloadJson(j,'bullseyeclub-fehlerpaket.json');notice('Fehlerpaket gespeichert. Die Datei kannst du mir schicken.');}

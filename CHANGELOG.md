@@ -1,3 +1,6 @@
+# 1.18.3 – 24.12.2026
+- Fehlerpaket: holt bei laufender eigener Kamera aktuelle Bilder aller drei Kameras und legt sie als Bilder mit ins Paket.
+
 # 1.18.2 – 24.12.2026
 - Fehlerpaket im Spiel: ein Knopf im Autodarts-Bereich speichert Autodarts-Status, Diagnose und Spielstand ohne Namen als eine Datei für die Fehlersuche.
 
