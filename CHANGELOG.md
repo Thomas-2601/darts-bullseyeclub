@@ -1,3 +1,8 @@
+# 1.18.1 – 24.12.2026
+- Seitenleiste neu sortiert: Lab, Trefferbild über Wochen und Treffer der Kamera stehen unter Auswertung, Kamera enthält nur Einrichtung und Test.
+- Seitenleiste mit etwas kompakteren Einträgen.
+- Seitenleiste ausblenden: der Inhalt nutzt jetzt die volle Breite (Fehler aus 1.18.0 behoben).
+
 # 1.18.0 – 24.12.2026
 - Ansage: Stimme und Lautstärke wählbar, mit Probe-Knopf.
 - Einstellungen: Update steht oben, Abschnitte kompakter.
