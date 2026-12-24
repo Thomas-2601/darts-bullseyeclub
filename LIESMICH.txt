@@ -1,0 +1,10 @@
+BullseyeClub als Web-App (PWA), Version 1.18.3
+
+1. Diesen ganzen Ordner auf einen Webserver mit https legen (zum Beispiel GitHub Pages oder Netlify).
+2. Die Adresse am Handy öffnen: iPhone in Safari, Android in Chrome.
+3. iPhone: Teilen -> Zum Home-Bildschirm. Android: Menü -> App installieren.
+4. Beim ersten Öffnen lädt die App alles herunter und läuft danach auch ohne Netz.
+
+Deine Daten bleiben auf dem Gerät. Der Server liefert nur die Programmdateien, er speichert nichts.
+Abgleich mit dem PC: Einstellungen -> Vollständige Sicherung (Datei). Der direkte Handy-Abgleich per WLAN geht nur
+in der Android-App, nicht in der https-Web-App (der Browser blockiert den Zugriff auf den PC).
