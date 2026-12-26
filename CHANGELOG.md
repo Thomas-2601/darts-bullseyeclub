@@ -1,3 +1,11 @@
+# 1.18.10 – 26.12.2026
+- Autodarts-Würfe werden jetzt dauerhaft auf dem PC gespeichert (mit Zeit, Feld und Position), auch wenn du gerade auf einer anderen Seite bist. Sie sind in der Vollsicherung und in der Ordner-Sicherung enthalten.
+- Trefferbild über Wochen zeigt die gespeicherten Autodarts-Würfe: Gesamtzahl, Würfe im Zeitraum, Tage mit Würfen, Dartscheibe und Tagesliste.
+- Protokoll zu Autodarts enthält jetzt jeden Wurf mit Zeitstempeln.
+- Demo-Schalter und DEMO-Hinweise entfernt; Texte zur Autodarts-Anbindung korrigiert.
+- Spielerkarte zeigt das Logo von oben links.
+- Hilfe: Update-Verlauf in einem scrollbaren Bereich.
+
 # 1.18.9 – 26.12.2026
 - Protokoll zu Autodarts-Würfen: Erkennungszeit, Abfragestart, letzte Push-Meldung, Kanal, Zeit von Autodarts (falls mitgeschickt) und Anzeigezeit, für die Fehlersuche bei Verzögerungen.
 - Autodarts: Ist Autodarts gestartet, aber das Spiel nicht, zeigt die Kopfzeile jetzt „auf Start klicken“ statt „verbunden“.

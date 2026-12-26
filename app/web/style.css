@@ -554,3 +554,6 @@ body.nav-hidden aside{display:none}
 .lv-tok{display:block;text-align:center;font-size:clamp(20px,3vw,34px);font-weight:800;color:var(--text);letter-spacing:.5px;font-variant-numeric:tabular-nums}
 /* Seitenleiste ausgeblendet: Inhalt nutzt die volle Breite */
 body.nav-hidden{grid-template-columns:minmax(0,1fr)}
+
+/* Hilfe: Update-Verlauf in eigenem Bereich mit Scrollbalken, die Seite bleibt kurz */
+.hb-list{max-height:62vh;overflow:auto;padding-right:4px}
