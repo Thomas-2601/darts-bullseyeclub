@@ -1,3 +1,12 @@
+# 1.18.5 – 26.12.2026
+- Autodarts ist der Standard in allen Spielansichten: Autodarts-Panel oben, Zahleneingabe eingeklappt.
+- Dartscheibe mit Fehlwurf-Beschriftung (MISS).
+- Titel der Challenge folgt der eingestellten Schwelle (z. B. 30+ Challenge).
+- Übersicht je Übung: Treffer bzw. Ø je 3 Darts, Quote und Trend.
+- Empfohlene Reihenfolge im Training: erst richtige Zahl, dann Scoring, dann Finish.
+- Protokoll speichern (Autodarts und Kamera) in der Autodarts-Diagnose.
+- Test: Finish mit Rest 42 und 2 Darts.
+
 # 1.18.4 – 26.12.2026
 - Freies Segmenttraining (D20): zeigt Treffer auf dem Zielfeld statt Schnittquote, Autodarts-Würfe stehen oben, die manuelle Eingabe ist eingeklappt.
 - Trefferkarte nur aus den Würfen dieser Übung.

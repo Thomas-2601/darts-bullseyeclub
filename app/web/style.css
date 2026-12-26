@@ -527,6 +527,20 @@ body.nav-hidden aside{display:none}
 
 /* Seitenleiste: kompaktere Einträge */
 @media(min-width:801px){nav .nav-group button{min-height:34px;padding:6px 12px;font-size:13.5px}nav .nav-group{margin-bottom:8px}}
+/* Dartscheibe: Fehlwurf-Beschriftung unter der Scheibe */
+.gv-miss{fill:var(--muted);font:bold 13px system-ui;text-anchor:middle;dominant-baseline:middle}
+/* Autodarts ist Standard: Zahleneingabe eingeklappt */
+.manual-fallback{margin-top:10px}
+.manual-fallback>summary{cursor:pointer;color:var(--muted);padding:6px 2px}
+/* Training mit Autodarts: große Dartscheibe */
+.ad-board.big .ad-svg{width:min(100%,540px)}
+/* Einstellungen: Untermenü zum Springen, breite Karten für Sicherung und Diagnose */
+.set-jump{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;position:sticky;top:0;z-index:5;padding:8px 0;background:var(--bg)}
+.set-jump button{min-height:36px;padding:6px 12px;font-size:13px;border-radius:999px}
+@media(min-width:1300px){body[data-page="settings"] main #app>section.card:has(#bk-form),body[data-page="settings"] main #app>section.card:has(#backup-import),body[data-page="settings"] main #app>section.card:has(.diag-code){grid-column:1/-1}}
+/* Einstellungen: selten Gebrauchtes eingeklappt, damit die Seite ruhiger wirkt */
+.set-more{margin:6px 0 14px}
+.set-more>summary{cursor:pointer;padding:10px 4px;color:var(--green);font-weight:650;list-style-position:inside}
 /* Diagnose: lange Beispielzeilen umbrechen, nie über den Rand hinaus */
 .diag-code{display:block;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap;word-break:break-word;font-size:12px;padding:8px;border-radius:8px;background:var(--field);border:1px solid var(--line)}
 /* Live-Würfe: Streifen mit den Würfen der Aufnahme, wie in Autodarts */
