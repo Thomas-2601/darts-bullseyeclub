@@ -1,3 +1,6 @@
+# 1.18.7 – 26.12.2026
+- Warnung im Autodarts-Status: Liegen 3 der letzten 10 Würfe außerhalb der Scheibe, steht ein Hinweis, die Kalibrierung in Autodarts zu prüfen.
+
 # 1.18.6 – 26.12.2026
 - Übersicht je Übung: Einheiten, Darts, Treffer bzw. Quote, Trend und Ø je 3 Darts, mit eigenen Tests.
 - Spieler-Seite: Profile, Namen und Freunde stehen auf einer eigenen Seite „Spieler“ in der Seitenleiste.

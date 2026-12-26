@@ -7,6 +7,7 @@ import {CHANGELOG} from './changelog-data.mjs';
 import * as E from '../engine/src/engine/index.js';
 import * as M from '../modules/src/index.mjs';
 import * as EO from '../modules/src/exercise-overview.mjs';
+import * as OW from '../modules/src/outside-warning.mjs';
 import * as S from './store.mjs';
 import * as CB from './crypto-backup.mjs';
 import * as P from './bot-preferences.mjs';
@@ -646,8 +647,11 @@ function trainingStatsCard(s){
 const FIX_FIELDS=['MISS','SB','DB',...[1,2,3].flatMap(k=>Array.from({length:20},(_,i)=>'SDT'[k-1]+(i+1)))];
 function adBadge(){
  if(!adOn&&!adMsg)return '';
+ // Viele Würfe außerhalb der Scheibe: nur hinweisen, kalibriert wird in Autodarts.
+ const ow=adOn?OW.outsideBoardWarning(adLog.slice(0,10).reverse()):{warn:false};
+ const outWarn=ow.warn?'<div class="notice" role="status">'+ow.count+' von den letzten '+ow.of+' Würfen lagen außerhalb der Scheibe. Bitte die Kalibrierung in Autodarts prüfen.</div>':'';
  const bad=!adOn||/nicht erreichbar|nicht gebucht|keine Position/i.test(adMsg);
- return '<div class="row ad-badge" role="status"><span class="pill" style="'+(bad?'background:var(--bad);color:#fff':'')+'">Autodarts '+(adOn?(bad?'Problem':'verbunden'):'getrennt')+'</span><small class="muted">'+esc(adMsg)+'</small></div>';
+ return outWarn+'<div class="row ad-badge" role="status"><span class="pill" style="'+(bad?'background:var(--bad);color:#fff':'')+'">Autodarts '+(adOn?(bad?'Problem':'verbunden'):'getrennt')+'</span><small class="muted">'+esc(adMsg)+'</small></div>';
 }
 function fixPanel(x){
  const list=[];x.actions.forEach((q,i)=>{if(q.type==='dart')list.push([i,q]);});
