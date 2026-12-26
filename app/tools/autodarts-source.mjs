@@ -113,6 +113,8 @@ export function createAutodartsSource({fetcher=globalThis.fetch,base='http://127
   const sig=t=>normalizeThrow(t)??JSON.stringify(t);
   // Ein Signal vom Kanal während eines laufenden Abrufs wird nicht verworfen, sondern danach einmal nachgeholt.
   let again=false;
+  // Lücke: Nach einem Abruffehler bleibt der letzte bestätigte Stand erhalten. Passt der nächste Stand daran an, wird nachgeholt; sonst wird nichts geraten, sondern als Klärung vorgemerkt.
+  let gap=false;const klaerungen=[];
   async function pollOnce(){ pollBegan=new Date().toISOString();
     if(busy){again=true;return;}busy=true;
     try{
@@ -129,8 +131,10 @@ export function createAutodartsSource({fetcher=globalThis.fetch,base='http://127
       const found=findThrows(d);if(found.path)throwsPath=found.path;const list=found.list??[];
       if(list.length){diag.withThrows++;for(const t of list.slice(0,3)){const r=redactThrow(t),k=JSON.stringify(r);if(!diag.sampleKeys.has(k)&&diag.samples.length<8){diag.sampleKeys.add(k);diag.samples.push(r);}}}
       const sigs=list.map(sig);
-      if(prev===null){prev=sigs;return;} // erster Stand = Ausgangslage, nichts buchen
+      if(prev===null){prev=sigs;gap=false;return;} // erster Stand = Ausgangslage, nichts buchen
       const pre=Math.min(prev.length,sigs.length),prefixSame=prev.slice(0,pre).every((s,i)=>s===sigs[i]);
+      if(gap&&!prefixSame){klaerungen.push({at:new Date().toISOString(),vorher:prev.length,jetzt:sigs.length});if(klaerungen.length>50)klaerungen.shift();prev=sigs;gap=false;return;}
+      gap=false;
       // länger: nur das Neue. Gleich lang: Autodarts hat korrigiert, nichts buchen. Kürzer: Entnahme oder gelöscht (Anfang gleich), sonst neue Aufnahme.
       const fresh=sigs.length>prev.length?list.slice(prev.length):sigs.length===prev.length?[]:prefixSame?[]:list;
       prev=sigs;
@@ -139,7 +143,7 @@ export function createAutodartsSource({fetcher=globalThis.fetch,base='http://127
         if(hit){seq++;const pos=extractPos(t);const adZeit=typeof t==='object'?(t.createdAt??t.timestamp??t.updatedAt??t.time??null):null;events.push({seq,id:epoch+':'+seq,hit,...(pos?{pos}:{}),at:new Date().toISOString(),pollStart:pollBegan,pushVor:wsLast,adZeit:adZeit==null?null:String(adZeit)});if(events.length>keep)events.shift();}
         else{unknown++;lastUnknown=sig(t).slice(0,300);}
       }
-    }catch(e){reachable=false;error=e.name==='TimeoutError'?'Keine Antwort':String(e.message??e).slice(0,120);prev=null;}
+    }catch(e){reachable=false;error=e.name==='TimeoutError'?'Keine Antwort':String(e.message??e).slice(0,120);if(prev!==null)gap=true;}
     finally{busy=false;if(again){again=false;setImmediate(pollOnce);}}
   }
   // Push-Kanal von Autodarts (lokal, ws://127.0.0.1:3180/api/events): jede Meldung holt den Stand sofort.
@@ -158,7 +162,7 @@ export function createAutodartsSource({fetcher=globalThis.fetch,base='http://127
     pollOnce,
     start(){if(timer)return;pollOnce();timer=setInterval(pollOnce,interval);timer.unref?.();openWs();},
     stop(){clearInterval(timer);timer=null;closeWs();},
-    status(){return {reachable,state,error,seq,unknown,lastUnknown,epoch,polls,throwsPath,push:wsOpen,pushMsgs:wsMsgs,pushLast:wsLast};},
+    status(){return {reachable,state,error,seq,unknown,lastUnknown,epoch,polls,throwsPath,push:wsOpen,pushMsgs:wsMsgs,pushLast:wsLast,klaerung:klaerungen.length};},
     diagnose(){return {schema:'bullseyeclub.autodarts-diagnose.v1',createdAt:new Date().toISOString(),base,reachable,error,polls,pollsWithThrows:diag.withThrows,firstSeen:diag.firstAt,hasThrowsKey:!!throwsPath,throwsPath,topLevelKeys:[...diag.topKeys].sort(),lastScalarValues:diag.lastScalars,recognizedThrows:seq,unrecognizedThrows:unknown,lastUnrecognized:lastUnknown?redactThrow((()=>{try{return JSON.parse(lastUnknown);}catch{return '(abgeschnitten)';}})()):null,throwSamples:diag.samples,structure:[...diag.paths].sort(([a],[b])=>a.localeCompare(b)).map(([k,n])=>k+' ×'+n),hinweis:'Enthält nur Struktur und Wurfdaten. Namen, IDs, Schlüssel und Tokens werden entfernt.'};},
     since(after){return events.filter(e=>e.seq>after);}
   };

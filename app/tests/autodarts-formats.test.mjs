@@ -53,9 +53,10 @@ test('echter HTTP-Server: normale Würfe, Fehler 500, Abbruch und Wiederverbindu
     assert.deepEqual(s.since(0).map(e=>e.hit),['D16']);assert.equal(s.since(0)[0].pos.unit,'norm');
     for(const m of ['500','drop','html']){mode=m;await s.pollOnce();assert.equal(s.status().reachable,false,m);assert.ok(s.status().error,m);}
     mode='ok';throws=[{segment:{name:'D16'}},{segment:{name:'S3'}}];await s.pollOnce();
-    assert.equal(s.status().reachable,true);assert.equal(s.since(0).length,1,'erster Stand nach Wiederverbindung ist nur Ausgangslage');
+    assert.equal(s.status().reachable,true);// Etappe 1.1: D16 war vor dem Ausfall bestätigt, S3 ist während des Ausfalls gefallen und wird nachgetragen, nicht als Ausgangslage verworfen.
+    assert.deepEqual(s.since(0).map(e=>e.hit),['D16','S3']);
     throws=[{segment:{name:'D16'}},{segment:{name:'S3'}},{segment:{name:'T1'}}];await s.pollOnce();
-    assert.deepEqual(s.since(0).map(e=>e.hit),['D16','T1']);
+    assert.deepEqual(s.since(0).map(e=>e.hit),['D16','S3','T1']);
   }finally{srv.close();}
 });
 
