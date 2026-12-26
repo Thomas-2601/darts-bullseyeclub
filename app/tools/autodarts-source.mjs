@@ -107,13 +107,13 @@ export function redactThrow(v,depth=0){
 
 export function createAutodartsSource({fetcher=globalThis.fetch,base='http://127.0.0.1:3180',interval=700,timeoutMs=1500,keep=300}={}){
   const epoch=randomUUID().slice(0,8);
-  let throwsPath=null,seq=0,prev=null,timer=null,events=[],unknown=0,lastUnknown='',reachable=false,state='',error='',busy=false,polls=0;
+  let pollBegan=null,throwsPath=null,seq=0,prev=null,timer=null,events=[],unknown=0,lastUnknown='',reachable=false,state='',error='',busy=false,polls=0;
   const diag={paths:new Map(),samples:[],sampleKeys:new Set(),withThrows:0,topKeys:new Set(),lastScalars:{},firstAt:null};
   // Vergleich nach erkanntem Feld, nicht nach dem ganzen Objekt: Zeit, Konfidenz oder nachgerechnete Koordinaten dürfen keinen Wurf doppelt buchen.
   const sig=t=>normalizeThrow(t)??JSON.stringify(t);
   // Ein Signal vom Kanal während eines laufenden Abrufs wird nicht verworfen, sondern danach einmal nachgeholt.
   let again=false;
-  async function pollOnce(){
+  async function pollOnce(){ pollBegan=new Date().toISOString();
     if(busy){again=true;return;}busy=true;
     try{
       const r=await fetcher(base+'/api/state',{signal:AbortSignal.timeout(timeoutMs),cache:'no-store'});
@@ -136,7 +136,7 @@ export function createAutodartsSource({fetcher=globalThis.fetch,base='http://127
       prev=sigs;
       for(const t of fresh){
         const hit=normalizeThrow(t);
-        if(hit){seq++;const pos=extractPos(t);events.push({seq,id:epoch+':'+seq,hit,...(pos?{pos}:{}),at:new Date().toISOString()});if(events.length>keep)events.shift();}
+        if(hit){seq++;const pos=extractPos(t);const adZeit=typeof t==='object'?(t.createdAt??t.timestamp??t.updatedAt??t.time??null):null;events.push({seq,id:epoch+':'+seq,hit,...(pos?{pos}:{}),at:new Date().toISOString(),pollStart:pollBegan,pushVor:wsLast,adZeit:adZeit==null?null:String(adZeit)});if(events.length>keep)events.shift();}
         else{unknown++;lastUnknown=sig(t).slice(0,300);}
       }
     }catch(e){reachable=false;error=e.name==='TimeoutError'?'Keine Antwort':String(e.message??e).slice(0,120);prev=null;}

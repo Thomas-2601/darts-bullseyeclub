@@ -1341,7 +1341,7 @@ async function lvPoll(g){
   const r=await Live.autodartsFeed(lvAfter===null?Number.MAX_SAFE_INTEGER:lvAfter);
   if(g!==lvGen)return;
   if(lvAfter===null){lvAfter=r.status.seq;}
-  else for(const ev of r.events){lvAfter=ev.seq;lvDarts.push({hit:ev.hit,pos:adPosMm(ev.pos),at:ev.at});changed=true;dlog('autodarts-wurf',{feld:ev.hit,seq:ev.seq,mitPosition:!!ev.pos});}
+  else for(const ev of r.events){lvAfter=ev.seq;lvDarts.push({hit:ev.hit,pos:adPosMm(ev.pos),at:ev.at});changed=true;dlog('autodarts-wurf',{feld:ev.hit,seq:ev.seq,mitPosition:!!ev.pos,erkannt:ev.at,abfrageStart:ev.pollStart??null,pushVor:ev.pushVor??null,kanal:ev.pushVor?'push':'abfrage',adZeit:ev.adZeit??'keine von Autodarts',angezeigt:new Date().toISOString()});}
   const msg=r.status.reachable?'':'Autodarts läuft nicht. Ohne Autodarts kommen keine Würfe an.';
   if(msg!==lvMsg){lvMsg=msg;changed=true;}
   dlogState('autodarts-status','live',!!r.status.reachable,{push:!!r.status.push});
@@ -1469,12 +1469,14 @@ function adChip(){
  if(adOn&&adLive.reachable)return '<span class="ad-chip ok" title="Würfe kommen live aus Autodarts"><span class="ad-dot"></span>✓ Autodarts verbunden</span>';
  if(adOn&&off)return '<span class="ad-chip warn" title="Autodarts antwortet nicht. Die App versucht es weiter."><span class="ad-dot"></span>Autodarts getrennt</span>';
  if(adInstall||adLive.installed===false)return '<a class="ad-chip bad" href="https://autodarts.io" target="_blank" rel="noopener">Autodarts nicht installiert · herunterladen</a>';
+ if(adLive.reachable&&adLive.state==='stopped')return '<button class="ad-chip warn" data-action="ad-connect" title="Autodarts läuft, das Spiel ist aber nicht gestartet">Autodarts: auf Start klicken</button>';
  if(adLive.reachable)return '<button class="ad-chip ready" data-action="ad-connect" title="Autodarts läuft, jetzt verbinden">Autodarts läuft · verbinden</button>';
  if(adLive.reachable===null)return '<span class="ad-chip quiet" title="Status wird geprüft">Autodarts prüfen …</span>';
  return '<button class="ad-chip bad" data-action="ad-connect" title="Autodarts Desktop starten und verbinden">Autodarts läuft nicht · starten</button>';
 }
 // Ein Klick: verbinden (läuft es schon) oder nach kurzer Rückfrage starten und verbinden
 async function adConnect(){
+ if(adLive.reachable&&adLive.state==='stopped'){notice('Autodarts läuft, aber das Spiel ist nicht gestartet. Klicke in Autodarts Desktop auf Start. BullseyeClub kann das nicht für dich auslösen.');return;}
  if(adLive.reachable){adStart();return;}
  if(!confirm('Autodarts Desktop jetzt starten und verbinden?'))return;
  await adAppStart();
@@ -1483,7 +1485,7 @@ async function adLivePoll(){
  try{
   const r=await fetch('/api/autodarts-feed/status',{cache:'no-store'});
   if(!r.ok){adLive={reachable:null,installed:adLive.installed,checkedAt:Date.now()};}
-  else{const j=await r.json();adLive={reachable:!!j.reachable,installed:adLive.installed,checkedAt:Date.now()};dlogState('autodarts-status','ad',adLive.reachable,{zustand:String(j.state??'').slice(0,30),push:!!j.push});}
+  else{const j=await r.json();adLive={reachable:!!j.reachable,state:String(j.state??''),installed:adLive.installed,checkedAt:Date.now()};dlogState('autodarts-status','ad',adLive.reachable,{zustand:String(j.state??'').slice(0,30),push:!!j.push});}
   if(adLive.reachable===false&&adOn){/* läuft Autodarts nicht mehr: Verbindung als getrennt zeigen */}
  }catch(e){adLive={reachable:null,installed:adLive.installed,checkedAt:Date.now()};}
  if(!adLive.reachable)adAutoOff();
@@ -1491,9 +1493,10 @@ async function adLivePoll(){
 }
 function adAutoOff(){/* Verbindung nur anzeigen, nicht automatisch beenden */}
 const adLiveTimer=setInterval(adLivePoll,3000);adLiveTimer?.unref?.(); // in Tests nicht den Prozess offen halten
+let updOpened=false; // Klick auf den Update-Knopf im Kopf: Balken auf jeder Seite zeigen
 function updBanner(){
  // Auf Seiten außer Übersicht, Einstellungen und Hilfe reicht der Status in der Kopfzeile.
- if(!['home','settings','help'].includes(page)&&!updRun)return '';
+ if(!['home','settings','help'].includes(page)&&!updRun&&!updOpened)return '';
  if(upd?.state!=='new'||(updLater&&!updRun))return '';
  let right;
  if(updRun?.state==='busy'){const p=updRun.prog||{},mb=x=>(x/1048576).toFixed(1).replace('.',','),pct=p.total?Math.min(100,Math.round(100*p.received/p.total)):null,txt=p.phase==='verify'?(window.BullseyeAndroid?'Datei wird geprüft …':'Signatur wird geprüft …'):p.phase==='install'?'Übergebe an Android …':p.phase==='download'?'Lade Installer: '+mb(p.received)+' von '+mb(p.total||p.received)+' MB'+(pct!=null?' ('+pct+' %)':''):'Starte …';right='<span class="upd-prog"><span>'+txt+'</span><progress max="100" '+(p.phase==='verify'?'value="100"':pct!=null?'value="'+pct+'"':'')+' aria-label="Fortschritt des Updates"></progress></span>';}
@@ -2090,8 +2093,8 @@ function doAction(a){
  if(k==='error-bundle'){fehlerPaketSave();return;}
  if(k==='ad-diag-save'){(async()=>{try{const r=await fetch('/api/autodarts-feed/diagnose',{cache:'no-store'});if(!r.ok)throw Error('Nur im PC-Programm');downloadJson(await r.json(),'bullseyeclub-autodarts-diagnose.json');notice('Diagnose gespeichert.');}catch(e){notice('Diagnose nicht möglich: '+e.message);}})();return;}
  if(k==='upd-now'){updNow();return;}
- if(k==='upd-later'){updLater=true;render();return;}
- if(k==='upd-open'){updLater=false;render();return;}
+ if(k==='upd-later'){updLater=true;updOpened=false;render();return;}
+ if(k==='upd-open'){updLater=false;updOpened=true;render();return;}
  if(k==='upd-check'){updCheck(true);return;}
  if(k==='upd-auto'){setPref('updAuto',!pref('updAuto',true));if(pref('updAuto',true))updCheck(true);else render();return;}
  if(k==='finish-train'){const [kind,key]=[v.slice(0,v.indexOf(':')),v.slice(v.indexOf(':')+1)],w=weakFinish(),x=[...w.doubles,...w.rests].find(y=>y.kind===kind&&String(y.key)===key);if(!x)throw Error('Diese Schwäche ist nicht mehr aktuell. Die Karte wurde neu berechnet.');return startTraining(x.drill.mode,x.drill.options);}

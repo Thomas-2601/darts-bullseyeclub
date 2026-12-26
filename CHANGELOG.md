@@ -1,3 +1,7 @@
+# 1.18.9 – 26.12.2026
+- Protokoll zu Autodarts-Würfen: Erkennungszeit, Abfragestart, letzte Push-Meldung, Kanal, Zeit von Autodarts (falls mitgeschickt) und Anzeigezeit, für die Fehlersuche bei Verzögerungen.
+- Autodarts: Ist Autodarts gestartet, aber das Spiel nicht, zeigt die Kopfzeile jetzt „auf Start klicken“ statt „verbunden“.
+
 # 1.18.8 – 26.12.2026
 - 100+ Challenge: die Beschreibung sagt jetzt eindeutig, dass 100 Punkte und mehr zählen.
 
