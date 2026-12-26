@@ -1,3 +1,6 @@
+# 1.18.8 – 26.12.2026
+- 100+ Challenge: die Beschreibung sagt jetzt eindeutig, dass 100 Punkte und mehr zählen.
+
 # 1.18.7 – 26.12.2026
 - Warnung im Autodarts-Status: Liegen 3 der letzten 10 Würfe außerhalb der Scheibe, steht ein Hinweis, die Kalibrierung in Autodarts zu prüfen.
 

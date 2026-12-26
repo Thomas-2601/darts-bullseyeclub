@@ -5,7 +5,7 @@ const order=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
 const preferred=['D20','D16','D10','D8','D5','D4','D2','D1','DB'];
 const definitions={
  '180-hunt':['180 Challenge','scoring','Nur echte 180er zählen. Jede Aufnahme hat drei Darts.','180er'],
- 'ton-hunt':['100+ Challenge','scoring','Jede Aufnahme ab der gewählten Schwelle zählt.','Erfolge'],
+ 'ton-hunt':['100+ Challenge','scoring','Eine Aufnahme zählt, wenn sie die Schwelle erreicht: 100 Punkte zählen mit, 99 nicht (Schwelle 100 = 100 und mehr).','Erfolge'],
  'scoring-ladder':['Scoring-Leiter','scoring','Je Erfolg steigt die Zielmarke, je Misserfolg sinkt sie.','Erfolge'],
  'score-race':['Punktejagd','scoring','Erreiche das Punkteziel innerhalb des Dartlimits. Überwerfen ist erlaubt.','Punkte'],
  'single-clock':['Single Around the Clock','precision','Nur exakte Singles 1 bis 20 in Reihenfolge; optional 25.','Felder'],
