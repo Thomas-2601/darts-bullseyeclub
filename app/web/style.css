@@ -557,3 +557,9 @@ body.nav-hidden{grid-template-columns:minmax(0,1fr)}
 
 /* Hilfe: Update-Verlauf in eigenem Bereich mit Scrollbalken, die Seite bleibt kurz */
 .hb-list{max-height:62vh;overflow:auto;padding-right:4px}
+
+.hb-fab{position:fixed;right:16px;bottom:16px;z-index:30;padding:10px 16px;border-radius:999px;background:var(--green);color:var(--bg);text-decoration:none;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.hb-sec{margin-bottom:10px}
+.hb-fig{margin:12px 0 4px}
+.hb-fig img{display:block;max-width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+.hb-fig figcaption{font-size:.85em;color:var(--muted);margin-top:4px}

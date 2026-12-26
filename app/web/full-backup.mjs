@@ -9,7 +9,7 @@ const schema='darts-tracker.full-local-snapshot.v1';
 export const MAX_BYTES=8*1024*1024;
 const bytes=s=>new TextEncoder().encode(s);
 const hash=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes(s))),n=>n.toString(16).padStart(2,'0')).join('');
-const lists=['friends','trainingSessionsV1','academyAnswersV1','matches','competitions','modeMatches','teamMatches','doubleCups','swissTournaments','labHistory','cameraRecords','captureJournals','equipmentSetups','equipmentTrials','checkoutExams','developmentCycles','trainingPrograms','matchFollowups','seasonMissions','liveCameraConsumed'];
+const lists=['friends','trainingSessionsV1','academyAnswersV1','matches','competitions','modeMatches','teamMatches','doubleCups','swissTournaments','labHistory','cameraRecords','captureJournals','equipmentSetups','equipmentTrials','checkoutExams','developmentCycles','trainingPrograms','matchFollowups','seasonMissions','liveCameraConsumed','autodartsWuerfe'];
 const validId=s=>typeof s==='string'&&s.length>0&&s.length<=200;
 export const pristine=d=>JSON.stringify(d)===JSON.stringify(S.fresh());
 function tree(v,depth=0,limit={n:0}){
