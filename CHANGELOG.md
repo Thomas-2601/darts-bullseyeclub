@@ -1,3 +1,9 @@
+# 1.18.6 – 26.12.2026
+- Übersicht je Übung: Einheiten, Darts, Treffer bzw. Quote, Trend und Ø je 3 Darts, mit eigenen Tests.
+- Spieler-Seite: Profile, Namen und Freunde stehen auf einer eigenen Seite „Spieler“ in der Seitenleiste.
+- Einstellungen in zwei Spalten auf breiten Bildschirmen.
+- Test: Finish mit Rest 42 und 2 Darts.
+
 # 1.18.5 – 26.12.2026
 - Autodarts ist der Standard in allen Spielansichten: Autodarts-Panel oben, Zahleneingabe eingeklappt.
 - Dartscheibe mit Fehlwurf-Beschriftung (MISS).

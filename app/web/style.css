@@ -538,6 +538,12 @@ body.nav-hidden aside{display:none}
 .set-jump{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;position:sticky;top:0;z-index:5;padding:8px 0;background:var(--bg)}
 .set-jump button{min-height:36px;padding:6px 12px;font-size:13px;border-radius:999px}
 @media(min-width:1300px){body[data-page="settings"] main #app>section.card:has(#bk-form),body[data-page="settings"] main #app>section.card:has(#backup-import),body[data-page="settings"] main #app>section.card:has(.diag-code){grid-column:1/-1}}
+/* Einstellungen: auf breiten Bildschirmen zwei Spalten; Überschriften, Untermenü und breite Karten über beide Spalten */
+@media(min-width:1100px){
+ body[data-page="settings"] main #app{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+ body[data-page="settings"] main #app>h2,body[data-page="settings"] main #app>.set-jump,body[data-page="settings"] main #app>details.set-more,body[data-page="settings"] main #app>section.card:has(form),body[data-page="settings"] main #app>section.card:has(details){grid-column:1/-1}
+ body[data-page="settings"] main #app>section.card{margin:0}
+}
 /* Einstellungen: selten Gebrauchtes eingeklappt, damit die Seite ruhiger wirkt */
 .set-more{margin:6px 0 14px}
 .set-more>summary{cursor:pointer;padding:10px 4px;color:var(--green);font-weight:650;list-style-position:inside}
