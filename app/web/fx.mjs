@@ -22,7 +22,7 @@ function glide(){
   const aside=document.querySelector('aside'),sel=document.querySelector('#nav button.selected');if(!aside)return;
   let pill=document.getElementById('navpill');
   if(!pill){pill=document.createElement('span');pill.id='navpill';pill.setAttribute('aria-hidden','true');aside.appendChild(pill);}
-  if(!sel||innerWidth<=800){pill.style.opacity='0';return;}
+  if(!sel||!sel.offsetParent||innerWidth<=800){pill.style.opacity='0';return;}
   // Bezug ist der tatsächliche Positionierungs-Container der Pille (nicht immer die Seitenleiste): dessen Scroll-Stand zählt mit.
   const op=pill.offsetParent||aside,o=op.getBoundingClientRect(),r=sel.getBoundingClientRect();
   const x=r.left-o.left+(op.scrollLeft||0)-(op.clientLeft||0),y=r.top-o.top+(op.scrollTop||0)-(op.clientTop||0);

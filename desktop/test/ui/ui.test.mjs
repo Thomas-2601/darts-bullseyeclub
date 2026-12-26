@@ -100,5 +100,26 @@ test('Oberfläche',nebeneinander,async t=>{
   const b=await s.js("window.__bullseyeMessung()");t.diagnostic(JSON.stringify(b.abschnitte.map(x=>[x.key,x.n,x.fehlend,x.median,x.p95,x.max])));
   const g=b.abschnitte.at(-1);assert.equal(g.n,60);assert.ok(g.p95<1000,'p95 '+g.p95);
  });
+ fall('Menü: alle Ziele per Tastatur, Zustand je Profil, Fortsetzen, Schnellzugriff, nichts verdeckt',async t=>{
+  const {s}=await start(t,null,{hash:'home'});
+  const sichtbar=p=>s.js(`!!document.querySelector('#nav [data-nav="${p}"]')?.offsetParent`);
+  assert.equal(await sichtbar('live'),false);
+  await s.js("document.querySelector('[data-action=\"menue:system\"]').focus()");
+  for(const type of ['keyDown','keyUp'])await s.ruf('Input.dispatchKeyEvent',{type,key:'Enter',code:'Enter',windowsVirtualKeyCode:13,text:type==='keyDown'?'\r':undefined});
+  await s.warte("document.querySelector('[data-action=\"menue:system\"]').getAttribute('aria-expanded')==='true'");assert.equal(await sichtbar('live'),true);
+  assert.equal(await s.js("document.activeElement.dataset.action"),'menue:system','Fokus bleibt auf der Überschrift');
+  await s.neuLaden();assert.equal(await sichtbar('live'),true,'Auswahl gespeichert');
+  for(const p of ['home','play','sparring','cups','wm','club','training','program','checkout','recovery','exam','know','level','stats','camera','career','development','equipment','players','settings','live','connections','kamera','testlauf','help','handbuch','more','lab','lablong','kameratest']){
+   await s.js("location.hash="+JSON.stringify(p));await s.warte("document.body.dataset.page==="+JSON.stringify(p),p);await pause(30);
+   assert.ok((await s.text('#app h1')).length>1,p+' ohne Überschrift');assert.ok(!(await s.text('#app')).includes('Ansicht nicht verfügbar'),p);
+   if(!['more','lab','lablong','kameratest'].includes(p))assert.equal(await sichtbar(p),true,p+' im Menü sichtbar');
+  }
+  await s.js("location.hash='home'");await s.klick('.schnell-wahl summary');await s.klick('[data-schnell="wm"]');await s.warte("!!document.querySelector('.schnell [data-nav=\"wm\"]')");
+  await s.aktion('heute-start');await s.warte("document.body.dataset.page==='active'");await s.js("location.hash='stats'");await s.klick('#nav [data-nav="active"]');await s.warte("document.body.dataset.page==='active'");
+  await s.groesse(700,800);await s.js("location.hash='home'");await s.klick('.nav-toggle');await s.warte("document.body.classList.contains('menue-offen')");await pause(150);
+  await s.klick('#nav [data-nav="stats"]');await s.warte("document.body.dataset.page==='stats'&&!document.body.classList.contains('menue-offen')");
+  await s.klick('.nav-toggle');for(const type of ['keyDown','keyUp'])await s.ruf('Input.dispatchKeyEvent',{type,key:'Escape',code:'Escape',windowsVirtualKeyCode:27});await s.warte("!document.body.classList.contains('menue-offen')");
+  assert.deepEqual(s.fehler,[]);
+ });
  await Promise.all(teile);
 });
