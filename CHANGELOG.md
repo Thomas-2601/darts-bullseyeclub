@@ -1,3 +1,9 @@
+# 1.18.11 – 26.12.2026
+- Handbuch ist eine eigene Seite unter Hilfe, mit Bildern und Knopf unten rechts. Die Texte beschreiben Autodarts als Standard.
+- Trefferbild und Messungen sind zusammengelegt: Die Seite zeigt die Autodarts-Würfe mit Anzahl, Zeitraum und Dartscheibe. Der Performance-Lab-Import ist über einen Knopf erreichbar.
+- Vollsicherung und Ordner-Sicherung enthalten die Autodarts-Würfe; bei der Wiederherstellung kommen sie zurück.
+- Autodarts-Würfe werden auch gespeichert, wenn du gerade auf einer anderen Seite bist.
+
 # 1.18.10 – 26.12.2026
 - Autodarts-Würfe werden jetzt dauerhaft auf dem PC gespeichert (mit Zeit, Feld und Position), auch wenn du gerade auf einer anderen Seite bist. Sie sind in der Vollsicherung und in der Ordner-Sicherung enthalten.
 - Trefferbild über Wochen zeigt die gespeicherten Autodarts-Würfe: Gesamtzahl, Würfe im Zeitraum, Tage mit Würfen, Dartscheibe und Tagesliste.
