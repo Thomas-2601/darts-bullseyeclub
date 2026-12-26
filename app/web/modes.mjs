@@ -42,9 +42,9 @@ function apply(a,s,action){
  // Replays supply Undo and retain deterministic action history, not engine snapshots.
  return {...next,history:[]};
 }
-export function replayMode(a){
+export function replayMode(a,schritt=null){
  if(!Array.isArray(a.actions)||a.actions.length>20000)throw Error('Ungültiger Spielverlauf');
- let s=create(a);for(const x of a.actions)s=apply(a,s,x);return s;
+ let s=create(a);a.actions.forEach((x,i)=>{s=apply(a,s,x);schritt?.(x,i,s);});return s;
 }
 export function newMode({id,game,players,playerIds,seed,slots=9}){
  const a={kind:'mode',id,game,players,playerIds,seed,engineVersion:game==='shootout170'?SHOOTOUT_VERSION:MODE_VERSION,...(game==='shootout170'?{slots}:{}),actions:[]};replayMode(a);return a;

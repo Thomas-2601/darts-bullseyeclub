@@ -5,10 +5,10 @@ export const TEAM_VERSION='0.8.0-team-x01';
 export function newTeam({id,teams,playerIds,options}){
  const a={kind:'team',id,teams,playerIds,options,engineVersion:TEAM_VERSION,actions:[]};replayTeam(a);return a;
 }
-export function replayTeam(a){
+export function replayTeam(a,schritt=null){
  if(a?.kind!=='team'||a.engineVersion!==TEAM_VERSION||!Array.isArray(a.actions)||a.actions.length>20000||!Array.isArray(a.teams)||a.teams.length!==2||a.teams.some(t=>t.bot!=null||!Array.isArray(t.players)||t.players.length!==2)||!Array.isArray(a.playerIds)||a.playerIds.length!==4||new Set(a.playerIds).size!==4||!Number.isInteger(a.options?.seed)||a.options.seed<0||a.options.seed>4294967295)throw Error('Ungültiges lokales Doppelspiel');
  const tm=T.createTeamMatch({...a.options,teams:a.teams});
- for(const x of a.actions)apply(tm,x);
+ a.actions.forEach((x,i)=>{apply(tm,x);schritt?.(x,i,tm.match);});
  return tm;
 }
 function apply(tm,x){

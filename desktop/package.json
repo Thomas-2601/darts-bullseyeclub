@@ -11,7 +11,8 @@
     "start": "electron .",
     "prepare-payload": "node build/make-payload.mjs",
     "dist": "node build/make-payload.mjs && electron-builder --win nsis dir",
-    "test": "node --test test/*.test.mjs"
+    "test": "node --test test/*.test.mjs",
+    "test:ui": "node --test test/ui/*.test.mjs"
   },
   "devDependencies": {
     "electron": "latest",

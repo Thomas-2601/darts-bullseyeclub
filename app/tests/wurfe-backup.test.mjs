@@ -16,8 +16,9 @@ test('Vollsicherung enthält die Autodarts-Würfe und liefert sie unverändert z
   assert.deepEqual(v.data.autodartsWuerfe,rows);
 });
 
+// Grenze am 27.12.2026 von 20.000 auf 60.000 angehoben, weil das Wurfarchiv nicht mehr bei 5.000 endet. Der Zweck bleibt: keine unbegrenzte Liste.
 test('Zu viele Würfe in einer Sicherung werden abgelehnt', async () => {
-  const many=Array.from({length:20001},(_,i)=>({id:'x'+i,t:'2026-12-26T10:00:00.000Z',seq:i,hit:'S1',pos:null,spieler:'p1'}));
+  const many=Array.from({length:60001},(_,i)=>({id:'x'+i,t:'2026-12-26T10:00:00.000Z',seq:i,hit:'S1',pos:null,spieler:'p1'}));
   const db={...S.fresh(),autodartsWuerfe:many};
   await assert.rejects(async()=>Full.inspectSnapshot(JSON.stringify(await Full.makeSnapshot(db))),/Ungültiger Bereich autodartsWuerfe/);
 });

@@ -105,23 +105,98 @@ export function redactThrow(v,depth=0){
   return v;
 }
 
-export function createAutodartsSource({fetcher=globalThis.fetch,base='http://127.0.0.1:3180',interval=700,timeoutMs=1500,keep=300}={}){
+// Schwellen für die Frage „ist das noch dieselbe Aufnahme?“ nach einem Ausfall. Es geht um das, was am Board körperlich möglich ist,
+// nicht um die Identität eines Wurfs: In 2,5 s kann niemand Darts ziehen und neu werfen, in 8 s keine ganze Aufnahme samt Entnahme spielen.
+export const KURZE_LUECKE_MS=2500,LANGE_LUECKE_MS=8000,GLEICHER_DART_MM=3;
+const nah=(a,b)=>!!a&&!!b&&a.unit===b.unit&&Math.hypot(a.x-b.x,a.y-b.y)<=GLEICHER_DART_MM;
+const kennung=t=>{const v=t&&typeof t==='object'?(t.id??t.throwId??t._id):null;return typeof v==='string'&&v||Number.isInteger(v)?String(v):null;};
+// Derselbe steckende Dart? true/false nur mit Beleg (Kennung oder Position), sonst null.
+function selberDart(a,b){
+  if(a.kid&&b.kid)return a.kid===b.kid;
+  if(a.pos&&b.pos)return nah(a.pos,b.pos);
+  return null;
+}
+// Wartezeit bis zum nächsten Verbindungsversuch: wächst bis 30 s, mit Zufallsanteil, damit nichts im Gleichtakt läuft.
+export const wartezeit=(versuch,zufall=Math.random)=>Math.round(Math.min(30000,1000*2**Math.min(versuch,5))*(0.75+0.5*zufall()));
+
+export function createAutodartsSource({fetcher=globalThis.fetch,base='http://127.0.0.1:3180',interval=700,timeoutMs=1500,keep=1000,uhr=Date.now}={}){
   const epoch=randomUUID().slice(0,8);
-  let pollBegan=null,throwsPath=null,seq=0,prev=null,timer=null,events=[],unknown=0,lastUnknown='',reachable=false,state='',error='',busy=false,polls=0;
+  let throwsPath=null,seq=0,nr=0,vor=null,timer=null,journal=[],unknown=0,lastUnknown='',reachable=false,state='',error='',busy=false,polls=0,lauf=0;
+  let aufnahme=0,basis=null,erfolgAt=null,luecke=false,fehlerInFolge=0,ausfaelle=0,klaerungen=0;
   const diag={paths:new Map(),samples:[],sampleKeys:new Set(),withThrows:0,topKeys:new Set(),lastScalars:{},firstAt:null};
   // Vergleich nach erkanntem Feld, nicht nach dem ganzen Objekt: Zeit, Konfidenz oder nachgerechnete Koordinaten dürfen keinen Wurf doppelt buchen.
   const sig=t=>normalizeThrow(t)??JSON.stringify(t);
+  const kurz=x=>({hit:x.hit,...(x.pos?{pos:x.pos}:{})});
+  const zeit=()=>new Date(uhr()).toISOString();
+  function melde(e){journal.push({nr:++nr,at:zeit(),aufnahme,...e});if(journal.length>keep)journal.shift();}
   // Ein Signal vom Kanal während eines laufenden Abrufs wird nicht verworfen, sondern danach einmal nachgeholt.
-  let again=false;
-  // Lücke: Nach einem Abruffehler bleibt der letzte bestätigte Stand erhalten. Passt der nächste Stand daran an, wird nachgeholt; sonst wird nichts geraten, sondern als Klärung vorgemerkt.
-  let gap=false;const klaerungen=[];
-  async function pollOnce(){ pollBegan=new Date().toISOString();
-    if(busy){again=true;return;}busy=true;
+  let again=null;
+  function wurf(x,dart,ctx){
+    if(!x.hit){unknown++;lastUnknown=x.sig.slice(0,300);melde({typ:'unlesbar',dart});return;}
+    seq++;x.id=epoch+':'+seq;
+    const t=x.roh,adZeit=t&&typeof t==='object'?(t.createdAt??t.timestamp??t.updatedAt??t.time??null):null;
+    melde({typ:'wurf',seq,id:x.id,hit:x.hit,...(x.pos?{pos:x.pos}:{}),dart,...(ctx.nachgeholt?{nachgeholt:true}:{}),pollStart:ctx.beginn,pushVor:ctx.push,adZeit:adZeit==null?null:String(adZeit)});
+  }
+  // Reicht der neue Stand nach einem Ausfall belegt an den alten heran?
+  function belegt(jetzt,dauer){
+    const n=Math.min(vor.length,jetzt.length),kurzWeg=dauer<=KURZE_LUECKE_MS;
+    if(!vor.length)return !jetzt.length||dauer<=LANGE_LUECKE_MS;
+    if(!jetzt.length)return vor.length>=3||kurzWeg;
+    const gleich=vor.slice(0,n).every((x,i)=>x.sig===jetzt[i].sig);
+    if(!gleich)return vor.length>=3&&jetzt.length<3&&dauer<=LANGE_LUECKE_MS&&vor.slice(0,n).every((x,i)=>selberDart(x,jetzt[i])!==true);
+    const beweis=vor.slice(0,n).map((x,i)=>selberDart(x,jetzt[i]));
+    if(beweis.includes(false))return vor.length>=3&&jetzt.length<3&&dauer<=LANGE_LUECKE_MS;
+    return kurzWeg||beweis.every(x=>x===true);
+  }
+  function neueAufnahme(jetzt,ctx){
+    if(vor.length)melde({typ:'entnahme',darts:vor.length});
+    aufnahme++;jetzt.forEach((x,i)=>wurf(x,i+1,ctx));vor=jetzt;
+  }
+  function klaere(grund,jetzt,extra={}){
+    klaerungen++;
+    const alt=vor.map(kurz),altNr=aufnahme;
+    if(jetzt.length)aufnahme++;
+    melde({typ:'klaerung',id:epoch+':k'+klaerungen,grund,vorher:alt,vorherAufnahme:altNr,jetzt:jetzt.map(kurz),...extra});
+    vor=jetzt;
+  }
+  // Vergleicht den letzten bestätigten Stand mit dem neuen und schreibt nur Belegtes ins Journal.
+  function abgleich(jetzt,ctx){
+    if(vor===null){vor=jetzt;aufnahme=jetzt.length?1:0;basis={liste:jetzt.map(kurz),at:zeit()};luecke=false;return;} // erster Stand = Ausgangslage, nichts buchen
+    if(luecke){
+      const dauer=uhr()-erfolgAt;luecke=false;ausfaelle++;ctx.nachgeholt=true;
+      if(!belegt(jetzt,dauer)){klaere('ausfall',jetzt,{dauerMs:dauer});return;}
+      if(dauer>LANGE_LUECKE_MS)melde({typ:'ausfall',dauerMs:dauer});
+    }
+    const n=Math.min(vor.length,jetzt.length),anders=[];
+    for(let i=0;i<n;i++)if(vor[i].sig!==jetzt[i].sig)anders.push(i);
+    for(let i=0;i<n;i++)if(!anders.includes(i))jetzt[i].id=vor[i].id;
+    if(!jetzt.length){if(vor.length)melde({typ:'entnahme',darts:vor.length});vor=jetzt;return;}
+    if(!vor.length){aufnahme++;jetzt.forEach((x,i)=>wurf(x,i+1,ctx));vor=jetzt;return;}
+    if(!anders.length){
+      if(jetzt.length>=vor.length){for(let i=vor.length;i<jetzt.length;i++)wurf(jetzt[i],i+1,ctx);vor=jetzt;return;}
+      // Kürzere Liste mit gleichem Anfang: Dart in Autodarts gelöscht – oder schon die nächste Aufnahme, wenn der Dart nachweislich woanders steckt.
+      if(jetzt.some((x,i)=>selberDart(vor[i],x)===false)){neueAufnahme(jetzt.map(x=>({...x,id:undefined})),ctx);return;}
+      for(let i=vor.length-1;i>=jetzt.length;i--)melde({typ:'entfernt',ref:vor[i].id??null,hit:vor[i].hit,dart:i+1});
+      vor=jetzt;return;
+    }
+    if(jetzt.length<vor.length){neueAufnahme(jetzt,ctx);return;}
+    if(anders.length>1&&anders.length===vor.length){klaere('mehrfach-geaendert',jetzt);return;}
+    for(const i of anders){
+      if(!jetzt[i].hit){unknown++;lastUnknown=jetzt[i].sig.slice(0,300);jetzt[i]={...vor[i]};continue;}
+      jetzt[i].id=vor[i].id;
+      melde({typ:'korrektur',ref:vor[i].id??null,von:vor[i].hit,hit:jetzt[i].hit,...(jetzt[i].pos?{pos:jetzt[i].pos}:{}),dart:i+1});
+    }
+    for(let i=vor.length;i<jetzt.length;i++)wurf(jetzt[i],i+1,ctx);
+    vor=jetzt;
+  }
+  async function pollOnce(push=null){
+    if(busy){again=push??again??false;return;}busy=true;const mein=lauf,beginn=zeit();
     try{
       const r=await fetcher(base+'/api/state',{signal:AbortSignal.timeout(timeoutMs),cache:'no-store'});
       if(!r.ok)throw Error('HTTP '+r.status);
       const d=await r.json();
-      reachable=true;error='';polls++;
+      if(mein!==lauf)return; // Antwort eines gestoppten Laufs
+      reachable=true;error='';polls++;fehlerInFolge=0;
       try{
         outline(d,'$',diag.paths);diag.firstAt??=new Date().toISOString();
         if(d&&typeof d==='object')for(const k of Object.keys(d).slice(0,40))diag.topKeys.add(SENSITIVE.test(k)?'(entfernt)':k);
@@ -130,41 +205,34 @@ export function createAutodartsSource({fetcher=globalThis.fetch,base='http://127
       state=String(d.status??d.event??'');
       const found=findThrows(d);if(found.path)throwsPath=found.path;const list=found.list??[];
       if(list.length){diag.withThrows++;for(const t of list.slice(0,3)){const r=redactThrow(t),k=JSON.stringify(r);if(!diag.sampleKeys.has(k)&&diag.samples.length<8){diag.sampleKeys.add(k);diag.samples.push(r);}}}
-      const sigs=list.map(sig);
-      if(prev===null){prev=sigs;gap=false;return;} // erster Stand = Ausgangslage, nichts buchen
-      const pre=Math.min(prev.length,sigs.length),prefixSame=prev.slice(0,pre).every((s,i)=>s===sigs[i]);
-      if(gap&&!prefixSame){klaerungen.push({at:new Date().toISOString(),vorher:prev.length,jetzt:sigs.length});if(klaerungen.length>50)klaerungen.shift();prev=sigs;gap=false;return;}
-      gap=false;
-      // länger: nur das Neue. Gleich lang: Autodarts hat korrigiert, nichts buchen. Kürzer: Entnahme oder gelöscht (Anfang gleich), sonst neue Aufnahme.
-      const fresh=sigs.length>prev.length?list.slice(prev.length):sigs.length===prev.length?[]:prefixSame?[]:list;
-      prev=sigs;
-      for(const t of fresh){
-        const hit=normalizeThrow(t);
-        if(hit){seq++;const pos=extractPos(t);const adZeit=typeof t==='object'?(t.createdAt??t.timestamp??t.updatedAt??t.time??null):null;events.push({seq,id:epoch+':'+seq,hit,...(pos?{pos}:{}),at:new Date().toISOString(),pollStart:pollBegan,pushVor:wsLast,adZeit:adZeit==null?null:String(adZeit)});if(events.length>keep)events.shift();}
-        else{unknown++;lastUnknown=sig(t).slice(0,300);}
-      }
-    }catch(e){reachable=false;error=e.name==='TimeoutError'?'Keine Antwort':String(e.message??e).slice(0,120);if(prev!==null)gap=true;}
-    finally{busy=false;if(again){again=false;setImmediate(pollOnce);}}
+      abgleich(list.map(t=>({sig:sig(t),hit:normalizeThrow(t),pos:extractPos(t),kid:kennung(t),roh:t})),{beginn,push:push||null});
+      erfolgAt=uhr();
+    }catch(e){if(mein===lauf){reachable=false;fehlerInFolge++;error=e.name==='TimeoutError'?'Keine Antwort':String(e.message??e).slice(0,120);if(vor!==null)luecke=true;}}
+    finally{busy=false;if(again!==null){const p=again;again=null;setImmediate(()=>pollOnce(p||null));}}
   }
   // Push-Kanal von Autodarts (lokal, ws://127.0.0.1:3180/api/events): jede Meldung holt den Stand sofort.
-  // Ohne WebSocket oder bei Abbruch läuft das Intervall weiter wie bisher.
-  let ws=null,wsRetry=null,wsMsgs=0,wsLast=null,wsOpen=false;
+  // Ohne WebSocket oder bei Abbruch läuft das Intervall weiter wie bisher. Es gibt immer höchstens einen Verbindungsversuch.
+  let ws=null,wsRetry=null,wsMsgs=0,wsLast=null,wsOpen=false,wsVersuch=0,wsAbbrueche=0;
   function openWs(){
-    const W=globalThis.WebSocket;if(!W||ws)return;
-    try{ws=new W(base.replace(/^http/,'ws')+'/api/events');}catch{ws=null;return;}
-    ws.onopen=()=>{wsOpen=true;};
-    ws.onmessage=()=>{wsMsgs++;wsLast=new Date().toISOString();pollOnce();};
-    ws.onerror=()=>{try{ws?.close();}catch{}};
-    ws.onclose=()=>{wsOpen=false;ws=null;if(timer){wsRetry=setTimeout(openWs,2000);wsRetry.unref?.();}};
+    const W=globalThis.WebSocket;if(!W||ws||!timer)return;
+    let c;try{c=ws=new W(base.replace(/^http/,'ws')+'/api/events');}catch{ws=null;return;}
+    c.onopen=()=>{if(ws===c){wsOpen=true;wsVersuch=0;}};
+    c.onmessage=()=>{if(ws!==c)return;wsMsgs++;wsLast=new Date().toISOString();pollOnce(wsLast);};
+    c.onerror=()=>{try{c.close();}catch{}};
+    c.onclose=()=>{if(ws!==c)return;if(wsOpen)wsAbbrueche++;wsOpen=false;ws=null;clearTimeout(wsRetry);if(timer){wsRetry=setTimeout(openWs,wartezeit(wsVersuch++));wsRetry.unref?.();}};
   }
   function closeWs(){clearTimeout(wsRetry);wsRetry=null;const c=ws;ws=null;wsOpen=false;try{c?.close();}catch{}}
+  const wuerfe=()=>journal.filter(e=>e.typ==='wurf');
   return {
     pollOnce,
-    start(){if(timer)return;pollOnce();timer=setInterval(pollOnce,interval);timer.unref?.();openWs();},
-    stop(){clearInterval(timer);timer=null;closeWs();},
-    status(){return {reachable,state,error,seq,unknown,lastUnknown,epoch,polls,throwsPath,push:wsOpen,pushMsgs:wsMsgs,pushLast:wsLast,klaerung:klaerungen.length};},
-    diagnose(){return {schema:'bullseyeclub.autodarts-diagnose.v1',createdAt:new Date().toISOString(),base,reachable,error,polls,pollsWithThrows:diag.withThrows,firstSeen:diag.firstAt,hasThrowsKey:!!throwsPath,throwsPath,topLevelKeys:[...diag.topKeys].sort(),lastScalarValues:diag.lastScalars,recognizedThrows:seq,unrecognizedThrows:unknown,lastUnrecognized:lastUnknown?redactThrow((()=>{try{return JSON.parse(lastUnknown);}catch{return '(abgeschnitten)';}})()):null,throwSamples:diag.samples,structure:[...diag.paths].sort(([a],[b])=>a.localeCompare(b)).map(([k,n])=>k+' ×'+n),hinweis:'Enthält nur Struktur und Wurfdaten. Namen, IDs, Schlüssel und Tokens werden entfernt.'};},
-    since(after){return events.filter(e=>e.seq>after);}
+    start(){if(timer)return;lauf++;timer=setInterval(()=>pollOnce(),interval);timer.unref?.();pollOnce();openWs();},
+    stop(){clearInterval(timer);timer=null;lauf++;closeWs();},
+    status(){return {reachable,state,error,seq,nr,aelteste:journal[0]?.nr??nr+1,basis,unknown,lastUnknown,epoch,polls,throwsPath,push:wsOpen,pushMsgs:wsMsgs,pushLast:wsLast,pushAbbrueche:wsAbbrueche,ausfaelle,fehlerInFolge,letzterErfolg:erfolgAt==null?null:new Date(erfolgAt).toISOString(),klaerung:klaerungen};},
+    diagnose(){return {schema:'bullseyeclub.autodarts-diagnose.v1',createdAt:new Date().toISOString(),base,reachable,error,polls,ausfaelle,pushAbbrueche:wsAbbrueche,klaerungen,pollsWithThrows:diag.withThrows,firstSeen:diag.firstAt,hasThrowsKey:!!throwsPath,throwsPath,topLevelKeys:[...diag.topKeys].sort(),lastScalarValues:diag.lastScalars,recognizedThrows:seq,unrecognizedThrows:unknown,lastUnrecognized:lastUnknown?redactThrow((()=>{try{return JSON.parse(lastUnknown);}catch{return '(abgeschnitten)';}})()):null,throwSamples:diag.samples,structure:[...diag.paths].sort(([a],[b])=>a.localeCompare(b)).map(([k,n])=>k+' ×'+n),hinweis:'Enthält nur Struktur und Wurfdaten. Namen, IDs, Schlüssel und Tokens werden entfernt.'};},
+    // Nur Würfe, fortlaufend nach seq (Anzeige und ältere Aufrufer).
+    since(after){return wuerfe().filter(e=>e.seq>after);},
+    // Alles in Reihenfolge, fortlaufend nach nr: wurf, korrektur, entfernt, entnahme, klaerung, ausfall, unlesbar.
+    journal(after){return journal.filter(e=>e.nr>after);},
   };
 }
 
@@ -186,6 +254,11 @@ export function autodartsHandler(source){
     if(pathname==='/api/autodarts-feed/events'){
       const after=Number(new URL(req.url,'http://x').searchParams.get('after')??0);
       return reply(200,{status:source.status(),events:source.since(Number.isFinite(after)?after:0)});
+    }
+    if(pathname==='/api/autodarts-feed/journal'){
+      const q=new URL(req.url,'http://x').searchParams,after=Number(q.get('after')??0),status=source.status();
+      const gleich=!q.has('epoch')||q.get('epoch')===status.epoch; // andere Quellgeneration: Nummern sind nicht vergleichbar
+      return reply(200,{status,events:source.journal(gleich&&Number.isFinite(after)?after:0)});
     }
     return reply(404,{error:'Unbekannt'});
   };

@@ -4,22 +4,26 @@ import * as B from './verified-backup.mjs';
 import * as V from './modes.mjs';
 import * as T from './team-match.mjs';
 import * as I from './visit-input.mjs';
+import * as W from './wurf-eingang.mjs';
 import * as SW from '../engine/src/engine/swiss.js';
 const schema='darts-tracker.full-local-snapshot.v1';
-export const MAX_BYTES=8*1024*1024;
+export const MAX_BYTES=16*1024*1024;
+export const MAX_WUERFE=60000; // Wurfarchiv wächst schneller als alle anderen Listen
 const bytes=s=>new TextEncoder().encode(s);
 const hash=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes(s))),n=>n.toString(16).padStart(2,'0')).join('');
 const lists=['friends','trainingSessionsV1','academyAnswersV1','matches','competitions','modeMatches','teamMatches','doubleCups','swissTournaments','labHistory','cameraRecords','captureJournals','equipmentSetups','equipmentTrials','checkoutExams','developmentCycles','trainingPrograms','matchFollowups','seasonMissions','liveCameraConsumed','autodartsWuerfe'];
 const validId=s=>typeof s==='string'&&s.length>0&&s.length<=200;
-export const pristine=d=>JSON.stringify(d)===JSON.stringify(S.fresh());
+// Der Lesestand der Autodarts-Quelle entsteht ohne Zutun des Nutzers und zählt nicht als Nutzerdaten.
+export const pristine=d=>{const {wurfEingang,...rest}=d;return !wurfEingang?.fall&&JSON.stringify(rest)===JSON.stringify(S.fresh());};
 function tree(v,depth=0,limit={n:0}){
- if(++limit.n>800000||depth>50)throw Error('Sicherung zu komplex.');
+ if(++limit.n>2000000||depth>50)throw Error('Sicherung zu komplex.');
  if(v===null||typeof v!=='object')return;
  for(const [k,x] of Object.entries(v)){if(['__proto__','prototype','constructor'].includes(k))throw Error('Unerlaubter Schlüssel.');tree(x,depth+1,limit);}
 }
 export function validateSnapshot(d){
  tree(d);S.load({getItem:()=>JSON.stringify(d)});B.assertUniqueBackupKeys(d);
- for(const k of lists)if(d[k]!==undefined&&(!Array.isArray(d[k])||d[k].length>20000))throw Error('Ungültiger Bereich '+k);
+ for(const k of lists)if(d[k]!==undefined&&(!Array.isArray(d[k])||d[k].length>(k==='autodartsWuerfe'?MAX_WUERFE:20000)))throw Error('Ungültiger Bereich '+k);
+ W.pruefeEingang(d.wurfEingang);
  // 0.27.1 AP04: einfache K.o.-Turniere brauchen ID und Baum.
  if(d.leagues!==undefined&&(!Array.isArray(d.leagues)||d.leagues.length>200||d.leagues.some(l=>typeof l?.id!=='string'||l.kind!=='league'||!Array.isArray(l.players)||!Array.isArray(l.results))))throw Error('Ungültige Ligen.');
 if(d.knockoutCups!==undefined&&(!Array.isArray(d.knockoutCups)||d.knockoutCups.length>200||d.knockoutCups.some(c=>typeof c?.id!=='string'||!Array.isArray(c?.tree?.rounds))))throw Error('Ungültige K.o.-Turniere.');
@@ -66,5 +70,5 @@ export async function inspectSnapshot(raw){
 }
 export function restoreSnapshot(current,verified){
  if(!pristine(current))throw Error('Vollständige Wiederherstellung nur in unbenutztem App-Speicher. Bestehende Daten bleiben unverändert.');
- return verified.data;
+ return W.nachWiederherstellung(current,verified.data);
 }

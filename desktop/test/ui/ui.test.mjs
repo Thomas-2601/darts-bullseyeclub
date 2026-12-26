@@ -1,0 +1,104 @@
+// Echte Oberfläche von der simulierten Autodarts-Antwort über HTTP bis zum gezeichneten Stand. Start: npm run test:ui
+import test,{after,before} from 'node:test';
+import assert from 'node:assert/strict';
+import * as S from '../../../app/web/store.mjs';
+import * as M from '../../../app/modules/src/index.mjs';
+import * as V from '../../../app/web/modes.mjs';
+import {app,browser,pause} from './stand.mjs';
+let B;before(async()=>{B=await browser();});after(async()=>{await B?.zu();});
+const mensch=name=>({name,bot:null});
+export const match=(o={},ids=['ich','v'],players=[mensch('Anna'),mensch('Ben')])=>S.newMatch({mode:501,start:'straight',end:'double',legs:{type:'firstTo',n:1},sets:{type:'firstTo',n:1},starter:{policy:'fixed',first:0},players,seed:7,...o},ids);
+const stand=(active,x={})=>({...S.fresh(),profile:{id:'ich',name:'Anna'},friends:[{id:'v',name:'Ben'}],active,...x});
+async function start(t,active,{extra={},hash='active',ls={}}={}){
+ const a=await app(),k=await B.kontext(),s=await k.seite();
+ t.after(async()=>{await s.zu().catch(()=>{});await a.zu();});
+ await s.ruf('Page.navigate',{url:a.url+'style.css'});await s.warte("location.pathname.endsWith('style.css')&&document.readyState==='complete'");
+ await s.js(`(()=>{localStorage.clear();localStorage.setItem(${JSON.stringify(S.KEY)},${JSON.stringify(JSON.stringify(stand(active,extra)))});localStorage.setItem('bullseyeclub.welcomed','1');for(const [k,v] of Object.entries(${JSON.stringify(ls)}))localStorage.setItem(k,v);})()`);
+ await s.lade(a.url+'#'+hash);await s.warte("document.querySelector('#topinfo').innerText.includes('Verbunden')",'Autodarts verbunden');
+ return {a,s,k,rest:()=>s.js("[...document.querySelectorAll('.scoreboard .big')].map(e=>+e.innerText)"),punkte:(...r)=>s.warte(`JSON.stringify([...document.querySelectorAll('.scoreboard .big')].map(e=>+e.innerText))===${JSON.stringify(JSON.stringify(r))}`,'Stand '+r)};
+}
+const nebeneinander={concurrency:6};
+test('Oberfläche',nebeneinander,async t=>{
+ const teile=[];const fall=(name,fn)=>teile.push(t.test(name,{timeout:45000},fn));
+ fall('Wurf kommt an, wird gezeichnet, überlebt Neuladen und liegt im Archiv',async t=>{
+  const {a,s,punkte}=await start(t,match());
+  await a.board(['T20']);await punkte(441,501);await a.board(['T20','S5','D16']);await punkte(404,501);
+  await a.board([],'Takeout');await a.board(['T19']);await punkte(404,444);
+  await s.neuLaden();await punkte(404,444);await pause(700);await punkte(404,444);
+  const rows=await s.js("new Promise(r=>{const o=indexedDB.open('bullseyeclub-wuerfe');o.onsuccess=()=>{const q=o.result.transaction('wuerfe').objectStore('wuerfe').getAll();q.onsuccess=()=>r(q.result);};})");
+  assert.deepEqual(rows.sort((x,y)=>x.t.localeCompare(y.t)||x.dart-y.dart).map(r=>[r.hit,r.spieler,r.art]),[['T20','ich','match'],['S5','ich','match'],['D16','ich','match'],['T19','v','match']]);
+  assert.deepEqual(s.fehler,[]);
+ });
+ fall('Unklarer Ausfall: Klärung sichtbar, Stand unverändert, Neuladen, Doppelklick, richtige Zuordnung',async t=>{
+  const {a,s,punkte}=await start(t,match());
+  await a.board(['T20']);await punkte(441,501);await a.trenne(2800);a.verbinde();await a.board(['S19','S5']);
+  await s.warte("document.querySelector('.klaerung h2')?.innerText.includes('Anna')",'Klärung mit Spieler');await punkte(441,501);
+  const text=await s.text('#klaerung');for(const w of ['T20','S19','441','Neue Aufnahme übernehmen','Manuell klären'])assert.ok(text.includes(w),w+' fehlt in: '+text);
+  assert.ok((await s.text('#topinfo')).includes('Aufnahme prüfen'));
+  await s.js("location.hash='stats'");await s.warte("document.querySelector('#klaerung').innerText.includes('Jetzt klären')");
+  await s.neuLaden();await s.js("location.hash='active'");await s.warte("!!document.querySelector('[data-action=\"kl:neue-aufnahme\"]')");
+  await s.js("(()=>{const b=document.querySelector('[data-action=\"kl:neue-aufnahme\"]');b.click();b.click();})()");
+  await punkte(441,477);await s.warte("!document.querySelector('.klaerung')");assert.deepEqual(s.fehler,[]);
+ });
+ fall('Zu früh gezogen: fehlenden Dart nachtragen, Auswahl ändert die Vorschau',async t=>{
+  const {a,s,punkte}=await start(t,match());
+  await a.board(['T20','S5']);await punkte(436,501);await a.board([]);await s.warte("!!document.querySelector('#kl-feld-0')");
+  await s.js("(()=>{const e=document.querySelector('#kl-feld-0');e.focus();e.value='D16';e.dispatchEvent(new Event('change',{bubbles:true}));})()");
+  await s.warte("document.querySelector('#klaerung').innerText.includes('436 → 404')",'Vorschau');assert.equal(await s.js("document.activeElement.id"),'kl-feld-0','Fokus bleibt');
+  await s.aktion('kl:uebernehmen');await punkte(404,501);
+ });
+ fall('Andere Seite offen: Würfe und Computerzug laufen weiter, Formular bleibt unberührt',async t=>{
+  const {a,s}=await start(t,match({},['ich','bot:3'],[mensch('Anna'),{name:'CPU',bot:3}]));
+  await s.js("location.hash='players'");await pause(200);await s.js("(()=>{const e=document.createElement('input');e.id='probe';e.value='halb getippt';document.querySelector('#app').append(e);e.focus();})()");
+  await a.board(['T20','S5','S1']);
+  await s.warte("(()=>{const x=JSON.parse(localStorage.getItem('darts-tracker-next-v1')).active.actions;return x.filter(a=>a.type==='dart').length===3&&x.some(a=>a.type==='bot');})()",'Computer hat geworfen');
+  await a.board([]);await a.board(['T20']);await s.warte("JSON.parse(localStorage.getItem('darts-tracker-next-v1')).active.actions.filter(a=>a.type==='dart').length===4");
+  assert.equal(await s.js("document.querySelector('#probe')?.value"),'halb getippt');assert.equal(await s.js("document.activeElement.id"),'probe');
+ });
+ fall('Pause: Würfe zählen nicht, danach geht es weiter',async t=>{
+  const {a,s,punkte}=await start(t,match());await a.board(['T20']);await punkte(441,501);
+  await s.aktion('pause');await s.warte("document.querySelector('#klaerung').innerText.includes('pausiert')");await a.board(['T20','T20']);await pause(1300);
+  await s.aktion('weiter');await punkte(441,501);await a.board(['T20','T20','S5']);await punkte(436,501);
+ });
+ fall('Training: Treffer zählen, Korrektur in Autodarts wirkt, Zurück bleibt zurück',async t=>{
+  const {a,s}=await start(t,{kind:'training',session:M.createSession('segment',{id:'t1',playerId:'ich',startedAt:'2026-12-27T10:00:00Z',options:{target:'D20',limit:30}})});
+  const ev="JSON.stringify(JSON.parse(localStorage.getItem('darts-tracker-next-v1')).active.session.events.map(e=>e.hit))";
+  await a.board(['S20']);await s.warte(ev+"==='[\"S20\"]'");await a.board(['D20']);await s.warte(ev+"==='[\"D20\"]'",'Korrektur');
+  await a.board(['D20','S5']);await s.warte(ev+"==='[\"D20\",\"S5\"]'");await s.aktion('undo');await s.warte(ev+"==='[\"D20\"]'");await pause(700);assert.equal(await s.js(ev),'["D20"]');
+ });
+ fall('Handeingabe im Ausfall, dann meldet Autodarts denselben Dart: zählt einmal',async t=>{
+  const {a,s,punkte}=await start(t,match());await a.board([]);await a.trenne(500);await s.warte("document.querySelector('#topinfo').innerText.includes('wiederhergestellt')");
+  assert.match(await s.text('.ad-badge'),/unterbrochen/);await s.aktion('mult:T');await s.aktion('hit:T20');await punkte(441,501);
+  a.setze(['T20']);a.verbinde();await a.board(['T20']);await pause(900);
+  const k=await s.text('#klaerung');if(k)assert.match(k,/Aufnahme prüfen/);await punkte(441,501);
+ });
+ fall('Zweites Fenster schreibt nicht mit, übernimmt nach dem Schließen',async t=>{
+  const {a,s,k,punkte}=await start(t,match());const zwei=await k.seite(a.url+'#active');await a.board(['T20']);await punkte(441,501);
+  assert.equal(await s.js("document.querySelector('#app').innerText.includes('Speicher kann nicht')"),false);
+  await s.zu();await zwei.neuLaden();await a.board(['T20','S5']);await zwei.warte("document.querySelector('.scoreboard .big')?.innerText==='436'",'zweites Fenster übernimmt');
+ });
+ fall('Altbestand: 20.000 alte IDs und alte Wurfliste werden übernommen, nichts gesperrt',async t=>{
+  const alt=Array.from({length:300},(_,i)=>({id:'ad-'+i+'-x',t:new Date(1.76e12+i*1000).toISOString(),seq:i,hit:'S20',pos:{x:1,y:130},spieler:'ich'}));
+  const {a,s,punkte}=await start(t,match(),{extra:{liveCameraConsumed:Array.from({length:20000},(_,i)=>JSON.stringify(['autodarts','a'+(i>>9)+':'+(i%512+1)]))},ls:{'bullseyeclub.autodartsWuerfe.v1':JSON.stringify(alt)}});
+  await a.board(['T20']);await punkte(441,501);
+  const n=await s.js("new Promise(r=>{const o=indexedDB.open('bullseyeclub-wuerfe');o.onsuccess=()=>{const q=o.result.transaction('wuerfe').objectStore('wuerfe').count();q.onsuccess=()=>r(q.result);};})");assert.equal(n,301);
+  assert.equal(await s.js("JSON.parse(localStorage.getItem('bullseyeclub.autodartsWuerfe.v1')).length"),300,'alter Speicher unverändert');
+ });
+ fall('Alle Spielarten zeigen den Wurf aus Autodarts',async t=>{
+  const {a,s}=await start(t,null,{hash:'home'});
+  for(const game of ['cricket-standard','shootout170','atc-standard','killer','halveit']){
+   await a.board([]);const m=V.newMode({id:'m-'+game,game,players:[mensch('Anna'),mensch('Ben')],playerIds:['ich','v'],seed:5});
+   await s.js(`(()=>{const d=JSON.parse(localStorage.getItem('darts-tracker-next-v1'));d.active=${JSON.stringify(m)};localStorage.setItem('darts-tracker-next-v1',JSON.stringify(d));location.hash='active';})()`);await s.neuLaden();await pause(400);
+   await a.board(['S5']);await s.warte("JSON.parse(localStorage.getItem('darts-tracker-next-v1')).active.actions.length===1",game);
+  }
+  assert.deepEqual(s.fehler,[]);
+ });
+ fall('Laufzeit vom Abruf bis zur Anzeige: Messung an 60 simulierten Würfen',async t=>{
+  const {a,s}=await start(t,{kind:'training',session:M.createSession('segment',{id:'t2',playerId:'ich',startedAt:'2026-12-27T10:00:00Z',options:{target:'T20',limit:90}})});
+  for(let i=0;i<20;i++){for(let d=1;d<=3;d++){a.setze(Array.from({length:d},()=>'T20'));await pause(170+(i*37+d*53)%140);}a.setze([]);await pause(200);}
+  await s.warte("JSON.parse(localStorage.getItem('darts-tracker-next-v1')).active.session.events.length===60",'60 Würfe',12000);await pause(200);
+  const b=await s.js("window.__bullseyeMessung()");t.diagnostic(JSON.stringify(b.abschnitte.map(x=>[x.key,x.n,x.fehlend,x.median,x.p95,x.max])));
+  const g=b.abschnitte.at(-1);assert.equal(g.n,60);assert.ok(g.p95<1000,'p95 '+g.p95);
+ });
+ await Promise.all(teile);
+});

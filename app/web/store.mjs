@@ -55,12 +55,13 @@ export function newMatch(options,playerIds,fixture=null){
  const a={kind:'match',engineVersion:releasedTag(options),id:id(),options:{...options,keepHistory:false},playerIds,fixture,actions:[]};
  replay(a);return a;
 }
-export function replay(a){
+// schritt(aktion, index, stand): optional, nach jeder Aktion (Zuordnung Aktion zu Dart ohne zweite Regelkopie).
+export function replay(a,schritt=null){
  const tag=releasedTag(a.options);
  if(!supportsReplayVersion(a.engineVersion)||a.engineVersion!==tag)throw Error('Spielstand benötigt die passende Engine-Version.');
  if(a.kind!=='match'||!Array.isArray(a.actions)||a.actions.length>20000)throw Error('Ungültiger Spielverlauf');
  const m=E.createMatch(a.options);
- for(const x of a.actions)applyAction(m,x);
+ a.actions.forEach((x,i)=>{applyAction(m,x);schritt?.(x,i,m);});
  return m;
 }
 function applyAction(m,x){

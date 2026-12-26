@@ -106,13 +106,7 @@ test('CP-05: 350 mit 3 Darts stellt auf 170 (T20 T20 T20) und nennt den Finishwe
   assert.ok(finishRoutes(170, 'double', 3).length > 0);
 });
 
-test('Setup 181–350 ist nie ein falsches Finish: kind ist setup oder none, Rest nach dem Setup ist finishbar', () => {
-  for (const rule of RULES) for (let rem = 181; rem <= 350; rem++) {
-    const r = recommend({ remaining: rem, dartsLeft: 3, rule });
-    assert.ok(r.kind === 'setup' || r.kind === 'none', `${rem} ${rule}: ${r.kind}`);
-    if (r.kind === 'setup') assert.ok(finishRoutes(r.left, rule, 3).length > 0 || r.route.length > 0, `${rem} ${rule} left ${r.left}`);
-  }
-});
+// Setup 181–350 je Regel und Bereich: checkout-setup-181-350-*.test.js (aufgeteilt, damit die Teile gleichzeitig laufen).
 
 test('Bogey: Rest 169 (double) und 172 (master) haben keinen Finishweg mit 3 Darts, aber einen Stellweg', () => {
   const a = recommend({ remaining: 169, dartsLeft: 3, rule: 'double' });

@@ -435,8 +435,7 @@ body[data-page="kamera"] main #app>section.card>*{max-width:none;width:100%}
  .match-strip{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.6fr)}
  .match-strip .mode-badge{grid-column:1/-1}
 }
-/* Autodarts läuft: keine manuelle Eingabe (nur Korrigieren bleibt), keine Kamera-Anzeige */
-.match-layout.ad-on .ml-right .spacer,.match-layout.ad-on .ml-right .aim-detail,.match-layout.ad-on .ml-right .draft-status{display:none}
+/* Autodarts läuft: Handeingabe eingeklappt (öffnet sich bei Ausfall), keine Kamera-Anzeige */
 /* Eigene Kamera: Autodarts nur als kleine Zeile, Live-Test nur mit Kamera */
 .match-layout:not(.ad-on) .mode-ad{max-height:64px;overflow:hidden}
 .match-layout:not(.cam-on) .mode-cam{display:none}
@@ -563,3 +562,15 @@ body.nav-hidden{grid-template-columns:minmax(0,1fr)}
 .hb-fig{margin:12px 0 4px}
 .hb-fig img{display:block;max-width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
 .hb-fig figcaption{font-size:.85em;color:var(--muted);margin-top:4px}
+
+/* Wurfeingang: Klärung, Pause und Stillehinweis über dem Seiteninhalt */
+.klaerung{border:1px solid var(--series-2);border-left-width:5px;border-radius:12px;background:var(--surface);padding:14px 18px;margin:0 0 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.klaerung>h2,.klaerung>p,.klaerung>.kl-stand,.klaerung>.kl-optionen,.klaerung>.row{flex-basis:100%;margin:0}
+.klaerung.ruhig{border-color:var(--line);border-left-color:var(--series-2)}
+.kl-stand{display:flex;flex-wrap:wrap;gap:10px 32px;font-size:1.15rem}
+.kl-stand small{display:block;font-size:.8rem;color:var(--muted)}
+.kl-dart{display:inline-block;min-width:3.2em;text-align:center;padding:2px 8px;margin-right:4px;border:1px solid var(--line);border-radius:8px;font-weight:700;font-variant-numeric:tabular-nums}
+.kl-optionen{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.kl-optionen>div{display:flex;flex-direction:column;gap:4px}
+.kl-optionen button{width:100%}
+.kl-optionen small{color:var(--muted)}

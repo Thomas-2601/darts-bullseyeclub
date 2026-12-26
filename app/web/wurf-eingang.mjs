@@ -1,0 +1,450 @@
+// Wurfeingang: ein Weg vom Journal der Autodarts-Quelle bis zum gewerteten Dart.
+// Der Eingang liegt im selben Datensatz wie der Spielstand (db.wurfEingang). Lesestand, Buchung, offene Klärung und
+// Archivauftrag werden deshalb mit einem einzigen Schreibvorgang gesichert. Schlägt er fehl, gilt der alte Stand und
+// dasselbe Ereignis wird erneut gelesen. Alles hier ist rein: Datensatz hinein, neuer Datensatz heraus.
+import * as E from '../engine/src/engine/index.js';
+import * as M from '../modules/src/index.mjs';
+import * as S from './store.mjs';
+import * as V from './modes.mjs';
+import * as T from './team-match.mjs';
+
+export const MAX_WARTEND=2000,MAX_GENERATIONEN=1000,NACHHOL_MS=120000;
+export const neuerEingang=()=>({version:1,epoch:'',nr:0,erledigt:{},warte:[],zug:null,fall:null,training:null,pause:false,archiv:[]});
+export const eingang=db=>db?.wurfEingang?.version===1?db.wurfEingang:neuerEingang();
+const mit=(db,g)=>({...db,wurfEingang:g});
+export const schluessel=id=>JSON.stringify(['autodarts',id]);
+const feldName=x=>x.num===0?'MISS':x.num===25?(x.mult===2?'DB':'SB'):'SDT'[x.mult-1]+x.num;
+const treffer=l=>l.map(x=>x.hit);
+const gleich=(a,b)=>a.length===b.length&&a.every((x,i)=>x===b[i]);
+const beginntMit=(lang,kurz)=>kurz.every((x,i)=>x===lang[i]);
+
+// ---------- Spielstand lesen: gleiche Sicht auf alle Spielarten ----------
+// eintraege: jeder Dart mit Aktion, Aufnahme (zug = Index des ersten Darts der Aufnahme), Nummer, Spieler, Treffer und Verweis.
+export function lage(a){
+ if(!a)return null;
+ if(a.kind==='training'){
+  const r=M.evaluate(a.session);
+  return {art:'training',id:a.session.id,fertig:r.done,spielerId:a.session.playerId,name:'',bot:false,zug:0,darts:r.darts,rest:null,ziel:trainingsZiel(r),spiel:a.session.mode,
+   eintraege:a.session.events.map((e,i)=>({aktion:i,zug:0,nr:i+1,spielerId:a.session.playerId,hit:e.hit,ref:null}))};
+ }
+ const eintraege=[];let vorher=0;
+ const sammle=(x,i,m)=>{for(let j=vorher;j<m.log.length;j++){const d=m.log[j],nr=d.dartNo??d.visitDart;eintraege.push({aktion:i,zug:j-nr+1,nr,spieler:d.player,hit:d.hit?.points!==undefined?feldName(d.hit):feldName(d),bot:x.type==='bot',ref:x.cameraEvent??null,bust:!!d.bust});}vorher=m.log.length;};
+ let m,name,idx,rest,ids=a.playerIds,spielerId;
+ if(a.kind==='match'){
+  m=S.replay(a,sammle);idx=E.currentIndex(m);name=m.players[idx].name;rest=m.players[idx].remaining;spielerId=ids[idx];
+  return zusammen('match',a,m,{idx,name,rest,spielerId,bot:!m.finished&&m.players[idx].bot!=null,spiel:String(m.config.mode),leg:m.legNo,ausbullen:E.bullOffDue(m),namen:m.players.map(p=>p.name),reste:m.players.map(p=>p.remaining),spielerVon:e=>ids[e.spieler]},eintraege);
+ }
+ if(a.kind==='mode'){
+  m=V.replayMode(a,sammle);idx=m.turn;const p=m.players[idx];
+  return zusammen('mode',a,m,{idx,name:p.name,rest:p.rem??null,spielerId:ids[idx],bot:!m.finished&&p.bot!=null,spiel:a.game,leg:1,ausbullen:false,namen:m.players.map(x=>x.name),reste:m.players.map(x=>x.rem??x.score??x.lives??x.targetIdx??null),spielerVon:e=>ids[e.spieler]},eintraege);
+ }
+ if(a.kind==='team'){
+  const tm=T.replayTeam(a,sammle),t=T.teamView(a);m=tm.match;idx=E.currentIndex(m);
+  const idVon=n=>{const k=a.teams.flatMap(x=>x.players).indexOf(n);return ids[k]??null;};
+  return zusammen('team',a,m,{idx,name:t.thrower??m.players[idx].name,rest:m.players[idx].remaining,spielerId:t.thrower?idVon(t.thrower):null,bot:false,spiel:'doppel-'+m.config.mode,leg:m.legNo,ausbullen:false,namen:m.players.map(p=>p.name),reste:m.players.map(p=>p.remaining),spielerVon:()=>null},eintraege);
+ }
+ throw Error('Unbekannte Einheit');
+}
+function zusammen(art,a,m,x,eintraege){
+ for(const e of eintraege)e.spielerId=x.spielerVon(e);
+ const {spielerVon,...rest}=x;
+ return {art,id:a.id,fertig:m.finished,zug:m.log.length-m.visitDarts,darts:m.visitDarts,eintraege,...rest};
+}
+function trainingsZiel(r){const t=r.target;return r.rest!=null||t==null?null:String(t);}
+const zugDarts=(l,zug)=>l.eintraege.filter(e=>e.zug===zug);
+const letzterMensch=l=>{const e=[...l.eintraege].reverse().find(x=>!x.bot);return e?zugDarts(l,e.zug):[];};
+// Aufnahme, die zum Boardstand gehört: die laufende, sonst die zuletzt beendete menschliche.
+const boardZug=l=>l.darts?zugDarts(l,l.zug):letzterMensch(l);
+
+// ---------- Spielstand ändern ----------
+function buche(a,hit,ref=null,aim=null){
+ const x={type:'dart',hit,...(aim?{aim}:{}),...(ref?{cameraEvent:schluessel(ref)}:{})};
+ if(a.kind==='match')return S.matchAction(a,x);
+ if(a.kind==='mode')return V.modeAction(a,x);
+ if(a.kind==='team')return T.teamAction(a,x);
+ return {...a,session:M.recordDart(a.session,hit)};
+}
+function pruefe(a){if(a.kind==='match')S.replay(a);else if(a.kind==='mode')V.replayMode(a);else if(a.kind==='team')T.replayTeam(a);else M.evaluate(a.session);return a;}
+function ersetze(a,aktion,hit,ref){
+ M.field(hit);
+ if(a.kind==='training')return pruefe({...a,session:{...a.session,events:a.session.events.map((e,i)=>i===aktion?{...e,hit}:e)}});
+ return pruefe({...a,actions:a.actions.map((x,i)=>i===aktion?{...x,hit,...(ref?{cameraEvent:schluessel(ref)}:{})}:x)});
+}
+function entferne(a,aktion){
+ if(a.kind==='training')return pruefe({...a,session:{...a.session,events:a.session.events.filter((_,i)=>i!==aktion)}});
+ return pruefe({...a,actions:a.actions.filter((_,i)=>i!==aktion)});
+}
+// Ändert die Korrektur nur diesen einen Dart, oder verschiebt sich dadurch die Zugfolge (Bust, Finish, anderer Werfer)?
+function zugfolgeGleich(a,b){
+ const x=lage(a),y=lage(b);
+ return x.fertig===y.fertig&&x.zug===y.zug&&x.darts===y.darts&&x.idx===y.idx&&x.leg===y.leg&&x.eintraege.length===y.eintraege.length&&x.eintraege.every((e,i)=>{const f=y.eintraege[i];return e.zug===f.zug&&e.nr===f.nr&&e.spieler===f.spieler&&(!e.bot||e.hit===f.hit);});
+}
+
+// ---------- Alte Wurf-IDs in bestätigte Bereiche überführen ----------
+// Früher wuchs liveCameraConsumed um einen Eintrag je Dart und sperrte bei 20.000. Jetzt genügt je Quellgeneration die höchste
+// verarbeitete Nummer: Alles bis dorthin gilt als erledigt. Einträge der eigenen Kamera bleiben unverändert.
+export function migriere(db){
+ const alt=db.liveCameraConsumed;if(!Array.isArray(alt)||!alt.length)return db;
+ const rest=[],bis={};
+ for(const k of alt){
+  let v=null;try{v=JSON.parse(k);}catch{}
+  const m=Array.isArray(v)&&v[0]==='autodarts'&&typeof v[1]==='string'?/^([^:]+):(\d+)$/.exec(v[1]):null;
+  if(m)bis[m[1]]=Math.max(bis[m[1]]??0,Number(m[2]));else rest.push(k);
+ }
+ if(rest.length===alt.length)return db;
+ const g=eingang(db),erledigt={...bis};
+ for(const [k,n] of Object.entries(g.erledigt))erledigt[k]=Math.max(erledigt[k]??0,n);
+ return {...mit(db,{...g,erledigt:kappe(erledigt)}),liveCameraConsumed:rest};
+}
+const kappe=o=>{const k=Object.keys(o);return k.length<=MAX_GENERATIONEN?o:Object.fromEntries(k.slice(-MAX_GENERATIONEN).map(x=>[x,o[x]]));};
+const istErledigt=(g,id)=>{const [ep,n]=String(id).split(':');return (g.erledigt[ep]??0)>=Number(n);};
+function erledige(g,id){const [ep,n]=String(id).split(':');if((g.erledigt[ep]??0)>=Number(n))return g;const {[ep]:alt,...o}=g.erledigt;return {...g,erledigt:kappe({...o,[ep]:Number(n)})};}
+
+// ---------- Empfangen: lückenlos sichern, noch nichts werten ----------
+export function empfange(db,{status,events=[]}={},{jetzt=Date.now(),erster=false}={}){
+ const g=eingang(db);
+ if(!status?.epoch||!status.basis)return db; // Quelle hatte noch keinen Kontakt zu Autodarts
+ if(g.epoch===''){return mit(db,{...g,epoch:status.epoch,nr:status.nr});} // allererster Kontakt: Altbestand nie buchen
+ const neueGen=status.epoch!==g.epoch,ab=neueGen?0:g.nr;
+ const frisch=events.filter(e=>e.nr>ab).map(e=>({...e,epoch:status.epoch}));
+ const zusatz=[];
+ if(neueGen)zusatz.push({typ:'neustart',id:status.epoch+':start',epoch:status.epoch,aufnahme:status.basis.liste.length?1:0,basis:status.basis.liste,at:status.basis.at});
+ const erste=frisch[0]?.nr??status.nr+1;
+ if(erste>ab+1)zusatz.push({typ:'klaerung',id:status.epoch+':p'+erste,epoch:status.epoch,grund:'puffer',fehlen:erste-ab-1,vorher:[],jetzt:[],at:new Date(jetzt).toISOString()});
+ const alt=frisch.filter(e=>e.typ==='wurf'&&jetzt-Date.parse(e.at)>NACHHOL_MS);
+ if(erster&&!neueGen&&alt.length)zusatz.push({typ:'nachholen',id:status.epoch+':n'+alt[0].nr,epoch:status.epoch,bis:alt.at(-1).nr,at:new Date(jetzt).toISOString()});
+ if(!zusatz.length&&!frisch.length)return db;
+ const platz=MAX_WARTEND-g.warte.length-zusatz.length;
+ if(platz<=0)return db; // Eingang voll: nicht weiterlesen. Der Cursor bleibt stehen, nichts geht unbemerkt verloren.
+ const nimm=frisch.slice(0,platz),nr=nimm.length<frisch.length?nimm.at(-1).nr:Math.max(status.nr,nimm.at(-1)?.nr??0);
+ return mit(db,{...g,epoch:status.epoch,nr,warte:[...g.warte,...zusatz,...nimm]});
+}
+
+// ---------- Archivaufträge ----------
+// Das Wurfarchiv liegt getrennt vom Spielstand. Aufträge stehen deshalb erst im Eingang und werden dort nach dem
+// Übernehmen gestrichen. Doppelt ausgeführt ergeben sie dasselbe.
+const auftrag=(g,...x)=>({...g,archiv:[...g.archiv,...x]});
+function zeile(ev,l,art,opt,extra={}){
+ const pos=ev.pos?(opt.position?opt.position(ev.pos):{x:ev.pos.x,y:ev.pos.y}):null;
+ return {op:'neu',row:{id:ev.id,t:ev.at,hit:ev.hit,pos,spieler:l?.spielerId??null,art,...(l?{sitzung:l.id,spiel:l.spiel,...(l.leg?{leg:l.leg}:{})}:{}),aufnahme:ev.aufnahme??null,dart:ev.dart??null,...(l?.rest!=null?{rest:l.rest}:{}),...(l?.ziel?{ziel:l.ziel}:{}),...(opt.kalibrierung?{kal:opt.kalibrierung}:{}),quelle:'autodarts',rev:0,...extra}};
+}
+const frei=(g,ev,art,opt)=>auftrag(erledige(g,ev.id),zeile(ev,null,art,opt));
+export function archivAnwenden(rows,auftraege){
+ const m=new Map(rows.map(r=>[r.id,r]));
+ for(const x of auftraege){
+  if(x.op==='neu'){if(!m.has(x.row.id))m.set(x.row.id,x.row);continue;}
+  const r=m.get(x.ref);if(!r)continue;
+  if(x.op==='korrektur'&&r.hit!==x.hit)m.set(x.ref,{...r,hit:x.hit,...(x.pos!==undefined?{pos:x.pos}:{}),urspruenglich:r.urspruenglich??r.hit,rev:(r.rev??0)+1});
+  if(x.op==='zurueck'&&!r.zurueck)m.set(x.ref,{...r,zurueck:true,rev:(r.rev??0)+1});
+ }
+ return [...m.values()];
+}
+export const archivErledigt=(db,n)=>{const g=eingang(db);return n&&g.archiv.length?mit(db,{...g,archiv:g.archiv.slice(n)}):db;};
+
+const refVon=k=>{try{const v=JSON.parse(k);return v?.[0]==='autodarts'?v[1]:null;}catch{return null;}};
+function verweise(a,g){
+ const m=new Map();if(!a)return m;
+ if(a.kind==='training'){if(g.training?.sitzung===a.session.id)g.training.refs.forEach((r,i)=>{if(r&&a.session.events[i])m.set(r,a.session.events[i].hit);});return m;}
+ for(const x of a.actions)if(x.cameraEvent){const r=refVon(x.cameraEvent);if(r)m.set(r,x.hit);}
+ return m;
+}
+// Nach Undo oder Handkorrektur Archiv und Trefferkarte an die gültige Fassung angleichen. Vor jedem Speichern aufrufen.
+export function angleichen(vorher,nachher){
+ const a=vorher?.active,b=nachher?.active;
+ if(!a||!b||a===b||a.kind!==b.kind||(a.id??a.session?.id)!==(b.id??b.session?.id))return nachher;
+ const la=a.kind==='training'?a.session.events:a.actions,lb=b.kind==='training'?b.session.events:b.actions;
+ if(lb.length>=la.length&&la.every((x,i)=>x===lb[i]))return nachher; // nur angehängt
+ let g=eingang(nachher);const alt=verweise(a,eingang(vorher)),ops=[];
+ if(b.kind==='training'&&g.training?.sitzung===b.session.id&&g.training.refs.length>lb.length)g={...g,training:{...g.training,refs:g.training.refs.slice(0,lb.length)}};
+ const neu=verweise(b,g);
+ for(const [r,h] of alt){if(!neu.has(r))ops.push({op:'zurueck',ref:r});else if(neu.get(r)!==h)ops.push({op:'korrektur',ref:r,hit:neu.get(r)});}
+ let d=nachher;
+ if(b.kind==='match'&&b.positions?.length){
+  const l=lage(b),nr=new Map();l.eintraege.forEach((e,i)=>{const r=e.ref&&refVon(e.ref);if(r)nr.set(r,{n:i+1,hit:e.hit});});
+  const anzahl=l.eintraege.length;
+  const positions=b.positions.flatMap(p=>p.ref?(nr.has(p.ref)?[{...p,...nr.get(p.ref)}]:[]):p.n<=anzahl?[p]:[]);
+  d={...d,active:{...b,positions}};
+ }
+ return ops.length||g!==eingang(nachher)?mit(d,auftrag(g,...ops)):d;
+}
+
+// ---------- Verarbeiten ----------
+// opt: modus 'spiel' | 'test' | 'aus' (Handeingabe gewählt), ausbullen, ergaenzen (fehlende Darts nach Entnahme ohne Frage als
+// Fehlwurf), ziel (vor dem Wurf gewähltes Feld), position(pos) → mm, kalibrierung.
+export function verarbeite(db,opt={}){
+ const meldungen=[],bull=[];let d=einheitBeendet(migriere(db)),halt=''; // eine Klärung ohne zugehöriges Spiel darf nichts blockieren
+ while(true){
+  const g=eingang(d);if(g.fall){halt='klaerung';break;}
+  const ev=g.warte[0];if(!ev)break;
+  const r=schritt(d,ev,opt,meldungen,bull);
+  if(r.halt){halt=r.halt;break;}
+  d=r.db;
+ }
+ return {db:d,meldungen,bull,halt};
+}
+const weiter=(db,g)=>({db:mit(db,{...g,warte:g.warte.slice(1)})});
+const neuerFall=(db,g,ev,grund,l,extra={})=>({db:mit(db,{...g,warte:g.warte.slice(1),fall:{id:ev.id??ev.epoch+':f'+ev.nr,grund,at:ev.at,sitzung:l.id,epoch:ev.epoch,aufnahme:ev.aufnahme??0,ev,...extra}})});
+const gebunden=(g,l)=>g.zug?.sitzung===l.id||l.eintraege.some(e=>e.ref&&refVon(e.ref))||(g.training?.sitzung===l.id);
+
+function schritt(db,ev,opt,meldungen,bull){
+ let g=eingang(db);const a=db.active;
+ const ruht=opt.modus==='test'?'test':g.pause?'pause':!a?'frei':opt.modus==='aus'?'handeingabe':'';
+ if(ev.typ==='wurf'){
+  if(istErledigt(g,ev.id))return weiter(db,g); // erneute Zustellung
+  if(ruht){meldungen.push({art:'frei',grund:ruht,hit:ev.hit,id:ev.id});return weiter(db,frei(g,ev,ruht,opt));}
+  const l=lage(a);
+  if(l.fertig){meldungen.push({art:'frei',grund:'nach-spielende',hit:ev.hit,id:ev.id});return weiter(db,frei(g,ev,'nach-spielende',opt));}
+  if(a.kind==='match'&&a.inputMode==='visit')return {halt:'aufnahme-modus'};
+  if(l.ausbullen||opt.ausbullen){bull.push(ev);return weiter(db,frei(g,ev,'ausbullen',opt));}
+  return wurf(db,g,a,l,ev,opt,meldungen);
+ }
+ if(ev.typ==='korrektur'||ev.typ==='entfernt'){
+  if(!ev.ref)return weiter(db,g);
+  const l=a?lage(a):null,i=l?stelle(a,g,l,ev.ref):-1;
+  const op=ev.typ==='korrektur'?{op:'korrektur',ref:ev.ref,hit:ev.hit,...(ev.pos?{pos:opt.position?opt.position(ev.pos):ev.pos}:{})}:{op:'zurueck',ref:ev.ref};
+  if(i<0)return weiter(db,auftrag(g,op)); // freier Wurf oder schon zurückgenommen: nur das Archiv betrifft es
+  if(ev.typ==='entfernt')return neuerFall(db,g,ev,'entfernt',l);
+  let neu=null;try{neu=ersetze(a,l.eintraege[i].aktion,ev.hit);}catch{}
+  const eindeutig=neu&&(a.kind==='training'?i===l.eintraege.length-1:zugfolgeGleich(a,neu));
+  if(!eindeutig)return neuerFall(db,g,ev,'korrektur',l);
+  meldungen.push({art:'korrigiert',id:ev.ref,von:ev.von,hit:ev.hit,name:nameVon(l,i)});
+  const mitOp=mit(db,auftrag(g,op)),d=angleichen(mitOp,{...mitOp,active:neu});
+  return weiter(d,eingang(d));
+ }
+ if(ev.typ==='ausfall'){if(!ruht)meldungen.push({art:'ausfall',dauerMs:ev.dauerMs});return weiter(db,g);}
+ if(ruht)return weiter(db,{...g,zug:null});
+ const l=lage(a);
+ if(l.fertig||opt.ausbullen||l.ausbullen)return weiter(db,{...g,zug:null});
+ if(ev.typ==='entnahme'){
+  const z=g.zug;
+  if(l.art==='training'||!z||z.sitzung!==l.id||z.epoch!==ev.epoch||z.aufnahme!==ev.aufnahme||z.start!==l.zug||!l.darts)return weiter(db,g);
+  if(opt.ergaenzen){const r=fuelle(db,l);meldungen.push({art:'ergaenzt',anzahl:r.anzahl,name:l.name});return weiter({...db,active:r.active},{...g,zug:null});}
+  return neuerFall(db,g,ev,'unvollstaendig',l);
+ }
+ if(ev.typ==='unlesbar')return l.bot?weiter(db,g):neuerFall(db,g,ev,'unlesbar',l);
+ if(ev.typ==='nachholen')return neuerFall(db,g,ev,'nachholen',l,{bis:ev.bis});
+ if(ev.typ==='neustart'){
+  if(!gebunden(g,l))return weiter(db,{...g,zug:null,training:g.training});
+  if(l.art==='training')return weiter(db,{...g,zug:null});
+  const b=boardZug(l),basis=treffer(ev.basis);
+  if(gleich(basis,treffer(b)))return weiter(db,{...g,zug:b.length?{sitzung:l.id,epoch:ev.epoch,aufnahme:ev.aufnahme,start:b[0].zug}:null});
+  if(!basis.length){
+   if(l.darts&&!l.bot&&zugDarts(l,l.zug).some(e=>e.ref))return neuerFall(db,g,ev,'unvollstaendig',l);
+   return weiter(db,{...g,zug:null});
+  }
+  return neuerFall(db,g,ev,'luecke',l,{vorher:[],jetzt:ev.basis,neustart:true});
+ }
+ if(ev.typ==='klaerung'){
+  if(ev.grund==='puffer')return neuerFall(db,g,ev,'puffer',l,{fehlen:ev.fehlen});
+  if(l.art!=='training'){
+   const b=boardZug(l);
+   if(b.length&&gleich(treffer(ev.jetzt),treffer(b)))return weiter(db,{...g,zug:{sitzung:l.id,epoch:ev.epoch,aufnahme:ev.aufnahme,start:b[0].zug}}); // inzwischen von Hand vollständig erfasst
+  }
+  return neuerFall(db,g,ev,'luecke',l,{vorher:ev.vorher,jetzt:ev.jetzt});
+ }
+ return weiter(db,g); // unbekannter Eintrag: überspringen statt blockieren
+}
+const nameVon=(l,i)=>l.namen?.[l.eintraege[i]?.spieler]??l.name;
+function stelle(a,g,l,ref){
+ if(a.kind==='training')return g.training?.sitzung===l.id?g.training.refs.indexOf(ref):-1;
+ const k=schluessel(ref);return l.eintraege.findIndex(e=>e.ref===k);
+}
+// Handeingabe während eines Ausfalls: Steht an derselben Stelle der Aufnahme schon ein Dart von Hand?
+// Nur Eingaben seit Beginn des Ausfalls kommen in Frage, sonst träfe es eine ältere, unabhängige Aufnahme.
+function handDart(g,l,ev){
+ if(!ev.nachgeholt||g.ausfall?.sitzung!==l.id)return null;
+ const e=boardZug(l).find(x=>x.nr===ev.dart);
+ return e&&!e.ref&&!e.bot&&e.aktion>=g.ausfall.aktionen?e:null;
+}
+export function merkeAusfall(db){
+ const a=db.active,g=eingang(db);if(!a||a.kind==='training'||g.ausfall?.sitzung===a.id)return db;
+ return mit(db,{...g,ausfall:{sitzung:a.id,aktionen:a.actions.length}});
+}
+function koppeln(db,g,a,l,e,ev,opt){
+ const active=ersetze(a,e.aktion,e.hit,ev.id);
+ const wer={...l,spielerId:e.spielerId};
+ return {db:{...db,active},g:auftrag(erledige({...g,zug:{sitzung:l.id,epoch:ev.epoch,aufnahme:ev.aufnahme,start:e.zug}},ev.id),zeile({...ev,hit:e.hit},wer,l.art,opt))};
+}
+function wurf(db,g,a,l,ev,opt,meldungen){
+ if(l.art==='training')return gebucht(db,g,a,l,ev,opt,meldungen);
+ const z=g.zug?.sitzung===l.id&&g.zug.epoch===ev.epoch?g.zug:null;
+ const hand=handDart(g,l,ev);
+ if(hand){
+  if(hand.hit===ev.hit){const r=koppeln(db,g,a,l,hand,ev,opt);meldungen.push({art:'gekoppelt',id:ev.id,hit:ev.hit,name:nameVon(l,l.eintraege.indexOf(hand))});return weiter(r.db,r.g);}
+  if(hand.hit!=='MISS')return neuerFall(db,g,ev,'doppelt',l);
+ }
+ if(z&&z.aufnahme===ev.aufnahme&&z.start!==l.zug){
+  if(l.zug>z.start){ // Zug schon beendet (Bust, Finish, von Hand vervollständigt): gehört nicht dem nächsten Werfer
+   meldungen.push({art:'nach-zugende',hit:ev.hit,id:ev.id});
+   const wer=l.eintraege.find(e=>e.zug===z.start);
+   return weiter(db,auftrag(erledige(g,ev.id),zeile(ev,{...l,spielerId:wer?.spielerId??null,rest:null},'nach-zugende',opt)));
+  }
+  return neuerFall(db,g,ev,'zug-unklar',l);
+ }
+ if(l.bot)return neuerFall(db,g,ev,'bot-zug',l);
+ if(z&&z.aufnahme!==ev.aufnahme&&z.start===l.zug&&l.darts){
+  // Neue Aufnahme am Board, obwohl die alte im Spiel noch offen ist. Den Dart nicht dem Falschen geben.
+  const halt=neuerFall(db,g,{...ev,id:ev.id+'-z'},'unvollstaendig',l);
+  return {db:mit(halt.db,{...eingang(halt.db),warte:g.warte})};
+ }
+ return gebucht(db,g,a,l,ev,opt,meldungen);
+}
+function gebucht(db,g,a,l,ev,opt,meldungen,extra={}){
+ let active;
+ try{active=buche(a,ev.hit,ev.id,l.art==='match'?opt.ziel??null:null);}
+ catch(e){return neuerFall(db,g,ev,'nicht-buchbar',l,{fehler:String(e.message).slice(0,200)});}
+ const wer=opt.ziel&&l.art==='match'?{...l,ziel:opt.ziel}:l;
+ let n=auftrag(erledige(g,ev.id),zeile(ev,wer,l.art,opt,extra));
+ if(l.art==='training'){const alt=n.training?.sitzung===l.id?n.training.refs:[];const refs=alt.slice();refs[l.darts]=ev.id;for(let i=0;i<refs.length;i++)refs[i]??=null;n={...n,training:{sitzung:l.id,refs}};}
+ else n={...n,zug:{sitzung:l.id,epoch:ev.epoch,aufnahme:ev.aufnahme,start:l.zug},...(ev.nachgeholt?{}:{ausfall:null})};
+ const pos=n.archiv.at(-1).row.pos;
+ if(l.art==='match'&&pos)active={...active,positions:[...(active.positions??[]),{n:l.eintraege.length+1,ref:ev.id,hit:ev.hit,x:Math.round(pos.x*10)/10,y:Math.round(pos.y*10)/10,src:'ad'}]};
+ opt.ziel=null; // die Zielwahl gilt für genau einen Dart
+ meldungen.push({art:'gebucht',id:ev.id,hit:ev.hit,name:l.name});
+ return weiter({...db,active},n);
+}
+function fuelle(db,l,hits=[]){
+ let a=db.active,anzahl=0;
+ for(let i=l.darts;i<3;i++){const x=lage(a);if(x.fertig||x.zug!==l.zug)break;a=buche(a,hits[anzahl]??'MISS');anzahl++;}
+ return {active:a,anzahl};
+}
+
+// ---------- Klärung ----------
+export const GRUND_TEXT={
+ luecke:'Die Verbindung zu Autodarts war kurz weg. Der Stand am Board passt nicht eindeutig zur Aufnahme im Spiel.',
+ unvollstaendig:'Die Darts wurden gezogen, bevor drei Darts erkannt waren.',
+ korrektur:'In Autodarts wurde ein Treffer geändert. Das verschiebt die Reihenfolge im Spiel.',
+ entfernt:'In Autodarts wurde ein Dart gelöscht.',
+ 'bot-zug':'Ein Dart kam an, während der Computer dran war.',
+ doppelt:'Du hast während der Unterbrechung von Hand eingegeben. Autodarts meldet an derselben Stelle einen anderen Treffer.',
+ 'zug-unklar':'Nach dem Zurücknehmen ist unklar, zu welcher Aufnahme dieser Dart gehört.',
+ 'nicht-buchbar':'Dieser Dart konnte nicht gewertet werden.',
+ puffer:'Zwischen zwei Abfragen kamen mehr Würfe an, als zwischengespeichert werden können. Ein Teil fehlt.',
+ nachholen:'Während BullseyeClub geschlossen war, hat Autodarts weitere Würfe erkannt.',
+ unlesbar:'Autodarts hat einen Dart erkannt, aber das Feld ist nicht lesbar.'
+};
+const klartext=h=>h==='MISS'?'Fehlwurf':h;
+const liste=x=>x.map(klartext).join(', ');
+// Alle Wege, die im aktuellen Stand möglich sind. Jeder liefert den fertigen neuen Datensatz, daraus entsteht die Vorschau.
+function wege(db,f,daten={},opt={}){
+ const g=eingang(db),a=db.active,l=lage(a),ev=f.ev,out=[];
+ const zu=(d=db,x={})=>mit(d,{...eingang(d),fall:null,...x});
+ const zugAuf=start=>({sitzung:l.id,epoch:f.epoch,aufnahme:f.aufnahme,start});
+ const weg=(id,label,fn)=>out.push({id,label,fn});
+ // Geklärte Darts tragen die Kennung des Falls. So lassen auch sie sich zurücknehmen und im Archiv wiederfinden.
+ const bookListe=(d,hits)=>{let x=d;hits.forEach((h,i)=>{
+  let y=lage(x.active);while(y.bot&&!y.fertig){x={...x,active:x.active.kind==='mode'?V.modeAction(x.active,{type:'bot'}):S.matchAction(x.active,{type:'bot'})};y=lage(x.active);}
+  if(y.fertig)throw Error('Das Spiel ist dann schon beendet.');
+  const id=f.id+':'+i;
+  x=mit({...x,active:buche(x.active,h.hit,id)},auftrag(eingang(x),zeile({id,at:f.at,hit:h.hit,pos:h.pos,aufnahme:f.aufnahme,dart:y.darts+1},y,y.art,opt,{geklaert:true})));});return x;};
+ const hier=l.art==='training'?[]:zugDarts(l,l.zug),board=l.art==='training'?[]:boardZug(l);
+ if(f.grund==='unvollstaendig'){
+  const n=3-l.darts;
+  weg('uebernehmen',n===1?'Fehlenden Dart übernehmen':'Fehlende Darts übernehmen',()=>zu({...db,active:fuelle(db,l,daten.hits).active},{zug:null}));
+  weg('bereits','Aufnahme läuft noch',()=>zu(db,{zug:null}));
+ }
+ if(f.grund==='luecke'){
+  const J=treffer(f.jetzt),H=treffer(hier);
+  if(l.art==='training'){
+   const neu=beginntMit(J,treffer(f.vorher))?f.jetzt.slice(f.vorher.length):f.jetzt;
+   if(neu.length)weg('uebernehmen',neu.length===1?'Fehlenden Dart übernehmen':'Fehlende Darts übernehmen',()=>zu(bookListe(db,neu)));
+  }else{
+   if(!l.bot&&J.length>H.length&&beginntMit(J,H)&&!gleich(J,treffer(board)))weg('uebernehmen',J.length-H.length===1?'Fehlenden Dart übernehmen':'Fehlende Darts übernehmen',()=>zu(bookListe(db,f.jetzt.slice(H.length)),{zug:zugAuf(l.zug)}));
+   if(hier.length&&J.length>=H.length&&!beginntMit(J,H))weg('korrigieren','Treffer korrigieren',()=>{
+    let x=db;for(let i=0;i<H.length;i++)if(H[i]!==J[i])x={...x,active:ersetze(x.active,hier[i].aktion,J[i])};
+    const y=lage(x.active),offen=y.zug===l.zug&&!y.fertig;if(!offen&&J.length>H.length)throw Error('Mit diesen Treffern endet die Aufnahme früher.');
+    return angleichen(db,zu(bookListe(x,f.jetzt.slice(H.length)),{zug:zugAuf(l.zug)}));});
+   if(hier.length&&J.length)weg('neue-aufnahme','Neue Aufnahme übernehmen',()=>{const x=bookListe({...db,active:fuelle(db,l).active},f.jetzt),b=boardZug(lage(x.active));return zu(x,{zug:zugAuf(b[0].zug)});});
+   if(hier.length&&!J.length)weg('uebernehmen','Fehlende Darts übernehmen',()=>zu({...db,active:fuelle(db,l,daten.hits).active},{zug:null}));
+  }
+  weg('bereits','Bereits erfasst',()=>zu(db,{zug:board.length&&J.length?zugAuf(board[0].zug):null}));
+ }
+ if(f.grund==='korrektur'||f.grund==='entfernt'){
+  const i=stelle(a,g,l,ev.ref);
+  if(i>=0&&f.grund==='korrektur')weg('korrigieren','Treffer korrigieren',()=>angleichen(db,zu({...db,active:ersetze(a,l.eintraege[i].aktion,ev.hit)},{zug:g.zug})));
+  if(i>=0&&f.grund==='entfernt')weg('korrigieren','Treffer zurücknehmen',()=>{
+   const d=angleichen(db,zu({...db,active:entferne(a,l.eintraege[i].aktion)}));
+   const t=eingang(d);return l.art==='training'&&t.training?mit(d,auftrag({...t,training:{...t.training,refs:g.training.refs.filter((_,j)=>j!==i)}},{op:'zurueck',ref:ev.ref})):d;});
+  weg('bereits','So lassen',()=>zu(db));
+ }
+ if(['bot-zug','zug-unklar','nicht-buchbar'].includes(f.grund)){
+  if(!l.bot&&!l.fertig)weg('uebernehmen','Für '+(l.name||'dich')+' werten',()=>{const r=gebucht(mit(db,{...g,fall:null,warte:[null,...g.warte]}),{...g,fall:null,warte:[null,...g.warte]},a,l,ev,{...opt},[]);if(eingang(r.db).fall)throw Error(eingang(r.db).fall.fehler||'Nicht möglich');return r.db;});
+  weg('verwerfen','Zählt nicht',()=>mit(db,frei({...g,fall:null},ev,'ungeklaert',opt)));
+ }
+ if(f.grund==='doppelt'){
+  const e=handDart(g,l,ev);
+  if(e){
+   weg('korrigieren','Treffer korrigieren',()=>{const r=koppeln(db,{...g,fall:null},ersetze(a,e.aktion,ev.hit),l,{...e,hit:ev.hit},ev,opt);return mit(r.db,r.g);});
+   weg('bereits','Bereits erfasst',()=>{const r=koppeln(db,{...g,fall:null},a,l,e,ev,opt);return mit(r.db,r.g);});
+  }
+  if(!l.bot&&!l.fertig)weg('uebernehmen','Fehlenden Dart übernehmen',()=>{const w={...g,fall:null,warte:[null,...g.warte]};const r=gebucht(mit(db,w),w,a,l,ev,{...opt},[]);if(eingang(r.db).fall)throw Error('Nicht möglich');return r.db;});
+  if(!e)weg('verwerfen','Zählt nicht',()=>mit(db,frei({...g,fall:null},ev,'ungeklaert',opt)));
+ }
+ if(f.grund==='unlesbar'){
+  weg('uebernehmen','Fehlenden Dart übernehmen',()=>zu({...db,active:buche(a,daten.hits?.[0]??'MISS')},{zug:l.art==='training'?g.zug:zugAuf(l.zug)}));
+  weg('bereits','Bereits erfasst',()=>zu(db));
+ }
+ if(f.grund==='puffer')weg('bereits','Der Spielstand stimmt',()=>zu(db,{zug:null}));
+ if(f.grund==='nachholen'){
+  weg('uebernehmen','Würfe für dieses Spiel übernehmen',()=>zu(db));
+  weg('verwerfen','Würfe zählen nicht',()=>{let x={...g,fall:null};const bleibt=[];for(const e of g.warte){if(e.epoch===f.epoch&&e.nr<=f.bis){if(e.typ==='wurf')x=frei(x,e,'ungeklaert',opt);}else bleibt.push(e);}return mit(db,{...x,warte:bleibt,zug:null});});
+ }
+ return out;
+}
+const marke=db=>{const a=db.active,g=eingang(db);return a?(a.id??a.session.id)+'/'+(a.actions??a.session.events).length+'/'+(g.fall?.id??''):'';};
+function wirkung(vor,nach){
+ const a=lage(vor.active),b=lage(nach.active);
+ if(b.art==='training')return b.darts===a.darts?'Es ändert sich nichts.':'Danach '+b.darts+' Darts in dieser Übung.';
+ const teile=a.namen.flatMap((n,i)=>a.reste[i]!==b.reste[i]?[n+': '+a.reste[i]+' → '+b.reste[i]]:[]);
+ if(b.fertig)return [...teile,'Das Spiel ist damit beendet.'].join(' · ');
+ teile.push(a.zug===b.zug&&a.darts===b.darts&&!teile.length?'Der Spielstand bleibt gleich.':'Danach: '+b.name+', Dart '+(b.darts+1));
+ return teile.join(' · ');
+}
+// Was der Dialog zeigt. null = nichts offen. Veraltet ist ein Dialog, dessen marke nicht mehr passt.
+export function fallAnsicht(db,daten={},opt={}){
+ const g=eingang(db),f=g.fall;if(!f||!db.active)return null;
+ const l=lage(db.active);if(l.id!==f.sitzung)return null;
+ const zug=l.art==='training'?l.eintraege.slice(-3):f.grund==='korrektur'||f.grund==='entfernt'?(()=>{const i=stelle(db.active,g,l,f.ev.ref);return i<0?[]:zugDarts(l,l.eintraege[i].zug);})():boardZug(l);
+ const wer=l.art==='training'?'':l.darts?l.name:zug.length&&f.grund!=='bot-zug'?l.namen[zug[0].spieler]:l.name;
+ const board=f.grund==='luecke'?treffer(f.jetzt):f.grund==='unvollstaendig'?[]:f.ev?.hit?(f.grund==='korrektur'?zug.map(e=>e.ref===schluessel(f.ev.ref)?f.ev.hit:e.hit):f.grund==='entfernt'?zug.filter(e=>e.ref!==schluessel(f.ev.ref)).map(e=>e.hit):[f.ev.hit]):null;
+ const optionen=wege(db,f,daten,opt).map(w=>{let text='',fehler='';try{text=wirkung(db,w.fn());}catch(e){fehler=String(e.message);}return {id:w.id,label:w.label,text,fehler};});
+ return {id:f.id,marke:marke(db),grund:f.grund,text:GRUND_TEXT[f.grund],detail:f.fehler??(f.fehlen?f.fehlen+' Einträge fehlen.':''),hand:!!f.hand,spieler:wer,rest:l.rest,
+  imSpiel:zug.map(e=>({hit:e.hit,hand:!e.ref&&l.art!=='training'})),board,fehlende:f.grund==='unvollstaendig'?3-l.darts:f.grund==='unlesbar'?1:f.grund==='luecke'&&!f.jetzt.length&&l.art!=='training'?3-l.darts:0,wartend:g.warte.filter(e=>e?.typ==='wurf').length,optionen};
+}
+// Genau eine Entscheidung je Fall. Zweiter Klick oder veralteter Dialog ändern nichts.
+export function entscheide(db,{id,marke:m,option,daten={}},opt={}){
+ const g=eingang(db),f=g.fall;
+ if(!f||f.id!==id)return {db,ok:false,grund:'erledigt'};
+ if(option==='hand')return {db:mit(db,{...g,fall:{...f,hand:true}}),ok:true};
+ if(option==='fertig'&&f.hand)return {db:mit(db,f.ev?.typ==='wurf'?frei({...g,fall:null,zug:null},f.ev,'von-hand-geklaert',opt):{...g,fall:null,zug:null}),ok:true};
+ if(m!==undefined&&m!==marke(db))return {db,ok:false,grund:'veraltet'};
+ const w=wege(db,f,daten,opt).find(x=>x.id===option);
+ if(!w)return {db,ok:false,grund:'veraltet'};
+ try{return {db:w.fn(),ok:true};}catch(e){return {db,ok:false,grund:'nicht-moeglich',fehler:String(e.message)};}
+}
+// Beim Verwerfen oder Speichern einer Einheit: Fall und Zugbezug gehören zu ihr und enden mit ihr. Wartende Würfe bleiben als freie Würfe erhalten.
+export function einheitBeendet(db){
+ const g=db?.wurfEingang;if(!g)return db;
+ const a=db.active,id=a?(a.id??a.session?.id):null;
+ if((g.fall&&g.fall.sitzung!==id)||(g.zug&&g.zug.sitzung!==id)||(g.training&&g.training.sitzung!==id)){
+  let n={...g};
+  if(n.fall&&n.fall.sitzung!==id){if(n.fall.ev?.typ==='wurf')n=frei(n,n.fall.ev,'ungeklaert',{});n={...n,fall:null};for(const e of n.warte)if(e.typ==='wurf'&&!istErledigt(n,e.id))n=frei(n,e,'ungeklaert',{});n={...n,warte:[]};}
+  if(n.zug&&n.zug.sitzung!==id)n={...n,zug:null};
+  if(n.training&&n.training.sitzung!==id)n={...n,training:null};
+  return mit(db,n);
+ }
+ return db;
+}
+// Nach dem Einspielen einer Sicherung: Der Lesestand gehört zur laufenden Quelle, nicht zur Sicherung. Offene Klärung und Archivaufträge kommen aus der Sicherung.
+export function nachWiederherstellung(jetzt,neu){
+ if(!jetzt?.wurfEingang&&!neu?.wurfEingang)return neu;
+ const a=eingang(jetzt),b=eingang(neu),erledigt={...b.erledigt};
+ for(const [k,n] of Object.entries(a.erledigt))erledigt[k]=Math.max(erledigt[k]??0,n);
+ return mit(neu,{...b,epoch:a.epoch,nr:a.nr,erledigt,zug:null});
+}
+export function pruefeEingang(g){
+ if(g===undefined)return;
+ const ok=g&&g.version===1&&typeof g.epoch==='string'&&Number.isInteger(g.nr)&&g.erledigt&&typeof g.erledigt==='object'&&Array.isArray(g.warte)&&g.warte.length<=MAX_WARTEND+10&&Array.isArray(g.archiv)&&g.archiv.length<=20000&&(g.fall===null||(typeof g.fall?.id==='string'&&Object.hasOwn(GRUND_TEXT,g.fall.grund)));
+ if(!ok)throw Error('Ungültiger Wurfeingang.');
+}
+export const pausiere=(db,an)=>mit(db,{...eingang(db),pause:!!an,...(an?{zug:null}:{})});
