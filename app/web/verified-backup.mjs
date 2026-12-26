@@ -134,7 +134,7 @@ function checkImportedEntry(key,r,profileId,owners){
 }
 // 0.26.0 AP01: echtes Programmschema und jede Verknüpfung über die Engine-Regel (linkProgramTraining) neu prüfen.
 // Verwaiste Verknüpfungen, fremde Trainings und unbekannte Übungen werden abgelehnt, nie still übernommen.
-const PROGRAM_WEEKS=[4,8,12],PROGRAM_MINUTES=[20,30,45,60];
+const PROGRAM_WEEKS=[4,8,12],PROGRAM_MINUTES=[15,20,30,45,60];
 function verifyProgram(p,sessions){
  if(!plain(p)||p.schemaVersion!==1||!id(p.id)||!id(p.playerId)||!Number.isFinite(Date.parse(p.createdAt)))throw Error('Trainingsprogramm mit ungültigem Schema: '+(p&&p.id));
  if(!PROGRAM_WEEKS.includes(p.weeks)||!PROGRAM_MINUTES.includes(p.minutes))throw Error('Trainingsprogramm mit ungültigem Plan: '+p.id);

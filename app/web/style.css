@@ -601,7 +601,7 @@ nav button.nav-heading[aria-expanded="true"] .nav-pfeil{transform:rotate(90deg)}
 .start-hero .gross{min-height:52px;font-size:17px;padding:12px 22px}
 .schnell{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
 .start-hero h1{margin-bottom:12px}
-@media(min-width:801px){body[data-page="home"] .dashboard-grid{grid-template-columns:repeat(4,minmax(0,1fr))}nav .nav-group button[data-nav]{display:flex;align-items:center}aside nav button .nav-icon{flex:none}}
+@media(min-width:801px){body:is([data-page="home"],[data-page="program"]) .dashboard-grid{grid-template-columns:repeat(4,minmax(0,1fr))}nav .nav-group button[data-nav]{display:flex;align-items:center}aside nav button .nav-icon{flex:none}}
 .schnell .tile b{font-size:15px;overflow-wrap:anywhere;hyphens:auto}
 .schnell .tile{display:flex;flex-direction:row;align-items:center;gap:10px;min-height:52px;text-align:left}
 .schnell-wahl{margin-top:10px}
@@ -614,3 +614,38 @@ nav button.nav-heading[aria-expanded="true"] .nav-pfeil{transform:rotate(90deg)}
 .schnell .tile{justify-content:flex-start}
 @media(max-width:800px){body.menue-offen aside{position:relative;z-index:60}}
 @media(max-width:560px){header .ver-chip,header .hb-link{display:none}#topinfo{flex-wrap:nowrap;min-width:0}}
+
+/* V2 Etappe 3: Coach, Übungskarten, Trainingsplan */
+.uebungen{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px;margin:12px 0}
+.uebung{border-top:1px solid var(--line);padding-top:12px;min-width:0}
+.uebung h3{margin:0;font-size:18px}
+.kz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:10px 0;font-variant-numeric:tabular-nums}
+.kz>div{display:grid;align-content:start;gap:2px;min-width:0}
+.kz b{font-size:20px;line-height:1.2}
+.kz b.ok,.ok{color:var(--accent)}.kz b.bad{color:var(--bad)}
+.pill.warn{border-color:var(--series-2,#d6a13a);color:var(--series-2,#d6a13a)}
+.mini-verlauf{display:block;width:100%;max-width:420px;height:48px}
+.mini-verlauf polyline{fill:none;stroke:var(--accent);stroke-width:2;vector-effect:non-scaling-stroke}
+.mini-verlauf circle{fill:var(--accent)}
+.mini-verlauf .ziel{stroke:var(--muted);stroke-dasharray:4 4;vector-effect:non-scaling-stroke}
+.aufgaben{display:grid;margin:10px 0}
+.aufgabe{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.aufgabe>div{display:grid}.aufgabe .min{color:var(--muted);font-variant-numeric:tabular-nums}
+.aufgabe.fertig>div{opacity:.6}
+.aufgabe select{min-height:44px;max-width:150px}
+.grund{margin:0 0 8px 68px;font-size:14px}
+.plan-tag{border-top:1px solid var(--line)}
+.plan-tag summary{display:flex;gap:14px;align-items:baseline;padding:12px 2px;color:var(--text);cursor:pointer}
+.plan-tag summary::before{content:'›';color:var(--muted);transition:transform .18s ease}
+.plan-tag[open] summary::before{transform:rotate(90deg)}
+.plan-tag summary::-webkit-details-marker{display:none}
+.plan-tag summary b{min-width:92px}.plan-tag summary span:last-child{margin-left:auto}
+.verschieben{display:inline-grid;margin:6px 0 14px}
+.revision{padding:8px 0;border-top:1px solid var(--line)}.revision p{margin:2px 0}
+.ergebnis{font-size:26px;font-weight:700;margin:4px 0 10px}
+.drei{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.drei h3{font-size:15px;margin:0 0 4px}.drei p{margin:0 0 10px}
+@media(min-width:1300px){body:not([data-page="active"]) main #app>.breit.breit{grid-column:1/-1}}
+.card.breit>*{justify-self:stretch}.card.breit>.aufgaben,.card.breit>.plan-tag,.card.breit>.uebungen,.card.breit>.warum,.card.breit>.drei{width:100%;max-width:none}
+.card.breit>button{justify-self:start}
+@media(max-width:560px){.aufgabe{grid-template-columns:48px minmax(0,1fr)}.aufgabe>.row{grid-column:1/-1}.grund{margin-left:0}.kz b{font-size:17px}}

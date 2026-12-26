@@ -75,3 +75,7 @@ export * from './progression-ladder.mjs';
 export * from './checkout-recovery.mjs';
 
 export * from './lab-longitudinal.mjs';
+
+export * from './training-evidence.mjs';
+
+export * from './training-plan-dynamik.mjs';

@@ -121,5 +121,30 @@ test('Oberfläche',nebeneinander,async t=>{
   await s.klick('.nav-toggle');for(const type of ['keyDown','keyUp'])await s.ruf('Input.dispatchKeyEvent',{type,key:'Escape',code:'Escape',windowsVirtualKeyCode:27});await s.warte("!document.body.classList.contains('menue-offen')");
   assert.deepEqual(s.fehler,[]);
  });
+ fall('Training: Autodarts-Würfe auf D16, Abschluss, Kennzahlen mit Streuung, Plan passt sich an, Neuladen',async t=>{
+  // Vier erfundene Einheiten auf D16 mit 10 %, Ziel 30 %: belegter Schwerpunkt. Danach eine echte Planaufgabe über Autodarts.
+  const jetzt=Date.now(),opt={playerId:'ich',asOf:new Date(jetzt).toISOString()},training=[9,7,5,3].map((d,n)=>{const start=new Date(jetzt-d*864e5).toISOString();return M.completeSession({...M.createSession('segment',{id:'e'+n,playerId:'ich',startedAt:start,options:{target:'D16',limit:30}}),events:Array.from({length:30},(_,i)=>({hit:i%10?'S16':'D16'}))},new Date(jetzt-d*864e5+3e5).toISOString());});
+  const wt=(new Date(M.calendarDay(opt.asOf)+'T00:00:00Z').getUTCDay()||7),plan=M.createProgram({training},{...opt,programId:'pl',weeks:4,days:[1,2,3,4,5,6,7],minutes:15,dynamisch:true,ziele:{'feld|D16':30}});
+  // Eingangstest überspringen: der Test beginnt an einem Entwicklungstag
+  plan.sessions=plan.sessions.map(x=>x.phase==='baseline'?{...x,phase:'development',blocks:plan.sessions.find(y=>y.phase==='development').blocks.map((b,j)=>({...b,id:x.day+':'+j}))}:x);assert.ok(wt);
+  const {a,s}=await start(t,null,{hash:'training',extra:{trainingSessionsV1:training,trainingPrograms:[plan],uebungsziele:{ich:{'feld|D16':30}}}});
+  await s.warte("document.querySelector('#app').innerText.includes('Schwerpunkt D16')",'Schwerpunkt');assert.ok((await s.text('#app')).includes('12 von 120'));
+  await s.klick('.warum summary');assert.ok((await s.text('.warum')).includes('Dein Ziel liegt bei 30 %'));
+  await s.klick('[data-action^="plan-start:"]');await s.warte("document.body.dataset.page==='active'");
+  const n=plan.sessions[0].blocks[0].options.limit;assert.equal(n%3,0);
+  for(let i=0;i<n/3;i++){await a.board(['D16','D16','S16'].map((x,j)=>({segment:{name:x},coords:{x:-140+j*3+i%2,y:-90}})));await a.board([],'Takeout');}
+  await s.warte("JSON.parse(localStorage.getItem('darts-tracker-next-v1')).active.session.events.length==="+n,'alle Darts gezählt',15000);await pause(700);
+  await s.aktion('finish-training');await s.warte("document.querySelector('#app').innerText.includes('Einheit beendet: D16')",'Abschluss');
+  const text=await s.text('#app');for(const w of [n*2/3+' von '+n,'Was lief gut?','Was bleibt offen?','Nächste Einheit'])assert.ok(text.includes(w),w);
+  const db=await s.db();assert.equal(Object.keys(db.trainingPrograms[0].links).length,1);assert.notEqual(db.trainingPrograms[0].basis,plan.basis);assert.equal(db.trainingSessionsV1.length,5);
+  await s.js("location.hash='training'");await s.warte("/\\d+ mm/.test(document.querySelector('.uebung .kz')?.innerText??'')",'Streuung in mm');assert.ok((await s.text('.uebung .kz')).includes(n+' von '+(120+n)+' Positionen'));
+  // Anheften, tauschen, neu laden: Auswahl bleibt
+  await s.js("location.hash='program'");await s.js("document.querySelectorAll('.plan-tag')[2].open=true");
+  await s.js("document.querySelectorAll('.plan-tag')[2].querySelector('[data-action^=\"plan-fest:\"]').click()");await s.warte("document.querySelector('[aria-pressed=\"true\"]')?.dataset.action.startsWith('plan-fest:')",'angeheftet');
+  await s.js("(()=>{const e=document.querySelectorAll('.plan-tag')[2].querySelectorAll('[data-tausch]')[1];e.value='m:bobs-27';e.dispatchEvent(new Event('change',{bubbles:true}));})()");await s.warte("document.querySelector('#app').innerText.includes(\"Bob's 27\")",'getauscht');
+  const vor=(await s.db()).trainingPrograms;await s.neuLaden();assert.deepEqual((await s.db()).trainingPrograms,vor);
+  await s.klick('[data-action="plan-pause:pl"]');await s.warte("document.querySelector('#app').innerText.includes('Pausiert seit')");await s.klick('[data-action="plan-weiter:pl"]');await s.warte("!document.querySelector('#app').innerText.includes('Pausiert seit')");
+  assert.deepEqual(s.fehler,[]);
+ });
  await Promise.all(teile);
 });
