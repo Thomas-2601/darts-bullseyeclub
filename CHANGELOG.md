@@ -1,3 +1,16 @@
+# 1.18.4 – 26.12.2026
+- Freies Segmenttraining (D20): zeigt Treffer auf dem Zielfeld statt Schnittquote, Autodarts-Würfe stehen oben, die manuelle Eingabe ist eingeklappt.
+- Trefferkarte nur aus den Würfen dieser Übung.
+- Kameratest: speichert pro Wurf Kamera-Feld und Position, gepaart mit dem Autodarts-Wurf (höchstens 5 s Abstand).
+- Kamera-Erkennung läuft auch auf der Kameratest-Seite.
+- Neues Vergleichsmodul für Autodarts gegen Kamera (Feld, Abstand ab 10 mm), noch ohne Anzeige im Spiel.
+- Barrierefreiheit: Suchfeld behält sichtbaren Fokus, Seitenleisten-Knopf hat Namen, Vergrößerung schließt mit Escape, Überscrollen gesperrt, Animation der Halte-Taste ohne Größenänderung.
+- Live-Würfe: neue Seite mit Dartscheibe im Autodarts-Stil und Streifen der Würfe der Aufnahme; Meldung, wenn Autodarts nicht läuft.
+- Autodarts: Würfe kommen über den lokalen Kanal sofort an, nicht erst beim nächsten Abfragezyklus.
+- Übungen: Autodarts-Würfe werden in der Übersicht zuerst gezeigt.
+- Protokoll für die Fehlersuche: Autodarts-Würfe, Statuswechsel und Kamera-Würfe, im Fehlerpaket enthalten.
+- Einstellungen: Vollbild-Hinweis unter Darstellung, Überlauf im Autodarts-Diagnosefeld behoben.
+
 # 1.18.3 – 24.12.2026
 - Fehlerpaket: holt bei laufender eigener Kamera aktuelle Bilder aller drei Kameras und legt sie als Bilder mit ins Paket.
 

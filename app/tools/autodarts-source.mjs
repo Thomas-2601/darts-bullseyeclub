@@ -111,8 +111,10 @@ export function createAutodartsSource({fetcher=globalThis.fetch,base='http://127
   const diag={paths:new Map(),samples:[],sampleKeys:new Set(),withThrows:0,topKeys:new Set(),lastScalars:{},firstAt:null};
   // Vergleich nach erkanntem Feld, nicht nach dem ganzen Objekt: Zeit, Konfidenz oder nachgerechnete Koordinaten dürfen keinen Wurf doppelt buchen.
   const sig=t=>normalizeThrow(t)??JSON.stringify(t);
+  // Ein Signal vom Kanal während eines laufenden Abrufs wird nicht verworfen, sondern danach einmal nachgeholt.
+  let again=false;
   async function pollOnce(){
-    if(busy)return;busy=true;
+    if(busy){again=true;return;}busy=true;
     try{
       const r=await fetcher(base+'/api/state',{signal:AbortSignal.timeout(timeoutMs),cache:'no-store'});
       if(!r.ok)throw Error('HTTP '+r.status);
@@ -138,13 +140,25 @@ export function createAutodartsSource({fetcher=globalThis.fetch,base='http://127
         else{unknown++;lastUnknown=sig(t).slice(0,300);}
       }
     }catch(e){reachable=false;error=e.name==='TimeoutError'?'Keine Antwort':String(e.message??e).slice(0,120);prev=null;}
-    finally{busy=false;}
+    finally{busy=false;if(again){again=false;setImmediate(pollOnce);}}
   }
+  // Push-Kanal von Autodarts (lokal, ws://127.0.0.1:3180/api/events): jede Meldung holt den Stand sofort.
+  // Ohne WebSocket oder bei Abbruch läuft das Intervall weiter wie bisher.
+  let ws=null,wsRetry=null,wsMsgs=0,wsLast=null,wsOpen=false;
+  function openWs(){
+    const W=globalThis.WebSocket;if(!W||ws)return;
+    try{ws=new W(base.replace(/^http/,'ws')+'/api/events');}catch{ws=null;return;}
+    ws.onopen=()=>{wsOpen=true;};
+    ws.onmessage=()=>{wsMsgs++;wsLast=new Date().toISOString();pollOnce();};
+    ws.onerror=()=>{try{ws?.close();}catch{}};
+    ws.onclose=()=>{wsOpen=false;ws=null;if(timer){wsRetry=setTimeout(openWs,2000);wsRetry.unref?.();}};
+  }
+  function closeWs(){clearTimeout(wsRetry);wsRetry=null;const c=ws;ws=null;wsOpen=false;try{c?.close();}catch{}}
   return {
     pollOnce,
-    start(){if(timer)return;pollOnce();timer=setInterval(pollOnce,interval);timer.unref?.();},
-    stop(){clearInterval(timer);timer=null;},
-    status(){return {reachable,state,error,seq,unknown,lastUnknown,epoch,polls,throwsPath};},
+    start(){if(timer)return;pollOnce();timer=setInterval(pollOnce,interval);timer.unref?.();openWs();},
+    stop(){clearInterval(timer);timer=null;closeWs();},
+    status(){return {reachable,state,error,seq,unknown,lastUnknown,epoch,polls,throwsPath,push:wsOpen,pushMsgs:wsMsgs,pushLast:wsLast};},
     diagnose(){return {schema:'bullseyeclub.autodarts-diagnose.v1',createdAt:new Date().toISOString(),base,reachable,error,polls,pollsWithThrows:diag.withThrows,firstSeen:diag.firstAt,hasThrowsKey:!!throwsPath,throwsPath,topLevelKeys:[...diag.topKeys].sort(),lastScalarValues:diag.lastScalars,recognizedThrows:seq,unrecognizedThrows:unknown,lastUnrecognized:lastUnknown?redactThrow((()=>{try{return JSON.parse(lastUnknown);}catch{return '(abgeschnitten)';}})()):null,throwSamples:diag.samples,structure:[...diag.paths].sort(([a],[b])=>a.localeCompare(b)).map(([k,n])=>k+' ×'+n),hinweis:'Enthält nur Struktur und Wurfdaten. Namen, IDs, Schlüssel und Tokens werden entfernt.'};},
     since(after){return events.filter(e=>e.seq>after);}
   };
