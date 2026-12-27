@@ -4,7 +4,8 @@ import {PROBE_NAME} from '../../../desktop/src/probe.mjs';
 // Der Installer erbt beim Update den offenen Prüfanschluss des alten Programms. Die neue Version braucht deshalb einen anderen.
 export const ANSCHLUSS={alt:28222,neu:28223};let port=ANSCHLUSS.alt;
 export const nimmAnschluss=p=>{port=p;};
-export function verkleide(ordner){const f=path.join(ordner,'resources','app','package.json');schreibJson(f,{...liesJson(f),name:'bullseyeclub-probe',productName:PROBE_NAME});}
+// Ohne probe.mjs liefe das Programm auf den normalen Ports und stieße mit der installierten App zusammen (so geschehen am 27.12.2026).
+export function verkleide(ordner){if(!fs.existsSync(path.join(ordner,'resources','app','src','probe.mjs')))throw Error('Diese Version kennt die abgeschottete Probefassung nicht und wird deshalb nicht gestartet.');const f=path.join(ordner,'resources','app','package.json');schreibJson(f,{...liesJson(f),name:'bullseyeclub-probe',productName:PROBE_NAME});}
 export const profilOrdner=programm=>path.join(programm,'..','probeprofil');
 export function profil(programm,o={}){const d=profilOrdner(programm);fs.mkdirSync(d,{recursive:true});schreibJson(path.join(d,'probe.json'),{debugPort:port,...o});return d;}
 export async function sitzung(url){

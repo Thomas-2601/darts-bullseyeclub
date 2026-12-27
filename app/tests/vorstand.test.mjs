@@ -3,7 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as S from '../web/store.mjs';
 import * as Full from '../web/full-backup.mjs';
-import {leseRoh,merkeVorstand,istVorstand,vorstandDaten} from '../web/vorstand.mjs';
+import {leseRoh,merkeVorstand,istVorstand,vorstandDaten,vorstandVoll} from '../web/vorstand.mjs';
+import {partienLager} from '../web/partien-lager.mjs';
 import {ALT_KEY} from '../web/wurf-archiv.mjs';
 const lager=()=>{let v;return {n:0,lese:async()=>v,async lege(x){this.n++;v=structuredClone(x);}};};
 const speicher=o=>({getItem:k=>o[k]??null});
@@ -24,4 +25,11 @@ test('Fehler beim Ablegen wird gemeldet und behauptet keinen Erfolg',async()=>{
 test('Abgelegter Stand ergibt eine prüfbare Vollsicherung mit laufendem Spiel und alten Würfen',async()=>{
  const l=lager(),v=await merkeVorstand({roh:JSON.stringify(alt),wuerfe:JSON.stringify(wurf)},{ablage:l}),datei=JSON.stringify(await Full.makeSnapshot(vorstandDaten(v))),p=await Full.inspectSnapshot(datei);
  assert.deepEqual(p.data,{...alt,autodartsWuerfe:wurf});assert.equal(p.summary.active,'match');assert.ok(!('wurfEingang' in p.data));
+});
+test('Rückweg aus Version 1.18.12: ausgelagerte Partien stehen vollständig in der Datei, fehlende werden gezählt',async()=>{
+ const m=new Map(),oeffne=async()=>({lies:async r=>new Map(r.map(x=>[x,m.get(x)])),schreibe:async p=>{for(const [r,t] of p)m.set(r,t);}});
+ const voll={...alt,trainingSessionsV1:Array.from({length:30},(_,i)=>({id:'t'+i,text:'x'.repeat(1000)}))},a=partienLager({oeffne});await a.auslagern(voll,{grenze:5000,ziel:3000});
+ const roh=JSON.stringify(a.verdichte(voll)),v=await merkeVorstand({roh,wuerfe:JSON.stringify(wurf)},{ablage:lager()});assert.ok(JSON.parse(v.roh).trainingSessionsV1.length<30);
+ assert.deepEqual(await vorstandVoll(v,partienLager({oeffne})),{d:{...voll,autodartsWuerfe:wurf},fehlend:0});
+ m.delete([...m.keys()][0]);assert.equal((await vorstandVoll(v,partienLager({oeffne}))).fehlend,1);
 });

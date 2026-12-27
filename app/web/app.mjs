@@ -52,7 +52,7 @@ import {boardHit,drawBoard,SIZE} from './board-input.mjs';
 import {adStatusView,stilleHinweis,STILLE_SCHWELLE_MS} from './ad-status.mjs';
 import * as W from './wurf-eingang.mjs';
 import {oeffneArchiv} from './wurf-archiv.mjs';
-import {leseRoh,merkeVorstand,vorstandDaten} from './vorstand.mjs';
+import {leseRoh,merkeVorstand,vorstandVoll} from './vorstand.mjs';
 import {messung} from './ad-messung.mjs';
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=(n,d=1)=>n==null?'–':Number(n).toLocaleString('de-DE',{maximumFractionDigits:d,minimumFractionDigits:d});
@@ -2142,7 +2142,7 @@ function render(){
 function doAction(a){
  const [k,v]=a.split(/:(.*)/s),x=db.active,c=Profiles.ownCompetitions(db).find(y=>y.id===careerId);
  if(k==='lablong-train'||k==='lablong-export'){const r=labLongReport();if(labDemoMode||!r||r.blocked)throw Error('Keine vergleichbaren eigenen Messdaten');if(k==='lablong-export')return downloadJson(r,'darts-langzeit-messbericht.json');return startTraining('segment',{target:r.target,limit:r.order.advice?90:30});}
- if(k==='vorstand-export'){if(vorstand)Full.makeSnapshot(vorstandDaten(vorstand)).then(v=>{downloadJson(v,'bullseyeclub-stand-vor-2.0.json');notice('Stand vor Version 2.0 zum Download bereitgestellt.');}).catch(e=>notice(e.message));return;}
+ if(k==='vorstand-export'){if(vorstand)vorstandVoll(vorstand).then(async({d,fehlend})=>{downloadJson(await Full.makeSnapshot(d),'bullseyeclub-stand-vor-2.0.json');notice('Stand vor Version 2.0 zum Download bereitgestellt.'+(fehlend?' Achtung: '+fehlend+' ältere Partien ließen sich nicht laden und fehlen in der Datei.':''));}).catch(e=>notice(e.message));return;}
  if(k==='full-export'){if(fullBusy)return;fullBusy=true;const snapshot={...db,autodartsWuerfe:archiv.sicherung().rows};const pw=fullPw();Full.makeSnapshot(snapshot).then(async v=>{if(pw){const env=await CB.encryptBackup(JSON.stringify(v),pw);downloadJson(env,'bullseyeclub-vollbackup-verschluesselt.json');notice('Verschlüsseltes Backup bereitgestellt'+archivHinweis()+'. Das Passwort wird nirgends gespeichert, ohne es ist die Datei nicht lesbar.');}else{downloadJson(v,'bullseyeclub-vollbackup.json');notice('Vollständiges Backup zum Download bereitgestellt'+archivHinweis()+'.');}}).catch(e=>notice(e.message)).finally(()=>{fullBusy=false;});return;}
  if(k==='full-cancel'){fullSeq++;fullPending=null;fullEnc=null;return render();}
  if(k==='full-decrypt'){const raw=fullEnc,pw=fullPw(),seq=++fullSeq;if(!raw)return;CB.decryptBackup(raw,pw).then(t=>Full.inspectSnapshot(t)).then(r=>{if(seq!==fullSeq)return;fullPending=r;fullEnc=null;render();}).catch(e=>notice(e.message));return;}

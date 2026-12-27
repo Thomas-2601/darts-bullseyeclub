@@ -51,7 +51,7 @@ flowchart LR
 
 **Umstellung:** Die alten Autodarts-Kennungen in `liveCameraConsumed` werden zu einer Höchstnummer je Quelle zusammengefasst. Zweimal ausgeführt ändert sich nichts (Test A16).
 
-**Weg zurück zu 1.18.11:** Einstellungen → Vollständige Sicherung → „Stand vor Version 2.0“ speichern. `npm run release:probe` prüft beides mit der echten Version 1.18.11: darüber installieren und Bestand öffnen, dann die Datei in einem leeren Speicher einlesen. 1.18.11 liest höchstens 16 MB große Vollsicherungen. Ausgelagerte Partien sieht sie nicht, lässt sie aber stehen: Zurück in 2.0 sind sie wieder da. 1.18.11 öffnet auch einen neuen Datenbestand, eine laufende Partie gegen einen neuen Computer lehnt sie aber ab.
+**Weg zurück zu 1.18.11:** Einstellungen → Vollständige Sicherung → „Stand vor Version 2.0“ speichern. `npm run release:probe` prüft beides mit der echten Version 1.18.11: darüber installieren und Bestand öffnen, dann die Datei in einem leeren Speicher einlesen. 1.18.11 liest höchstens 8 MB große Vollsicherungen. Ausgelagerte Partien sieht sie nicht, lässt sie aber stehen: Zurück in 2.0 sind sie wieder da. 1.18.11 öffnet auch einen neuen Datenbestand, eine laufende Partie gegen einen neuen Computer lehnt sie aber ab.
 
 ## Engine-Kennungen
 

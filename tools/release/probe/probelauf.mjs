@@ -30,7 +30,7 @@ export async function updateProbe({ordner,alt,neu,srv,daten}){
   erg.push(`Daten unverändert: ${b.matches.length} Partien, ${b.trainingSessionsV1.length} Trainingseinheiten, laufendes Spiel ${b.active?'vorhanden':'fehlt'}`);
   const w=await s.bis("new Promise((r,x)=>{const o=indexedDB.open('bullseyeclub-wuerfe');o.onerror=x;o.onsuccess=()=>{const q=o.result.transaction('wuerfe').objectStore('wuerfe').count();q.onsuccess=()=>r(q.result);};})",'Wurfarchiv').catch(()=>0),soll=JSON.parse(daten['bullseyeclub.autodartsWuerfe.v1']).length;if(w!==soll)throw Error('Wurfarchiv hat '+w+' statt '+soll+' Würfe');erg.push(w+' gespeicherte Würfe übernommen');
   await s.bis("document.querySelector('.upd-chip')?.innerText.includes('aktuell')",'Meldung „aktuell“');if(s.fehler.length)throw Error('Fehler in der Oberfläche: '+s.fehler[0]);
-  const vorstand=await s.js("Promise.all([import('./vorstand.mjs'),import('./full-backup.mjs')]).then(async([v,f])=>JSON.stringify(await f.makeSnapshot(v.vorstandDaten(await (await v.idbStand()).lese()))))");
+  const vorstand=await s.js("Promise.all([import('./vorstand.mjs'),import('./full-backup.mjs')]).then(async([v,f])=>JSON.stringify(await f.makeSnapshot((await v.vorstandVoll(await (await v.idbStand()).lese())).d)))");
   await s.beende();s=null;
   // Rückweg: alte Version darüber installieren, danach die abgelegte Vollsicherung über die Oberfläche der alten Version einlesen.
   await setup(alt.datei,['/S','/currentuser','/D='+programm]);nimmAnschluss(ANSCHLUSS.alt);profil(programm,{server:srv.url});s=await starte(exe);

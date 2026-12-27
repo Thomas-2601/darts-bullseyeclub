@@ -55,7 +55,7 @@ Gelaufen am 27.12.2026 auf Commit `fec89ee`, einmal in `npm run release:testvers
 - Nichts wurde mit echten Würfen geprüft. Die Laufzeit (Median 135 ms) stammt aus der Simulation.
 - Die Ursache früherer echter Abbrüche von Autodarts ist nicht belegt. Die Diagnose zeichnet sie jetzt auf.
 - Teamspiele bleiben ohne Computer, wie bisher.
-- 1.18.11 liest Vollsicherungen nur bis 16 MB. Wer mit 2.0 sehr viele Partien sammelt, kann sie dort nicht mehr vollständig einlesen.
+- 1.18.11 liest Vollsicherungen nur bis 8 MB. Wer mit 2.0 sehr viele Partien sammelt, kann sie dort nicht mehr vollständig einlesen.
 - Eine Vollsicherung enthält höchstens die neuesten 60.000 Würfe. Das ganze Archiv gibt es als eigene Datei.
 - 1.18.11 kann Partien gegen die neuen Computer nicht wiedergeben.
 - Auf einem 4K-Bildschirm ohne Windows-Skalierung ist die Standardansicht klein. Dafür gibt es die TV-Ansicht.

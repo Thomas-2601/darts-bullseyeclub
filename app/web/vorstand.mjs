@@ -1,6 +1,7 @@
 // Stand vor Version 2.0: Beim ersten Start mit einem älteren Datenbestand wird dieser einmal unverändert beiseitegelegt,
 // bevor die neue Version zum ersten Mal schreibt. Daraus lässt sich eine Vollsicherung für den Weg zurück erzeugen.
 import {ALT_KEY} from './wurf-archiv.mjs';
+import {partienLager} from './partien-lager.mjs';
 const DB='bullseyeclub-vorstand',STORE='stand',NAME='vor-2.0';
 const warte=r=>new Promise((ja,nein)=>{r.onsuccess=()=>ja(r.result);r.onerror=()=>nein(r.error);});
 export async function idbStand(idb=globalThis.indexedDB){
@@ -18,3 +19,6 @@ export async function merkeVorstand({roh,wuerfe},{ablage,jetzt=()=>new Date().to
 }
 /** Inhalt für eine gewöhnliche Vollsicherung, die auch die frühere Version einlesen kann. */
 export function vorstandDaten(v){const d=JSON.parse(v.roh);let w=[];try{w=JSON.parse(v.wuerfe??'[]');}catch{}return Array.isArray(w)&&w.length?{...d,autodartsWuerfe:w}:d;}
+
+/** Wie vorstandDaten, dazu die Partien, die Version 1.18.12 schon ausgelagert hatte. Abgelegte Einträge werden nie überschrieben, deshalb reicht es, sie erst hier zu holen. */
+export async function vorstandVoll(v,lager=partienLager()){await lager.lade(v.roh);const d=lager.fuellen(vorstandDaten(v));return {d,fehlend:lager.status().fehlend};}
