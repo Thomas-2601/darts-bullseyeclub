@@ -28,13 +28,13 @@ Stand 27.12.2026. Zweig `v2-entwicklung`, nur lokal: kein Push, kein Merge nach 
 | Engine | Node | `npm run test:app` | 575 | 0 | 0 | 575 |
 | Module | Node | `npm run test:app` | 570 | 0 | 0 | 519 |
 | Kamera | Node, künstliche Bilder | `npm run test:camera` | 230 | 0 | 0 | 230 |
-| Projektstamm | Node | `npm test` | 36 | 0 | 0 | 36 |
+| Projektstamm | Node | `npm test` | 38 | 0 | 0 | 36 |
 | Programmstart | Desktop, ohne Fenster | `npm --prefix desktop test` | 12 | 0 | 0 | 12 |
 | Oberfläche | gerendert in Chrome | `npm --prefix desktop run test:ui` | 49 | 0 | 0 | 23 |
-| **Summe** | | | **2.106** | **0** | **1** | **1.920** |
+| **Summe** | | | **2.108** | **0** | **1** | **1.920** |
 | Echte Hardware | Board, Kameras | Checkliste | nicht ausgeführt | | | |
 
-Gelaufen am 27.12.2026 in 92 s. Übersprungen ist ein Kameratest mit symbolischen Links, dafür fehlt unter Windows das Recht. Im Lauf davor scheiterte „direct camera POST“ einmal unter Last. Die Ursache lag im Programm und ist behoben.
+Gelaufen am 27.12.2026 in 92 s. Übersprungen ist ein Kameratest mit symbolischen Links, dafür fehlt unter Windows das Recht. Im Lauf davor scheiterte „direct camera POST“ einmal unter Last. Die Ursache lag im Programm und ist behoben. In einem weiteren Lauf brach einmal eine Verbindung im Prüfaufbau der Oberfläche ab (`ECONNRESET`). Der Aufbau öffnet jetzt je Abfrage eine eigene Verbindung, der nächste volle Lauf war fehlerfrei.
 
 ## Computergegner
 

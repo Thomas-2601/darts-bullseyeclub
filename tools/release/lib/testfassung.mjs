@@ -20,11 +20,16 @@ export function setzeEin(neu,ziel){
  if(!fs.existsSync(ziel)||!fs.readdirSync(ziel).length){fs.rmSync(ziel,{recursive:true,force:true});fs.mkdirSync(path.dirname(ziel),{recursive:true});verschiebe(neu,ziel);return {ersetzt:false};}
  if(!istTestversion(ziel))throw Error('In '+ziel+' liegt etwas anderes. Bitte einen anderen Ordner angeben.');
  const alt=ziel+'.alt';if(fs.existsSync(alt))throw Error('Der Ordner '+alt+' ist noch da. Bitte ansehen und entfernen.');
- try{fs.renameSync(ziel,alt);}catch(e){throw Error('Die Testversion ist noch geöffnet. Bitte schließen und erneut versuchen.');}
- try{verschiebe(neu,ziel);for(const n of fs.readdirSync(alt))if(!fs.existsSync(path.join(ziel,n)))fs.renameSync(path.join(alt,n),path.join(ziel,n));}
- catch(e){const daten=path.join(ziel,TEST_DATEN);if(fs.existsSync(daten)&&!fs.existsSync(path.join(alt,TEST_DATEN)))fs.renameSync(daten,path.join(alt,TEST_DATEN));fs.rmSync(ziel,{recursive:true,force:true});fs.renameSync(alt,ziel);throw e;}
- fs.rmSync(alt,{recursive:true,force:true,maxRetries:5,retryDelay:200});return {ersetzt:true};
+ if(fs.existsSync(path.join(neu,TEST_DATEN)))throw Error('Die neue Testversion enthält schon Daten.');
+ if(laeuft(path.join(ziel,TEST_EXE)))throw Error('Die Testversion ist noch geöffnet. Bitte schließen und erneut versuchen.');
+ // Getauscht werden nur die Programmdateien. Der Ordner selbst bleibt, denn ein offenes Explorer-Fenster sperrt ihn gegen Umbenennen. Testdaten werden nicht bewegt.
+ const weg=[],da=[];fs.mkdirSync(alt);
+ try{for(const n of fs.readdirSync(neu)){if(fs.existsSync(path.join(ziel,n))){fs.renameSync(path.join(ziel,n),path.join(alt,n));weg.push(n);}da.push(n);verschiebe(path.join(neu,n),path.join(ziel,n));}}
+ catch(e){for(const n of da)fs.rmSync(path.join(ziel,n),{recursive:true,force:true});for(const n of weg)fs.renameSync(path.join(alt,n),path.join(ziel,n));fs.rmdirSync(alt);throw Error('Die Testversion ließ sich nicht ersetzen, die alte ist unverändert: '+e.message);}
+ fs.rmSync(neu,{recursive:true,force:true});fs.rmSync(alt,{recursive:true,force:true,maxRetries:5,retryDelay:200});return {ersetzt:true};
 }
+/** Windows lässt ein laufendes Programm nicht zum Schreiben öffnen. */
+function laeuft(exe){try{fs.closeSync(fs.openSync(exe,'r+'));return false;}catch(e){if(['EBUSY','EPERM','ETXTBSY','EACCES'].includes(e.code))return true;throw e;}}
 function verschiebe(a,b){try{fs.renameSync(a,b);}catch(e){if(e.code!=='EXDEV')throw e;fs.cpSync(a,b,{recursive:true});fs.rmSync(a,{recursive:true,force:true});}}
 const antwortet=port=>fetch('http://127.0.0.1:'+port+'/',{signal:AbortSignal.timeout(800)}).then(()=>true,()=>false);
 /** Startet die fertige Testversion einmal ohne sichtbares Fenster und prüft Trennung, Kennzeichnung und alle Seiten. */
