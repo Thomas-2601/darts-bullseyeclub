@@ -8,6 +8,7 @@
 - Neue Computergegner für alle Spiele: zehn Stufen, fünf Stile, mit Streuung auf der Scheibe und passender Taktik. Alte Partien bleiben unverändert.
 - Der Stand vor Version 2.0 wird beim ersten Start unverändert abgelegt und lässt sich als Sicherung speichern.
 - Trefferbild zeigt gespeicherte Würfe auch dann sofort, wenn die App direkt auf dieser Seite startet.
+- Handbuch mit einer Übersicht aller Seiten am Ende.
 
 # 1.18.11 – 26.12.2026
 - Handbuch ist eine eigene Seite unter Hilfe, mit Bildern und Knopf unten rechts. Die Texte beschreiben Autodarts als Standard.

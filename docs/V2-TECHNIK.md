@@ -126,4 +126,4 @@ Abgebrochene Übungen und Einwerfen zählen nie. Die Zuordnung je Übung steht i
 
 ## Versionsnummern
 
-Programm 1.18.11 (unverändert, kein Release), Projektstamm 0.8.0, App-Paket 1.0.0-rc.14, Datensatz `version: 1`, Wurfeingang 1, Engine-Kennungen siehe oben. Beim Release hebt `npm run bump` die Programmversion an und schreibt `SHA256SUMS.txt` neu. Bis dahin passen die Prüfsummen dort absichtlich zu 1.18.11.
+Programm 1.18.11 (unverändert, kein Release), Projektstamm 0.8.0, App-Paket 1.0.0-rc.14, Datensatz `version: 1`, Wurfeingang 1, Engine-Kennungen siehe oben. Beim Release setzt `npm run release` alle Nummern und schreibt `SHA256SUMS.txt` neu, siehe `RELEASE.md`. Bis dahin passen die Prüfsummen dort absichtlich zu 1.18.11.

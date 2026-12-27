@@ -1,0 +1,30 @@
+{
+ "Engine": {
+  "gesamt": 575,
+  "uebersprungen": 0
+ },
+ "Module": {
+  "gesamt": 519,
+  "uebersprungen": 0
+ },
+ "App": {
+  "gesamt": 499,
+  "uebersprungen": 1
+ },
+ "Projektstamm": {
+  "gesamt": 33,
+  "uebersprungen": 0
+ },
+ "Kamera": {
+  "gesamt": 230,
+  "uebersprungen": 0
+ },
+ "Programmstart": {
+  "gesamt": 6,
+  "uebersprungen": 0
+ },
+ "Oberfläche": {
+  "gesamt": 18,
+  "uebersprungen": 0
+ }
+}

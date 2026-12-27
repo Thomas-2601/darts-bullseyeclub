@@ -55,8 +55,9 @@ Fehlgeschlagene Punkte gibt es derzeit keine.
 
 ## Vor einem Release
 - [H] Praxistest dokumentiert bestanden
-- [ ] Installationspaket bauen und in einem Testprofil installieren
-- [ ] Versionsnummer und `SHA256SUMS.txt` mit `npm run bump`
+- [x] Installationspaket baut und prüft `npm run release`, Update von 1.18.11 mit `npm run release:probe` geprobt (Anleitung: `RELEASE.md`)
+- [x] Versionsnummer und `SHA256SUMS.txt` setzt `npm run release`
+- [ ] Freigabe: erst nach dem Praxistest, siehe `tools/release/sperren.json`
 - [B] `npm --prefix app run test:browser`: Playwright fehlt. Skript entfernen oder auf `test:ui` umstellen
 
 ## Eigene Vorhaben, nicht Teil von 2.0

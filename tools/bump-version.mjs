@@ -1,10 +1,11 @@
 // Versionsstand überall setzen, Changelog-Block einfügen, generierte Dateien und Prüfsummen erneuern.
-// Aufruf: node tools/bump-version.mjs <neue Version> <Notizdatei mit Changelog-Bullets>
+// Für ein Release „npm run release“ benutzen, das ruft bumpFiles selbst auf. Einzeln: node tools/bump-version.mjs <neue Version> <Notizdatei mit Changelog-Bullets>
 // Die Datei mit den Bullets ist eine Textdatei; eine Zeile je Punkt, beginnend mit "- ".
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {ohneOffen} from './release/lib/notizen.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 
@@ -23,7 +24,7 @@ export function bumpFiles(r,ver,date,bullets){
  const [a,b,c]=ver.split('.').map(Number);const code=a*10000+b*100+c;
  sub('android/app/build.gradle',`versionName "${cur}"`,`versionName "${ver}"`);
  sub('android/app/build.gradle',`versionCode ${vc}`,`versionCode ${code}`);
- const md=p('CHANGELOG.md'),changelog=fs.readFileSync(md,'utf8');
+ const md=p('CHANGELOG.md'),changelog=ohneOffen(fs.readFileSync(md,'utf8')); // offener Abschnitt wird durch die fertige Version ersetzt
  const block=`# ${ver} – ${date}\n${bullets.trim()}\n\n`;
  fs.writeFileSync(md,block+changelog);
  const full=block+changelog;

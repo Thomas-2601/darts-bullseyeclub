@@ -2,6 +2,8 @@
 
 Stand 27.12.2026. Zweig `v2-entwicklung`, Basis `main` bei `7ced560` (Programm 1.18.11). Nur lokal: kein Push, kein Merge, kein Release, kein Tag.
 
+**Nachtrag:** Vorbereitung und Veröffentlichung laufen jetzt automatisch, siehe `RELEASE.md` und `RELEASE-MESSUNG.md`. 2.0.0 bleibt bis zum Praxistest gesperrt.
+
 **Kurz:** Etappen 0 bis 5 sind umgesetzt und automatisch geprüft. Der Praxistest am echten Board fehlt. Deshalb ist nichts für den Spielabend freigegeben.
 
 Dieses Dokument nennt den Stand. Arbeitspakete: `V2-BACKLOG.md`. Prüfungen und Checkliste: `V2-ABNAHME.md`. Technik, Formate und Befehle: `V2-TECHNIK.md`. Eigene Erkennung: `V2-ENTSCHEIDUNG-AUTODARTS.md`. Computer: `bots4/BERICHT.md`.

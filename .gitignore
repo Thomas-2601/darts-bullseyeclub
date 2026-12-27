@@ -21,3 +21,6 @@ app/out/bots4/
 
 # Datenordner beim Start aus dem Quellcode (npm --prefix desktop start)
 desktop/testprofil/
+
+# Vorbereitete Versionen und Probeläufe (npm run release)
+/release/

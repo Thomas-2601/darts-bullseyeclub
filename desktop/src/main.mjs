@@ -3,6 +3,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import fs from 'node:fs';
 import {startAll} from './launcher.mjs';
+import {probeStand} from './probe.mjs';
 
 const here=path.dirname(fileURLToPath(import.meta.url));
 // Eingebaut: payload neben dem Programm. Entwicklung: das Paketverzeichnis darüber.
@@ -11,6 +12,9 @@ const root=app.isPackaged?path.join(process.resourcesPath,'payload'):path.resolv
 const ENTWICKLUNG=!app.isPackaged;
 if(ENTWICKLUNG)app.setPath('userData',path.join(root,'desktop','testprofil'));
 const APP_PORT=ENTWICKLUNG?18086:8086,CAMERA_PORT=ENTWICKLUNG?18091:8091;
+// Nur für die Release-Prüfung, siehe probe.mjs. In der normalen App immer null.
+const PROBE=probeStand({verpackt:app.isPackaged,name:app.getName(),exe:app.getPath('exe')});
+if(PROBE){app.setPath('userData',PROBE.ordner);if(PROBE.debugPort)app.commandLine.appendSwitch('remote-debugging-port',String(PROBE.debugPort));}
 let servers=null,win=null;
 
 if(!app.requestSingleInstanceLock()){app.quit();}
@@ -20,6 +24,7 @@ else{
 }
 
 function fail(e){
+  if(PROBE){fs.writeFileSync(path.join(PROBE.ordner,'fehler.txt'),String(e?.stack??e));app.exit(1);return;}
   const busy=e?.code==='EADDRINUSE';
   dialog.showErrorBox('BullseyeClub kann nicht starten',busy
     ?'Port '+APP_PORT+' oder '+CAMERA_PORT+' ist schon belegt (läuft BullseyeClub oder die alte Test-Version noch?). Bitte das andere Programm schließen und neu starten.'
@@ -28,7 +33,7 @@ function fail(e){
 }
 
 function openWindow(url,opts={}){
-  const w=new BrowserWindow({width:1280,height:860,minWidth:420,minHeight:600,backgroundColor:'#101614',title:ENTWICKLUNG?'BullseyeClub Testversion':'BullseyeClub',show:!(ENTWICKLUNG&&process.env.BC_UNSICHTBAR),
+  const w=new BrowserWindow({width:1280,height:860,minWidth:420,minHeight:600,backgroundColor:'#101614',title:ENTWICKLUNG?'BullseyeClub Testversion':'BullseyeClub',show:!PROBE&&!(ENTWICKLUNG&&process.env.BC_UNSICHTBAR),
     icon:path.join(root,'app','web','icon-512.png'),autoHideMenuBar:true,...opts,
     webPreferences:{contextIsolation:true,nodeIntegration:false,sandbox:true,spellcheck:false}});
   w.loadURL(url);
@@ -66,11 +71,12 @@ function buildMenu(){
 async function main(){
   const dataDir=path.join(app.getPath('userData'),'daten');
   fs.mkdirSync(dataDir,{recursive:true});
-  servers=await startAll({root,dataDir,appPort:APP_PORT,onQuit:()=>app.quit(),cameraPort:CAMERA_PORT,pickFolder:async()=>{const r=await dialog.showOpenDialog(win??undefined,{title:'Ordner für automatische Sicherungen',properties:['openDirectory','createDirectory']});return r.canceled?null:r.filePaths[0];}});
+  servers=await startAll({root,dataDir,appPort:APP_PORT,cameraPort:CAMERA_PORT,...(PROBE?{appPort:PROBE.appPort,cameraPort:PROBE.cameraPort,syncPort:PROBE.syncPort,autodartsBase:PROBE.autodartsBase,fetcher:PROBE.fetcher}:{}),onQuit:()=>app.quit(),pickFolder:async()=>{const r=await dialog.showOpenDialog(win??undefined,{title:'Ordner für automatische Sicherungen',properties:['openDirectory','createDirectory']});return r.canceled?null:r.filePaths[0];}});
   // Kamera nur für die eigenen lokalen Seiten erlauben.
   session.defaultSession.setPermissionRequestHandler((wc,permission,cb)=>{
     const url=wc.getURL();cb(permission==='media'&&url.startsWith('http://127.0.0.1:'));
   });
+  if(PROBE)session.defaultSession.webRequest.onBeforeRequest({urls:['https://*/*','http://*/*']},(d,cb)=>cb(/^http:\/\/127\.0\.0\.1:/.test(d.url)?{}:PROBE.server?{redirectURL:PROBE.adresse(d.url)}:{cancel:true}));
   buildMenu();
   win=openWindow(servers.appUrl,{fullscreen:readWin().fullscreen===true});
   win.on('closed',()=>{win=null;});

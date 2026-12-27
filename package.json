@@ -12,6 +12,11 @@
     "test:app": "npm --prefix app test",
     "test:camera": "npm --prefix camera test",
     "test:geraet": "node app/tools/geraete-check.mjs",
-    "bump": "node tools/bump-version.mjs"
+    "bump": "node tools/bump-version.mjs",
+    "release": "node tools/release/release.mjs vorbereiten",
+    "release:status": "node tools/release/release.mjs status",
+    "release:freigeben": "node tools/release/release.mjs freigeben",
+    "release:probe": "node tools/release/release.mjs probe",
+    "release:verwerfen": "node tools/release/release.mjs verwerfen"
   }
 }
