@@ -72,6 +72,8 @@ async function main(){
   buildMenu();
   win=openWindow(servers.appUrl,{fullscreen:readWin().fullscreen===true});
   win.on('closed',()=>{win=null;});
+  // Chromium schreibt localStorage nur etwa einmal je Minute auf die Platte, bei großen Beständen noch seltener. Bei Absturz oder Stromausfall fehlte sonst der halbe Abend.
+  setInterval(()=>session.defaultSession.flushStorageData(),5000);
   // Esc beendet den Vollbildmodus (nur dann, sonst bleibt Esc für die Seite).
   win.webContents.on('before-input-event',(e,i)=>{if(i.type==='keyDown'&&i.key==='Escape'&&win.isFullScreen()){e.preventDefault();setFull(false);buildMenu();}});
   win.on('enter-full-screen',()=>{saveWin({fullscreen:true});});
