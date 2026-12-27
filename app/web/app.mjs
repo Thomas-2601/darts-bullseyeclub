@@ -158,7 +158,7 @@ async function archivSpuelen(){
  if(!archivFehler&&archivOffen().length)archivSpuelen();
 }
 // Nach dem Laden neu zeichnen: Trefferbild und Auswertung kannten die Würfe beim ersten Zeichnen noch nicht. Begonnene Eingaben bleiben stehen.
-archiv?.bereit.then(()=>{archivSpuelen();if(archiv.rows().length&&!/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName??''))render();}).catch(e=>{archivFehler=String(e?.message??e);});
+archiv?.bereit.then(()=>{archivSpuelen();try{auftragNachziehen();}catch(e){dlog('auftrag',{fehler:String(e.message).slice(0,160)});}if(archiv.rows().length&&!/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName??''))render();}).catch(e=>{archivFehler=String(e?.message??e);});
 const wurfeLoad=()=>archiv?.gueltig()??[];
 function notice(t=''){ $('#notice').textContent=t;}
 function stopLocalCamera(){clearTimeout(localScanTimer);localScanAuto=false;localScanSeq++;localScanBusy=false;bridgeImportSeq++;}
@@ -223,9 +223,10 @@ function laufendText(){
   return (x.kind==='mode'?V.GAMES[x.game][0]:'Doppel')+(l.name?' · '+l.name+' ist dran':'');
  }catch(e){return 'Laufende Einheit';}
 }
-// Nächste empfohlene Einheit: zuerst der Trainingsplan, sonst das Tagestraining
+// Nächste empfohlene Einheit: zuerst der Trainingsplan, dann der persönliche Auftrag (einmal am Tag), sonst das Tagestraining
 function naechsteEinheit(){
  try{const st=planStand(),b=st&&!st.program.pause?st.naechste:null;if(b?.heute)return {titel:M.MODES[b.mode],ziel:aufgabeText(b),minuten:b.estimatedMinutes,grund:b.reason,start:()=>startTraining(b.mode,b.options,{programId:st.program.id,blockId:b.id})};}catch(e){dlog('plan',{fehler:String(e.message).slice(0,120)});}
+ try{const a=aktuellerPlan()?null:offenerAuftrag(),heute=heuteTag();if(a&&auftragLage(a).letzteTag!==heute)return {titel:a.titel,ziel:a.darts+' Darts',minuten:Math.max(1,Math.round(a.darts/6)),grund:'Dein persönlicher Auftrag: '+M.FOKUS[a.art].kennzahl+'.',start:()=>startTraining('segment',{target:a.ziel,limit:a.darts})};}catch(e){dlog('auftrag',{fehler:String(e.message).slice(0,120)});}
  const b=M.dailyCoach(db.trainingSessionsV1,opts()).blocks.find(b=>!b.done);if(!b)return null;
  return {titel:b.title,ziel:b.options.target??'Rest 40',minuten:6,grund:b.evidence?'Bisher '+Math.round(100*b.evidence.rate)+' % aus '+b.evidence.attempts+' Würfen.':'Teil des Tagestrainings.',start:()=>startTraining(b.mode,b.options)};
 }
@@ -250,7 +251,7 @@ function home(){
  return praxis+'<div class="hero start-hero"><h1>Bereit fürs Board, '+esc(db.profile.name)+'?</h1>'+(x?'<p>'+esc(laufendText())+'</p><div class="row">'+nav('active','Laufende Einheit fortsetzen','primary gross')+'</div>':
   '<div class="row">'+nav('play','Match starten','primary gross')+(e?btn('heute-start','Heute trainieren · etwa '+Math.round(e.minuten)+' min','gross'):nav('training','Trainieren','gross'))+'</div>'+(e?'<p class="muted">Nächste Einheit: '+esc(e.titel+(e.ziel?' · '+e.ziel:''))+'. '+esc(e.grund??'')+'</p>':'<p class="muted">Dein Tagestraining ist erledigt.</p>'))+'</div>'+
  abschlussKarte()+welcomeCard()+schnellKarte()+
- '<div class="grid dashboard-grid">'+metric('3-Dart-Average',fmt(p.x01?.average3),'Abgeschlossene X01-Legs')+metric('First 9',fmt(p.x01?.first9Average),'Nur auswertbare Legs')+metric('Checkout-Quote',pct(p.x01?.checkoutDartPct),'Bekannte Finishversuche')+metric('Trainingsserie',p.streak.current+' Tage',p.trainingDarts+' Trainingsdarts')+'</div>'+
+ '<div class="grid dashboard-grid">'+metric('3-Dart-Average',fmt(p.x01?.average3),'Abgeschlossene X01-Legs')+metric('First 9',fmt(p.x01?.first9Average),'Nur auswertbare Legs')+metric('Checkout-Quote',pct(p.x01?.checkoutDartPct),'Bekannte Finishversuche')+metric('Trainingsserie',p.streak.current+(p.streak.current===1?' Tag':' Tage'),p.trainingDarts+' Trainingsdarts')+'</div>'+
  '<div class="grid two section">'+letzteSpiele()+goalsCard()+'</div>'+
  '<details class="mehr-start section" data-merken="start-mehr"'+(pref('start-mehr',false)?' open':'')+'><summary>Tagesplan, Fortschritt und Rückblick</summary>'+
  '<div class="section">'+dailyPanel(true)+nextStepCard(dataset)+weekCard(dataset.legs,db.profile.id)+card('Average-Verlauf · 501 Double-Out',trend)+'</div>'+
@@ -849,43 +850,82 @@ function followupPanel(){
 }
 // ---- Coach: Belege, Plan und Übungskarten (Rechnung in modules/src/training-evidence.mjs und training-plan-dynamik.mjs) ----
 const CA=coachAnsicht({esc,btn,card});
-let coachWochen=4,uebungenAlle=false,letzteEinheit=null,planTagOffen=null,coachCache=null;
+let coachWochen=4,uebungenAlle=false,letzteEinheit=null,planTagOffen=null,coachCache=null,auftragCache=null,wurfCache=null;
 const eigenePlaene=(d=db)=>(d.trainingPrograms??[]).filter(p=>p.playerId===d.profile.id);
 const aktuellerPlan=()=>eigenePlaene().at(-1)??null;
 const uebungsZiele=(d=db)=>d.uebungsziele?.[d.profile.id]??{};
+const dartWechsel=(d=db)=>{const l=d.dartwechsel?.[d.profile.id];return Array.isArray(l)?l:[];};
+const auftraege=(d=db)=>{const l=d.trainingsauftraege?.[d.profile.id];return Array.isArray(l)?l:[];};
+const offenerAuftrag=(d=db)=>auftraege(d).find(a=>a.status==='offen')??null;
+// Archivwürfe samt der Aufträge, die noch im Spielstand warten: So fehlt direkt nach der Einheit keine Aufnahme.
+function coachWuerfe(d=db){
+ const rows=archiv?.rows()??[],l=W.eingang(d).archiv;
+ if(wurfCache&&wurfCache.rows===rows&&wurfCache.n===l.length&&wurfCache.letzter===l.at(-1))return wurfCache.wert;
+ wurfCache={rows,n:l.length,letzter:l.at(-1),wert:(l.length?W.archivAnwenden(rows,l):rows).filter(r=>!r.zurueck)};return wurfCache.wert;
+}
 const heuteTag=()=>M.calendarDay(S.now());
 function coachDaten(wochen=4){
- const rev=archiv?.gueltig(),key=[db.trainingSessionsV1,db.trainingPrograms,db.uebungsziele,db.profile.id,rev?.length,rev?.at(-1),wochen,heuteTag()];
+ const wuerfe=coachWuerfe(),key=[db.trainingSessionsV1,db.trainingPrograms,db.uebungsziele,db.dartwechsel,db.profile.id,wuerfe,wochen,heuteTag()];
  if(coachCache&&coachCache.key.every((x,i)=>x===key[i]))return coachCache.k;
- const k=M.uebungsKennzahlen({training:db.trainingSessionsV1??[],wuerfe:rev??[]},{...opts(),tage:wochen*7,ziele:uebungsZiele(),ohne:M.einwerfenIds(eigenePlaene())});
+ const k=M.uebungsKennzahlen({training:db.trainingSessionsV1??[],wuerfe},{...opts(),tage:wochen*7,ziele:uebungsZiele(),setups:dartWechsel(),ohne:M.einwerfenIds(eigenePlaene())});
  coachCache={key,k};return k;
 }
 // Läuft bei jedem Speichern mit: neue Trainingsergebnisse und geänderte Ziele wirken sofort auf offene Termine.
 function plaeneAnpassen(vorher,next){
- if(next.trainingSessionsV1===vorher.trainingSessionsV1&&next.uebungsziele===vorher.uebungsziele||!next.trainingPrograms?.some(p=>p.dynamisch))return next;
+ if(['trainingSessionsV1','uebungsziele','dartwechsel'].every(k=>next[k]===vorher[k]))return next;
+ next=auftraegeFortschreiben(next);if(!next.trainingPrograms?.some(p=>p.dynamisch))return next;
  const eigene=eigenePlaene(next),pl=next.active?.programLink;
- try{return {...next,trainingPrograms:next.trainingPrograms.map(p=>p.dynamisch&&p.playerId===next.profile.id?M.aktualisierePlan(p,{training:next.trainingSessionsV1??[],wuerfe:archiv?.gueltig()??[],programme:eigene},{playerId:p.playerId,asOf:S.now(),ziele:uebungsZiele(next),activeBlockId:pl?.programId===p.id?pl.blockId:null}).program:p)};}
+ try{return {...next,trainingPrograms:next.trainingPrograms.map(p=>p.dynamisch&&p.playerId===next.profile.id?M.aktualisierePlan(p,{training:next.trainingSessionsV1??[],wuerfe:coachWuerfe(next),programme:eigene},{playerId:p.playerId,asOf:S.now(),ziele:uebungsZiele(next),setups:dartWechsel(next),auftrag:offenerAuftrag(next),activeBlockId:pl?.programId===p.id?pl.blockId:null}).program:p)};}
  catch(e){dlog('plan-anpassung',{fehler:String(e.message).slice(0,160)});return next;}
 }
+// Persönliche Aufträge aus dem Trefferbild (Rechnung in modules/src/trefferbild-auftrag.mjs)
+function auftraegeFortschreiben(next){
+ try{
+  const eigene=eigenePlaene(next),plan=eigene.at(-1),p=plan?.dynamisch?plan:null,daten={training:next.trainingSessionsV1??[],wuerfe:coachWuerfe(next)},alt=auftraege(next),asOf=S.now(),heute=M.calendarDay(asOf);
+  if(!daten.training.some(s=>s.playerId===next.profile.id))return next;
+  const o={playerId:next.profile.id,asOf,ohne:M.einwerfenIds(eigene),setups:dartWechsel(next)},k=M.uebungsKennzahlen(daten,{...o,ziele:uebungsZiele(next)});
+  const r=M.aktualisiereAuftraege(alt,daten,{...o,k,id:S.id(),termine:p&&!p.pause?p.sessions.map(s=>s.day).filter(d=>d>heute):[],schwerpunkt:()=>p?M.bestimme(k,{goal:p.wunschGoal??'auto',wunschdoppel:p.wunschdoppel??null,bisher:p.schwerpunkt??null}):M.empfehlungen(k)[0]??null});
+  return r.liste.length===alt.length&&r.liste.every((a,i)=>a===alt[i])?next:{...next,trainingsauftraege:{...(next.trainingsauftraege??{}),[next.profile.id]:r.liste}};
+ }catch(e){dlog('auftrag',{fehler:String(e.message).slice(0,160)});return next;}
+}
+// Reichen die vorhandenen Daten schon beim Start, entsteht der Auftrag ohne eine weitere Einheit.
+function auftragNachziehen(){if(ZUSCHAUER||bootError||db.active||offenerAuftrag())return;const n=auftraegeFortschreiben(db);if(n!==db)commit(n);}
+function auftragLage(a=offenerAuftrag()){
+ if(!a)return null;const wuerfe=coachWuerfe(),key=[a,db.trainingSessionsV1,db.dartwechsel,wuerfe,heuteTag()];
+ if(!auftragCache||!auftragCache.key.every((x,i)=>x===key[i]))auftragCache={key,s:M.auftragStand(a,{training:db.trainingSessionsV1??[],wuerfe},{...opts(),ohne:M.einwerfenIds(eigenePlaene()),setups:dartWechsel()})};
+ return auftragCache.s;
+}
+function auftragKarte(){
+ const s=auftragLage();if(!s)return '';const st=planStand(),n=st&&!st.program.pause&&st.naechste&&st.naechste.heute&&blockKey(st.naechste)===s.auftrag.key?st.naechste:null;
+ return CA.auftragKarte(s,{block:n,tempo:M.tempo(db.trainingSessionsV1??[],opts())});
+}
+const blockKey=b=>{const s=M.createSession(b.mode,{id:'x',playerId:db.profile.id,startedAt:S.now(),options:b.options??{}});return M.uebungsMass(s,M.evaluate(s)).key;};
 function planStand(p=aktuellerPlan()){if(!p)return null;const fortschritt=M.programProgress(p,db.trainingSessionsV1??[],opts()),heute=heuteTag();return {program:p,fortschritt,heute,naechste:M.naechsteAufgabe(fortschritt,heute),tempo:M.tempo(db.trainingSessionsV1??[],opts())};}
 function coachKarte(){
  const st=planStand();if(st&&(st.naechste||st.program.pause))return CA.heuteKarte(st);
- const k=coachDaten();return CA.ohnePlan(M.empfehlungen(k)[0]??M.messaufgaben(k)[0]??null,k);
+ const k=coachDaten(),v=M.empfehlungen(k)[0]??M.messaufgaben(k)[0]??null;if(v&&v.key===offenerAuftrag()?.key)return CA.planAngebot();
+ return CA.ohnePlan(v,k);
 }
 const uebungsKarten=()=>CA.uebersicht(coachDaten(coachWochen),{wochen:coachWochen,alle:uebungenAlle});
 function abschlussKarte(){
  if(!letzteEinheit)return '';const s=(db.trainingSessionsV1??[]).find(x=>x.id===letzteEinheit.id&&x.playerId===db.profile.id);if(!s)return '';
  const mass=M.uebungsMass(s,M.evaluate(s));if(!mass.nenner)return '';
  const ohne=new Set(M.einwerfenIds(eigenePlaene())),frueher=(db.trainingSessionsV1??[]).filter(x=>x.playerId===db.profile.id&&x.id!==s.id&&!ohne.has(x.id)&&Date.parse(x.endedAt)<Date.parse(s.endedAt)&&Date.parse(x.endedAt)>=Date.parse(s.endedAt)-28*864e5).map(x=>M.uebungsMass(x,M.evaluate(x))).filter(x=>x.key===mass.key&&x.nenner),n=frueher.reduce((a,x)=>a+x.nenner,0),st=planStand();
- return CA.abschluss({session:s,mass,vorher:n?(mass.einheit==='%'?100:1)*frueher.reduce((a,x)=>a+x.zaehler,0)/n:null,kennzahl:coachDaten().uebungen.find(u=>u.key===mass.key),naechste:st&&!st.program.pause?st.naechste:null,planGrund:letzteEinheit.planGrund,heute:heuteTag()});
+ return CA.abschluss({session:s,mass,vorher:n?(mass.einheit==='%'?100:1)*frueher.reduce((a,x)=>a+x.zaehler,0)/n:null,kennzahl:coachDaten().uebungen.find(u=>u.key===mass.key),naechste:st&&!st.program.pause?st.naechste:null,planGrund:letzteEinheit.planGrund,auftrag:auftragErgebnis(s,mass),heute:heuteTag()});
+}
+// Was die gerade beendete Einheit für den Auftrag bedeutet: Messwerte dieser einen Einheit, Stand seit dem Start, neuer oder beendeter Auftrag.
+function auftragErgebnis(s,mass){
+ const l=auftraege(),beendet=l.find(a=>a.id===letzteEinheit.beendet)??null,neu=l.find(a=>a.id===letzteEinheit.neu)??null,a=[offenerAuftrag(),beendet].find(a=>a&&a.key===mass.key&&a!==neu)??beendet;
+ const offen=offenerAuftrag();if(!a&&!neu)return offen?{offen}:null;const punkte=a?coachWuerfe().filter(w=>w.sitzung===s.id&&w.ziel===a.ziel&&w.pos).map(w=>w.pos):[],b=punkte.length>=M.AUFTRAG_REGELN.minJeEinheit?M.streuung(punkte,a.ziel):null;
+ return {offen,auftrag:a,beendet,neu,stand:a&&a.status==='offen'?auftragLage(a):null,einheit:b?{n:punkte.length,radius:b.radius,abstand:b.versatz?.abstand}:null};
 }
 const TAUSCH=()=>[...coachDaten().uebungen.map(u=>['k:'+u.key,u.titel]),...Object.keys(M.MODES).filter(m=>!['checkout-streak','checkout-sudden'].includes(m)).map(m=>['m:'+m,M.MODES[m]])];
 function planUebung(v){const [art,x]=[v.slice(0,1),v.slice(2)];if(art==='k'){const u=coachDaten().uebungen.find(u=>u.key===x);if(!u)throw Error('Übung nicht gefunden');return u.start;}return {mode:x,options:{...M.createSession(x,{id:'x',playerId:db.profile.id,startedAt:S.now()}).config}};}
-const planRechnen=p=>M.aktualisierePlan(p,{training:db.trainingSessionsV1??[],wuerfe:archiv?.gueltig()??[],programme:eigenePlaene().map(x=>x.id===p.id?p:x)},{playerId:p.playerId,asOf:S.now(),ziele:uebungsZiele(),erzwinge:true,activeBlockId:db.active?.programLink?.blockId??null}).program;
+const planRechnen=p=>M.aktualisierePlan(p,{training:db.trainingSessionsV1??[],wuerfe:coachWuerfe(),programme:eigenePlaene().map(x=>x.id===p.id?p:x)},{playerId:p.playerId,asOf:S.now(),ziele:uebungsZiele(),setups:dartWechsel(),auftrag:offenerAuftrag(),erzwinge:true,activeBlockId:db.active?.programLink?.blockId??null}).program;
 function planAendern(id,fn){const p=eigenePlaene().find(p=>p.id===id);if(!p)throw Error('Programm fehlt');const neu=fn(p);commit({...db,trainingPrograms:db.trainingPrograms.map(x=>x===p?neu:x)});return neu;}
 const planMitBlock=id=>{const p=eigenePlaene().find(p=>p.sessions.some(s=>s.blocks.some(b=>b.id===id)));if(!p)throw Error('Übung nicht mehr im Plan. Bitte den aktuellen Plan ansehen.');return p;};
 function training(){
- return header('Trainingscenter',Object.keys(M.MODES).length+' Übungen · von Scoring bis Matchdart.')+abschlussKarte()+(db.active?card('Laufende Einheit',nav('active','Fortsetzen','primary')):'')+vormerkKarte()+coachKarte()+uebungsKarten()+'<details class="mehr-start section breit" data-merken="training-mehr"'+(pref('training-mehr',false)?' open':'')+'><summary>Trainingsleiter, Tagesplan und Langzeitauswertung</summary>'+formCoachPanel()+ladderPanel()+sequenceCard()+followupPanel()+dailyPanel()+longTrainingPanel()+weekPanel()+checkoutDiagnosisPanel()+targetPracticePanel()+card('Persönlicher Coach',`<div class="row"><label>Minuten<select id="coach-min">${choices([5,10,20,30,45,60].map(x=>[x,x]),20)}</select></label><label>Schwerpunkt<select id="coach-goal">${choices([['auto','Automatisch'],['balanced','Ausgewogen'],['scoring','Scoring'],['doubles','Doppel'],['checkout','Checkout'],['precision','Präzision']],'auto')}</select></label>${btn('plan','Plan erstellen','primary')}${btn('four-week','4-Wochen-Plan')}${btn('warmup','Aufwärmen')}${btn('matchprep','Matchvorbereitung')}</div>${coachPlan?'<p class="muted">'+esc(coachPlan.diagnosis?.skill??'')+'</p>':''}${coachPlan?coachPlan.blocks.map((b,i)=>`<div class="row between spacer"><div><b>${esc(M.MODES[b.mode])}</b><br><small>${esc(b.reason)} · ca. ${b.estimatedMinutes} Min.</small></div>${btn('block:'+i,'Start')}</div>`).join(''):''}${plan4?'<h3>Vier Wochen · '+plan4.plans.length+' Einheiten</h3>'+plan4.plans.map((p,i)=>'<details><summary>'+p.day+' · '+esc(p.phase)+' · '+p.estimatedMinutes+' Min.</summary>'+p.blocks.map((b,j)=>'<div class="row between spacer"><span>'+esc(M.MODES[b.mode])+'</span>'+btn('week-block:'+i+':'+j,'Start')+'</div>').join('')+'</details>').join(''):''}`)+card('Standardisierte Leistungstests',M.diagnosticComparison(db.trainingSessionsV1,opts()).map((p,i)=>'<div class="row between spacer"><div>'+esc(M.MODES[p.mode])+' <small>'+esc(p.options.target??'')+' · '+fmt(p.latest?.value)+' · Δ '+fmt(p.delta)+'</small></div>'+btn('diagnostic:'+i,'Test starten')+'</div>').join(''))+'</details>'+trainingGroups.map(([t,modes])=>`<h2 class="section">${t}</h2><div class="grid">${modes.map(m=>`<button class="tile" data-action="train-setup:${m}"><span class="accent">◎</span><b>${esc(M.MODES[m])}</b><small>Übung starten ›</small></button>`).join('')}</div>`).join('')+'<div id="training-config" class="section"></div>';
+ return header('Trainingscenter',Object.keys(M.MODES).length+' Übungen · von Scoring bis Matchdart.')+abschlussKarte()+(db.active?card('Laufende Einheit',nav('active','Fortsetzen','primary')):'')+vormerkKarte()+auftragKarte()+coachKarte()+uebungsKarten()+'<details class="mehr-start section breit" data-merken="training-mehr"'+(pref('training-mehr',false)?' open':'')+'><summary>Trainingsleiter, Tagesplan und Langzeitauswertung</summary>'+formCoachPanel()+ladderPanel()+sequenceCard()+followupPanel()+dailyPanel()+longTrainingPanel()+weekPanel()+checkoutDiagnosisPanel()+targetPracticePanel()+card('Persönlicher Coach',`<div class="row"><label>Minuten<select id="coach-min">${choices([5,10,20,30,45,60].map(x=>[x,x]),20)}</select></label><label>Schwerpunkt<select id="coach-goal">${choices([['auto','Automatisch'],['balanced','Ausgewogen'],['scoring','Scoring'],['doubles','Doppel'],['checkout','Checkout'],['precision','Präzision']],'auto')}</select></label>${btn('plan','Plan erstellen','primary')}${btn('four-week','4-Wochen-Plan')}${btn('warmup','Aufwärmen')}${btn('matchprep','Matchvorbereitung')}</div>${coachPlan?'<p class="muted">'+esc(coachPlan.diagnosis?.skill??'')+'</p>':''}${coachPlan?coachPlan.blocks.map((b,i)=>`<div class="row between spacer"><div><b>${esc(M.MODES[b.mode])}</b><br><small>${esc(b.reason)} · ca. ${b.estimatedMinutes} Min.</small></div>${btn('block:'+i,'Start')}</div>`).join(''):''}${plan4?'<h3>Vier Wochen · '+plan4.plans.length+' Einheiten</h3>'+plan4.plans.map((p,i)=>'<details><summary>'+p.day+' · '+esc(p.phase)+' · '+p.estimatedMinutes+' Min.</summary>'+p.blocks.map((b,j)=>'<div class="row between spacer"><span>'+esc(M.MODES[b.mode])+'</span>'+btn('week-block:'+i+':'+j,'Start')+'</div>').join('')+'</details>').join(''):''}`)+card('Standardisierte Leistungstests',M.diagnosticComparison(db.trainingSessionsV1,opts()).map((p,i)=>'<div class="row between spacer"><div>'+esc(M.MODES[p.mode])+' <small>'+esc(p.options.target??'')+' · '+fmt(p.latest?.value)+' · Δ '+fmt(p.delta)+'</small></div>'+btn('diagnostic:'+i,'Test starten')+'</div>').join(''))+'</details>'+trainingGroups.map(([t,modes])=>`<h2 class="section">${t}</h2><div class="grid">${modes.map(m=>`<button class="tile" data-action="train-setup:${m}"><span class="accent">◎</span><b>${esc(M.MODES[m])}</b><small>Übung starten ›</small></button>`).join('')}</div>`).join('')+'<div id="training-config" class="section"></div>';
 }
 /* 0.27.1 AP05: Offener Schritt im Trainingsplan für diese Übung (erste Fundstelle, nicht verknüpft). */
 function openPlanStep(mode){
@@ -1184,8 +1224,8 @@ function trainingTail(a,s,r){
 function sessionTitle(s){return s.mode==='ton-hunt'&&s.config?.threshold!=null?s.config.threshold+'+ Challenge':M.MODES[s.mode];}
 function trainingView(a){
  const s=a.session,r=M.evaluate(s),t=spielTeile(a,{titel:sessionTitle(s)});
- const zusatz=(a.followupLink?'<p class="muted">Match-Nachtraining · '+followupLabels[a.followupLink.phase]+'</p>':'')+(r.targetScore!=null?'<p>Zielpunkte je Aufnahme: '+r.targetScore+'</p>':'')+(r.goalPoints!=null?'<p>Punkteziel: '+r.goalPoints+'</p>':'')+(r.requiredTargetHits!=null?'<p>Treffer am Ziel: '+r.targetHits+'/'+r.requiredTargetHits+'</p>':'')+(r.dartsLeft!=null&&!r.done?'<p>Darts übrig: '+r.dartsLeft+'</p>':'');
- return seite(t,{unten:zusatz?card('',zusatz):'',neben:trainingTail(a,s,r)+(r.done?'':fixPanel(a)),fokus:r.done?trainingTail(a,s,r):'',analyse:r.done?'':trainingTail(a,s,r)});
+ const zusatz=(a.followupLink?'<p class="muted">Match-Nachtraining · '+followupLabels[a.followupLink.phase]+'</p>':'')+(r.targetScore!=null?'<p>Zielpunkte je Aufnahme: '+r.targetScore+'</p>':'')+(r.goalPoints!=null?'<p>Punkteziel: '+r.goalPoints+'</p>':'')+(r.requiredTargetHits!=null?'<p>Treffer am Ziel: '+r.targetHits+'/'+r.requiredTargetHits+'</p>':'')+(r.dartsLeft!=null&&!r.done?'<p>Darts übrig: '+r.dartsLeft+'</p>':''),auf=offenerAuftrag(),mitAuftrag=auf&&!r.done&&M.uebungsMass(s,r).key===auf.key;
+ return seite(t,{unten:(mitAuftrag?CA.auftragLaeuft(auf):'')+(zusatz?card('',zusatz):''),neben:trainingTail(a,s,r)+(r.done?'':fixPanel(a)),fokus:r.done?trainingTail(a,s,r):'',analyse:r.done?'':trainingTail(a,s,r)});
 }
 let knowTag='all',knowQ='';
 function knowCard(k){return '<article class="know"><small class="muted">'+esc(KN.TAGS[k.tag])+'</small><h3>'+esc(k.t)+'</h3><p><b>'+esc(k.s)+'</b></p><p class="muted">'+esc(k.x)+'</p></article>';}
@@ -1468,7 +1508,7 @@ function gvBoardSvg(hits,older=[],opt={}){
   const [tx,ty]=P(186,i*18);s+='<text class="gv-num" x="'+f(tx)+'" y="'+f(ty)+'">'+GV_ORDER[i]+'</text>';
  }
  s+='<circle r="15.9" class="gv-g"/><circle r="6.35" class="gv-r"/>';
- s+='<text class="gv-miss" x="0" y="196">MISS (Fehlwurf)</text>';
+ s+='<text class="gv-miss" x="0" y="222">MISS (Fehlwurf)</text>';
  if(opt.target){const c=gvCenter(opt.target);if(c)s+='<circle class="tl-target" cx="'+f(c.x)+'" cy="'+f(c.y)+'" r="'+(opt.target==='DB'?11:14)+'"/>';}
  (opt.fixes||[]).forEach(o=>{s+='<circle class="tl-fix" cx="'+f(o.x)+'" cy="'+f(-o.y)+'" r="4"/>';});
  older.forEach(o=>{s+='<circle class="gv-old" cx="'+f(o.x)+'" cy="'+f(-o.y)+'" r="2.4"/>';});
@@ -1988,8 +2028,8 @@ function development(){
 }
 function equipment(){
  const r=M.equipmentUsage(db.equipmentSetups??[],M.latestLabSessions(db.labHistory??[],db.profile.id),{playerId:db.profile.id});
- let h=header('Deine Dart-Setups','Erfasse Material und vergleiche echte Kamera-Sitzungen nach identischem Setup.')+card('Neues Setup','<form id="equipment-form"><div class="form"><label>Name<input name="name" required maxlength="80" autocomplete="off"></label><label>Gewicht (g, optional)<input name="weight" type="number" min="5" max="50" step="0.1"></label><label>Barrel<input name="barrel" maxlength="100"></label><label>Shaft<input name="shaft" maxlength="100"></label><label>Flight<input name="flight" maxlength="100"></label><label>Spitze<input name="point" maxlength="100"></label></div><label>Notizen<input name="notes" maxlength="500"></label><button class="primary full">Setup speichern</button></form><p class="muted">Verwende bei einem Materialwechsel eine neue Setup-ID. Bestehende Messungen werden nicht verändert.</p>');
- for(const e of r.setups)h+=card(e.name,'<p>'+esc([e.weightGrams!=null?e.weightGrams+' g':'',e.barrel,e.shaft,e.flight,e.point].filter(Boolean).join(' · ')||'Keine Materialangaben')+'</p><p>'+e.sessions+' Sitzungen · '+e.darts+' Darts</p><p class="muted">Setup-ID für Journal / Lab: <code>'+esc(e.id)+'</code></p>'+(e.notes?'<p>'+esc(e.notes)+'</p>':'')+(e.archivedAt?'<small>Archiviert</small>':btn('equipment-archive:'+e.id,'Archivieren')));
+ let h=header('Deine Dart-Setups','Erfasse Material und vergleiche echte Kamera-Sitzungen nach identischem Setup.')+card('Neues Setup','<form id="equipment-form"><div class="form"><label>Name<input name="name" required maxlength="80" autocomplete="off"></label><label>Gewicht (g, optional)<input name="weight" type="number" min="5" max="50" step="0.1"></label><label>Barrel<input name="barrel" maxlength="100"></label><label>Shaft<input name="shaft" maxlength="100"></label><label>Flight<input name="flight" maxlength="100"></label><label>Spitze<input name="point" maxlength="100"></label></div><label>Notizen<input name="notes" maxlength="500"></label><button class="primary full">Setup speichern</button></form><p class="muted">Verwende bei einem Materialwechsel eine neue Setup-ID. Bestehende Messungen werden nicht verändert.</p><p class="muted">„Damit werfe ich jetzt“ sagt dem Trainingscoach, welche Darts du benutzt. Trefferbilder verschiedener Darts vergleicht er nicht miteinander.</p>');
+ for(const e of r.setups)h+=card(e.name,'<p>'+esc([e.weightGrams!=null?e.weightGrams+' g':'',e.barrel,e.shaft,e.flight,e.point].filter(Boolean).join(' · ')||'Keine Materialangaben')+'</p><p>'+e.sessions+' Sitzungen · '+e.darts+' Darts</p><p class="muted">Setup-ID für Journal / Lab: <code>'+esc(e.id)+'</code></p>'+(e.notes?'<p>'+esc(e.notes)+'</p>':'')+(e.archivedAt?'<small>Archiviert</small>':'<div class="row">'+(dartWechsel().at(-1)?.id===e.id?'<span class="pill ok">Deine aktuellen Darts</span>':btn('darts-aktuell:'+e.id,'Damit werfe ich jetzt'))+btn('equipment-archive:'+e.id,'Archivieren')+'</div>'));
  if(r.unregistered.length)h+=card('Externe Setup-IDs','<p>'+r.unregistered.map(esc).join(' · ')+'</p><p class="muted">Messungen bleiben unter ihren ursprünglichen IDs erhalten.</p>');
  const trials=(db.equipmentTrials??[]).filter(t=>t.playerId===db.profile.id).slice().reverse(),available=r.setups.filter(e=>!e.archivedAt),names=new Map(r.setups.map(e=>[e.id,e.name]));
  h+=card('Materialvergleich · A/B-Test',available.length<2?'<p>Erstelle zwei aktive Setups, um einen Vergleich zu starten.</p>':'<form id="trial-form"><div class="form">'+select('setupA','Setup A',available.map(e=>[e.id,e.name]),available[0].id)+select('setupB','Setup B',available.map(e=>[e.id,e.name]),available[1].id)+select('target','Zielfeld',['T20','T19','T18','D20','D16','D10','D8','S20','SB','DB'].map(t=>[t,t]),'T20')+select('count','Darts je Block',[[30,'30'],[60,'60']],30)+select('first','Reihenfolge',[['A','A – B – B – A'],['B','B – A – A – B']],'A')+'</div><button class="primary full">Vergleich starten</button></form><p class="muted">Vier Sitzungen innerhalb von 14 Tagen. Gleiche Quelle, Board und Kalibrierung, ausschließlich dasselbe Ziel. Importiere die Messsitzungen anschließend im Performance Lab.</p>');
@@ -2175,13 +2215,14 @@ const PLAN_FOKUS=[['auto','Automatisch nach Belegen'],['scoring','Scoring'],['do
 function program(){
  const programs=eigenePlaene(),p=programs.find(p=>p.id===programId)??programs.at(-1),kopf=header('Dein Trainingsprogramm','Eingangstest, Einheiten nach deinen Ergebnissen, Abschlusstest.');
  const form=card('Neues Programm',`<form id="program-form"><div class="form"><label>Dauer<select name="weeks">${choices([4,8,12].map(n=>[n,n+' Wochen']),4)}</select></label><label>Minuten<select name="minutes">${choices([15,20,30,45,60].map(n=>[n,n]),30)}</select></label><label>Trainingsrhythmus<select name="days">${choices([['1,3,5','Mo · Mi · Fr'],['2,4,6','Di · Do · Sa'],['6,7','Sa · So'],['1,2,3,4,5','Mo bis Fr'],['1,2,3,4,5,6,7','Täglich']],'1,3,5')}</select></label><label>Fokus<select name="goal">${choices([['auto','Automatisch'],['balanced','Ausgewogen'],['scoring','Scoring'],['doubles','Doppel'],['checkout','Checkout'],['precision','Präzision']],'auto')}</select></label><label>Wunschdoppel (freiwillig)<select name="wunschdoppel">${choices([['','Keins'],...['D20','D16','D10','D8','D12','D18','D4','D2','DB'].map(d=>[d,d==='DB'?'Bull':d])],'')}</select></label></div><label class="haken"><input type="checkbox" name="dynamisch" value="ja" checked> Plan nach jeder Einheit an meine Ergebnisse anpassen</label><button class="primary full">Programm anlegen</button></form>`);
- if(!p)return kopf+form;programId=p.id;
+ if(!p)return kopf+auftragKarte()+form+CA.auftragVerlauf(auftraege());programId=p.id;
  const st=planStand(p),r=st.fortschritt,dyn=!!p.dynamisch,l=M.levelCenter(data(),{...opts(),days:30});
- let h=kopf+abschlussKarte()+(st.naechste||p.pause?CA.heuteKarte(st,true):card('Programm abgeschlossen','<p>Alle Termine liegen hinter dir. Unten siehst du den Vergleich von Eingangs- und Abschlusstest.</p>','breit'));
+ let h=kopf+abschlussKarte()+auftragKarte()+(st.naechste||p.pause?CA.heuteKarte(st,true):card('Programm abgeschlossen','<p>Alle Termine liegen hinter dir. Unten siehst du den Vergleich von Eingangs- und Abschlusstest.</p>','breit'));
  h+='<div class="grid dashboard-grid">'+metric('Übungen',r.completed+' / '+r.total)+metric('Darts',r.darts)+metric('Ausgelassen',r.overdue,r.overdue?'Wird nicht nachgestapelt':'')+metric('Zeitraum',p.weeks+' Wochen','bis '+p.until)+'</div>';
  h+=dyn?card('Steuerung','<div class="form"><label>Schwerpunkt<select id="plan-fokus">'+choices(PLAN_FOKUS,p.wunschGoal??'auto')+'</select></label>'+(programs.length>1?'<label>Aktives Programm<select id="program-select">'+choices(programs.map(p=>[p.id,p.start+' · '+p.weeks+' Wochen']),p.id)+'</select></label>':'')+'</div><div class="row">'+(p.pause?btn('plan-weiter:'+p.id,'Plan fortsetzen','primary'):btn('plan-pause:'+p.id,'Plan pausieren'))+'</div><p class="muted">Angeheftete, laufende und erledigte Aufgaben ändert der Plan nie.</p>')+CA.revisionen(p):
   card('Deine Programme','<label>Aktives Programm<select id="program-select">'+choices(programs.map(p=>[p.id,p.start+' · '+p.weeks+' Wochen']),p.id)+'</select></label><p>Dieser Plan bleibt, wie er angelegt wurde.</p>'+btn('plan-auto:'+p.id,'Automatische Anpassung einschalten','primary'))+card('Plan anpassen',`<label>Neuer Fokus<select id="replan-goal">${choices([['auto','Automatisch'],['ladder','Adaptive Trainingsleiter'],['balanced','Ausgewogen'],['scoring','Scoring'],['doubles','Doppel'],['checkout','Checkout'],['precision','Präzision']],replanGoal)}</select></label>${btn('replan-preview','Vorschau berechnen')}${replanPending?.id===p.id?'<p>'+esc(replanPending.result.reason)+' · '+replanPending.result.changedDays.length+' Tage.</p>'+ (replanPending.result.changedDays.length?btn('replan-apply','Änderung übernehmen','primary'):''):''}<p class="muted">Nur offene zukünftige Entwicklungstage. Eingangstest, Wiederholungstest und erledigte Übungen bleiben erhalten. Revisionen: ${p.revision??0}.</p>`);
  h+=CA.kalender({...st,tauschListe:dyn?TAUSCH():[],offen:planTagOffen});
+ h+=CA.auftragVerlauf(auftraege());
  h+=card('Eingangs- und Wiederholungstest','<div class="scroll"><table><tr><th>Übung</th><th>Start</th><th>Ende</th><th>Δ</th></tr>'+r.comparisons.map(x=>'<tr><td>'+esc(x.target??'Scoring Ø')+'</td><td>'+fmt(x.baseline)+'</td><td>'+fmt(x.retest)+'</td><td>'+fmt(x.delta)+'</td></tr>').join('')+'</table></div><p class="muted">Identische Testkonfigurationen. Änderung wird nur bei Retest an einem späteren Kalendertag gezeigt. Doppelquoten in Prozent, Änderung in Prozentpunkten.</p>');
  h+=card('Übertrag ins Match','<div class="grid two">'+metric('Average, letzte 30 Tage',fmt(l.current.average),'davor '+fmt(l.previous.average)+' · '+l.current.legs+' gegen '+l.previous.legs+' Legs')+metric('Checkout, letzte 30 Tage',pct(l.current.checkout),'davor '+pct(l.previous.checkout)+' · '+l.current.checkoutAttempts+' gegen '+l.previous.checkoutAttempts+' Versuche')+'</div><p class="muted">501 Double-Out. Getrennt vom Training, weil im Match andere Bedingungen gelten. Kein Beweis für eine Wirkung des Trainings.</p>');
  return h+'<details class="mehr-start section breit"><summary>Neues Programm anlegen</summary>'+form+'</details>';
@@ -2465,6 +2506,9 @@ function doAction(a){
  if(k==='abschluss-zu'){letzteEinheit=null;return render();}
  if(k==='plan-seite')return go('program');
  if(k==='uebung-start'){const u=coachDaten().uebungen.find(u=>u.key===v)?.start??M.messaufgaben(coachDaten()).find(u=>u.key===v)?.uebung;if(!u)throw Error('Übung nicht gefunden');return startTraining(u.mode,u.options);}
+ if(k==='auftrag-start'){const a=offenerAuftrag();if(a?.id!==v)throw Error('Auftrag nicht mehr aktuell');return startTraining('segment',{target:a.ziel,limit:a.darts});}
+ if(k==='auftrag-ende'){if(!confirm('Diesen Auftrag beenden? Deine Ergebnisse bleiben erhalten.'))return;commit({...db,trainingsauftraege:{...db.trainingsauftraege,[db.profile.id]:M.beendeAuftrag(auftraege(),v,{asOf:S.now()})}});return render();}
+ if(k==='darts-aktuell'){if(!(db.equipmentSetups??[]).some(e=>e.id===v&&e.playerId===db.profile.id&&!e.archivedAt))throw Error('Setup nicht gefunden');commit({...db,dartwechsel:{...(db.dartwechsel??{}),[db.profile.id]:[...dartWechsel(),{at:S.now(),id:v}].slice(-200)}});notice('Ab jetzt zählen neue Würfe zu diesem Setup.');return render();}
  if(k==='plan-start'){const p=planMitBlock(v);if(p.links[v])throw Error('Übung bereits abgeschlossen');const b=M.programBlock(p,v);return startTraining(b.mode,b.options,{programId:p.id,blockId:v});}
  if(k==='plan-fest'){const p=planMitBlock(v),b=M.programBlock(p,v);planTagOffen=b.plannedDay;planAendern(p.id,p=>M.hefteAn(p,v,!b.fest));render();document.querySelector('[data-action="plan-fest:'+v+'"]')?.focus?.();return;}
  if(k==='plan-pause'){planAendern(v,p=>M.pausierePlan(p,{asOf:S.now()}));return render();}
@@ -2535,8 +2579,8 @@ function doAction(a){
  if(['finish-team','finish-mode','finish-match','finish-training'].includes(k)){
   if(!x||k!=='finish-'+x.kind)throw Error('Einheit passt nicht zur Aktion');
   if(x.kind==='match')wmRecordResult(x);
-  const revVor=aktuellerPlan()?.revision??0,planVor=aktuellerPlan()?.id;commit(A.finishActive(db,S.now()));
-  if(x.kind==='training'){const p=aktuellerPlan();letzteEinheit={id:x.session.id,planGrund:p&&p.id===planVor&&(p.revision??0)>revVor?p.replanHistory.at(-1).grund:''};planTagOffen=null;}
+  const revVor=aktuellerPlan()?.revision??0,planVor=aktuellerPlan()?.id,aufVor=auftraege();commit(A.finishActive(db,S.now()));
+  if(x.kind==='training'){const p=aktuellerPlan();letzteEinheit={id:x.session.id,planGrund:p&&p.id===planVor&&(p.revision??0)>revVor?p.replanHistory.at(-1).grund:'',neu:auftraege().find(a=>a.status==='offen'&&!aufVor.some(b=>b.id===a.id))?.id??null,beendet:auftraege().find(a=>a.status!=='offen'&&aufVor.some(b=>b.id===a.id&&b.status==='offen'))?.id??null};planTagOffen=null;}
   berichtNeu();if(x.kind==='match')reviewMatchId=x.fixture?.fixtureId??x.id;
   go(x.kind==='match'?(x.fixture?.doubleCupId?'cups':x.fixture?'career':'stats'):x.kind==='training'?(x.programLink?'program':x.followupLink?'training':'home'):'play');
   notice(({team:'Doppel',mode:'Spiel',match:'Match',training:'Training'})[x.kind]+' gespeichert.');return;

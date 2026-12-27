@@ -1,5 +1,5 @@
 // Darstellung für Coach, Übungskarten und Trainingsplan. Nur Anzeige: Zahlen kommen fertig aus training-evidence und training-plan-dynamik.
-import {wertText,fehltText,ZWECK_TEXT,MASS_BESCHREIBUNG,MODES,shiftDay} from '../modules/src/index.mjs';
+import {trefferbild,auftragText,fehltAuftrag,ZUSATZMESSUNG,FOKUS,wertText,fehltText,ZWECK_TEXT,MASS_BESCHREIBUNG,MODES,shiftDay} from '../modules/src/index.mjs';
 const WT=['So','Mo','Di','Mi','Do','Fr','Sa'];
 export const tagText=(d,heute)=>d===heute?'heute':d===shiftDay(heute,1)?'morgen':WT[new Date(d+'T00:00:00Z').getUTCDay()]+' '+d.slice(8)+'.'+d.slice(5,7)+'.';
 const z=(n,d=1)=>n==null?'–':(Math.round(n*10**d)/10**d).toLocaleString('de-DE'),vz=(n,d=1)=>n==null?'–':(n>0?'+':n<0?'−':'±')+z(Math.abs(n),d);
@@ -18,11 +18,42 @@ export function coachAnsicht({esc,btn,card}){
   if(u.einheit!=='%'&&t.differenz!=null)tr[1]=t.text+' · davor '+wertText(u,u.vorher.wert);
   return '<div class="kz">'+[[u.einheit==='%'?'Trefferquote':'Ergebnis',...haupt],['Streuung',...raum],['Trend',...tr]].map(([l,w,s])=>'<div><small>'+l+'</small>'+w+'<small>'+esc(s)+'</small></div>').join('')+'</div>';
  }
+ // Trefferbild in Worten. Ohne Zielpunkt oder ohne Positionen bleibt es bei der Trefferquote.
+ function befund(u){
+  if(u.raum.status==='nicht-anwendbar')return '';const b=trefferbild(u);if(b.art==='ohne-ziel')return '';
+  const weiter=b.art==='widerspruch'||b.art==='unentschieden'?' '+ZUSATZMESSUNG:['mitte','streuung'].includes(b.art)&&!u.bestaetigt?u.massstab?' Ein persönlicher Auftrag entsteht, sobald eine weitere Einheit den Rückstand bestätigt.':' Mit einem eigenen Ziel für diese Übung kann daraus ein persönlicher Auftrag werden.':'';
+  return '<details class="befund"'+(b.art==='unzureichend'?'':' open')+'><summary>Was sagt das Trefferbild?</summary><p>'+esc(b.text+weiter)+'</p></details>';
+ }
+ const WERT={abstand:['Gruppenmitte zum Ziel','mm'],radius:['Streuung','mm'],quote:['Trefferquote','%']};
+ const reihe=a=>[FOKUS[a.art].wert,...['abstand','radius','quote'].filter(k=>k!==FOKUS[a.art].wert)];
+ const vergleich=(a,v)=>'<div class="scroll"><table class="auftrag-werte"><tr><th>Kennzahl</th><th>Start</th><th>Jetzt</th></tr>'+reihe(a).map((k,i)=>'<tr'+(i?'':' class="haupt"')+'><td>'+WERT[k][0]+(i?'':' <small>(entscheidet)</small>')+'</td><td>'+z(v[k].vorher)+' '+WERT[k][1]+'</td><td>'+(v[k].jetzt==null?'–':z(v[k].jetzt)+' '+WERT[k][1])+'</td></tr>').join('')+'</table></div>';
+ const datum=d=>d.slice(8)+'.'+d.slice(5,7)+'.'+d.slice(0,4);
+ function auftragKarte(s,{block=null,tempo}){
+  const a=s.auftrag,t=auftragText({...a,ausgang:s.ausgang},{dartsProMinute:tempo.dartsProMinute,...(block?.options?.limit?{darts:block.options.limit}:{})}),neu=s.status==='unvergleichbar'||s.status==='veraltet';
+  return card('Dein aktueller Schwerpunkt','<div class="auftrag"><div class="auftrag-ziel"><b>'+esc(a.titel==='DB'?'Bull':a.titel)+'</b><small>'+esc(t.kennzahl)+'</small></div><div><h3>Was fällt auf?</h3><p>'+esc(t.treffer)+'. '+esc(t.beobachtung)+'</p><h3>Deine nächste Aufgabe</h3><p>'+esc(neu?s.text+' Wirf dafür an drei Tagen je 30 Darts auf '+a.titel+'.':t.aufgabe)+'</p></div></div>'+
+   '<div class="kz"><div><small>Umfang</small><b>'+t.darts+' Darts</b><small>etwa '+t.minuten+' min</small></div><div><small>Startwert</small><b>'+esc(t.ausgangswert)+'</b><small>'+esc(t.kennzahl)+'</small></div><div><small>Kontrolle</small><b>'+esc(s.heute>=a.kontrolle?'jetzt':datum(a.kontrolle).slice(0,6))+'</b><small>'+esc(s.genug?'genug Daten':'noch '+fehltAuftrag(s.fehlt))+'</small></div></div>'+
+   '<div class="row">'+(block?btn('plan-start:'+block.id,'Auftrag starten · '+t.darts+' Darts','primary gross'):btn('auftrag-start:'+a.id,'Auftrag starten · '+t.darts+' Darts','primary gross'))+'</div>'+
+   (s.aktuell?'<h3>Stand seit dem Start</h3>'+vergleich(a,s.vergleich)+'<p>'+esc(s.text)+'</p>':'')+
+   '<details class="warum"><summary>Worauf wir achten und warum</summary><p>'+esc(t.kennzahl)+' wird bei der nächsten vergleichbaren Messung erneut betrachtet. Trefferquote und '+(a.art==='mitte'?'Streuung':'Lage der Gruppenmitte')+' bleiben zusätzlich sichtbar.</p><p>'+esc(a.grund)+'</p><p class="muted">'+esc(t.warum.replace(/(\d{4})-(\d\d)-(\d\d)/g,'$3.$2.$1'))+(s.korrigiert?' Der Startwert ist nach einer Korrektur neu berechnet.':'')+(a.folge?' Frühere Aufträge zu diesem Ziel ohne belegte Verbesserung: '+a.folge+'.':'')+'</p>'+btn('auftrag-ende:'+a.id,'Auftrag beenden','quiet')+'</details>','breit');
+ }
+ const auftragLaeuft=a=>'<section class="card auftrag-laeuft"><small>Dein Auftrag</small><b>'+(a.art==='mitte'?'Bring die Mitte deiner Gruppe näher ans Ziel.':'Halte die Darts enger zusammen.')+'</b></section>';
+ const planAngebot=()=>card('Trainingsplan','<p>Ein Plan verteilt deinen Auftrag auf feste Trainingstage und prüft ihn regelmäßig.</p>'+btn('plan-seite','Trainingsplan anlegen'),'breit');
+ const URTEIL={verbessert:'Belegt verbessert',verschlechtert:'Belegt verschlechtert',unklar:'Keine verlässliche Änderung',beschreibend:'Noch nicht bewertbar'};
+ function auftragVerlauf(l){
+  const alt=l.filter(a=>a.status!=='offen').reverse();if(!alt.length)return '';
+  return card('Abgeschlossene Aufträge',alt.slice(0,10).map(a=>'<details class="revision"><summary><b>'+esc(a.titel)+'</b> · '+esc(FOKUS[a.art].kennzahl)+' <span class="muted">'+datum(a.erstellt.slice(0,10))+' bis '+datum(a.ergebnis.am)+' · '+esc(URTEIL[a.ergebnis.urteil]??{abgelehnt:'Von dir beendet',unvergleichbar:'Messbedingungen geändert',veraltet:'Startwert zu alt'}[a.ergebnis.status]??'Beendet')+'</span></summary><p>'+esc(a.beobachtung)+'</p>'+(a.ergebnis.vergleich?vergleich(a,a.ergebnis.vergleich):'')+'<p>'+esc(a.ergebnis.text)+'</p></details>').join(''),'breit');
+ }
+ function auftragNachher(x){
+  if(!x?.auftrag&&!x?.neu)return '';const a=x.auftrag;let h='';
+  if(a)h+='<h3>Dein Auftrag: '+esc(a.titel)+'</h3>'+(x.einheit?'<p>Diese Einheit: Gruppenmitte '+z(x.einheit.abstand)+' mm vom Ziel, Streuung '+z(x.einheit.radius)+' mm, aus '+x.einheit.n+' Positionen. Das ist eine einzelne Einheit.</p>':'')+(x.stand?(x.stand.aktuell?vergleich(a,x.stand.vergleich):'')+'<p>'+esc(x.stand.text)+'</p>':x.beendet?(a.ergebnis.vergleich?vergleich(a,a.ergebnis.vergleich):'')+'<p><b>Kontrolle: '+esc(URTEIL[a.ergebnis.urteil]??'Auftrag beendet')+'.</b> '+esc(a.ergebnis.text)+'</p>':'');
+  if(x.neu)h+='<p class="notice">Neuer Auftrag: '+esc(x.neu.titel)+'. '+esc(x.neu.beobachtung)+'</p>';
+  return '<div class="auftrag-nachher">'+h+'</div>';
+ }
  function uebungskarte(u,k,darf=true){
   const a=u.aktuell,mass=MASS_BESCHREIBUNG[u.start.mode];
   const zustand=!u.genug?'<span class="pill">Zu wenig Daten: noch '+esc(fehltText(u.fehlt))+'</span>':u.luecke>0?'<span class="pill warn">'+esc(wertText({...u,einheit:u.einheit},u.luecke))+(u.einheit==='%'?'-Punkte':'')+' unter '+(u.massstab.art==='ziel'?'deinem Ziel':'deiner Vorperiode')+(u.bestaetigt?'':' · Bestätigung offen')+'</span>':u.zielwert!=null?'<span class="pill ok">Ziel erreicht</span>':'';
   return '<article class="uebung"><div class="row between"><h3>'+esc(u.titel)+'</h3>'+zustand+'</div>'+kennzahlen(u)+verlauf(u)+
-   '<div class="row">'+(darf?btn('uebung-start:'+u.key,'Üben'):'')+'</div><details><summary>Rechnung und Ziel</summary><p class="muted">Gezählt: '+esc(mass.zaehler)+'. Geteilt durch: '+esc(mass.nenner)+'. Nicht dabei: '+esc(mass.ausschluss)+'. Mehr ist besser.</p>'+
+   befund(u)+'<div class="row">'+(darf?btn('uebung-start:'+u.key,'Üben'):'')+'</div><details><summary>Rechnung und Ziel</summary><p class="muted">Gezählt: '+esc(mass.zaehler)+'. Geteilt durch: '+esc(mass.nenner)+'. Nicht dabei: '+esc(mass.ausschluss)+'. Mehr ist besser.</p>'+
    '<p class="muted">Zeitraum '+k.ab+' bis '+k.heute+' gegen '+k.vorAb+' bis '+shiftDay(k.ab,-1)+'. '+a.einheiten+' Einheiten an '+a.tage+' Tagen.'+(a.intervall?' Der wahre Wert liegt mit 95 % Sicherheit zwischen '+z(a.intervall.von,0)+' und '+z(a.intervall.bis,0)+' %.':'')+(u.trend.intervall?' Änderung zwischen '+vz(u.trend.intervall.von)+' und '+vz(u.trend.intervall.bis)+'.':'')+(u.raum.andereKalibrierung?' '+u.raum.andereKalibrierung+' Positionen aus einer anderen Kalibrierung sind nicht eingerechnet.':'')+'</p>'+
    (darf?'<form class="row uebungsziel" data-key="'+esc(u.key)+'" id="uebungsziel-form"><label>Dein Ziel ('+(u.einheit==='%'?'%':'Punkte')+')<input name="ziel" type="number" min="1" max="'+(u.einheit==='%'?100:180)+'" step="1" value="'+(u.zielwert??'')+'"></label><button>Ziel speichern</button></form>':'')+'</details></article>';
  }
@@ -42,12 +73,12 @@ export function coachAnsicht({esc,btn,card}){
  function ohnePlan(vorschlag,k){
   return card('Dein nächstes Training',vorschlag?'<p><b>'+esc(vorschlag.titel)+'</b> · '+esc({schwerpunkt:'Belegter Schwerpunkt',bestaetigen:'Erst bestätigen',messung:'Standortbestimmung'}[vorschlag.art]??'')+'</p><p>'+esc(vorschlag.text)+'</p>'+(vorschlag.uebung?'<p>Übung: '+esc(MODES[vorschlag.uebung.mode])+' · '+esc(aufgabeText(vorschlag.uebung))+(vorschlag.nachtest?'. Am '+esc(tagText(vorschlag.nachtest,k.heute))+' wiederholst du denselben Test.':'.')+'</p>':'')+'<div class="row">'+btn('uebung-start:'+vorschlag.key,'Jetzt üben','primary gross')+btn('plan-seite','Trainingsplan anlegen')+'</div>'+(vorschlag.rechnung?warum(vorschlag):''):'<p>Keine belegte Schwäche. Setze je Übung ein Ziel, dann zeigt dir der Coach die größte Lücke.</p><div class="row">'+btn('plan-seite','Trainingsplan anlegen','primary')+'</div>','breit');
  }
- function abschluss({session,mass,vorher,kennzahl,naechste,planGrund,heute}){
+ function abschluss({session,mass,vorher,kennzahl,naechste,planGrund,auftrag=null,heute}){
   const wert=mass.einheit==='%'?mass.zaehler+' von '+mass.nenner+' ('+z(100*mass.zaehler/mass.nenner)+' %)':z(mass.zaehler/mass.nenner)+' Punkte je Aufnahme';
   const jetzt=(mass.einheit==='%'?100:1)*mass.zaehler/mass.nenner,d=vorher==null?null:jetzt-vorher;
   const gut=[d!=null&&d>0?'Besser als dein Schnitt davor ('+z(vorher)+(mass.einheit==='%'?' %':'')+').':'',kennzahl?.zielwert&&jetzt>=kennzahl.zielwert?'Ziel von '+wertText(kennzahl,kennzahl.zielwert)+' in dieser Einheit erreicht.':'',kennzahl?.trend.status==='verbessert'?'Über '+kennzahl.aktuell.einheiten+' Einheiten belegt verbessert.':''].filter(Boolean);
   const offen=[kennzahl&&!kennzahl.genug?'Für eine verlässliche Aussage fehlen noch '+fehltText(kennzahl.fehlt)+'.':'',kennzahl?.luecke>0?'Es fehlen '+z(kennzahl.luecke)+(mass.einheit==='%'?' Prozentpunkte':' Punkte')+' bis zum '+(kennzahl.massstab.art==='ziel'?'Ziel':'früheren Niveau')+'.':'',d!=null&&d<0?'Diese Einheit lag unter deinem Schnitt davor ('+z(vorher)+(mass.einheit==='%'?' %':'')+'). Eine einzelne Einheit sagt noch wenig.':''].filter(Boolean);
-  return card('Einheit beendet: '+mass.titel,'<p class="ergebnis">'+esc(wert)+'</p><div class="drei"><div><h3>Was lief gut?</h3><p>'+esc(gut.join(' ')||'Einheit vollständig absolviert.')+'</p></div><div><h3>Was bleibt offen?</h3><p>'+esc(offen.join(' ')||'Nichts Auffälliges.')+'</p></div><div><h3>Nächste Einheit</h3><p>'+(naechste?esc(tagText(naechste.tag,heute)+': '+MODES[naechste.mode]+' · '+aufgabeText(naechste)):'Such dir eine Übung aus oder leg einen Plan an.')+'</p></div></div>'+(planGrund?'<p class="notice">Plan angepasst: '+esc(planGrund)+'</p>':'')+'<div class="row">'+(naechste?btn('plan-start:'+naechste.id,naechste.heute?'Weiter mit '+MODES[naechste.mode]:'Jetzt schon starten',naechste.heute?'primary':''):btn('plan-seite','Trainingsplan öffnen'))+btn('abschluss-zu','Schließen')+'</div>','breit');
+  return card('Einheit beendet: '+mass.titel,'<p class="ergebnis">'+esc(wert)+'</p><div class="drei"><div><h3>Was lief gut?</h3><p>'+esc(gut.join(' ')||'Einheit vollständig absolviert.')+'</p></div><div><h3>Was bleibt offen?</h3><p>'+esc(offen.join(' ')||'Nichts Auffälliges.')+'</p></div><div><h3>Nächste Einheit</h3><p>'+(naechste?esc(tagText(naechste.tag,heute)+': '+MODES[naechste.mode]+' · '+aufgabeText(naechste)):(auftrag?.offen?esc(auftrag.offen.titel+' · '+auftrag.offen.darts+' Darts, dein persönlicher Auftrag. Am besten an einem anderen Tag.'):'Such dir eine Übung aus oder leg einen Plan an.'))+'</p></div></div>'+auftragNachher(auftrag)+(planGrund?'<p class="notice">Plan angepasst: '+esc(planGrund)+'</p>':'')+'<div class="row">'+(naechste?btn('plan-start:'+naechste.id,naechste.heute?'Weiter mit '+MODES[naechste.mode]:'Jetzt schon starten',naechste.heute?'primary':''):btn('plan-seite','Trainingsplan öffnen'))+btn('abschluss-zu','Schließen')+'</div>','breit');
  }
  function kalender({program,fortschritt,heute,tauschListe,offen}){
   const s=fortschritt.sessions,erste=s.findIndex(x=>x.day>=heute);
@@ -60,5 +91,5 @@ export function coachAnsicht({esc,btn,card}){
   return card('Trainingskalender',s.map(tag).join(''),'breit');
  }
  const revisionen=p=>{const l=(p.replanHistory??[]).slice().reverse();return card('Was sich am Plan geändert hat',l.length?l.slice(0,8).map(r=>'<div class="revision"><b>'+esc(r.at.slice(0,10))+'</b><p>'+esc(r.grund??'Neuer Fokus: '+r.goal)+'</p><small class="muted">'+r.days.length+(r.days.length===1?' Termin':' Termine')+' angepasst</small></div>').join(''):'<p class="muted">Noch keine Änderung. Nach jeder abgeschlossenen Einheit prüft der Plan deine Ergebnisse und passt offene Termine an.</p>');};
- return {uebersicht,uebungskarte,heuteKarte,ohnePlan,abschluss,kalender,revisionen,kennzahlen};
+ return {auftragKarte,auftragLaeuft,auftragVerlauf,planAngebot,befund,uebersicht,uebungskarte,heuteKarte,ohnePlan,abschluss,kalender,revisionen,kennzahlen};
 }

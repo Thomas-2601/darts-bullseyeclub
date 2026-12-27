@@ -49,8 +49,10 @@ export function uebungsWirkung(programme,training,{playerId}){
  return [...out.values()].map(e=>({...e,n:e.aenderungen.length,mittel:e.aenderungen.reduce((a,b)=>a+b,0)/e.aenderungen.length}));
 }
 export const einwerfenIds=programme=>programme.flatMap(p=>p.sessions.flatMap(s=>s.blocks.filter(b=>b.zweck==='einwerfen'&&p.links[b.id]).map(b=>p.links[b.id])));
-function bestimme(k,{goal='auto',wunschdoppel=null,bisher=null,index=0}){
+/** Was der Plan gerade in den Mittelpunkt stellt. auftrag: laufender persönlicher Auftrag; er bleibt bis zur Kontrolle vorn, solange der Schwerpunkt belegt ist. */
+export function bestimme(k,{goal='auto',wunschdoppel=null,bisher=null,index=0,auftrag=null}={}){
  const kat=KATEGORIE[goal]??null,passt=x=>!kat||x.kategorie===kat,emp=empfehlungen(k).filter(passt),fest=emp.filter(e=>e.art==='schwerpunkt');
+ const laufend=auftrag&&emp.find(e=>e.key===auftrag.key);if(laufend)return {...laufend,art:'schwerpunkt',stabil:true,text:laufend.text+' Dein persönlicher Auftrag dazu läuft bis zur Kontrolle.'};
  if(fest.length){
   const alt=fest.find(e=>e.key===bisher?.key),neu=fest[0];
   return alt&&neu.key!==alt.key&&neu.prioritaet<HYSTERESE*alt.prioritaet?{...alt,stabil:true}:neu;
@@ -61,14 +63,14 @@ function bestimme(k,{goal='auto',wunschdoppel=null,bisher=null,index=0}){
  const g=kat??['scoring','doppel','checkout'][index%3];return {art:'ausgewogen',kategorie:g,...GRUNDUEBUNG[g],text:'Keine belegte Schwäche. '+GRUNDUEBUNG[g].titel+' hält das Niveau und misst weiter.'};
 }
 /** Aufgaben für einen Trainingstag. leiterStufen: zuletzt geplante Stufen, höchstens eine Stufe Unterschied je Entscheidung. */
-export function planTag(k,{minuten,dartsProMinute=6,index=0,goal='auto',wunschdoppel=null,bisher=null,nutzeVariante=false,leiter=null,playerId,asOf,nachtest=null}){
+export function planTag(k,{minuten,dartsProMinute=6,index=0,goal='auto',wunschdoppel=null,bisher=null,nutzeVariante=false,leiter=null,playerId,asOf,nachtest=null,auftrag=null}){
  const teile=AUFTEILUNG[minuten];if(!teile)throw new RangeError('Trainingsdauer');
- const f=bestimme(k,{goal,wunschdoppel,bisher,index}),t=zahlVon(f.key),andere=nutzeVariante?variante(f.key,f.uebung):null;
+ const f=bestimme(k,{goal,wunschdoppel,bisher,index,auftrag}),t=zahlVon(f.key),andere=nutzeVariante?variante(f.key,f.uebung):null;
  const stufe=id=>leiter?.tracks.find(x=>x.id===id)?.stage,scoring=stufe('scoring')??{mode:'ton-hunt',options:{threshold:30,rounds:10},label:'30+ Punkte je Aufnahme'},rest=stufe('checkout')??{mode:'checkout-random',options:{min:40,max:40,darts:3,attempts:10},label:'Rest 40'};
  const stark=k.uebungen.filter(u=>u.genug&&u.kategorie!==f.kategorie&&!u.luecke&&u.einheit==='%'&&!u.wechselnd).sort((a,b)=>Number(b.trend.status==='verbessert')-Number(a.trend.status==='verbessert')||b.aktuell.wert-a.aktuell.wert)[0];
  const wahl={
   einwerfen:()=>({uebung:{mode:'segment',options:{target:20,limit:30}},grund:'Locker auf die 20. Zählt nicht für deine Quoten.'}),
-  haupt:()=>({uebung:andere??f.uebung,schluessel:f.key,grund:f.text+(andere?' Nach zwei Wochen ohne klare Änderung übst du dasselbe Ziel mit einer anderen Aufgabe.':''),...(andere?{variante:true}:{})}),
+  haupt:()=>({uebung:andere??f.uebung,schluessel:f.key,grund:f.text+(andere?auftrag?.key===f.key?' Mehrere Kontrollen zeigten keinen klaren Fortschritt, deshalb übst du dasselbe Ziel mit einer anderen Aufgabe.':' Nach zwei Wochen ohne klare Änderung übst du dasselbe Ziel mit einer anderen Aufgabe.':''),...(andere?{variante:true}:{})}),
   erhalt:()=>stark?{uebung:stark.start,schluessel:stark.key,grund:'Deine Stärke '+stark.titel+' in Form halten.'}:f.kategorie==='scoring'?{uebung:GRUNDUEBUNG.doppel.uebung,schluessel:'feld|D20',grund:'Ausgleich zum Scoring.'}:{uebung:scoring,grund:'Trainingsleiter Scoring: '+scoring.label+'.'},
   transfer:()=>f.kategorie==='doppel'&&t?{uebung:{mode:'checkout-random',options:{min:2*t,max:Math.min(100,Math.max(2*t+8,4*t)),darts:3,attempts:10}},grund:'Reste, bei denen D'+t+' im Match vorkommt, mit festem Dartbudget.'}:f.kategorie==='checkout'?{uebung:{mode:'pressure-9',options:{attempts:5}},grund:'Höherer Rest unter festem Dartbudget.'}:{uebung:rest,grund:'Trainingsleiter Checkout: '+rest.label+'.'},
   kontrolle:()=>({uebung:mitUmfang(f.uebung,KONTROLL_DARTS),schluessel:f.key,fix:true,grund:'Gleicher kurzer Test wie beim letzten Mal. Allein belegt er noch keine Verbesserung.'})
@@ -81,25 +83,25 @@ const fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCo
 /** Fingerabdruck der Datenbasis. Gleiche Ergebnisse ergeben denselben Wert, egal wie oft sie gelesen werden. */
 export const datenbasis=(training,{playerId,ziele={},goal='auto',wunschdoppel=null})=>{const l=training.filter(s=>s.playerId===playerId&&s.endedAt).map(s=>[s.id,s.mode,s.endedAt,s.events.map(e=>e.hit).join(',')]).sort((a,b)=>a[0].localeCompare(b[0]));return l.length+'-'+fnv(JSON.stringify([l,Object.entries(ziele).sort(),goal,wunschdoppel]));};
 /** Neue Belege einarbeiten. Gibt immer {program, geaendert, grund, tage} zurück. */
-export function aktualisierePlan(program,{training=[],wuerfe=[],programme=[program]},{playerId,asOf,activeBlockId=null,ziele={},erzwinge=false}={}){
+export function aktualisierePlan(program,{training=[],wuerfe=[],programme=[program]},{playerId,asOf,activeBlockId=null,ziele={},erzwinge=false,auftrag=null,setups=[]}={}){
  const nichts=(grund,p=program)=>({program:p,geaendert:false,grund,tage:[]});
  if(program.playerId!==playerId)throw Error('Ungültiger Programmbezug');
  if(!program.dynamisch)return nichts('Automatische Anpassung ist aus.');
  if(program.pause)return nichts('Der Plan ist pausiert.');
- const goal=program.wunschGoal??'auto',wunschdoppel=program.wunschdoppel??null,basis=datenbasis(training,{playerId,ziele,goal,wunschdoppel});
+ const goal=program.wunschGoal??'auto',wunschdoppel=program.wunschdoppel??null,basis=datenbasis(training,{playerId,ziele,goal,wunschdoppel})+(auftrag?'-'+auftrag.id:'');
  if(basis===program.basis&&!erzwinge)return nichts('Keine neuen Ergebnisse.');
  const timeZone=program.timeZone,heute=calendarDay(asOf,timeZone),opt={playerId,asOf,timeZone};
- const k=uebungsKennzahlen({training,wuerfe},{...opt,ziele,ohne:einwerfenIds(programme)}),t=tempo(training,opt),leiter=trainingLadders(training,opt),alt=program.schwerpunkt??null;
+ const k=uebungsKennzahlen({training,wuerfe},{...opt,ziele,ohne:einwerfenIds(programme),setups}),t=tempo(training,opt),leiter=trainingLadders(training,opt),alt=program.schwerpunkt??null;
  const offen=s=>s.phase==='development'&&s.day>=heute&&s.blocks.every(b=>!program.links[b.id]&&b.id!==activeBlockId);
- const probe=planTag(k,{minuten:program.minutes,dartsProMinute:t.dartsProMinute,goal,wunschdoppel,bisher:alt,leiter,...opt}).schwerpunkt;
+ const probe=planTag(k,{minuten:program.minutes,dartsProMinute:t.dartsProMinute,goal,wunschdoppel,bisher:alt,leiter,auftrag,...opt}).schwerpunkt;
  const gleich=alt?.key===probe.key&&alt?.art===probe.art,seit=gleich?alt.seit:heute,u=k.uebungen.find(x=>x.key===probe.key),tageSeit=Math.round((Date.parse(heute)-Date.parse(gleich?alt.varianteSeit??alt.seit:heute))/864e5);
  const wirkung=uebungsWirkung(programme,training,{playerId}).filter(w=>w.schluessel===probe.key&&w.n>=3),besser=wirkung.length===2?[...wirkung].sort((a,b)=>b.mittel-a.mittel)[0].art==='variante':null;
- const wechsel=probe.art==='schwerpunkt'&&gleich&&tageSeit>=VARIATION_TAGE&&u?.trend.status!=='verbessert',nutzeVariante=besser??(wechsel?!alt.variante:gleich&&!!alt.variante);
+ const mitAuftrag=auftrag?.key===probe.key,wechsel=!mitAuftrag&&probe.art==='schwerpunkt'&&gleich&&tageSeit>=VARIATION_TAGE&&u?.trend.status!=='verbessert',nutzeVariante=mitAuftrag?!!auftrag.variante:besser??(wechsel?!alt.variante:gleich&&!!alt.variante);
  const schwerpunkt={key:probe.key,titel:probe.titel,art:probe.art,text:probe.text,...(probe.rechnung?{rechnung:probe.rechnung}:{}),seit,...(nutzeVariante?{variante:true}:{}),...(wechsel||alt?.varianteSeit&&gleich?{varianteSeit:wechsel?heute:alt.varianteSeit}:{})};
  const revision=(program.revision??0)+1,tage=[],termine=program.sessions.map(s=>s.day);let index=0;
  const sessions=program.sessions.map(s=>{
   const i=s.phase==='development'?index++:0;if(!offen(s))return s;
-  const neu=planTag(k,{minuten:program.minutes,dartsProMinute:t.dartsProMinute,index:i,goal,wunschdoppel,bisher:schwerpunkt,nutzeVariante,leiter,...opt,nachtest:termine.find(d=>d>s.day)??null}).blocks;
+  const neu=planTag(k,{minuten:program.minutes,dartsProMinute:t.dartsProMinute,index:i,goal,wunschdoppel,bisher:schwerpunkt,nutzeVariante,leiter,auftrag,...opt,nachtest:termine.find(d=>d>s.day)??null}).blocks;
   const belegt=new Set(s.blocks.filter(b=>b.fest).map(b=>b.zweck??b.goal));
   const frei=neu.filter(b=>!belegt.has(b.zweck)),raw=neu.map(b=>s.blocks.find(x=>x.fest&&(x.zweck??x.goal)===b.zweck)??frei.find(x=>x===b)).concat(s.blocks.filter(x=>x.fest&&!neu.some(b=>b.zweck===(x.zweck??x.goal))));
   const kurz=l=>JSON.stringify(l.map(b=>[configKey(b.mode,b.config),b.zweck??null]));
@@ -107,7 +109,7 @@ export function aktualisierePlan(program,{training=[],wuerfe=[],programme=[progr
   tage.push(s.day);return {...s,blocks:raw.map((b,j)=>b.id?b:{id:program.id+':rev'+revision+':'+s.day+':'+j,...b})};
  });
  if(!tage.length)return nichts('Die geplanten Aufgaben passen weiter.',{...program,basis,schwerpunkt});
- const grund=!alt?schwerpunkt.text:gleich?(wechsel?'Zwei Wochen ohne klare Änderung bei '+schwerpunkt.titel+': andere Aufgabe mit demselben Ziel.':'Umfang und Stufen an deine letzten Einheiten angepasst.'):'Vorher '+alt.titel+', jetzt '+schwerpunkt.titel+'. '+schwerpunkt.text;
+ const grund=!alt?schwerpunkt.text:gleich?(mitAuftrag&&nutzeVariante&&!alt.variante?'Mehrere Kontrollen ohne belegten Fortschritt bei '+schwerpunkt.titel+': andere Aufgabe mit demselben Ziel.':wechsel?'Zwei Wochen ohne klare Änderung bei '+schwerpunkt.titel+': andere Aufgabe mit demselben Ziel.':'Umfang und Stufen an deine letzten Einheiten angepasst.'):'Vorher '+alt.titel+', jetzt '+schwerpunkt.titel+'. '+schwerpunkt.text;
  const eintrag={revision,at:new Date(asOf).toISOString(),goal:program.goal,previousGoal:program.goal,days:tage,grund,vorher:alt?{key:alt.key,titel:alt.titel}:null,schwerpunkt:{key:schwerpunkt.key,titel:schwerpunkt.titel,art:schwerpunkt.art},basis,
   evidence:k.uebungen.filter(x=>x.genug).slice(0,12).map(x=>({goal:x.kategorie,kind:'training',target:x.titel,attempts:x.aktuell.nenner,pct:x.aktuell.wert})),completedBlocks:Object.keys(program.links).length};
  return {program:{...program,revision,sessions,basis,schwerpunkt,replanHistory:[...(program.replanHistory??[]),eintrag].slice(-200)},geaendert:true,grund,tage};

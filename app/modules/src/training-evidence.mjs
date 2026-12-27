@@ -66,6 +66,8 @@ export function streuung(punkte,ziel){
  const v=mitte?{x:zx-mitte.x,y:zy-mitte.y}:null;
  return {radius:median(punkte.map(p=>Math.hypot(p.x-zx,p.y-zy))),zentrum:{x:zx,y:zy},versatz:v?{...v,abstand:Math.hypot(v.x,v.y),richtung:[Math.abs(v.y)>=3?(v.y>0?'oben':'unten'):'',Math.abs(v.x)>=3?(v.x>0?'rechts':'links'):''].filter(Boolean).join(' und ')||'mittig'}:null};
 }
+/** Einheiten je Kalendertag zusammengefasst. */
+export const tageAus=l=>{const m=new Map();for(const e of l){const t=m.get(e.day)??{day:e.day,ids:[],punkte:[],zaehler:0,nenner:0};t.ids.push(e.id);for(const p of e.punkte)t.punkte.push({x:p.x,y:p.y});t.zaehler+=e.zaehler;t.nenner+=e.nenner;m.set(e.day,t);}return [...m.values()].sort((a,b)=>a.day.localeCompare(b.day));};
 // Differenz aktuell minus vorher: ganze Einheiten mit Zurücklegen ziehen, damit Würfe derselben Einheit zusammenbleiben.
 function bootstrap(a,b,wert,R){
  const rnd=zufall(R.startwert),zieh=l=>Array.from({length:l.length},()=>l[Math.floor(rnd()*l.length)]),d=[];
@@ -73,8 +75,10 @@ function bootstrap(a,b,wert,R){
  if(d.length<R.ziehungen*.9)return null;
  d.sort((x,y)=>x-y);return {von:d[Math.floor(.025*(d.length-1))],bis:d[Math.ceil(.975*(d.length-1))]};
 }
+/** Dart-Setup zum Zeitpunkt t. wechsel: [{at,id}] aufsteigend. Vor der ersten Angabe gilt das erste Setup, weil kein Wechsel bekannt ist. */
+export function setupAm(wechsel,t){const l=[...(wechsel??[])].sort((a,b)=>Date.parse(a.at)-Date.parse(b.at));return (l.filter(w=>Date.parse(w.at)<=Date.parse(t)).at(-1)??l[0])?.id??null;}
 const quote=l=>{const n=l.reduce((s,e)=>s+e.nenner,0);return n?l.reduce((s,e)=>s+e.zaehler,0)/n:null;};
-function trend(jetzt,vorher,wert,{schwelle,relativ=false,besser=1},R){
+export function trend(jetzt,vorher,wert,{schwelle,relativ=false,besser=1},R){
  const a=wert(jetzt),b=wert(vorher);
  if(a==null||b==null)return {status:'offen',differenz:null,text:'Noch kein Vergleichszeitraum'};
  const differenz=a-b,genug=jetzt.length>=R.minEinheitenTrend&&vorher.length>=R.minEinheitenTrend;
@@ -86,7 +90,7 @@ function trend(jetzt,vorher,wert,{schwelle,relativ=false,besser=1},R){
 }
 /** Alle Kennzahlen je Übung.
  * wuerfe: Zeilen des Wurfarchivs. ziele: {key: Zielwert}. ohne: IDs von Einheiten zum Einwerfen. */
-export function uebungsKennzahlen({training=[],wuerfe=[]},{playerId,asOf,timeZone='Europe/Berlin',tage=EVIDENZ_REGELN.fensterTage,ziele={},ohne=[],regeln={}}={}){
+export function uebungsKennzahlen({training=[],wuerfe=[]},{playerId,asOf,timeZone='Europe/Berlin',tage=EVIDENZ_REGELN.fensterTage,ziele={},ohne=[],regeln={},setups=[]}={}){
  const R={...EVIDENZ_REGELN,...regeln};if(![28,56,84].includes(tage))throw new RangeError('Zeitraum');
  const heute=calendarDay(asOf,timeZone),ab=shiftDay(heute,1-tage),vorAb=shiftDay(ab,-tage),raus=new Set(ohne),pos=new Map();
  for(const w of wuerfe){if(w.zurueck||w.spieler!==playerId||w.art!=='training'||!w.sitzung||!w.ziel)continue;const l=pos.get(w.sitzung)??[];l.push(w);pos.set(w.sitzung,l);}
@@ -94,7 +98,7 @@ export function uebungsKennzahlen({training=[],wuerfe=[]},{playerId,asOf,timeZon
  for(const {session,result,day} of completedTraining(training,{playerId,asOf,timeZone})){
   if(raus.has(session.id))continue;const m=uebungsMass(session,result);if(!m.nenner)continue;
   const g=gruppen.get(m.key)??{...m,einheiten:[]};
-  g.einheiten.push({id:session.id,day,zeit:session.endedAt,mode:session.mode,zaehler:m.zaehler,nenner:m.nenner,darts:result.darts,punkte:m.ziel?(pos.get(session.id)??[]).filter(w=>w.ziel===m.ziel&&Number.isFinite(w.pos?.x)&&Number.isFinite(w.pos?.y)).map(w=>({x:w.pos.x,y:w.pos.y,hit:w.hit,kal:w.kal??null})):[]});
+  g.einheiten.push({id:session.id,day,zeit:session.endedAt,mode:session.mode,zaehler:m.zaehler,nenner:m.nenner,darts:result.darts,setup:setupAm(setups,session.endedAt),punkte:m.ziel?(pos.get(session.id)??[]).filter(w=>w.ziel===m.ziel&&Number.isFinite(w.pos?.x)&&Number.isFinite(w.pos?.y)).map(w=>({x:w.pos.x,y:w.pos.y,hit:w.hit,kal:w.kal??null})):[]});
   gruppen.set(m.key,g);
  }
  const nutzung={};
@@ -104,10 +108,10 @@ export function uebungsKennzahlen({training=[],wuerfe=[]},{playerId,asOf,timeZon
   const aktuell=fenster(jetzt),davor=fenster(vorher),fehlt={versuche:Math.max(0,R.minVersuche-aktuell.nenner),einheiten:Math.max(0,R.minEinheiten-aktuell.einheiten)};
   nutzung[g.kategorie]=(nutzung[g.kategorie]??0)+aktuell.nenner;
   // Streuung: nur gleiche Kalibrierung vergleichen; maßgeblich ist die zuletzt verwendete
-  const alle=jetzt.flatMap(e=>e.punkte),kal=alle.at(-1)?.kal??null,mitPos=l=>l.map(e=>({...e,punkte:e.punkte.filter(p=>p.kal===kal)})).filter(e=>e.punkte.length),jp=mitPos(jetzt),vp=mitPos(vorher),punkte=jp.flatMap(e=>e.punkte);
+  const setup=[...jetzt].reverse().find(e=>e.punkte.length)?.setup??null,gleich=l=>l.filter(e=>(e.setup??null)===setup),alleAlle=jetzt.flatMap(e=>e.punkte),alle=gleich(jetzt).flatMap(e=>e.punkte),kal=alle.at(-1)?.kal??null,mitPos=l=>gleich(l).map(e=>({...e,punkte:e.punkte.filter(p=>p.kal===kal)})).filter(e=>e.punkte.length),jp=mitPos(jetzt),vp=mitPos(vorher),punkte=jp.flatMap(e=>e.punkte);
   const radius=l=>streuung(l.flatMap(e=>e.punkte),g.ziel)?.radius??null;
   const raum=!g.ziel?{status:'nicht-anwendbar',text:'Nicht anwendbar'}:!punkte.length?{status:'fehlt',text:'Position fehlt',n:0,von:aktuell.nenner}:
-   {status:punkte.length>=R.minPositionen&&jp.length>=R.minPositionEinheiten?'ok':'wenig',n:punkte.length,von:aktuell.nenner,einheiten:jp.length,andereKalibrierung:alle.length-punkte.length,...streuung(punkte,g.ziel),trend:trend(jp,vp,radius,{schwelle:R.schwelleRadius,relativ:true,besser:-1},R)};
+   {status:punkte.length>=R.minPositionen&&jp.length>=R.minPositionEinheiten?'ok':'wenig',n:punkte.length,von:aktuell.nenner,einheiten:jp.length,andereKalibrierung:alle.length-punkte.length,...(setup?{setup,anderesSetup:alleAlle.length-alle.length}:{}),kal,tage:tageAus(jp),...streuung(punkte,g.ziel),trend:trend(jp,vp,radius,{schwelle:R.schwelleRadius,relativ:true,besser:-1},R)};
   const genug=!fehlt.versuche&&!fehlt.einheiten;
   return {...g,aktuell,vorher:davor,genug,fehlt,trend:trend(jetzt,vorher,wert,{schwelle:g.einheit==='%'?R.schwelleQuote:R.schwellePunkte},R),raum,letzte:einheiten.at(-1).zeit,gesamtEinheiten:einheiten.length,ziel_:ziele[g.key]??null,
    _jetzt:jetzt,verlauf:einheiten.slice(-12).map(e=>({id:e.id,day:e.day,wert:f*e.zaehler/e.nenner,zaehler:e.zaehler,nenner:e.nenner}))};

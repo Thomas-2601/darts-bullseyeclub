@@ -469,7 +469,7 @@ button.ad-chip{font:inherit}
 .manual-fallback{margin-top:10px}
 .manual-fallback>summary{cursor:pointer;color:var(--muted);padding:6px 2px}
 /* Training mit Autodarts: große Dartscheibe */
-.ad-board.big .ad-svg{width:min(100%,540px)}
+.ad-board.big{font:inherit;letter-spacing:normal}.ad-board.big .ad-svg{width:min(100%,540px)}
 /* Einstellungen: Untermenü zum Springen, breite Karten für Sicherung und Diagnose */
 .set-jump{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;position:sticky;top:0;z-index:5;padding:8px 0;background:var(--bg)}
 .set-jump button{min-height:36px;padding:6px 12px;font-size:13px;border-radius:999px}
@@ -585,11 +585,17 @@ nav button.nav-heading[aria-expanded="true"] .nav-pfeil{transform:rotate(90deg)}
 .revision{padding:8px 0;border-top:1px solid var(--line)}.revision p{margin:2px 0}
 .ergebnis{font-size:26px;font-weight:700;margin:4px 0 10px}
 .drei{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.auftrag{display:grid;grid-template-columns:minmax(120px,auto) minmax(0,1fr);gap:8px 28px;align-items:start}
+.auftrag h3,.auftrag-nachher h3{font-size:15px;margin:10px 0 2px}.auftrag h3:first-child{margin-top:0}.auftrag p,.auftrag-nachher p{margin:0 0 6px;max-width:75ch}
+.auftrag-ziel{display:grid;gap:4px;max-width:170px}.auftrag-ziel b{font-size:clamp(48px,5vw,84px);line-height:1;color:var(--accent)}
+.auftrag-werte{width:auto;min-width:min(100%,420px);font-variant-numeric:tabular-nums}.auftrag-werte .haupt td{font-weight:700}
+.auftrag-laeuft{display:grid;gap:2px}.auftrag-laeuft b{font-size:clamp(20px,1.8vw,34px);line-height:1.25}
+.auftrag-nachher{margin:6px 0 12px}.befund summary{padding:8px 0;cursor:pointer}.befund p{margin:0 0 10px;max-width:75ch}
 .drei h3{font-size:15px;margin:0 0 4px}.drei p{margin:0 0 10px}
 @media(min-width:1300px){body:not([data-page="active"]) main #app>.breit.breit{grid-column:1/-1}}
-.card.breit>*{justify-self:stretch}.card.breit>.aufgaben,.card.breit>.plan-tag,.card.breit>.uebungen,.card.breit>.warum,.card.breit>.drei{width:100%;max-width:none}
+.card.breit>*{justify-self:stretch}.card.breit>.aufgaben,.card.breit>.plan-tag,.card.breit>.uebungen,.card.breit>.warum,.card.breit>.drei,.card.breit>.auftrag,.card.breit>.kz,.card.breit>.revision{width:100%;max-width:none}
 .card.breit>button{justify-self:start}
-@media(max-width:560px){.aufgabe{grid-template-columns:48px minmax(0,1fr)}.aufgabe>.row{grid-column:1/-1}.grund{margin-left:0}.kz b{font-size:17px}}
+@media(max-width:560px){.auftrag{grid-template-columns:minmax(0,1fr)}.aufgabe{grid-template-columns:48px minmax(0,1fr)}.aufgabe>.row{grid-column:1/-1}.grund{margin-left:0}.kz b{font-size:17px}}
 
 /* V2 Etappe 4: Spielstand in vier Ansichten */
 body[data-page="active"] main #app{font-variant-numeric:tabular-nums}
@@ -631,8 +637,8 @@ body[data-page="active"] main #app{font-variant-numeric:tabular-nums}
 .sp-marken td span{display:inline-block;min-width:1.4em;font-weight:700}
 .sp-marken td.m0{color:var(--line)}.sp-marken td.m3{color:var(--accent)}.sp-marken td.an{background:var(--accent-soft)}
 .sp-marken tr.tot{opacity:.4}
-.sp-training{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 36px;align-items:center}
-.sp-training .big{font-size:clamp(52px,8vw,104px);line-height:1}.sp-training>.bar{grid-column:1/-1}
+.sp-training{display:flex;flex-wrap:wrap;gap:8px 32px;align-items:center}
+.sp-training .big{font-size:clamp(52px,8vw,104px);line-height:1}.sp-training>.bar{flex:1 0 100%}
 .notfall>summary,.sp-rechts details.card>summary{padding:4px 0;min-height:32px}
 .sp-fuss{margin-top:16px}
 .spiel .mode-seg{flex-wrap:wrap}

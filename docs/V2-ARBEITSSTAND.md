@@ -16,7 +16,7 @@ Auftragstext: `D:\Darts\Uebergabe\BullseyeClub-2.0_2026-12-27\01-URSPRUENGLICHER
 | 2 Direkte Wurfkorrektur | AUTOMATISCH GEPRÜFT, MANUELLE HARDWAREPRÜFUNG OFFEN |
 | 3 Verlässliche Statistik | AUTOMATISCH GEPRÜFT |
 | 4 Spielvorbereitung | AUTOMATISCH GEPRÜFT |
-| 5 Trainingscoach aus dem Trefferbild | IN BEARBEITUNG |
+| 5 Trainingscoach aus dem Trefferbild | AUTOMATISCH GEPRÜFT |
 | Gesamtprüfung, Benutzerwege, Bilder, Leistung | OFFEN |
 | Handbuch, Testversion, Selbstkontrolle, Prüfpaket | OFFEN |
 
@@ -64,6 +64,21 @@ Neu: `app/web/vorbereitung.mjs` (Auswahl, Prüfung, Zusammenfassung, Seite). Die
 - Beim Prüfen gefunden und behoben: Profile dürfen 80 Zeichen lange Namen haben, X01 und Doppel brachen ab 41 Zeichen mit einer Fehlermeldung ab. Der Name wird im Spiel jetzt gekürzt.
 - Computer spielen im Doppel weiterhin nicht mit (Abschnitt 24).
 - Prüfungen: `app/tests/vorbereitung.test.mjs` (12), zwei Fälle in der Oberfläche, einer davon nur mit der Tastatur. Der Rundgang `web-ui-smoke` erwartete die Computerfelder auch beim Spiel mit Freunden. Das widerspricht dem Auftrag, er prüft jetzt beides.
+
+## Paket 5: Trainingscoach aus dem Trefferbild
+
+Neu: `app/modules/src/trefferbild-auftrag.mjs` (reine Rechnung), Anbindung in `app.mjs`, Anzeige in `coach-ansicht.mjs`, Speicher `trainingsauftraege` und `dartwechsel` je Profil in der normalen Datenbank und damit in jeder Vollsicherung.
+
+- Befund je Ziel: eng und versetzt (Kennzahl Abstand der Gruppenmitte), weit verteilt (Kennzahl Streuung), beides ohne klaren Vorrang (Zusatzmessung), widersprüchlich, unauffällig, zu wenig Daten mit genauer Zahl der fehlenden Würfe und Tage.
+- Grenzen: 30 Positionen, drei verschiedene Kalendertage mit je mindestens 9 Darts, bekannte und gleiche Kalibrierung, gleiches Dart-Setup, bestätigter Schwerpunkt nach den bestehenden Regeln. Ohne eigenes Ziel oder belegten Rückgang entsteht wie bisher kein Schwerpunkt; die Übungskarte sagt das.
+- Ein Auftrag läuft je Spieler. Er speichert Beobachtung, Ausgangswerte, Einheiten, Kalibrierung, Setup und Kontrolltermin (14 Tage, am nächsten Trainingstag). „Verbessert“ steht nur da, wenn die bestehende Trendregel erfüllt ist (je fünf Trainingstage vorher und nachher).
+- Kontrolle ohne belegten Fortschritt zweimal hintereinander: Der Plan nimmt die vorhandene andere Übung zum selben Ziel. Angeheftete, laufende und erledigte Aufgaben bleiben.
+- Korrigierte Würfe ändern auch den Ausgangswert, solange die ursprünglichen Einheiten vorhanden sind.
+- Entscheidung zum Dart-Setup: Würfe tragen kein Setup. Unter „Dart-Setups“ gibt es deshalb „Damit werfe ich jetzt“. Ohne diese Angabe kann die App einen Wechsel nicht erkennen.
+- Entfernt: Hinweise der Fehlwurf-Analyse auf Stand, Griff, Kraft und Ablauf. Dafür gibt es keine Messung.
+- Mitbehoben: riesiger Text unter der Trefferkarte im Training, Beschriftung „MISS“ über der 3, Trefferkarte und Coach ohne die letzte Aufnahme direkt nach dem Speichern, „1 Tage“.
+- Prüfungen: 24 neue Modultests (Testprofile T01 bis T24 und Abnahmekriterien), ein Ablauf in der echten Oberfläche mit 30 simulierten Darts, Neustart, zweitem Profil und Rücksicherung. Alle Gruppen zusammen 2.028 bestanden, 1 übersprungen.
+- Offen: Verhalten mit echten Würfen über mehrere Wochen (MANUELLE HARDWAREPRÜFUNG OFFEN).
 
 ## Praxistest vom 27.12.2026 (echtes Board, Stand 53b4aa2)
 

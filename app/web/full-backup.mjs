@@ -23,7 +23,8 @@ function tree(v,depth=0,limit={n:0}){
 export function validateSnapshot(d){
  tree(d);S.load({getItem:()=>JSON.stringify(d)});B.assertUniqueBackupKeys(d);
  for(const k of lists)if(d[k]!==undefined&&(!Array.isArray(d[k])||d[k].length>(k==='autodartsWuerfe'?MAX_WUERFE:20000)))throw Error('Ungültiger Bereich '+k);
- W.pruefeEingang(d.wurfEingang);
+ W.pruefeEingang(d.wurfEingang);M.pruefeAuftraege(d.trainingsauftraege);
+ if(d.dartwechsel!==undefined&&(!d.dartwechsel||typeof d.dartwechsel!=='object'||Object.values(d.dartwechsel).some(l=>!Array.isArray(l)||l.length>200||l.some(w=>typeof w?.id!=='string'||!Number.isFinite(Date.parse(w.at))))))throw Error('Ungültige Angaben zu deinen Darts.');
  // 0.27.1 AP04: einfache K.o.-Turniere brauchen ID und Baum.
  if(d.leagues!==undefined&&(!Array.isArray(d.leagues)||d.leagues.length>200||d.leagues.some(l=>typeof l?.id!=='string'||l.kind!=='league'||!Array.isArray(l.players)||!Array.isArray(l.results))))throw Error('Ungültige Ligen.');
 if(d.knockoutCups!==undefined&&(!Array.isArray(d.knockoutCups)||d.knockoutCups.length>200||d.knockoutCups.some(c=>typeof c?.id!=='string'||!Array.isArray(c?.tree?.rounds))))throw Error('Ungültige K.o.-Turniere.');

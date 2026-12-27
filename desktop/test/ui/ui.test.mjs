@@ -71,6 +71,30 @@ test('Oberfläche',nebeneinander,async t=>{
   await a.board([]);await a.board(['T20']);await s.warte("JSON.parse(localStorage.getItem('darts-tracker-next-v1')).active.actions.filter(a=>a.type==='dart').length===4");
   assert.equal(await s.js("document.querySelector('#probe')?.value"),'halb getippt');assert.equal(await s.js("document.activeElement.id"),'probe');
  });
+ // Vier erzeugte Einheiten auf D16: 12 von 60 getroffen, enge Gruppe 10 mm links vom Ziel
+ const coachBasis=(ids=['ich'])=>{
+  const c=M.targetCenterMm('D16'),training=[],rows=[];
+  for(const [j,wer] of ids.entries())for(const tag of [12,9,6,3]){
+   const id='c'+j+tag,startedAt=new Date(Date.now()-tag*864e5).toISOString(),endedAt=new Date(Date.parse(startedAt)+3e5).toISOString(),events=Array.from({length:15},(_,i)=>({hit:i%5===4?'D16':'S16'}));
+   training.push(M.completeSession({...M.createSession('segment',{id,playerId:wer,startedAt,options:{target:'D16',limit:15}}),events},endedAt));
+   events.forEach((e,i)=>{const r=(j?34:8)*Math.sqrt(2*(i+.5)/15),w=i*2.4;rows.push({id:id+':'+i,t:endedAt,hit:e.hit,spieler:wer,art:'training',sitzung:id,ziel:'D16',pos:{x:c.x-(j?0:10)+r*Math.cos(w),y:c.y+r*Math.sin(w)},kal:'0/0'});});
+  }
+  return {extra:{trainingSessionsV1:training,uebungsziele:Object.fromEntries(ids.map(i=>[i,{'feld|D16':35}]))},ls:{'bullseyeclub.autodartsWuerfe.v1':JSON.stringify(rows)}};
+ };
+ fall('Trainingsauftrag: Trefferbild wird Aufgabe, Übung mit Autodarts, ehrliches Ergebnis, Neustart, zweites Profil',async t=>{
+  const {a,s}=await start(t,null,{hash:'training',...coachBasis(['ich','v'])}),b=async n=>process.env.BILDER?(await pause(700),await s.bild(process.env.BILDER+'/coach-'+n+'.png',n!=='laeuft')):null;
+  await s.warte("document.querySelector('.auftrag')",'Auftrag aus vorhandenen Daten');const k=await s.text('.auftrag');for(const w of ['D16','12 von 60 Versuchen getroffen (20 %)','10 mm links vom Ziel','Wirf 30 Darts auf D16'])assert.ok(k.includes(w),w+' fehlt in: '+k);await b('auftrag');
+  const id=(await s.db()).trainingsauftraege.ich[0].id;await s.neuLaden();await s.warte("document.querySelector('.auftrag')");assert.deepEqual((await s.db()).trainingsauftraege.ich.map(x=>x.id),[id],'Neustart legt keinen zweiten an');
+  await s.klick('[data-action="auftrag-start:'+id+'"]');await s.warte("document.querySelector('.auftrag-laeuft')");
+  for(let v=0;v<10;v++){const l=[0,1,2].map(i=>dart(v%3===0&&i===0?'D16':'S16',0,0,0)).map((d,i)=>({...d,coords:{x:-139+(i-1)*7+v%4,y:-98+(i-1)*5}}));for(let i=1;i<=3;i++)await a.board(l.slice(0,i));if(v===4){await s.warte("document.querySelector('.sp-training').innerText.includes('Noch')");const x=await s.text('.sp-training');assert.ok(/2 von 15/.test(x)&&/13 %/.test(x)&&/15\s*Darts/.test(x),x);await b('laeuft');}await a.board([]);}
+  await s.warte("document.querySelector('[data-action=\"finish-training\"]')",'30 Darts gezählt');await s.aktion('finish-training');await s.warte("document.querySelector('.auftrag-nachher')");
+  const e=await s.text('.auftrag-nachher');for(const w of ['Diese Einheit: Gruppenmitte','aus 30 Positionen','einzelne Einheit','Zwischenstand','noch 2 weitere Trainingseinheiten'])assert.ok(e.includes(w),w+' fehlt in: '+e);assert.ok(!/Verbesserung bei/.test(e));await b('ergebnis');
+  const d=await s.db();assert.equal(d.trainingsauftraege.ich[0].id,id);assert.equal(d.trainingsauftraege.v,undefined);
+  await s.js("location.hash='players'");await s.klick('[data-action="profile-switch:v"]');await s.warte("JSON.parse(localStorage.getItem('darts-tracker-next-v1')).profile.id==='v'");await s.js("location.hash='training'");await s.warte("document.querySelector('.auftrag')?.innerText.includes('Halte die Darts enger zusammen')",'eigener Auftrag für Ben');await b('zweites-profil');
+  const c=await s.db();assert.equal(c.trainingsauftraege.ich[0].id,id);assert.equal(c.trainingsauftraege.v[0].art,'streuung');
+  const voll=await F.inspectSnapshot(JSON.stringify(await F.makeSnapshot(c)));assert.deepEqual(F.restoreSnapshot(S.fresh(),voll).trainingsauftraege,c.trainingsauftraege);
+  assert.deepEqual(s.fehler,[]);
+ });
  fall('Praxistest: 50 Darts geführt, Neustart, Ausfall, Datei und Ergebnis',async t=>{
   const a=await app({interval:50,testversion:true});t.after(()=>a.zu());const k=await B.kontext(),s=await k.seite();
   await s.ruf('Page.navigate',{url:a.url+'style.css'});await s.warte("location.pathname.endsWith('style.css')&&document.readyState==='complete'");await s.js("localStorage.setItem('bullseyeclub.welcomed','1')");

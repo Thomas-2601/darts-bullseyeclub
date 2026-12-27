@@ -94,11 +94,11 @@ function suggest(r){
   const near=r.topFields.length?' Häufigste Felder daneben: '+r.topFields.map(f=>f.field+' ('+f.count+'×)').join(', ')+'.':'';
   let tip='';
   switch(r.tendency){
-    case 'left':tip=' Die Darts gehen meist links daneben. Prüfe Stand und Ausrichtung zur Scheibe und ziele bewusst etwas weiter nach rechts.';break;
-    case 'right':tip=' Die Darts gehen meist rechts daneben. Prüfe Stand und Ausrichtung zur Scheibe und ziele bewusst etwas weiter nach links.';break;
-    case 'ring':tip=' Zahl stimmt meist, der Ring nicht. Achte auf gleichmäßige Wurfhöhe und Kraft.';break;
-    case 'out':tip=' Viele Darts landen ganz außerhalb. Langsamer und mit festem Ablauf werfen, Griff prüfen.';break;
-    case 'far':tip=' Die Streuung ist groß. Erst Ruhe und Ablauf trainieren, dann das Feld.';break;
+    case 'left':tip=' Die Darts gehen meist links daneben. Übe das Feld gezielt und beobachte, ob die Mitte deiner Darts nach rechts wandert.';break;
+    case 'right':tip=' Die Darts gehen meist rechts daneben. Übe das Feld gezielt und beobachte, ob die Mitte deiner Darts nach links wandert.';break;
+    case 'ring':tip=' Zahl stimmt meist, der Ring nicht. Übe denselben Ring gezielt und beobachte die Höhe deiner Treffer.';break;
+    case 'out':tip=' Viele Darts landen ganz außerhalb. Übe zuerst ein größeres Feld, bis die meisten Darts auf der Scheibe landen.';break;
+    case 'far':tip=' Die Streuung ist groß. Übe zuerst, die Darts enger zusammenzubringen, dann das Feld.';break;
     default:tip=' Kein klares Muster, die Fehler verteilen sich. Mehr Würfe auf dieses Feld bringen Klarheit.';
   }
   return {target:r.target,rate:r.rate,tendency:r.tendency,text:text+near+tip,exercise:{mode:'segment',options:{target:r.target,limit:30}}};
