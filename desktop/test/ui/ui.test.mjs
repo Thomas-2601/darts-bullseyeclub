@@ -106,7 +106,9 @@ test('Oberfläche',nebeneinander,async t=>{
   const gelesen=async n=>{for(let i=0;i<200;i++){if((await a.holt('/api/autodarts-feed/status')).seq===n)return;await pause(25);}throw Error('Quelle hat nicht '+n+' Würfe gelesen');};
   for(let i=0;i<20;i++){for(let d=1;d<=3;d++){a.setze(Array.from({length:d},()=>'T20'));await pause(170+(i*37+d*53)%140);}
    // Der dritte Dart steckt am echten Board bis zur Entnahme. Vorher wurde er hier teils nach 170 ms gezogen: Unter Last las die Quelle ihn dann nie.
-   await gelesen(3*(i+1));a.setze([]);await pause(200);}
+   await gelesen(3*(i+1));
+   // Ebenso die leere Scheibe: Eine Entnahme dauert am Board Sekunden. Nach festen 200 ms hatte die Quelle sie unter Last teils nicht gelesen.
+   await a.board([]);}
   await s.warte("JSON.parse(localStorage.getItem('darts-tracker-next-v1')).active.session.events.length===60",'60 Würfe',12000);await pause(200);
   const b=await s.js("window.__bullseyeMessung()");t.diagnostic(JSON.stringify(b.abschnitte.map(x=>[x.key,x.n,x.fehlend,x.median,x.p95,x.max])));
   const g=b.abschnitte.at(-1);assert.equal(g.n,60);assert.ok(g.p95<1000,'p95 '+g.p95);

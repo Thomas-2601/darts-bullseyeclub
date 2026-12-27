@@ -63,3 +63,7 @@ Fehlgeschlagene Punkte gibt es derzeit keine.
 ## Eigene Vorhaben, nicht Teil von 2.0
 - [x] Entscheidungsvorlage „Eigenes Autodarts-System“ (Empfehlung: Weg A)
 - Eigene Kameraerkennung, Online-Mehrspieler, Abgleich zwischen Geräten, Android
+
+## Bekannte Grenze der Wurfzählung
+
+- Fällt Autodarts zwischen 2,5 und 8 s genau während der Entnahme aus und steckt der erste neue Pfeil höchstens 3 mm neben dem alten ersten Pfeil im selben Feld, hält die App ihn für den alten. Der neue Wurf fehlt dann. Im Praxistest beobachten.

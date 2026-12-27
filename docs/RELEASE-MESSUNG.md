@@ -39,3 +39,9 @@ Den Rest bestimmt der Installer. Er braucht neben den Tests 81 bis 83 s, fast al
 Das Update lief mit dem ausgelieferten Update-Code von 1.18.11 und echter Signaturprüfung. 9 Partien, 30 Trainingseinheiten, ein laufendes Spiel und 180 Würfe waren danach unverändert da. Alles Beispieldaten.
 
 Im ersten Probelauf fand die Prüfung das neu gestartete Programm nicht wieder. Ursache war der Prüfanschluss, den der Installer vom alten Programm erbt, nicht die App. Behoben mit einem zweiten Anschluss.
+
+## Abbruch und Fortsetzen, ungeplant erlebt
+
+Beim Vorbereiten des Endstands fiel ein Test der Oberfläche durch, die Vorbereitung brach ab. Der zweite Aufruf übernahm alles bereits Geprüfte und war nach 30 s fertig.
+
+Ursache war der Test: Er zog die simulierten Pfeile für nur 200 ms, unter Last las die Quelle die leere Scheibe dann nicht. Er wartet jetzt auf diese Abfrage. Geprüft wird unverändert, dass alle 60 Würfe ankommen und 95 % davon in unter einer Sekunde angezeigt werden.
