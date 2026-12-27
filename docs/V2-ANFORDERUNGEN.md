@@ -226,6 +226,6 @@ Abkürzungen der Prüfungen:
 | K13.4 | Visuelle Prüfung in mehreren Größen | 23 Ansichten in sechs Größen, simuliert | AUTOMATISCH GEPRÜFT | app/web/style.css | UI „Alle Seiten in fünf Größen“ | bestanden | mittel |
 | K13.5 | Geschwindigkeit verglichen | Messung vorher und nachher | AUTOMATISCH GEPRÜFT | docs/ | `15-LEISTUNGSBERICHT.md` | bestanden | gering |
 | K13.6 | Handbuch vollständig aktualisiert | 21 Kapitel, 18 Bilder | AUTOMATISCH GEPRÜFT | app/web/handbuch-inhalt.mjs | handbuch | bestanden | gering |
-| K13.7 | Lokale Testversion gebaut und gestartet | siehe Testbericht | AUTOMATISCH GEPRÜFT | tools/release/, desktop/src/testfassung.mjs | echter Start beim Bau | bestanden | gering |
-| K13.8 | Echte Installation und Daten unberührt | eigene Ports, eigener Datenordner | AUTOMATISCH GEPRÜFT | tools/release/, desktop/src/testfassung.mjs | testversion, entwicklungsstart | bestanden | gering |
+| K13.7 | Lokale Testversion gebaut und gestartet | siehe Testbericht | AUTOMATISCH GEPRÜFT | tools/release/lib/testfassung.mjs, desktop/src/testversion.mjs | echter Start beim Bau | bestanden | gering |
+| K13.8 | Echte Installation und Daten unberührt | eigene Ports, eigener Datenordner | AUTOMATISCH GEPRÜFT | tools/release/lib/testfassung.mjs, desktop/src/testversion.mjs | testversion, entwicklungsstart | bestanden | gering |
 | K13.9 | Praxistest am Board | nicht ausgeführt auf diesem Stand | MANUELLE HARDWAREPRÜFUNG OFFEN | app/web/praxistest.mjs | Checkliste | nicht ausgeführt | **hoch** |
