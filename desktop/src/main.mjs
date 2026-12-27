@@ -16,6 +16,7 @@ const PORTS=TEST?.ports??NORMAL,NAME=TEST?TEST_NAME:'BullseyeClub';
 // Nur für die Release-Prüfung, siehe probe.mjs. In der normalen App immer null.
 const PROBE=probeStand({verpackt:app.isPackaged,name:app.getName(),exe:app.getPath('exe')});
 if(PROBE){app.setPath('userData',PROBE.ordner);if(PROBE.debugPort)app.commandLine.appendSwitch('remote-debugging-port',String(PROBE.debugPort));}
+const SICHERN_MS=5000;
 let servers=null,win=null;
 
 if(!app.requestSingleInstanceLock()){app.quit();}
@@ -83,6 +84,8 @@ async function main(){
   buildMenu();
   win=openWindow(servers.appUrl,{fullscreen:readWin().fullscreen===true});
   win.on('closed',()=>{win=null;});
+  // Chromium schreibt localStorage nur etwa einmal je Minute auf die Platte, bei großen Beständen noch seltener. Bei Absturz oder Stromausfall fehlte sonst der halbe Abend.
+  setInterval(()=>session.defaultSession.flushStorageData(),SICHERN_MS);
   // Esc beendet den Vollbildmodus (nur dann, sonst bleibt Esc für die Seite).
   win.webContents.on('before-input-event',(e,i)=>{if(i.type==='keyDown'&&i.key==='Escape'&&win.isFullScreen()){e.preventDefault();setFull(false);buildMenu();}});
   win.on('enter-full-screen',()=>{saveWin({fullscreen:true});});

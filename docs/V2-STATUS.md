@@ -46,11 +46,15 @@ Gelaufen am 27.12.2026 auf Commit `fec89ee`, einmal in `npm run release:testvers
 - Im Probelauf davor scheiterte „Zweites Fenster schreibt nicht mit“ einmal, während nebenbei ein weiterer Browsertest lief. Naheliegende Ursache: Der Browser bremst verdeckte Fenster. Diese Bremse betraf auch das Programm und ist jetzt aus. Danach lief die ganze Kette zweimal durch.
 - Übersprungen: ein Kameratest mit symbolischen Links, dafür fehlt unter Windows das Recht.
 - Einmalig von Hand gestartet: Programm aus dem Quellcode mit eigenem Datenordner und Ports 18086/18091, während die installierte App lief. Startete, zeigte den echten Autodarts-Zustand und beendete sich sauber.
-- Update von 1.18.11 auf 2.0.0 und der Rückweg laufen in jedem Probelauf mit echten, signierten Installern.
+- Update von 1.18.12 auf 2.0.0 und der Rückweg laufen in jedem Probelauf mit echten, signierten Installern.
 
 ## Computergegner
 
 1.635.000 von 1.635.000 Partien gespielt, keine Abbrüche, 97 von 97 Sollwerten erreicht, 6.022 Wiedergaben ohne Abweichung. Seeds 12345 und 987654. Ob die Computer wie Menschen wirken, ist eine Annahme des Modells.
+
+## Absturz und Stromausfall
+
+Chromium schreibt den Spielstand von selbst nur etwa einmal je Minute auf die Platte. Gemessen in der fertigen EXE: 25 s nach der letzten Änderung fehlten nach einem harten Abschuss vier von sechs Änderungen. 2.0 schreibt jetzt alle 5 s, danach fehlte nichts mehr. `npm run release:testversion` prüft das bei jedem Bau. 1.18.12 hat diese Schwäche noch. Normales Schließen war nie betroffen.
 
 ## Bekannte Grenzen
 
@@ -66,8 +70,9 @@ Gelaufen am 27.12.2026 auf Commit `fec89ee`, einmal in `npm run release:testvers
 ## Nächster konkreter Arbeitsschritt
 
 - **Update und Rückweg:** 1.18.12 → 2.0.0 → 1.18.12 am 27.12.2026 auf `59c9477` geprobt (`npm run release:probe`, 3:49 min), mit Testdaten: 9 Partien, 30 Einheiten und 180 Würfe blieben erhalten.
+- **Testspiel in der EXE:** am 27.12.2026 in einer Kopie der fertigen Testversion mit simuliertem Board durchgespielt, mit Schließen mitten in der Aufnahme und Autodarts-Ausfall: bestanden.
 - **Offener Test:** Praxistest am Board, geführtes Spiel in der Testversion (`V2-ABNAHME.md`).
-- **Letzter geprüfter Code:** `fec89ee`, danach nur Unterlagen und Mindestzahlen der Tests.
+- **Letzter geprüfter Code:** siehe `git log`, die Testversion nennt ihren Stand in `LIESMICH.txt`.
 - **Uncommittete Änderungen:** keine.
 - **Betroffene Dateien bei Abweichungen:** `app/tools/autodarts-source.mjs`, `app/web/wurf-eingang.mjs`.
 - **Nächster Befehl:** installierte App schließen, dann Doppelklick auf die Testversion.

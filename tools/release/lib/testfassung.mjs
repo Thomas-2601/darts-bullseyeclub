@@ -28,6 +28,18 @@ export function setzeEin(neu,ziel){
 function verschiebe(a,b){try{fs.renameSync(a,b);}catch(e){if(e.code!=='EXDEV')throw e;fs.cpSync(a,b,{recursive:true});fs.rmSync(a,{recursive:true,force:true});}}
 const antwortet=port=>fetch('http://127.0.0.1:'+port+'/',{signal:AbortSignal.timeout(800)}).then(()=>true,()=>false);
 /** Startet die fertige Testversion einmal ohne sichtbares Fenster und prüft Trennung, Kennzeichnung und alle Seiten. */
+async function absturzprobe(ordner,env){
+ // Harter Abschuss wie bei einem Stromausfall: Nach sechs Sekunden muss der Stand auf der Platte sein. Mehrere Änderungen vorher, weil Chromium die ersten sofort schreibt und danach bremst.
+ const start=()=>{const k=spawn(path.join(ordner,TEST_EXE),['--remote-debugging-port='+TEST_DEBUG],{cwd:ordner,env,stdio:'ignore',windowsHide:true});return {k,zu:new Promise(r=>{k.once('exit',r);k.once('error',r);})};};
+ const seite=async({k})=>{for(const t=Date.now();;){if(k.exitCode!==null||Date.now()-t>40000)throw Error('Absturzprobe: Fenster erscheint nicht');const z=(await fetch('http://127.0.0.1:'+TEST_DEBUG+'/json',{signal:AbortSignal.timeout(1500)}).then(r=>r.json()).catch(()=>[])).find(x=>x.type==='page'&&x.url.startsWith('http://127.0.0.1:'+TEST.app+'/'));if(z){const s=await sitzung(z.webSocketDebuggerUrl);const js=async a=>{const e=await s.ruf('Runtime.evaluate',{expression:a,returnByValue:true});if(e.exceptionDetails)throw Error('Absturzprobe: '+(e.exceptionDetails.exception?.description??e.exceptionDetails.text));return e.result.value;};
+   while(!await js("document.readyState==='complete'&&!!document.querySelector('#app')?.innerHTML").catch(()=>false)){if(Date.now()-t>40000)throw Error('Absturzprobe: Seite lädt nicht');await warte(100);}return js;}await warte(150);}};
+ let p=start();
+ try{
+  let js=await seite(p);await warte(500);for(let i=1;i<=4;i++){await js("localStorage.setItem('bullseyeclub.absturzprobe','"+i+"')");await warte(1500);}
+  await warte(4500);p.k.kill('SIGKILL');await p.zu;p=start();js=await seite(p);const da=await js("localStorage.getItem('bullseyeclub.absturzprobe')");
+  if(da!=='4')throw Error('Nach einem Absturz fehlt der letzte Stand (gespeichert: '+(da??'nichts')+' von 4)');
+ }finally{if(p.k.exitCode===null&&p.k.signalCode===null){p.k.kill();await Promise.race([p.zu,warte(5000)]);}}
+}
 export async function pruefeTestversion(ordner,version){
  const daten=path.join(ordner,TEST_DATEN);if(fs.existsSync(daten))throw Error('Geprüft wird nur eine frische Testversion ohne Daten.');
  if(await antwortet(TEST.app))throw Error('Es läuft schon eine Testversion. Bitte zuerst schließen.');
@@ -50,6 +62,7 @@ export async function pruefeTestversion(ordner,version){
   const b=await sitzung((await hole('/json/version')).webSocketDebuggerUrl);b.ruf('Browser.close').catch(()=>{});code=await Promise.race([zu,warte(10000).then(()=>'hängt')]);
  }finally{if(ende===null)k.kill();}
  if(code!==0)throw Error('Testversion endet nicht sauber: '+code);
+ await absturzprobe(ordner,env);
  fs.rmSync(daten,{recursive:true,force:true,maxRetries:10,retryDelay:300});return {seiten};
 }
 /** Von der vorbereiteten Version bis zum fertigen Ordner. */

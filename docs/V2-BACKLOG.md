@@ -28,6 +28,7 @@ Fehlgeschlagene Punkte gibt es derzeit keine.
 - [x] Korrektur, Undo, Handeingabe und verspätete Würfe treffen denselben Dart
 - [x] Wurfarchiv ohne Sperre bei 20.000
 - [x] Verdecktes Programmfenster wird nicht mehr gebremst
+- [x] Spielstand übersteht Absturz und Stromausfall bis auf höchstens 5 s
 - [x] Ehrliche Statuszeile, Hinweis bei Stille, Diagnose, Laufzeitmessung
 - [H] Praxistest am Board mit mindestens 100 Würfen
 - [H] Ursache echter Abbrüche aus der Diagnose ableiten
