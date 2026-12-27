@@ -700,3 +700,16 @@ body[data-ansicht="tv"] .sp-fuss,body[data-ansicht="tv"] .notfall{opacity:.55}bo
 .matrix tr.leer{opacity:.5}.matrix td{font-variant-numeric:tabular-nums}.matrix button.link{background:none;border:0;padding:4px 6px;min-height:32px;color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .qbar{display:inline-block;width:64px;height:7px;border-radius:4px;margin-right:8px;background:linear-gradient(90deg,var(--accent) var(--q),var(--line) var(--q))}
 @media(min-width:801px) and (max-width:1240px){.spiel.v-standard .sp-kopf,.spiel.v-analyse .sp-kopf{flex-wrap:wrap}.spiel:is(.v-standard,.v-analyse) .sp-kopf>div:first-child{flex:1 1 230px}.spiel:is(.v-standard,.v-analyse) .sp-kopf h1{font-size:18px}}
+/* Praxistest (nur Testversion) */
+.praxis{border:1px solid var(--accent);border-left-width:5px;border-radius:12px;background:var(--surface);padding:14px 18px;margin:0 0 16px}
+.praxis h2,.praxis p{margin:0 0 8px}
+.pt-frage{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 0;margin:8px 0}
+.pt-ziele{list-style:none;padding:0;margin:8px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:4px 16px}
+.pt-ziele li{color:var(--muted)}
+.pt-ziele .ok{color:var(--text)}.pt-ziele .jetzt{color:var(--text);font-weight:700}.pt-ziele .bad{color:var(--text);text-decoration:underline}
+.pt-datei code{overflow-wrap:anywhere}
+.praxis ol{margin:0 0 8px;padding-left:22px}
+.praxis .pt-dran{font-size:clamp(22px,2.6vw,34px);font-weight:700;line-height:1.2;color:var(--accent)}
+.pt-frage .kl-dart{font-size:1.4em}
+.pt-haken{display:flex;align-items:center;gap:10px;margin:12px 0;color:var(--text);font-size:1rem}
+.pt-haken input{width:22px;height:22px;min-height:0;margin:0;flex:none;accent-color:var(--accent)}

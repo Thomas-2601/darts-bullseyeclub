@@ -58,8 +58,8 @@ export function servicesHandler({dataDir,pickFolder=null,fetcher=globalThis.fetc
   }
   let upProgress={phase:'idle',received:0,total:0};
   return async(req,res,pathname,host)=>{
-    const isWm=pathname==='/api/wm-data',isBk=pathname.startsWith('/api/backup/'),isUp=pathname==='/api/update/install'||pathname==='/api/update/progress';
-    if(!isWm&&!isBk&&!isUp)return false;
+    const isWm=pathname==='/api/wm-data',isBk=pathname.startsWith('/api/backup/'),isUp=pathname==='/api/update/install'||pathname==='/api/update/progress',isPt=pathname==='/api/praxistest/save';
+    if(!isWm&&!isBk&&!isUp&&!isPt)return false;
     const reply=(c,d)=>{res.writeHead(c,{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(d));return true;};
     const site=req.headers['sec-fetch-site'];
     if(site&&!['same-origin','none'].includes(site))return reply(403,{error:'Nur gleicher lokaler Ursprung'});
@@ -93,6 +93,13 @@ export function servicesHandler({dataDir,pickFolder=null,fetcher=globalThis.fetc
       if(pathname==='/api/backup/config'&&req.method==='GET'){const cfg=await getCfg();return reply(200,{config:cfg,files:await list(cfg.dir)});}
       if(req.method!=='POST')return reply(405,{error:'Nur POST'});
       if(!String(req.headers['content-type']??'').startsWith('application/json'))return reply(415,{error:'JSON erwartet'});
+      if(isPt){
+        if(!testversion)return reply(403,{error:'Nur in der Testversion.'});
+        const b=await body(req,8*1024*1024);if(!/^\d{8}-\d{6}$/.test(b.id??'')||!b.inhalt||typeof b.inhalt!=='object')return reply(400,{error:'Ergebnis fehlt'});
+        const dir=path.join(dataDir,'praxistest'),datei=path.join(dir,'praxistest-'+b.id+'.json');
+        await fs.mkdir(dir,{recursive:true});await fs.writeFile(datei+'.neu',JSON.stringify(b.inhalt,null,1));await fs.rename(datei+'.neu',datei); // nie eine halbe Datei
+        return reply(200,{datei});
+      }
       if(pathname==='/api/backup/pick'){
         if(!pickFolder)return reply(200,{dir:null});
         const dir=await pickFolder();return reply(200,{dir:dir||null});

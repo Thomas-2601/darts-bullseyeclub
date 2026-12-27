@@ -6,7 +6,7 @@ const programm=(d,n,inhalt)=>{const o=path.join(d,n);fs.mkdirSync(path.join(o,'r
 test('Umbenennen ändert nur Namen und legt die Anleitung dazu',()=>mit(d=>{
  const o=verkleideAlsTest(programm(d,'neu','P1'),{version:'2.0.0',stand:'abc1234'}),p=JSON.parse(fs.readFileSync(path.join(o,'resources','app','package.json'),'utf8'));
  assert.equal(p.productName,'BullseyeClub Testversion');assert.equal(p.version,'2.0.0');assert.equal(p.main,'src/main.mjs');assert.equal(fs.readFileSync(path.join(o,TEST_EXE),'utf8'),'P1');assert.ok(!fs.existsSync(path.join(o,'BullseyeClub.exe')));
- assert.match(fs.readFileSync(path.join(o,HINWEIS),'utf8'),/Doppelklick[\s\S]*Testdaten[\s\S]*Keine Updates/);assert.ok(istTestversion(o));
+ assert.match(fs.readFileSync(path.join(o,HINWEIS),'utf8'),/Doppelklick[\s\S]*Testdaten[\s\S]*Keine Updates[\s\S]*Praxistest[\s\S]*Testdaten\\daten\\praxistest/);assert.ok(istTestversion(o));
 }));
 test('Neue Fassung ersetzt die alte, Testdaten und eigene Dateien bleiben',()=>mit(d=>{
  const ziel=path.join(d,'ziel'),neu=i=>verkleideAlsTest(programm(d,'n'+i,'P'+i),{version:'2.0.0',stand:'s'+i});assert.equal(setzeEin(neu(1),ziel).ersetzt,false);

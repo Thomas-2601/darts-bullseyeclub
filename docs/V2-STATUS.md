@@ -65,7 +65,7 @@ Gelaufen am 27.12.2026 auf Commit `fec89ee`, einmal in `npm run release:testvers
 
 ## Nächster konkreter Arbeitsschritt
 
-- **Offener Test:** Praxistest am Board, Punkt 1 bis 5 in `V2-ABNAHME.md`.
+- **Offener Test:** Praxistest am Board, geführtes Spiel in der Testversion (`V2-ABNAHME.md`).
 - **Letzter geprüfter Code:** `fec89ee`, danach nur Unterlagen und Mindestzahlen der Tests.
 - **Uncommittete Änderungen:** keine.
 - **Betroffene Dateien bei Abweichungen:** `app/tools/autodarts-source.mjs`, `app/web/wurf-eingang.mjs`.

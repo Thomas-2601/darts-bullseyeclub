@@ -20,6 +20,7 @@ Fehlgeschlagene Punkte gibt es derzeit keine.
 - [x] Speichergrenze nach rund 140 Partien 501 behoben, Vollsicherung bis 64 MB, Seiten mit vielen Partien beschleunigt
 - [x] Start aus dem Quellcode mit eigenem Datenordner und eigenen Ports, ohne Updates
 - [x] Testversion zum Doppelklicken (`npm run release:testversion`)
+- [x] Geführter Praxistest mit Ergebnisdatei in der Testversion
 
 ## Etappe 1 · Autodarts
 - [x] Würfe gehen bei Ausfällen nicht verloren, unklare Fälle werden gefragt

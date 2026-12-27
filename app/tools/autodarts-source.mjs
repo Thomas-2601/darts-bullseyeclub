@@ -128,6 +128,9 @@ export function createAutodartsSource({fetcher=globalThis.fetch,base='http://127
   const sig=t=>normalizeThrow(t)??JSON.stringify(t);
   const kurz=x=>({hit:x.hit,...(x.pos?{pos:x.pos}:{})});
   const zeit=()=>new Date(uhr()).toISOString();
+  // Rohstände für den Praxistest: was Autodarts gemeldet hat, vor jeder Deutung. Nur Änderungen.
+  let roh=[],rohNr=0,rohAlt='';
+  function merkeRoh(hits,z){const k=JSON.stringify([hits,z]);if(k===rohAlt)return;rohAlt=k;roh.push({nr:++rohNr,at:zeit(),hits,...(z?{status:z}:{})});if(roh.length>keep)roh.shift();}
   function melde(e){journal.push({nr:++nr,at:zeit(),aufnahme,...e});if(journal.length>keep)journal.shift();}
   // Ein Signal vom Kanal während eines laufenden Abrufs wird nicht verworfen, sondern danach einmal nachgeholt.
   let again=null;
@@ -207,9 +210,10 @@ export function createAutodartsSource({fetcher=globalThis.fetch,base='http://127
       state=String(d.status??d.event??'');
       const found=findThrows(d);if(found.path)throwsPath=found.path;const list=found.list??[];
       if(list.length){diag.withThrows++;for(const t of list.slice(0,3)){const r=redactThrow(t),k=JSON.stringify(r);if(!diag.sampleKeys.has(k)&&diag.samples.length<8){diag.sampleKeys.add(k);diag.samples.push(r);}}}
+      merkeRoh(list.map(t=>normalizeThrow(t)??'?'),state.slice(0,30));
       abgleich(list.map(t=>({sig:sig(t),hit:normalizeThrow(t),pos:extractPos(t),kid:kennung(t),roh:t})),{beginn,push:push||null});
       erfolgAt=uhr();
-    }catch(e){if(mein===lauf){reachable=false;fehlerInFolge++;error=e.name==='TimeoutError'?'Keine Antwort':String(e.message??e).slice(0,120);if(vor!==null)luecke=true;}}
+    }catch(e){if(mein===lauf){reachable=false;fehlerInFolge++;error=e.name==='TimeoutError'?'Keine Antwort':String(e.message??e).slice(0,120);if(vor!==null){luecke=true;merkeRoh(null,'');}}}
     finally{busy=false;if(again!==null){const p=again;again=null;setImmediate(()=>pollOnce(p||null));}}
   }
   // Push-Kanal von Autodarts (lokal, ws://127.0.0.1:3180/api/events): jede Meldung holt den Stand sofort.
@@ -229,7 +233,8 @@ export function createAutodartsSource({fetcher=globalThis.fetch,base='http://127
     pollOnce,
     start(){if(timer)return;lauf++;timer=setInterval(()=>pollOnce(),interval);timer.unref?.();pollOnce();openWs();},
     stop(){clearInterval(timer);timer=null;lauf++;closeWs();},
-    status(){return {reachable,state,error,seq,nr,aelteste:journal[0]?.nr??nr+1,basis,unknown,lastUnknown,epoch,polls,throwsPath,push:wsOpen,pushMsgs:wsMsgs,pushLast:wsLast,pushAbbrueche:wsAbbrueche,ausfaelle,fehlerInFolge,letzterErfolg:erfolgAt==null?null:new Date(erfolgAt).toISOString(),klaerung:klaerungen};},
+    rohstaende(after){return roh.filter(e=>e.nr>after);},
+    status(){return {board:roh.at(-1)?.hits??null,reachable,state,error,seq,nr,aelteste:journal[0]?.nr??nr+1,basis,unknown,lastUnknown,epoch,polls,throwsPath,push:wsOpen,pushMsgs:wsMsgs,pushLast:wsLast,pushAbbrueche:wsAbbrueche,ausfaelle,fehlerInFolge,letzterErfolg:erfolgAt==null?null:new Date(erfolgAt).toISOString(),klaerung:klaerungen};},
     diagnose(){return {schema:'bullseyeclub.autodarts-diagnose.v1',createdAt:new Date().toISOString(),base,reachable,error,polls,ausfaelle,pushAbbrueche:wsAbbrueche,klaerungen,pollsWithThrows:diag.withThrows,firstSeen:diag.firstAt,hasThrowsKey:!!throwsPath,throwsPath,topLevelKeys:[...diag.topKeys].sort(),lastScalarValues:diag.lastScalars,recognizedThrows:seq,unrecognizedThrows:unknown,lastUnrecognized:lastUnknown?redactThrow((()=>{try{return JSON.parse(lastUnknown);}catch{return '(abgeschnitten)';}})()):null,throwSamples:diag.samples,structure:[...diag.paths].sort(([a],[b])=>a.localeCompare(b)).map(([k,n])=>k+' ×'+n),hinweis:'Enthält nur Struktur und Wurfdaten. Namen, IDs, Schlüssel und Tokens werden entfernt.'};},
     // Nur Würfe, fortlaufend nach seq (Anzeige und ältere Aufrufer).
     since(after){return wuerfe().filter(e=>e.seq>after);},
@@ -256,6 +261,9 @@ export function autodartsHandler(source){
     if(pathname==='/api/autodarts-feed/events'){
       const after=Number(new URL(req.url,'http://x').searchParams.get('after')??0);
       return reply(200,{status:source.status(),events:source.since(Number.isFinite(after)?after:0)});
+    }
+    if(pathname==='/api/autodarts-feed/roh'){
+      const after=Number(new URL(req.url,'http://x').searchParams.get('after')??0);return reply(200,{epoch:source.status().epoch,roh:source.rohstaende(Number.isFinite(after)?after:0)});
     }
     if(pathname==='/api/autodarts-feed/journal'){
       const q=new URL(req.url,'http://x').searchParams,after=Number(q.get('after')??0),status=source.status();

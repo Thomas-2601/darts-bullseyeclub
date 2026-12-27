@@ -47,16 +47,19 @@ export async function browser(){
  }
  return {kontext,async zu(){ruf('Browser.close').catch(()=>{});if(kind.exitCode===null)await new Promise(r=>{kind.once('exit',r);setTimeout(r,5000);});if(kind.exitCode===null)kind.kill();kind.stderr.destroy();ws.close();try{fs.rmSync(profil,{recursive:true,force:true,maxRetries:3});}catch{}}};
 }
-export async function app({interval=150}={}){
+export async function app({interval=150,testversion=false}={}){
  let liste=[],weg=false,status='Throw';
  const ad=http.createServer((q,s)=>{if(weg){q.socket.destroy();return;}s.setHeader('Content-Type','application/json');s.end(JSON.stringify({connected:true,running:true,status,throws:liste}));});
  await new Promise(r=>ad.listen(0,'127.0.0.1',r));
  const dataDir=fs.mkdtempSync(path.join(os.tmpdir(),'bec-ui-'));
- const srv=await startAll({root,dataDir,appPort:0,cameraPort:0,autodartsBase:'http://127.0.0.1:'+ad.address().port,autodartsInterval:interval,syncPort:0,fetcher:async()=>{throw Error('im Test kein Internet');}});
+ const starte=appPort=>startAll({root,dataDir,appPort,cameraPort:0,autodartsBase:'http://127.0.0.1:'+ad.address().port,autodartsInterval:interval,syncPort:0,testversion,fetcher:async()=>{throw Error('im Test kein Internet');}});
+ let srv=await starte(0);
  const holt=async p=>(await fetch(new URL(p,srv.appUrl))).json();
- const st={url:srv.appUrl,holt,setze(l,z='Throw'){liste=l.map((x,i)=>typeof x==='string'?dart(x,i):x);status=z;},
+ const st={url:srv.appUrl,holt,dataDir,setze(l,z='Throw'){liste=l.map((x,i)=>typeof x==='string'?dart(x,i):x);status=z;},
   // Boardstand setzen und warten, bis die Quelle ihn gelesen hat
   async board(l,z){st.setze(l,z);const v=(await holt('/api/autodarts-feed/status')).polls;for(let i=0;i<100;i++){await pause(25);if((await holt('/api/autodarts-feed/status')).polls>=v+2)return;}throw Error('Quelle fragt nicht ab');},
+  // Programm beenden und neu starten: gleiche Adresse, gleiche Daten, neue Quelle
+  async neustart(){await srv.close();srv=await starte(Number(new URL(st.url).port));},
   async trenne(ms=600){weg=true;ad.closeAllConnections();await pause(ms);},verbinde(){weg=false;},
   async zu(){await srv.close?.();ad.closeAllConnections();ad.close();try{fs.rmSync(dataDir,{recursive:true,force:true});}catch{}}};
  return st;

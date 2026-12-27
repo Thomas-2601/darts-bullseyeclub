@@ -59,6 +59,37 @@ test('Oberfläche',nebeneinander,async t=>{
   await a.board([]);await a.board(['T20']);await s.warte("JSON.parse(localStorage.getItem('darts-tracker-next-v1')).active.actions.filter(a=>a.type==='dart').length===4");
   assert.equal(await s.js("document.querySelector('#probe')?.value"),'halb getippt');assert.equal(await s.js("document.activeElement.id"),'probe');
  });
+ fall('Praxistest: 50 Darts geführt, Neustart, Ausfall, Datei und Ergebnis',async t=>{
+  const a=await app({interval:50,testversion:true});t.after(()=>a.zu());const k=await B.kontext(),s=await k.seite();
+  await s.ruf('Page.navigate',{url:a.url+'style.css'});await s.warte("location.pathname.endsWith('style.css')&&document.readyState==='complete'");await s.js("localStorage.setItem('bullseyeclub.welcomed','1')");
+  await a.board([]);await s.lade(a.url+'#home');await s.warte("document.querySelector('#app').innerText.includes('Praxistest mit Autodarts')");await s.klick('#app [data-nav="praxistest"]');
+  await a.board(['S20','S5']);await s.warte("document.querySelector('#app').innerText.includes('S20, S5')",'Darts am Board sichtbar');if(process.env.BILDER)await s.bild(process.env.BILDER+'/1-start.png',true);
+  await s.aktion('praxis:start');await s.warte("document.querySelector('#praxis').innerText.includes('Zieh jetzt die Darts')");
+  const zahl="Number(/(\\d+) von 50/.exec(document.querySelector('#praxis').innerText)?.[1]??50)",ziel=k=>s.warte("JSON.parse(localStorage.getItem('bullseyeclub.praxistest')).ziele."+k+"?.ok===true",'Schritt '+k);
+  const frage=()=>s.warte("!!document.querySelector('[data-action=\"praxis:ja\"]')||location.hash==='#praxistest'",'Frage');
+  const dran=()=>s.warte("import('./wurf-eingang.mjs').then(m=>{const x=JSON.parse(localStorage.getItem('darts-tracker-next-v1')).active;return !x||!m.lage(x).bot;})",'Mensch ist dran');
+  const zug=async l=>{await dran();await a.board(l);await frage();const v=await s.js(zahl);await s.aktion('praxis:ja');await s.warte(zahl+">"+v+"||location.hash==='#praxistest'",'gezählt');await a.board([],'Takeout');};
+  await a.board([],'Takeout');await ziel('steckend');assert.equal(await s.js("JSON.parse(localStorage.getItem('darts-tracker-next-v1')).active.actions.length"),0);
+  await zug(['S20','S20','S20']);await ziel('gleich');await zug(['MISS','S1','S5']);await ziel('daneben');
+  if(process.env.BILDER){await dran();await a.board(['T20','T19']);await frage();await s.bild(process.env.BILDER+'/2-frage.png');}
+  await zug(['T20','T19']);await ziel('ueberworfen');
+  const rest=()=>s.js("import('./wurf-eingang.mjs').then(m=>m.lage(JSON.parse(localStorage.getItem('darts-tracker-next-v1')).active).rest)");
+  for(let i=0;i<8&&!await s.js("!!JSON.parse(localStorage.getItem('bullseyeclub.praxistest')).ziele.gewonnen");i++){await dran();const r=await rest();await zug(r<=20?['S'+r]:r<=40?['S20','S'+(r-20)]:r===41?['S20','S20','S1']:['T20','S1','S1']);}
+  await ziel('gewonnen');await dran();
+  await a.board(['S2']);await a.board(['S3']);await a.board(['S2']);await ziel('korrektur');
+  // „Nein“: was wirklich steckte, wird festgehalten
+  await a.board(['S2','S1','S5']);await frage();await s.aktion('praxis:nein');await s.js("(()=>{const e=document.querySelector('#pt-feld-2');e.value='S12';e.dispatchEvent(new Event('change',{bubbles:true}));})()");if(process.env.BILDER)await s.bild(process.env.BILDER+'/3-nein.png');
+  await s.aktion('praxis:so');await s.warte("!document.querySelector('.pt-frage')");await a.board([],'Takeout');
+  await s.warte("document.querySelector('#praxis').innerText.includes('mitten in der Aufnahme neu')");await dran();
+  const n="JSON.parse(localStorage.getItem('darts-tracker-next-v1')).active.actions.length",n0=await s.js(n);await a.board(['S1','S2']);await s.warte(n+'==='+(n0+2));await s.js("location.hash='home'");await a.neustart();await s.neuLaden();
+  await ziel('neustart');assert.equal(await s.js('location.hash'),'#active','springt zurück ins Spiel');assert.equal(await s.js(n),n0+2);await zug(['S1','S2','S3']);
+  await dran();if(process.env.BILDER)await s.bild(process.env.BILDER+'/5-dran.png');await a.board(['S4']);await a.trenne(300);await s.warte("document.querySelector('#praxis').innerText.includes('Autodarts ist weg')");a.verbinde();await a.board(['S4']);await s.warte("document.querySelector('#praxis').innerText.includes('wieder da')");await zug(['S4','S1','S2']);await ziel('ausfall');
+  for(let i=0;i<25&&await s.js("location.hash")==='#active';i++)await zug(['S1','S2','S3']);
+  await s.warte("document.querySelector('#app').innerText.includes('Ergebnis:')",'Ergebnis');if(process.env.BILDER)await pause(1500);if(process.env.BILDER)await s.bild(process.env.BILDER+'/4-ergebnis.png',true);
+  const ordner=path.join(a.dataDir,'praxistest'),l=fs.readdirSync(ordner);assert.equal(l.length,1);const d=JSON.parse(fs.readFileSync(path.join(ordner,l[0]),'utf8'));
+  assert.equal(d.urteil,'bestanden',JSON.stringify([d.zahlen,d.schritte,d.sicherung]));assert.ok(d.zahlen.bestaetigt>=50);assert.equal(d.zahlen.feldAutodarts,1);assert.equal(d.zahlen.feldNurBullseye,0);assert.ok(d.sicherung.ok);
+  assert.ok((await s.text('#app')).includes(l[0]));assert.equal(await s.js("JSON.parse(localStorage.getItem('darts-tracker-next-v1')).active"),null);assert.deepEqual(s.fehler,[]);
+ });
  fall('Pause: Würfe zählen nicht, danach geht es weiter',async t=>{
   const {a,s,punkte}=await start(t,match());await a.board(['T20']);await punkte(441,501);
   await s.aktion('pause');await s.warte("document.querySelector('#klaerung').innerText.includes('pausiert')");await a.board(['T20','T20']);await pause(1300);

@@ -8,9 +8,9 @@ export const groups=[
  ['System',['players','settings','live','connections','kamera','testlauf','help','handbuch'],'system',2]
 ];
 // Namen aller Seiten
-export const pages={home:'Übersicht',play:'Spielen',live:'Live-Würfe',sparring:'Sparringscenter',wm:'WM-Challenge',training:'Training',know:'Nice to know',stats:'Statistik',career:'Karriere',checkout:'Checkout',recovery:'Checkout-Trainer PRO',settings:'Einstellungen',players:'Spieler',connections:'Autodarts & Kamera verbinden',camera:'Trefferbild',level:'Leistungscenter',lab:'Messdaten importieren',lablong:'Trefferbild über Wochen',program:'Trainingsprogramm',club:'Freunde-Rangliste',development:'Entwicklungsplan',equipment:'Dart-Setups',cups:'Turniere',exam:'Checkout-Prüfung',kameratest:'Kameratest',testlauf:'Testdurchlauf',help:'Hilfe & Version',handbuch:'Handbuch',more:'Mehr',kamera:'Kameras einrichten'};
+export const pages={home:'Übersicht',play:'Spielen',live:'Live-Würfe',sparring:'Sparringscenter',wm:'WM-Challenge',training:'Training',know:'Nice to know',stats:'Statistik',career:'Karriere',checkout:'Checkout',recovery:'Checkout-Trainer PRO',settings:'Einstellungen',players:'Spieler',connections:'Autodarts & Kamera verbinden',camera:'Trefferbild',level:'Leistungscenter',lab:'Messdaten importieren',lablong:'Trefferbild über Wochen',program:'Trainingsprogramm',club:'Freunde-Rangliste',development:'Entwicklungsplan',equipment:'Dart-Setups',cups:'Turniere',exam:'Checkout-Prüfung',kameratest:'Kameratest',testlauf:'Testdurchlauf',praxistest:'Praxistest',help:'Hilfe & Version',handbuch:'Handbuch',more:'Mehr',kamera:'Kameras einrichten'};
 // Seiten ohne eigenen Menüeintrag gehören trotzdem zu einem Bereich
-const NEBEN={active:'play',kameratest:'connections',lab:'camera',lablong:'camera'};
+const NEBEN={active:'play',praxistest:'testlauf',kameratest:'connections',lab:'camera',lablong:'camera'};
 export const UNTEN=['home','play','training','stats','more'];
 export const menuePlatz=page=>{const p=groups.some(g=>g[1].includes(page))?page:NEBEN[page]??null,g=groups.find(g=>g[1].includes(p));return {seite:p,gruppe:g?.[2]??null,versteckt:!!g&&g[1].indexOf(p)>=g[3]};};
 /** offen: gespeicherte Auswahl je Bereich ({training:true}); ohne Auswahl ist der Bereich der aktuellen Seite offen. */

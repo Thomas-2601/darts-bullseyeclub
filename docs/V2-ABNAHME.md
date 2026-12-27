@@ -59,6 +59,12 @@ Dateien: `app/tools/autodarts-source.mjs`, `app/web/wurf-eingang.mjs`. Tests: J 
 
 ## Praxistest an einem Abend
 
+**Empfohlener Weg:** In der Testversion auf der Startseite „Praxistest öffnen“. Das geführte Spiel deckt die Punkte 1 bis 4 ab, prüft die Sicherung und schreibt `Testdaten\daten\praxistest\praxistest-<Zeit>.json`. Verglichen werden drei Quellen: Rohstände von Autodarts (`/api/autodarts-feed/roh`), gewerteter Spielstand und die Antwort des Menschen nach jeder Aufnahme. So steht fest, ob ein falsches Feld von Autodarts oder von BullseyeClub kommt. „bestanden“ gibt es nur mit 50 bestätigten Darts, ohne übersprungenen Schritt und ohne Abweichung von BullseyeClub. Code: `app/web/praxistest.mjs`, Tests: `praxistest.test.mjs` und U.
+
+Nicht im geführten Spiel: der Hinweis nach 45 Sekunden, die Handeingabe und das Einlesen der Sicherung in eine leere App. Diese drei sind automatisch geprüft.
+
+Die Liste darunter ist der Weg von Hand.
+
 Voraussetzung: BullseyeClub normal schließen, dann im Ordner `BullseyeClub Testversion` doppelt auf `BullseyeClub Testversion.exe` klicken. Sie hat eigene, leere Testdaten. In der Kopfzeile steht „Testversion“. Jemand schreibt die Würfe unabhängig mit.
 
 - [ ] **1 Verbindung:** leeres Board verbinden. Zwei Darts stecken lassen und neu starten, sie dürfen nicht zählen. Dreimal dasselbe Feld werfen, dann ziehen.

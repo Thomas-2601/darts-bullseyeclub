@@ -27,6 +27,7 @@ import * as Q from './quick-entry.mjs';
 import * as A from './active-conflict.mjs';
 import * as R from './release-safety.mjs';
 import * as TL from './testlauf.mjs';
+import * as PT from './praxistest.mjs';
 import * as SC from './sparring-center.mjs';
 import * as TC from './tactical-checkout.mjs';
 import * as CV from './checkout-view.mjs';
@@ -239,11 +240,12 @@ function schnellKarte(){
  return card('Schnellzugriff','<div class="schnell">'+wahl.map(p=>'<button class="tile" data-nav="'+p+'"><span class="nav-icon" aria-hidden="true">'+navIcon(p)+'</span><b>'+esc(pages[p])+'</b></button>').join('')+'</div><details class="schnell-wahl"><summary>Auswahl ändern</summary><div class="row">'+alle.map(p=>'<label class="haken"><input type="checkbox" data-schnell="'+p+'"'+(wahl.includes(p)?' checked':'')+'> '+esc(pages[p])+'</label>').join('')+'</div><small class="muted">Bis zu acht Ziele, gespeichert für '+esc(db.profile.name)+'.</small></details>');
 }
 function home(){
+ const praxis=praxisKarte();
  const dataset=data(),d=M.dashboardModel(dataset,opts()),p=d.progress,m=M.motivationModel(dataset,opts()),x=db.active,e=x?null:naechsteEinheit();
  const timeline=M.performanceTimeline(dataset.legs,{...opts(),mode:501,outRule:'double',bucket:'week'}).filter(x=>x.average3!=null).slice(-8),max=Math.max(100,...timeline.map(x=>x.average3));
  const trend=timeline.length?'<div class="trend">'+timeline.map(x=>'<div class="trend-col"><b>'+fmt(x.average3)+'</b><div class="trend-track"><div style="height:'+Math.max(1,100*x.average3/max)+'%"></div></div><small>'+esc(x.day.slice(5))+'</small></div>').join('')+'</div>':'<p class="muted">Spiele ein 501 Double-Out-Leg, um deinen Verlauf zu sehen.</p>';
  const ziele=(l,k)=>l.map(g=>'<div class="row between"><span>'+esc(g[k])+'</span><b>'+g.actual+'/'+g.target+'</b></div>'+bar(g.actual,g.target)).join('');
- return '<div class="hero start-hero"><h1>Bereit fürs Board, '+esc(db.profile.name)+'?</h1>'+(x?'<p>'+esc(laufendText())+'</p><div class="row">'+nav('active','Laufende Einheit fortsetzen','primary gross')+'</div>':
+ return praxis+'<div class="hero start-hero"><h1>Bereit fürs Board, '+esc(db.profile.name)+'?</h1>'+(x?'<p>'+esc(laufendText())+'</p><div class="row">'+nav('active','Laufende Einheit fortsetzen','primary gross')+'</div>':
   '<div class="row">'+nav('play','Match starten','primary gross')+(e?btn('heute-start','Heute trainieren · etwa '+Math.round(e.minuten)+' min','gross'):nav('training','Trainieren','gross'))+'</div>'+(e?'<p class="muted">Nächste Einheit: '+esc(e.titel+(e.ziel?' · '+e.ziel:''))+'. '+esc(e.grund??'')+'</p>':'<p class="muted">Dein Tagestraining ist erledigt.</p>'))+'</div>'+
  abschlussKarte()+welcomeCard()+schnellKarte()+
  '<div class="grid dashboard-grid">'+metric('3-Dart-Average',fmt(p.x01?.average3),'Abgeschlossene X01-Legs')+metric('First 9',fmt(p.x01?.first9Average),'Nur auswertbare Legs')+metric('Checkout-Quote',pct(p.x01?.checkoutDartPct),'Bekannte Finishversuche')+metric('Trainingsserie',p.streak.current+' Tage',p.trainingDarts+' Trainingsdarts')+'</div>'+
@@ -504,6 +506,7 @@ function adVerarbeiten(feed,empfangen=Date.now()){
   catch(e){adMsg='Würfe noch nicht gespeichert: '+e.message;if(page==='active')render();klaerungZeigen();return;} // Lesestand unverändert, nächster Takt versucht es erneut
  }
  if(feed?.status?.basis)adErster=false;
+ praxisTakt(feed?.status,neue,v.meldungen);
  if(!neue.length&&!v.meldungen.length&&!haltNeu){klaerungZeigen();return;}
  const gespeichert=Date.now();
  if(v.meldungen.some(m=>m.art==='gebucht'))aim='';
@@ -1550,6 +1553,115 @@ function testlauf(){
  const svg=gvBoardSvg(darts.map(d=>({token:d.hit,pos:d.pos})),[],{target,fixes,cls:'tl-svg'});
  return head+card('Runde '+(tl.round+1)+' von '+TL.PLAN.length,(camSlot()||'')+'<p class="tl-goal">Steck die Darts in <b>'+esc(tlName(target))+'</b> ('+esc(target)+'). Darts erkannt: <b>'+darts.length+' von '+TL.DARTS_PER_ROUND+'</b>.'+(!camReady&&ctHinweis()?' <b>'+esc(ctHinweis())+'</b>':'')+(camMsg?' <small class="muted">'+esc(camMsg)+'</small>':'')+'</p><div class="gv-grid"><div>'+svg+'<small class="muted">Roter Ring = Ziel. Gelbe Punkte = erkannte Darts, grüne Punkte = deine Korrektur.</small></div><div>'+(darts.length?tlDartRows(target,darts,tl.fix):'<p class="muted">Warte auf den ersten Dart …</p>')+'</div></div><div class="row">'+btn('tl-next',full?'Weiter (Darts vorher entfernen)':'Runde überspringen',full?'primary':'quiet')+btn('tl-restart','Abbrechen','quiet')+'</div>');
 }
+// ---- Praxistest: geführtes Spiel am echten Board, nur in der Testversion. Regeln und Auswertung stehen in praxistest.mjs. ----
+const PT_KEY='bullseyeclub.praxistest';
+let pt=null,ptEdit=null,ptHtml='',ptBoard=null,ptMeldung='',ptSpeichern=null;
+function praxisLaden(){
+ try{pt=JSON.parse(localStorage.getItem(PT_KEY)||'null');}catch(e){pt=null;}
+ if(pt&&pt.v!==1)pt=null;
+ if(pt&&!pt.ende&&db.active?.id===pt.spiel&&page!=='active'){page='active';location.hash='active';}
+}
+const praxisLaeuft=()=>testversion&&!!pt&&!pt.ende&&db.active?.id===pt.spiel;
+function praxisMerke(n){
+ if(n===pt)return;const wichtig=Object.keys(n.ziele).length!==Object.keys(pt?.ziele??{}).length||n.antworten!==pt?.antworten;pt=n;
+ try{localStorage.setItem(PT_KEY,JSON.stringify(pt));}catch(e){dlog('praxistest',{fehler:String(e.message).slice(0,120)});}
+ if(wichtig&&!pt.ende){clearTimeout(ptSpeichern);ptSpeichern=setTimeout(()=>praxisDatei(false).catch(()=>{}),1500);}
+}
+async function praxisRoh(){
+ const r=await fetch('/api/autodarts-feed/roh?after='+pt.rohNr,{cache:'no-store'}),j=await r.json();
+ if(pt&&!pt.ende&&j.epoch===pt.epoch)praxisMerke(PT.rohDazu(pt,j.roh.filter(x=>x.nr>pt.rohNr)));
+}
+function praxisTakt(status,events,meldungen){
+ if(!testversion)return;
+ if(status&&JSON.stringify(status.board)!==JSON.stringify(ptBoard)){ptBoard=status.board;if(page==='praxistest'&&!praxisLaeuft())render();}
+ if(!praxisLaeuft())return;
+ const alt=pt;praxisMerke(PT.beobachte(pt,{status,events,meldungen,active:db.active,fall:!!W.eingang(db).fall}));
+ if(pt!==alt||events.length)praxisRoh().catch(()=>{});
+ praxisZeigen();praxisEnde();
+}
+// Vom Wurfplatz lesbar: wer ist dran, wie viel Rest, oder warten.
+function praxisDran(offen){
+ const l=W.lage(db.active);if(W.eingang(db).fall)return '<p class="pt-dran">Beantworte zuerst die Rückfrage oben.</p>';
+ if(offen)return '<p class="pt-dran">Noch nicht ziehen. Erst die Frage beantworten.</p>';
+ return '<p class="pt-dran">'+(l.bot?'Der Computer wirft. Zieh deine Darts und warte kurz.':esc(l.name)+' wirft Dart '+(l.darts+1)+' · Rest '+l.rest)+'</p>';
+}
+const ptFeld=h=>h==='MISS'?'daneben':h;
+function praxisHtml(){
+ if(!praxisLaeuft()||page!=='active')return '';
+ const n=PT.naechster(pt,db.active),o=PT.offene(pt,db.active),a=o[0],zahl=Math.min(PT.SOLL,PT.bestaetigt(pt,db.active));
+ if(ptEdit&&ptEdit.key!==a?.key)ptEdit=null;
+ const haken='<ul class="pt-ziele">'+PT.ZIELE.map(([k,t])=>{const z=pt.ziele[k];return '<li class="'+(z?z.ok?'ok':z.uebersprungen?'weg':'bad':n.id===k?'jetzt':'')+'"><span aria-hidden="true">'+(z?z.ok?'✓':z.uebersprungen?'–':'!':'○')+'</span> '+esc(t)+(z?.uebersprungen?' (übersprungen)':z&&!z.ok?' (Fehler: '+esc(z.text||'')+')':'')+'</li>';}).join('')+'</ul>';
+ let frage='';
+ if(a&&!ptEdit)frage='<div class="pt-frage"><p><b>Spieler '+a.spieler+': '+a.darts.map(d=>klFeld(d.hit)).join(' ')+'</b></p><p>Steckten die Darts wirklich so?</p><div class="row">'+btn('praxis:ja','Ja, stimmt','primary')+btn('praxis:nein','Nein')+'</div>'+(o.length>1?'<small>Danach '+(o.length===2?'wartet noch eine Aufnahme':'warten noch '+(o.length-1)+' Aufnahmen')+'.</small>':'')+'</div>';
+ if(a&&ptEdit)frage='<div class="pt-frage"><p><b>Was steckte wirklich?</b> BullseyeClub hat gezählt: Spieler '+a.spieler+', '+a.darts.map(d=>klFeld(d.hit)).join(' ')+'</p><div class="row">'+[0,1,2].map(i=>'<label>Dart '+(i+1)+'<select id="pt-feld-'+i+'" data-pt="'+i+'">'+[PT.KEIN,...FIX_FIELDS].map(f=>'<option value="'+f+'"'+(f===ptEdit.wahr[i]?' selected':'')+'>'+(f===PT.KEIN?'nicht geworfen':f==='MISS'?'daneben oder abgeprallt':f)+'</option>').join('')+'</select></label>').join('')+'</div><label class="pt-haken"><input type="checkbox" id="pt-spieler"'+(ptEdit.spieler?' checked':'')+'> Die Darts gehörten zum anderen Spieler</label><div class="row">'+btn('praxis:so','So war es wirklich','primary')+btn('praxis:zurueck','Zurück')+'</div></div>';
+ return '<section class="praxis" aria-labelledby="pt-titel"><div class="row between"><h2 id="pt-titel">'+esc(n.titel)+'</h2><b>'+zahl+' von '+PT.SOLL+' Darts bestätigt</b></div>'+praxisDran(a)+'<p>'+(a?'':/^1\. /.test(n.text)?'</p><ol>'+n.text.split(/\s*\d\. /).filter(Boolean).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol><p>':esc(n.text))+(ptMeldung?' <b>'+esc(ptMeldung)+'</b>':'')+'</p>'+frage+haken+'<div class="row">'+(n.id==='ausfall'&&pt.weg&&!pt.weg.zurueck?btn('ad-app-start','Autodarts starten','primary'):'')+(PT.ZIELE.some(([k])=>k===n.id)?btn('praxis:weiter:'+n.id,'Diesen Schritt überspringen','quiet'):'')+btn('praxis:ende','Test beenden','quiet')+'</div></section>';
+}
+function praxisZeigen(){
+ const el=$('#praxis');if(!el)return;const h=praxisHtml();if(h===ptHtml)return;
+ const fokus=document.activeElement?.id;ptHtml=h;el.innerHTML=h;if(fokus?.startsWith?.('pt-'))document.getElementById?.(fokus)?.focus?.();
+}
+async function praxisInhalt(sicherung){
+ return {schema:PT.SCHEMA,...PT.ergebnis(pt,db.active,{sicherung}),test:{id:pt.id,start:pt.at,ende:pt.ende,version:pt.version,boardVorStart:pt.board},rohdaten:{antworten:pt.antworten,wuerfe:pt.wuerfe,autodarts:pt.roh,ereignisse:pt.ereignisse,spiel:db.active},laufzeit:adZeit.bericht(),fehlerpaket:await fehlerPaket()};
+}
+async function praxisDatei(schluss){
+ let sicherung=null;
+ if(schluss)try{const roh={...db,autodartsWuerfe:archiv.sicherung().rows},r=await Full.inspectSnapshot(JSON.stringify(await Full.makeSnapshot(roh)));sicherung={ok:JSON.stringify(r.data.active)===JSON.stringify(roh.active)&&r.data.autodartsWuerfe.length===roh.autodartsWuerfe.length,wuerfe:roh.autodartsWuerfe.length};}catch(e){sicherung={ok:false,text:e.message};}
+ const inhalt=await praxisInhalt(sicherung),r=await fetch('/api/praxistest/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:pt.id,inhalt})}),j=await r.json();
+ if(!r.ok)throw Error(j.error||'HTTP '+r.status);return {datei:j.datei,urteil:inhalt.urteil,zahlen:inhalt.zahlen,schritte:inhalt.schritte,sicherung};
+}
+let ptSchluss=false;
+async function praxisEnde(erzwungen=false){
+ if(ptSchluss||!praxisLaeuft()||W.eingang(db).fall&&!erzwungen||!erzwungen&&PT.naechster(pt,db.active).id!=='fertig')return;
+ ptSchluss=true;clearTimeout(ptSpeichern);
+ try{
+  await praxisRoh().catch(()=>{});const d=await praxisDatei(true);
+  praxisMerke({...pt,ende:new Date().toISOString(),ergebnis:d});commit({...db,active:null});ptEdit=null;ptMeldung='';go('praxistest');
+ }catch(e){ptMeldung='Die Datei ließ sich nicht schreiben: '+e.message+' Der Test ist noch da, drücke „Test beenden“ für einen neuen Versuch.';praxisZeigen();}
+ finally{ptSchluss=false;}
+}
+function praxisAktion(v){
+ if(!testversion)throw Error('Nur in der Testversion.');
+ const [k,x]=v.split(':');
+ if(k==='start'){
+  active();if(adLive.reachable!==true)throw Error('Autodarts ist nicht verbunden.');
+  const t=S.now(),stempel=t.replace(/[-:]/g,'').replace('T','-').slice(0,15),spieler=[{name:'Spieler 1',bot:null},{name:'Spieler 2',bot:null},{name:'Computer',bot:1}];
+  const spiel=S.newMatch({...PT.spielOptionen(S.seed()),...P.freeMatchBotOptions(spieler,'balanced')},[...PT.SPIELER,'bot:1']);
+  adAus=false;commit(W.pausiere({...db,active:spiel},false));ptEdit=null;ptMeldung='';pt=null;
+  praxisMerke({...PT.neuerTest({id:stempel,at:t,epoch:W.eingang(db).epoch,version:R.APP_VERSION,board:ptBoard??[]}),spiel:spiel.id});
+  if(!(ptBoard??[]).length)praxisMerke(PT.ueberspringe(pt,'steckend'));
+  praxisRohStart();return go('active');
+ }
+ if(k==='neu'){if(pt&&!pt.ende)throw Error('Der Test läuft noch.');pt=null;try{localStorage.removeItem(PT_KEY);}catch(e){}return render();}
+ if(!praxisLaeuft())throw Error('Es läuft kein Praxistest.');
+ const a=PT.offene(pt,db.active)[0];
+ if(k==='ende'){if(!confirm('Test beenden und die Datei mit dem bisherigen Ergebnis schreiben?'))return;return praxisEnde(true);}
+ if(k==='weiter')praxisMerke(PT.ueberspringe(pt,x));
+ if(k==='ja'&&a)praxisMerke(PT.antworte(pt,db.active,a.key));
+ if(k==='nein'&&a)ptEdit={key:a.key,wahr:[0,1,2].map(i=>a.darts[i]?.hit??PT.KEIN),spieler:false};
+ if(k==='zurueck')ptEdit=null;
+ if(k==='so'&&a&&ptEdit){praxisMerke(PT.antworte(pt,db.active,a.key,{wahr:ptEdit.wahr,spielerFalsch:ptEdit.spieler}));ptEdit=null;}
+ praxisZeigen();praxisEnde();
+}
+// Rohstände vor dem Start gehören nicht zum Test, nur der letzte Stand am Board.
+function praxisRohStart(){fetch('/api/autodarts-feed/roh?after=0',{cache:'no-store'}).then(r=>r.json()).then(j=>{if(pt&&!pt.rohNr&&j.epoch===pt.epoch)praxisMerke(PT.rohDazu(pt,j.roh.slice(-1)));}).catch(()=>{});}
+function praxisKarte(){
+ if(!testversion)return '';
+ if(pt?.ende)return card('Praxistest','<p>Letztes Ergebnis: <b>'+esc(pt.ergebnis.urteil)+'</b>.</p>'+nav('praxistest','Ergebnis ansehen'));
+ if(praxisLaeuft())return card('Praxistest','<p>Der Test läuft noch.</p>'+nav('active','Weiter testen','primary'));
+ return card('Praxistest mit Autodarts','<p>Ein geführtes Spiel mit 50 Darts. Am Ende schreibt die Testversion die Ergebnisdatei selbst.</p>'+nav('praxistest','Praxistest öffnen','primary'));
+}
+function praxistest(){
+ const kopf=header('Praxistest','Ein geführtes Spiel am echten Board, das die Verbindung zu Autodarts prüft.');
+ if(!testversion)return kopf+card('','<p>Der Praxistest läuft nur in der BullseyeClub Testversion.</p>'+nav('home','Zur Startseite'));
+ if(pt?.ende){
+  const e=pt.ergebnis,z=e.zahlen,zeile=(t,n)=>'<tr><td>'+esc(t)+'</td><td><b>'+n+'</b></td></tr>',text={bestanden:'Alles hat gepasst.',auffällig:'Es gab Abweichungen. Sie stehen genau in der Datei.',unvollständig:'Es fehlen noch Schritte oder bestätigte Darts.'}[e.urteil];
+  return kopf+card('Ergebnis: '+e.urteil,'<p>'+esc(text)+' Sag Claude nur, dass der Test fertig ist. Die Datei liegt hier:</p><p class="pt-datei"><code>'+esc(e.datei)+'</code></p><table>'+zeile('Bestätigte Darts',z.bestaetigt)+zeile('Fehlende Darts',z.fehlend)+zeile('Doppelt gezählte Darts',z.doppelt+z.doppeltGebucht)+zeile('Falscher Spieler',z.falscherSpieler)+zeile('Falsches Feld, schon in Autodarts',z.feldAutodarts)+zeile('Falsches Feld, nur in BullseyeClub',z.feldNurBullseye)+zeile('Von Hand geklärt',z.vonHand)+zeile('Rückfragen',z.klaerungen)+'</table><ul class="pt-ziele">'+e.schritte.map(s=>'<li class="'+({bestanden:'ok',Fehler:'bad'}[s.stand]??'weg')+'">'+esc(s.name)+': '+esc(s.stand)+(s.text?' ('+esc(s.text)+')':'')+'</li>').join('')+'<li class="'+(e.sicherung?.ok?'ok':'bad')+'">Sicherung geprüft: '+(e.sicherung?.ok?'bestanden':'Fehler')+'</li></ul><div class="row">'+btn('praxis:neu','Neuen Test vorbereiten')+'</div>');
+ }
+ if(praxisLaeuft())return kopf+card('Der Test läuft',nav('active','Weiter testen','primary'));
+ const b=ptBoard??[],da=adLive.reachable===true;
+ return kopf+(db.active?card('Laufende Einheit','<p>Beende zuerst die laufende Einheit.</p>'+nav('active','Zur Einheit')):'')+card('So geht es','<ol><li>Du spielst abwechselnd Spieler 1 und Spieler 2. Dazu kommt ein Computer.</li><li>Oben im Spiel steht immer, was als Nächstes dran ist.</li><li>Nach jeder Aufnahme drückst du „Ja, stimmt“ oder „Nein“. Schau dafür aufs Board, bevor du die Darts ziehst.</li><li>Nach 50 bestätigten Darts und allen Schritten schreibt die Testversion die Datei selbst.</li></ol><p>Rechne mit etwa 20 bis 30 Minuten. Du kannst jederzeit schließen und später weitermachen.</p>')+
+  card('Vor dem Start','<ul class="pt-ziele"><li class="'+(da?'ok':'jetzt')+'"><span aria-hidden="true">'+(da?'✓':'○')+'</span> '+(da?'Autodarts ist verbunden.':'Autodarts ist noch nicht verbunden.')+'</li><li class="'+(b.length===2?'ok':'jetzt')+'"><span aria-hidden="true">'+(b.length===2?'✓':'○')+'</span> Wirf 2 Darts und lass sie stecken. Am Board laut Autodarts: <b>'+(b.length?b.map(ptFeld).map(esc).join(', '):'keine Darts')+'</b>.</li></ul><div class="row">'+(da?'':btn('ad-app-start','Autodarts starten'))+btn('praxis:start',b.length||!da?'Testspiel starten':'Ohne steckende Darts starten','primary',da&&!db.active?'':'disabled')+'</div>');
+}
 // Protokoll für die Fehlersuche: nur Ereignisse und Zustandswechsel, ohne Namen, IDs oder Schlüssel. Wird im Fehlerpaket mitgeschickt.
 let dlogBuf=[],dlogPrev={};
 function dlog(kind,data={}){dlogBuf.push({t:new Date().toISOString(),k:kind,...data});if(dlogBuf.length>400)dlogBuf.shift();}
@@ -1661,7 +1773,7 @@ let desktopSvc=null,testversion=false;
 // PC-Programm: am Electron-Fenster oder daran erkennbar, dass der lokale Update-Dienst antwortet (auch im Browser-Tab).
 const isDesktopApp=()=>/Electron/i.test(navigator.userAgent)||desktopSvc===true;
 let fassungBereit=null;
-try{if(typeof fetch==='function'&&typeof location!=='undefined'&&/^https?:$/.test(location.protocol||''))fassungBereit=fetch('/api/update/progress',{cache:'no-store'}).then(async r=>{desktopSvc=r.ok;testversion=(await r.json()).testversion===true;if(testversion){document.title='BullseyeClub Testversion';topInfo();if(page==='settings')render();}}).catch(()=>{});}catch(e){}
+try{if(typeof fetch==='function'&&typeof location!=='undefined'&&/^https?:$/.test(location.protocol||''))fassungBereit=fetch('/api/update/progress',{cache:'no-store'}).then(async r=>{desktopSvc=r.ok;testversion=(await r.json()).testversion===true;if(testversion){document.title='BullseyeClub Testversion';topInfo();praxisLaden();render();}}).catch(()=>{});}catch(e){}
 // Kopfzeile: Version und Update-Hinweis. Nur dieser kleine Bereich wird neu gezeichnet, die Seite bleibt unverändert.
 function topInfo(){
  const el=$('#topinfo');if(!el)return;
@@ -2130,10 +2242,10 @@ function exam(){
 }
 
 function downloadJson(value,name){const blob=new Blob([JSON.stringify(value,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-const renderers={handbuch,players,live,testlauf,home,play,sparring,wm,training,know,stats,career,checkout,recovery,settings,kameratest,kamera,connections,camera,level,lab,lablong,program,club,development,equipment,cups,exam,help,more,active:()=>db.active?(db.active.kind==='match'?matchView(db.active):db.active.kind==='mode'?modeView(db.active):db.active.kind==='team'?teamMatchView(db.active):trainingView(db.active)):ZUSCHAUER?header('Gleich geht es weiter','Hier erscheint das nächste Spiel von selbst.'):header('Keine laufende Einheit')+nav('home','Zur Übersicht')};
+const renderers={praxistest,handbuch,players,live,testlauf,home,play,sparring,wm,training,know,stats,career,checkout,recovery,settings,kameratest,kamera,connections,camera,level,lab,lablong,program,club,development,equipment,cups,exam,help,more,active:()=>db.active?(db.active.kind==='match'?matchView(db.active):db.active.kind==='mode'?modeView(db.active):db.active.kind==='team'?teamMatchView(db.active):trainingView(db.active)):ZUSCHAUER?header('Gleich geht es weiter','Hier erscheint das nächste Spiel von selbst.'):header('Keine laufende Einheit')+nav('home','Zur Übersicht')};
 function render(){
  if(ZUSCHAUER)page='active';
- klaerungZeigen();
+ klaerungZeigen();praxisZeigen();
  CH.installTooltips();queueMicrotask(()=>{FX.afterRender(page);try{applyHelp();}catch(e){}});
  topInfo();clearTimeout(botTimer);if(document.body.dataset){if(document.body?.classList)document.body.classList.toggle('nav-hidden',pref('navHidden',false));if(document.body.dataset){document.body.dataset.page=page;document.body.dataset.ansicht=ZUSCHAUER?'tv':page==='active'&&db.active&&!bootError?ansichtVon(db.active):'';}document.body.dataset.theme=db.uiTheme??'dark';}applyPalette();menueZeigen();$('#crumb').textContent=page==='active'?'Live / Aufnahme':pages[page];$('#profile').textContent=db.profile.name;
  if(bootError){$('#app').innerHTML=header('Speicher kann nicht gelesen werden',bootError)+'<p>Es wurden keine gespeicherten Daten überschrieben. Lade die Seite neu. Wenn das Problem bleibt, sichere die Originaldaten, bevor du etwas löschst.</p>'+btn('reload','Neu laden','primary')+btn('raw-recovery','Rohdaten sichern');return;}
@@ -2268,6 +2380,7 @@ function doAction(a){
  if(k==='ct-step'){const o=ctDone();o[v]=!o[v];ctSave(o);return render();}
  if(k==='ct-reset'){ctSave({});return render();}
  if(k==='ad-app-start'){adAppStart();return;}
+ if(k==='praxis')return praxisAktion(v);
  if(k==='ad-klaerung'){go('active');return;}
  if(k==='kl'){klaeren(v);return;}
  if(k==='pause'){commit(W.pausiere(db,true));go('home');return;}
@@ -2443,6 +2556,8 @@ document.addEventListener('input',e=>{if(e.target.id==='aim')aim=e.target.value;
 document.addEventListener('change',e=>{
  if(e.target.id==='bericht-leg'){berichtLeg=+e.target.value;berichtSchritt=null;return render();}
  if(e.target.dataset?.an){const k=e.target.dataset.an,v=e.target.value;an[k]=k==='tage'||k==='dart'?+v:k==='ziel'?(v||null):v;return render();}
+ if(ptEdit&&e.target.dataset?.pt){ptEdit.wahr[+e.target.dataset.pt]=e.target.value;return praxisZeigen();}
+ if(ptEdit&&e.target.id==='pt-spieler'){ptEdit.spieler=e.target.checked;return praxisZeigen();}
  if(e.target.id==='coach-wochen'){coachWochen=+e.target.value;return render();}
  if(e.target.id==='plan-fokus'){run(()=>{planAendern(programId,p=>planRechnen({...p,wunschGoal:e.target.value}));render();});return;}
  if(e.target.dataset?.tausch){if(!e.target.value)return;run(()=>{const id=e.target.dataset.tausch,p=planMitBlock(id);planTagOffen=M.programBlock(p,id).plannedDay;planAendern(p.id,p=>M.tausche(p,id,planUebung(e.target.value),{asOf:S.now(),dartsProMinute:M.tempo(db.trainingSessionsV1??[],opts()).dartsProMinute}));render();});return;}
