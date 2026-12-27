@@ -2,7 +2,7 @@
 // Reine Rechenlogik ohne Uhr, Speicher oder Oberfläche. Beschreibt nur, wo Darts landen. Keine Aussage über Haltung, Griff,
 // Wurfbewegung oder Kopf. Eine Trainingseinheit ist hier ein Kalendertag: zwei Übungen am selben Abend sind keine zwei Belege.
 import {calendarDay,shiftDay,completedTraining} from './player-history.mjs';
-import {uebungsMass,streuung,trend,tageAus,EVIDENZ_REGELN,setupAm} from './training-evidence.mjs';
+import {uebungsKennzahlen,uebungsMass,streuung,trend,tageAus,EVIDENZ_REGELN,setupAm} from './training-evidence.mjs';
 
 export const AUFTRAG_REGELN=Object.freeze({
  minPositionen:EVIDENZ_REGELN.minPositionen,minEinheiten:EVIDENZ_REGELN.minPositionEinheiten,
@@ -118,7 +118,9 @@ export function aktualisiereAuftraege(liste,daten,{k,schwerpunkt,playerId,asOf,t
  }
  if(typeof schwerpunkt==='function')schwerpunkt=schwerpunkt();
  const letzter=out.filter(a=>a.status!=='offen'&&a.key===schwerpunkt?.key).at(-1),pause=letzter?.status==='abgelehnt'&&heute<shiftDay(calendarDay(letzter.ergebnis.am+'T12:00:00Z',timeZone),R.kontrolleTage);
- const u=schwerpunkt?.art==='schwerpunkt'&&!pause?k.uebungen.find(x=>x.key===schwerpunkt.key):null,bild=u?trefferbild(u,R):null;let neu=null;
+ // Nach einer Kontrolle zählt für den nächsten Auftrag nur, was seit dem letzten geworfen wurde. Sonst beschreibt er den alten Stand.
+ const seit=beendet?.status==='fertig'&&beendet.key===schwerpunkt?.key?Date.parse(beendet.erstellt):null,k2=seit==null?k:uebungsKennzahlen({...daten,training:(daten.training??[]).filter(s=>Date.parse(s.startedAt)>=seit)},{playerId,asOf,timeZone,ohne,setups});
+ const u=schwerpunkt?.art==='schwerpunkt'&&!pause?k2.uebungen.find(x=>x.key===schwerpunkt.key):null,bild=u?trefferbild(u,R):null;let neu=null;
  if(bild&&['mitte','streuung'].includes(bild.art)){
   const ohneFortschritt=letzter?.status==='fertig'&&letzter.art===bild.art&&letzter.ergebnis.urteil!=='verbessert'?(letzter.folge??0)+1:0;
   neu=erstelleAuftrag(u,bild,{id,playerId,asOf,timeZone,termine,folge:ohneFortschritt,grund:schwerpunkt.text,R});out.push(neu);meldung=(meldung?meldung+' ':'')+'Neuer persönlicher Auftrag: '+neu.titel+', '+FOKUS[neu.art].kennzahl+'.';

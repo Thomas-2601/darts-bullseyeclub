@@ -161,7 +161,7 @@ async function archivSpuelen(){
  if(!archivFehler&&archivOffen().length)archivSpuelen();
 }
 // Nach dem Laden neu zeichnen: Trefferbild und Auswertung kannten die Würfe beim ersten Zeichnen noch nicht. Begonnene Eingaben bleiben stehen.
-archiv?.bereit.then(()=>{archivSpuelen();try{auftragNachziehen();}catch(e){dlog('auftrag',{fehler:String(e.message).slice(0,160)});}if(archiv.rows().length&&!/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName??''))render();}).catch(e=>{archivFehler=String(e?.message??e);});
+archiv?.bereit.then(()=>{archivSpuelen();try{auftragNachziehen();}catch(e){dlog('auftrag',{fehler:String(e.message).slice(0,160)});}const e=document.activeElement,art=e?.tagName==='SELECT'?['tk','ls','an'].find(k=>e.dataset?.[k]):null,sel=art?'[data-'+art+'="'+e.dataset[art]+'"]':null;/* Auswahlfelder der Auswertungen dürfen neu entstehen, sonst bliebe dort der Stand ohne Archiv stehen */if(archiv.rows().length&&(sel||!/^(INPUT|SELECT|TEXTAREA)$/.test(e?.tagName??''))){render();if(sel)document.querySelector(sel)?.focus?.();}}).catch(e=>{archivFehler=String(e?.message??e);});
 const wurfeLoad=()=>archiv?.gueltig()??[];
 function notice(t=''){ $('#notice').textContent=t;}
 function stopLocalCamera(){clearTimeout(localScanTimer);localScanAuto=false;localScanSeq++;localScanBusy=false;bridgeImportSeq++;}
@@ -779,9 +779,9 @@ const karteLaufend=()=>{const x=db.active;if(x?.kind==='match'&&S.replay(x).log.
 // Alle Würfe eines Spielers einschließlich der laufenden Einheit. Die laufende zählt nur hier, nicht in den Statistiken.
 function karteDaten(){
  const leute=[db.profile,...db.friends],wer=leute.some(p=>p.id===tk.spieler)?tk.spieler:db.profile.id,rev=coachWuerfe(),key=[db.matches,db.trainingSessionsV1,db.active,wer,rev?.length,rev?.at(-1),tk.tage,tk.quelle,heuteTag()];
- if(!tkCache||tkCache.key.some((x,i)=>x!==key[i])){const l=karteLaufend();tkCache={key,alle:M.wurfliste({partien:[...db.matches,...(l.partien??[])],training:[...(db.trainingSessionsV1??[]),...(l.training??[])],wuerfe:rev},{playerId:wer,asOf:S.now(),tage:+tk.tage||null,quelle:tk.quelle}).wuerfe};}
+ if(!tkCache||tkCache.key.some((x,i)=>x!==key[i])){const l=karteLaufend();const daten={partien:[...db.matches,...(l.partien??[])],training:[...(db.trainingSessionsV1??[]),...(l.training??[])],wuerfe:rev??[]},o={playerId:wer,asOf:S.now(),tage:+tk.tage||null,quelle:tk.quelle},frei=['alle','frei'].includes(tk.quelle)?M.loseWuerfe(daten,o):[],liste=tk.quelle==='frei'?[]:M.wurfliste(daten,o).wuerfe;tkCache={key,alle:frei.length?[...frei,...liste].map(w=>[Date.parse(w.t),w]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]):liste};}
  const wechsel=wer===db.profile.id?dartWechsel():[],namen=new Map((db.equipmentSetups??[]).map(e=>[e.id,e.name])),alle=tkCache.alle,auswahl=M.filtereWuerfe(alle,tk.filter,{wechsel}),x=tk.filter.einheit&&alle.find(w=>w.partie===tk.filter.einheit);
- return {leute,wer,alle,auswahl,setups:[...new Set(wechsel.map(w=>w.id))].map(i=>[i,namen.get(i)??'Setup']),einheit:x?x.t.slice(8,10)+'.'+x.t.slice(5,7)+'., '+(x.quelle==='match'?'Match '+x.modus:M.MODES[x.modus]):''};
+ return {leute,wer,alle,auswahl,setups:[...new Set(wechsel.map(w=>w.id))].map(i=>[i,namen.get(i)??'Setup']),einheit:x?x.t.slice(8,10)+'.'+x.t.slice(5,7)+'., '+(x.quelle==='frei'?'Andere Würfe':x.quelle==='match'?'Match '+x.modus:M.MODES[x.modus]):''};
 }
 const tkStopp=()=>{clearInterval(tkTimer);tkTimer=null;tk.laeuft=false;};
 function tkAbspielen(){
@@ -1608,7 +1608,9 @@ function gameViewPanel(a,m){
 const adLog=[];
 // adTrail sammelt alle Autodarts-Würfe seit Beginn der laufenden Übung (für die Trefferkarte der Übung).
 let adTrail=[];
-function adLogPush(ev,pm){const e={id:ev.id,hit:ev.hit,pos:pm,at:ev.at,note:''};adLog.unshift(e);if(adLog.length>15)adLog.pop();if(pm||ev.hit)adTrail.push(e);return e;}
+// Geht der nächste Dart auf ein Doppel? Dann ist ein Dart knapp außen normal.
+function aufDoppel(){const a=db.active,l=W.lage(a);if(!l)return false;return a.kind==='training'?/^D(\d|$)/.test(a.session.config?.target??'')||/^D\d/.test(l.ziel??'')||/double|bobs|d16|d20|checkout|matchdart/.test(a.session.mode):l.rest!=null?l.rest<=50&&a.options?.end!=='straight':/killer|double/.test(a.mode??a.options?.mode??'');}
+function adLogPush(ev,pm){const e={id:ev.id,hit:ev.hit,pos:pm,at:ev.at,note:'',doppel:aufDoppel()};adLog.unshift(e);if(adLog.length>15)adLog.pop();if(pm||ev.hit)adTrail.push(e);return e;}
 const adTime=at=>{try{return new Date(at).toLocaleTimeString('de-DE');}catch(e){return '';}};
 const adPosTxt=p=>p?Math.round(p.x)+' / '+Math.round(p.y)+' mm':'keine Position';
 function adLogHtml(list=adLog,rate=false){

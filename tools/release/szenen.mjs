@@ -1,5 +1,6 @@
 // Beispieldaten und Szenen für die Handbuchbilder. Alles erfunden, Zeit und Zufall sind fest: gleiche Oberfläche, gleiches Bild.
 import * as S from '../../app/web/store.mjs';import * as M from '../../app/modules/src/index.mjs';import * as E from '../../app/engine/src/engine/index.js';
+import {kuenstlich} from '../../app/tests/kuenstlich.mjs';
 const mensch=name=>({name,bot:null}),neu=(o,ids)=>S.newMatch({mode:501,start:'straight',end:'double',legs:{type:'firstTo',n:1},sets:{type:'firstTo',n:1},starter:{policy:'fixed',first:0},seed:7,...o},ids);
 const vor=(tage,h=0)=>new Date(Date.now()-tage*864e5-h*36e5).toISOString();
 const basis=(x={})=>({...S.fresh(),profile:{id:'ich',name:'Anna'},friends:[{id:'v',name:'Ben'},{id:'c',name:'Cem'}],...x});
@@ -30,8 +31,11 @@ export function szenen(){
  const einfach=()=>neu({players:[mensch('Anna'),mensch('Ben')]},['ich','v']);
  const zwei=wirf(neu({players:[mensch('Anna'),mensch('Maximilian Oberhuber-Lindenthal')],legs:{type:'firstTo',n:3},starter:{policy:'alternate',first:0},seed:1},['ich','g1']),['T20','T20','S20','S20','S5','T20','T20','T20','S19','T19','S7','S20','T20','S20','S20','T20','T20','S20','S20']);
  const bot=wirf(neu({players:[mensch('Anna'),{name:'Stufe 5',bot:5,type:'doubles'}],legs:{type:'firstTo',n:2},starter:{policy:'alternate',first:0},botVersion:4,seed:11},['ich','bot:5']),['T20','S20','S5','bot','T20','T20','S1','bot','S19','T19','S7','bot','T20']);
- const wuerfe=JSON.stringify(Array.from({length:180},(_,i)=>{const w=(i*137.5)%360*Math.PI/180,q=4+(i*7)%26,m=i%3?[0,103]:[-105,-133];return {id:'b'+i,t:vor(i%21),seq:i,hit:i%3?(q<9?'T20':'S20'):(q<10?'D16':'S16'),pos:{x:m[0]+q*Math.cos(w),y:m[1]+q*Math.sin(w)},spieler:'ich'};}));
  const f=(hoehe=768)=>({breite:1366,hoehe}),rolle=sel=>({s})=>s.js(`${sel}?.scrollIntoView({block:'start'})`);
+ // Zwölf Wochen eines erfundenen Spielers für Leistungscenter und Trefferbild
+ const k=kuenstlich({}),lang=basis({trainingSessionsV1:k.training,matches:k.matches}),lw={'bullseyeclub.autodartsWuerfe.v1':JSON.stringify(k.wuerfe)},c=M.targetCenterMm('D16'),at=[],ar=[];
+ for(const tag of [12,9,6,3]){const s=einheit('a'+tag,tag,'segment',{target:'D16',limit:15},Array.from({length:15},(_,i)=>i%5===4?'D16':'S16'));at.push(s);s.events.forEach((e,i)=>{const q=8*Math.sqrt(2*(i+.5)/15),w=i*2.4;ar.push({id:s.id+':'+i,t:s.endedAt,hit:e.hit,spieler:'ich',art:'training',sitzung:s.id,ziel:'D16',nr:i+1,pos:{x:c.x-10+q*Math.cos(w),y:c.y+q*Math.sin(w)},kal:'0/0'});});}
+ const level=(tab,sel)=>async({s,pause})=>{await s.aktion('ls-tab:'+tab);await pause(200);await s.js(sel?`document.querySelector('${sel}')?.scrollIntoView({block:'start'})`:'scrollTo(0,0)');};
  return [
   {bild:'home',db:{...training,active:einfach()}},
   {bild:'play',db:basis(),seite:'play',ls:{'bullseyeclub.vorbereitung.ich':JSON.stringify({spiel:'x01',wer:'freunde',freunde:['v']})}},
@@ -44,7 +48,12 @@ export function szenen(){
   {bild:'training',db:training,seite:'training',fenster:f(1000)},
   {bild:'plan',db:training,seite:'program',fenster:f(1000)},
   {bild:'analyse',db:auswertung,seite:'stats',fenster:f(1100),tun:async({s,pause})=>{await s.js("document.querySelector('[data-action=\"an-ziel:D16\"]').dispatchEvent(new MouseEvent('click',{bubbles:true}))");await pause(300);await s.js('scrollTo(0,0)');}},
-  {bild:'camera',db:basis(),seite:'camera',fenster:f(900),ls:{'bullseyeclub.autodartsWuerfe.v1':wuerfe}},
+  {bild:'auftrag',db:basis({trainingSessionsV1:at,uebungsziele:{ich:{'feld|D16':35}}}),seite:'training',fenster:f(900),ls:{'bullseyeclub.autodartsWuerfe.v1':JSON.stringify(ar)}},
+  {bild:'camera',db:lang,seite:'camera',fenster:f(1000),ls:lw,tun:async({s,pause})=>{await s.js("(()=>{const e=document.querySelector('[data-tk=ziel]');e.value='D20';e.dispatchEvent(new Event('change',{bubbles:true}));})()");await pause(300);}},
+  {bild:'leistung',db:lang,seite:'level',fenster:f(1150),ls:lw},
+  {bild:'scoring',db:lang,seite:'level',fenster:f(1000),ls:lw,tun:level('scoring')},
+  {bild:'doppel',db:lang,seite:'level',fenster:f(900),ls:lw,tun:async x=>{await level('doppel')(x);await x.s.js("[...document.querySelectorAll('.card')].find(e=>e.querySelector('h2,h3')?.innerText==='D20').scrollIntoView({block:'start'})");}},
+  {bild:'anteile',db:lang,seite:'level',fenster:f(1100),ls:lw,tun:level('training')},
   {bild:'settings',db:basis(),seite:'settings',tun:rolle("[...document.querySelectorAll('.card')].find(c=>c.innerText.startsWith('Autodarts im Spiel')||c.querySelector('h2,h3')?.innerText.startsWith('Autodarts im Spiel'))")}
  ].map(x=>({fenster:f(),...x}));
 }

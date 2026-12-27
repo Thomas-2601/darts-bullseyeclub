@@ -94,6 +94,12 @@ export function wurfliste({partien=[],training=[],wuerfe=[]},{playerId,asOf,time
  }
  return {wuerfe:out,legs,ab,heute};
 }
+/** Würfe ohne ausgewertete Einheit: andere Spiele wie Cricket, freie Würfe, ältere Bestände. Sie gehören ins Trefferbild, aber in keine Quote einer Übung oder Partie. */
+export function loseWuerfe({partien=[],training=[],wuerfe=[]},{playerId,asOf,timeZone='Europe/Berlin',tage=null}){
+ const heute=calendarDay(asOf,timeZone),ab=tage?shiftDay(heute,-(tage-1)):null,bekannt=new Set([...partien,...training].map(x=>x.id)),nr=new Map();
+ return wuerfe.filter(w=>{if(w.zurueck||w.spieler!==playerId||w.art==='nach-zugende'||bekannt.has(w.sitzung))return false;const d=calendarDay(w.t,timeZone);return d<=heute&&(!ab||d>=ab);}).map(w=>{const partie=w.sitzung??'frei-'+calendarDay(w.t,timeZone),n=(nr.get(partie)??0)+1,ziel=/^(?:[SDT]\d+|DB|SB)$/.test(w.ziel??'')?w.ziel:null,feld=feldVon(w.hit),a=aussenwurf(w);nr.set(partie,n);
+  return {t:w.t,quelle:'frei',modus:null,partie,leg:null,aufnahme:null,dart:null,nr:n,feld,ziel,rest:null,treffer:ziel?ziel===feld:null,checkout:false,bust:false,pos:w.pos??null,id:w.id,um:w.t,...(w.kal?{kal:w.kal}:{}),...(w.urspruenglich!==undefined?{korrigiert:true}:{}),...(a?{sektor:a.sektor,sektorQuelle:a.quelle}:{})};});
+}
 const punkteVon=f=>f==='DB'?50:f==='SB'?25:'SDT'.indexOf(f[0])*+f.slice(1)+ +f.slice(1);
 /** Finishchance auf ein Doppel: Im Match hätte genau dieses Feld das Leg beendet. Ob es das Ziel war, sagt das nicht.
  *  Nur mit Doppel- oder Master-Out. Mit Straight-Out ist das Doppel meist nur einer von mehreren Wegen. */

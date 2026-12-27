@@ -169,7 +169,7 @@ test('Oberfläche',nebeneinander,async t=>{
   const v=await vor();assert.equal(JSON.parse(v.roh).liveCameraConsumed.length,20000);assert.ok(!('wurfEingang' in JSON.parse(v.roh)));assert.equal(JSON.parse(v.wuerfe).length,300);
   await s.neuLaden();assert.deepEqual(await vor(),v);
   // Direkt auf dem Trefferbild gestartet: Früher stand dort bis zum nächsten Klick „Noch keine Würfe gespeichert“
-  await s.js("location.hash='camera'");await s.neuLaden();await s.warte("document.querySelector('main').innerText.includes('301')",'Archiv im Trefferbild nach Neustart');
+  await s.js("location.hash='camera'");await s.neuLaden();await s.warte("!!document.querySelector('[data-tk=tage]')");await s.js("(()=>{const e=document.querySelector('[data-tk=tage]');e.value='0';e.dispatchEvent(new Event('change',{bubbles:true}));})()");await s.warte("document.querySelector('main').innerText.includes('301')",'Archiv im Trefferbild nach Neustart');
   await s.js("location.hash='settings'");await s.js("window.__datei='';HTMLAnchorElement.prototype.click=function(){window.__datei=this.download;}");await s.warte("!!document.querySelector('[data-action=vorstand-export]')",'Knopf für den alten Stand');await s.js("document.querySelector('[data-action=vorstand-export]').click()");await s.warte("window.__datei==='bullseyeclub-stand-vor-2.0.json'",'Datei angeboten');
  });
  fall('Alle Spielarten zeigen den Wurf aus Autodarts',async t=>{

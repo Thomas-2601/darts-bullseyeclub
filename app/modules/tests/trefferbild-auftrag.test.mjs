@@ -78,6 +78,8 @@ test('T10 und T11: Quote verändert sich, die entscheidende Kennzahl bleibt der 
 });
 test('T12: nähere Gruppenmitte und engere Gruppe werden erst mit genug Einheiten als Verbesserung bezeichnet',()=>{
  const x=lauf(vorher(),nachher({dx:-4,treffer:7}));assert.equal(x.s.status,'fertig');assert.equal(x.s.vergleich.abstand.status,'verbessert');assert.match(x.s.text,/Verbesserung bei „Abstand der Gruppenmitte zum Ziel“ ist über 5 Trainingstage belegt/);
+ // Der nächste Auftrag beschreibt den Stand seit dem letzten: Eine korrigierte Lage taucht nicht wieder als Befund auf, eine gebliebene schon.
+ assert.equal(x.r.neu,null);const bleibt=lauf(vorher(),nachher({dx:-9}));assert.equal(bleibt.r.beendet?.status,'fertig');assert.equal(bleibt.r.neu.art,'mitte');assert.ok(bleibt.r.neu.ausgang.einheiten.every(id=>!bleibt.a.ausgang.einheiten.includes(id)));assert.ok(Math.abs(bleibt.r.neu.ausgang.abstand-9)<1.5);
  const y=lauf(vorher({dx:0,r:34}),nachher({dx:0,r:22}));assert.equal(y.a.art,'streuung');assert.equal(y.r.beendet.ergebnis.urteil,'verbessert');
  const eine=stand(x.a,[...vorher(),einheit(2,{dx:-2,treffer:12})],2);assert.equal(eine.status,'laeuft');assert.notEqual(eine.vergleich.abstand.status,'verbessert');assert.match(eine.text,/Zwischenstand/);assert.doesNotMatch(eine.text,/Verbesserung/);
 });

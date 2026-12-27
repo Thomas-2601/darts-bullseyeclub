@@ -29,6 +29,10 @@ Dateien: `app/tools/autodarts-source.mjs`, `app/web/wurf-eingang.mjs`. Tests: J 
 | A17 | Zuschauerfenster zeigt gleich, bucht nichts | U | bestanden | – |
 | A18 | Undo nach Spielerwechsel | E | bestanden | ja, Punkt 2 |
 
+## Masterauftrag vom 27.12.2026
+
+Pakete 1 bis 12 mit allen 143 Kriterien: `V2-ANFORDERUNGEN.md`.
+
 ## Weitere Anforderungen
 
 | Anforderung | Dateien | Test | Ergebnis | Noch offen |
@@ -71,6 +75,7 @@ Voraussetzung: BullseyeClub normal schließen, dann im Ordner `BullseyeClub Test
 - [ ] **2 Spiel:** zwei Menschen und ein Computer. Mit Fehlwurf, Überwerfen, einer Korrektur in Autodarts und Finish. Danach das Trefferbild jedes Spielers getrennt ansehen.
 - [ ] **3 Ausfall:** Autodarts mitten in einer Aufnahme beenden und neu starten. Nachgetragene Würfe und Rückfragen prüfen. 45 Sekunden warten. Einmal von Hand eingeben. Diagnose speichern.
 - [ ] **4 Mindestens 100 Würfe** mit der Liste vergleichen und in die Tabelle eintragen.
+- [ ] **Außenwürfe:** ein Dart über die 20, einer rechts neben die 6, einer unten neben die 3. In der App muss je ein Fehlwurf mit Sektor stehen (M20, M6, M3), im Trefferbild an der richtigen Stelle. Im geführten Spiel ist das der Schritt „Drei Außenwürfe mit Sektor“.
 - [ ] **5 Sicherung:** vollständiges Backup speichern. Testversion schließen, den Unterordner `Testdaten` umbenennen, neu starten, Backup einlesen. Spiele, laufendes Spiel, Positionen und Plan vergleichen. Die echte App bleibt unberührt.
 
 | Würfe gesamt | fehlend | doppelt | falscher Spieler | falsches Feld (Autodarts selbst) | falsches Feld (nur BullseyeClub) | von Hand geklärt |
@@ -78,6 +83,10 @@ Voraussetzung: BullseyeClub normal schließen, dann im Ordner `BullseyeClub Test
 | | | | | | | |
 
 Bei jeder Abweichung Uhrzeit notieren und unter Einstellungen → Autodarts „Protokoll speichern“ drücken.
+
+## Erster Lauf am echten Board
+
+27.12.2026, 75 Darts, 27 Aufnahmen, Stand `53b4aa2` (vor dem Masterauftrag). Urteil „auffällig“. Zwei gemeldete fehlende Darts waren ein Fehlalarm. Ein echter Fehler wurde gefunden und behoben: Nach dem Neustart von Autodarts bot die App steckende Darts ein zweites Mal an. Kein Feld wich von Autodarts ab. Übersprungen wurde „In Autodarts korrigiert“. Der Lauf zählt nicht als bestanden und muss auf dem neuen Stand wiederholt werden.
 
 ## Geänderte vorhandene Tests
 
@@ -93,3 +102,7 @@ Bei jeder Abweichung Uhrzeit notieren und unter Einstellungen → Autodarts „P
 | `r4-preset-ui`, `web-ui-smoke` | Sparring startet Zielstärke 2 oder 3 | startet Zielstärke 4 mit gewähltem Stil, 2 und 3 weiter in `ap02-015-host` und `r4-profile-adaptive` | neue Ziel-CPU |
 | `entwicklungsstart` | prüft zwei Ports | prüft drei Ports, Datenordner und die Update-Sperre | Testversion |
 | `web-ui-smoke`, `bot-v2-integration`, `engine-013`, `engine-080`, `sparring-center` | neue Partien mit Computer 2, Referenz aus 2.000 Legs | Computer 4, Referenz aus 500.000 Legs, Computer 2 weiter geprüft | neue Computergegner |
+| `miss-analysis`, `alter-bericht-ui` | passender Rest gilt als Versuch auf das Doppel | nur Darts mit vorher bekanntem Ziel | Paket 3 verlangt es |
+| `web-ui-smoke` | Computerfelder auch beim Spiel mit Freunden | dort nicht, gegen den Computer schon | Paket 4 verlangt es |
+| `leistung-daten` „Großer Bestand“ | Grenze 4 s | Grenze 12 s | Grenze galt nur bei freiem Rechner, neu in diesem Auftrag |
+| Oberfläche „Altbestand“ | erwartet alle Würfe in der Vorauswahl | wählt vorher den Zeitraum „Alles“ | neue Trefferkarte beginnt mit 30 Tagen |

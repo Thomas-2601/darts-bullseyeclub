@@ -4,7 +4,7 @@ import {EVIDENZ_REGELN,trend} from './training-evidence.mjs';
 import {aufnahmenAus,scoringPhase,freieAufnahme} from './scoring.mjs';
 import {lageZumZiel} from './trefferkarte.mjs';
 import {phasenLegs} from './spielphasen.mjs';
-const median=l=>{const s=[...l].sort((a,b)=>a-b),n=s.length;return n?n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2:null;};
+const median=l=>{const s=Float64Array.from(l).sort(),n=s.length;return n?n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2:null;};
 const summe=(l,f)=>l.reduce((n,x)=>n+f(x),0),quote=l=>{const n=summe(l,x=>x.nenner);return n?summe(l,x=>x.zaehler)/n:null;},alle=l=>l.flatMap(x=>x.werte);
 /** Gruppiert Messwerte nach Einheit. f liefert {zaehler,nenner} oder {wert} je Eintrag, null lässt ihn aus. */
 function einheiten(l,f){const m=new Map();for(const x of l){const v=f(x);if(!v)continue;const e=m.get(x.partie)??{id:x.partie,t:x.t??x.date,zaehler:0,nenner:0,werte:[]};if('wert' in v)e.werte.push(v.wert);else{e.zaehler+=v.zaehler;e.nenner+=v.nenner;}m.set(x.partie,e);}return [...m.values()];}

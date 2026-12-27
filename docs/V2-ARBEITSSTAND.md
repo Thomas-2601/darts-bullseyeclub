@@ -25,8 +25,9 @@ Auftragstext: `D:\Darts\Uebergabe\BullseyeClub-2.0_2026-12-27\01-URSPRUENGLICHER
 | 10 Verlorene Darts im 501 | AUTOMATISCH GEPRÜFT |
 | 11 Lernender Trainingsplan | AUTOMATISCH GEPRÜFT |
 | 12 Leistungsdashboard | AUTOMATISCH GEPRÜFT |
-| Gesamtprüfung, Bilder, Leistung | OFFEN |
-| Handbuch, Testversion, Selbstkontrolle, Prüfpaket | OFFEN |
+| Gesamtprüfung, Bilder, Leistung | AUTOMATISCH GEPRÜFT, MANUELLE HARDWAREPRÜFUNG OFFEN |
+| Handbuch und Unterlagen | UMGESETZT |
+| Testversion und Prüfpaket | siehe `V2-STATUS.md` und Ordner `D:\Darts\Uebergabe` |
 
 ## Paket 1
 
@@ -134,6 +135,22 @@ Vorhanden und weiterverwendet: High Score, 100 Darts auf 20 und 19, Zielfeld-Tra
 - Prüfungen: `modules/tests/leistung.test.mjs`, `tests/leistung-daten.test.mjs`, `tests/gesamt-uebereinstimmung.test.mjs`, `desktop/test/ui/leistung.test.mjs`.
 - Offen: Alle Zahlen stammen von einem künstlichen Spieler. Ob die Schwellen zu echten Trainingsdaten passen, zeigt erst der Alltag.
 
+## Gesamtprüfung und Selbstkontrolle
+
+Gefunden und behoben, jeweils mit Prüfung:
+
+- **Trefferbild:** Würfe aus Cricket, anderen Spielen und alten Beständen ohne Einheit fehlten. Eigene Quelle „Andere Spiele und freie Würfe“. Die Ansicht blieb nach dem Laden des Archivs stehen, wenn ein Auswahlfeld den Fokus hatte.
+- **Speichern einer Einheit:** 4,6 s bei 7.491 Würfen, vor dem Auftrag 2,4 s. Ursache war der Zufallsvergleich der Streuung, der für jede Auswertung neu lief. Jetzt schneller gerechnet und für gleiche Würfe gemerkt: 0,8 s, Ergebnisse identisch.
+- **Folgeauftrag:** Nach einer belegten Verbesserung entstand sofort ein neuer Auftrag aus alten Würfen („7 mm links“, obwohl die letzten fünf Tage 2,7 mm zeigten). Jetzt zählt nur, was seit dem letzten Auftrag geworfen wurde.
+- **Kalibrierungshinweis:** Beim Zielen auf Doppel meldete die App schon nach drei Darts außen ein Kalibrierungsproblem. Dort sind solche Fehlwürfe normal. Auffällig bleibt ein gemeldetes Feld mit einer Stelle deutlich neben der Scheibe.
+- **Vergleich zweier Einheiten:** Vorausgewählt war mitunter eine Einheit mit einem Dart. Jetzt die letzten beiden gleicher Art mit mindestens neun Darts.
+- **Kamera-Übergabe:** Lief im Hintergrund schon ein Einlesen, bekam der Aufrufer den Stand von vorher. Deshalb scheiterte eine Prüfung unter Last einmal.
+- **Darstellung:** doppelte letzte Aufnahme im Zuschauerfenster, winzige Beschriftungen in Diagrammen, überdeckte Abstandskreise, zu breite Tabellen auf großen Bildschirmen, Termine in der Vergangenheit als „Nächste Einheit“.
+
+Sichtprüfung: 23 Ansichten in 1366×768, 1920×1080, 2560×1440, 3840×2160, dazu 1366×768 mit 125 % und 1920×1080 mit 150 %. Alle Größen sind in Chrome simuliert, nicht an echten Monitoren gesehen. Kein Querscrollen. Sehr lange Namen werden bei vier Spielern gekürzt und stehen als Hinweis am Namen.
+
+Leistung gegenüber `2aeef2b`: `V2-LEISTUNG.md`.
+
 ## Nächster Schritt
 
-Gesamtprüfung über alle Pakete.
+Praxistest von Thomas auf der neuen Testversion, danach Entscheidung über eine Freigabe.

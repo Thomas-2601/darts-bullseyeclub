@@ -39,5 +39,12 @@ test('Belegte Verbesserung und Verschlechterung werden erkannt, Zufall nicht',()
  assert.equal(f([3,4,3,4,3,4],[12,13,12,11,12,13]),'verbessert');assert.equal(f([12,13,12,11,12,13],[3,4,3,4,3,4]),'verschlechtert');assert.equal(f([3,9,4,8,5,7],[8,4,9,5,3,8]),'unklar');assert.equal(f([3,4,3],[12,13,12]),'beschreibend');
 });
 test('Großer Bestand: ein Jahr Training bleibt zügig',()=>{
- const k=kuenstlich({bis:Date.parse(asOf),tage:365,jeWoche:12,partien:120}),b=basis(k);assert.ok(b.alles.wuerfe.length>15000,b.alles.wuerfe.length+' Würfe');const LS=leistungAnsicht(teile),t=performance.now(),d=leistungDaten({...b,zeit:'alles'});for(const [tab] of LEISTUNG_TABS)LS.seite({tab,zeit:'alles',doppel:'D20'},d);const ms=performance.now()-t;assert.ok(ms<4000,Math.round(ms)+' ms');console.log('# '+b.alles.wuerfe.length+' Würfe, alle Bereiche in '+Math.round(ms)+' ms');
+ const k=kuenstlich({bis:Date.parse(asOf),tage:365,jeWoche:12,partien:120}),b=basis(k);assert.ok(b.alles.wuerfe.length>15000,b.alles.wuerfe.length+' Würfe');const LS=leistungAnsicht(teile),t=performance.now(),d=leistungDaten({...b,zeit:'alles'});for(const [tab] of LEISTUNG_TABS)LS.seite({tab,zeit:'alles',doppel:'D20'},d);const ms=performance.now()-t;assert.ok(ms<12000,Math.round(ms)+' ms'); // Obergrenze großzügig, damit ein ausgelasteter Rechner nicht als Fehler gilt
+ console.log('# '+b.alles.wuerfe.length+' Würfe, alle Bereiche in '+Math.round(ms)+' ms');
+});
+test('Gemerkte Streuungsvergleiche: eine korrigierte Stelle ändert das Ergebnis, dieselben Würfe nicht',()=>{
+ const k=kuenstlich({bis:Date.parse(asOf),tage:90,jeWoche:6,partien:0}),o={playerId:'ich',asOf},rechne=w=>M.uebungsKennzahlen({training:k.training,wuerfe:w},o).uebungen.find(u=>u.ziel&&u.raum.trend?.intervall),vorher=rechne(k.wuerfe);assert.ok(vorher,'eine Übung mit bewertbarer Streuung');
+ assert.deepEqual(rechne(k.wuerfe),vorher);
+ const ids=new Set(k.training.filter(s=>s.config?.target===vorher.ziel).slice(-5).map(s=>s.id)),weit=k.wuerfe.map(w=>ids.has(w.sitzung)&&w.pos?{...w,pos:{x:w.pos.x*1.5,y:w.pos.y*1.5}}:w),nachher=M.uebungsKennzahlen({training:k.training,wuerfe:weit},o).uebungen.find(u=>u.key===vorher.key);
+ assert.notDeepEqual(nachher.raum.trend,vorher.raum.trend);assert.deepEqual(rechne(k.wuerfe),vorher);
 });

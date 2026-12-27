@@ -24,10 +24,11 @@ export async function createCameraInbox(root){
  if(!root)throw Error('Kameraordner fehlt');
  root=path.resolve(root);await dir(root);
  const input=path.join(root,'inbox'),output=path.join(root,'journals');await dir(input);await dir(output);
- let scanning=false,status={enabled:true,scanning:false,lastScan:null,files:[],journals:[],error:null};
- async function scan(){
-  if(scanning)return status;
-  scanning=true;status={...status,scanning:true};
+ let laufend=null,danach=null,status={enabled:true,scanning:false,lastScan:null,files:[],journals:[],error:null};
+ // Läuft schon ein Einlesen, folgt genau ein weiteres. Sonst bekäme der Aufrufer den Stand von vor seiner Datei.
+ const scan=()=>laufend?danach??=laufend.catch(()=>{}).then(()=>{danach=null;return scan();}):laufend=einlesen().finally(()=>{laufend=null;});
+ async function einlesen(){
+  status={...status,scanning:true};
   let lock;
   const files=[],journals=[];
   try{
@@ -79,7 +80,7 @@ export async function createCameraInbox(root){
    }
    status={enabled:true,scanning:false,lastScan:new Date().toISOString(),files,journals,error:null};
   }catch(e){status={...status,scanning:false,lastScan:new Date().toISOString(),error:e.code==='EEXIST'?'Scanner bereits aktiv oder Sperrdatei vorhanden':e.message};}
-  finally{if(lock){await lock.close();await fs.rm(path.join(root,'.scan.lock'),{force:true});}scanning=false;}
+  finally{if(lock){await lock.close();await fs.rm(path.join(root,'.scan.lock'),{force:true});}}
   return status;
  }
  async function getJournal(id,version){

@@ -1,52 +1,40 @@
 # BullseyeClub 2.0: Status
 
-Stand 27.12.2026. Zweig `v2-entwicklung`, enthält `main` bei `d528b4d` (Programm 1.18.12, veröffentlicht am 27.12.2026). 2.0 liegt nur lokal: kein Push, kein Merge nach main, kein Release, kein Tag.
+Stand 27.12.2026. Zweig `v2-entwicklung`, nur lokal: kein Push, kein Merge nach main, kein Release, kein Tag. Veröffentlicht ist 1.18.13.
 
-**Schon mit 1.18.12 ausgeliefert:** Partienlager ohne Obergrenze, keine Bremse für verdeckte Fenster, schnellere Statistik, Vollsicherung bis 64 MB. Mit 1.18.13 dazu: Spielstand übersteht Absturz und Stromausfall. Alles andere aus 2.0 wartet auf den Praxistest.
+**Kurz:** Die Etappen 0 bis 5 und die zwölf Pakete des Masterauftrags sind umgesetzt und automatisch geprüft. Auf diesem Stand fehlt der Praxistest am echten Board. Deshalb ist nichts für den Spielabend freigegeben, und 2.0.0 bleibt gesperrt.
 
-**Testversion:** `D:\Darts\BullseyeClub Testversion\BullseyeClub Testversion.exe`, Start per Doppelklick, eigene Daten, eigene Ports, keine Updates. Neu bauen: `npm run release:testversion`.
+**Schon veröffentlicht:** mit 1.18.12 Partienlager ohne Obergrenze, keine Bremse für verdeckte Fenster, schnellere Statistik, Vollsicherung bis 64 MB. Mit 1.18.13: Der Spielstand übersteht Absturz und Stromausfall.
 
-**Release:** Vorbereitung und Veröffentlichung laufen automatisch, siehe `RELEASE.md` und `RELEASE-MESSUNG.md`. 2.0.0 bleibt bis zum Praxistest gesperrt.
+**Testversion:** `D:\Darts\BullseyeClub Testversion\BullseyeClub Testversion.exe`, Start per Doppelklick, eigene Daten, eigene Ports, keine Updates. Welcher Stand darin steckt, steht in `LIESMICH.txt`. Neu bauen: `npm run release:testversion`.
 
-**Kurz:** Etappen 0 bis 5 sind umgesetzt und automatisch geprüft. Der Praxistest am echten Board fehlt. Deshalb ist nichts für den Spielabend freigegeben.
-
-Dieses Dokument nennt den Stand. Arbeitspakete: `V2-BACKLOG.md`. Prüfungen und Checkliste: `V2-ABNAHME.md`. Technik, Formate und Befehle: `V2-TECHNIK.md`. Eigene Erkennung: `V2-ENTSCHEIDUNG-AUTODARTS.md`. Computer: `bots4/BERICHT.md`.
-
-## Etappen
-
-| Etappe | Stand | Commit | Bild (App-Ordner `app/web/handbuch/`) |
-|---|---|---|---|
-| 0 Bestand und Sicherung | umgesetzt und geprüft | `7639e8d`, Abschluss-Commit | – |
-| 1 Autodarts | umgesetzt und geprüft (simuliert), Board offen | `7639e8d`, `53c24b9`, `98c034f` | `klaerung.png`, `settings.png` |
-| 2 Menü und Startseite | umgesetzt und geprüft | `156b11e` | `home.png` |
-| 3 Training und Plan | umgesetzt und geprüft | `7d80f07` | `training.png`, `plan.png` |
-| 4 Ansichten und Analyse | umgesetzt und geprüft | `302b8bf` | `spiel.png`, `tv.png`, `matchende.png`, `analyse.png` |
-| 5 Computergegner | umgesetzt und geprüft (simuliert) | `14bf005` | `play.png` |
-| Handbuch und Unterlagen | umgesetzt und geprüft | Abschluss-Commit | alle |
-| Eigenes Erkennungssystem | nur Entscheidungsvorlage, wie beauftragt | Abschluss-Commit | – |
-
-Alle Bilder sind echte Aufnahmen der laufenden App mit erfundenen Testprofilen.
+| Dokument | Inhalt |
+|---|---|
+| `V2-ARBEITSSTAND.md` | Pakete 1 bis 12, Befunde, Entscheidungen |
+| `V2-ANFORDERUNGEN.md` | jedes Kriterium mit Status und Prüfung |
+| `V2-ABNAHME.md` | Autodarts-Matrix, Praxistest, geänderte Tests |
+| `V2-BACKLOG.md` | erledigt und offen |
+| `V2-TECHNIK.md` | Aufbau, Formate, Befehle |
+| `V2-LEISTUNG.md` | Messwerte vorher und nachher |
+| `V2-RELEASE-NOTIZEN.md` | Entwurf der Versionshinweise |
+| `RELEASE.md`, `RELEASE-MESSUNG.md` | Ablauf der Veröffentlichung |
+| `V2-ENTSCHEIDUNG-AUTODARTS.md`, `bots4/BERICHT.md` | eigene Erkennung, Computer |
 
 ## Letzter vollständiger Testlauf
 
-| Gruppe | Art | Befehl | bestanden | fehlgeschlagen | übersprungen |
-|---|---|---|---|---|---|
-| App | Node | `npm run test:app` | 518 | 0 | 1 |
-| Engine | Node | `npm run test:app` | 575 | 0 | 0 |
-| Module | Node | `npm run test:app` | 519 | 0 | 0 |
-| Kamera | Node, künstliche Bilder | `npm run test:camera` | 230 | 0 | 0 |
-| Projektstamm | Node | `npm test` | 36 | 0 | 0 |
-| Programmstart | Desktop, ohne Fenster | `npm --prefix desktop test` | 11 | 0 | 0 |
-| Oberfläche | gerendert in Chrome | `npm --prefix desktop run test:ui` | 22 | 0 | 0 |
-| **Summe** | | | **1.911** | **0** | **1** |
-| Echte Hardware | Board, Kameras | Checkliste | nicht ausgeführt | | |
+| Gruppe | Art | Befehl | bestanden | fehlgeschlagen | übersprungen | Ausgangszustand |
+|---|---|---|---|---|---|---|
+| App | Node | `npm run test:app` | 634 | 0 | 1 | 525 |
+| Engine | Node | `npm run test:app` | 575 | 0 | 0 | 575 |
+| Module | Node | `npm run test:app` | 570 | 0 | 0 | 519 |
+| Kamera | Node, künstliche Bilder | `npm run test:camera` | 230 | 0 | 0 | 230 |
+| Projektstamm | Node | `npm test` | 36 | 0 | 0 | 36 |
+| Programmstart | Desktop, ohne Fenster | `npm --prefix desktop test` | 12 | 0 | 0 | 12 |
+| Oberfläche | gerendert in Chrome | `npm --prefix desktop run test:ui` | 49 | 0 | 0 | 23 |
+| **Summe** | | | **2.106** | **0** | **1** | **1.920** |
+| Echte Hardware | Board, Kameras | Checkliste | nicht ausgeführt | | | |
 
-Gelaufen am 27.12.2026 auf Commit `fec89ee`, einmal in `npm run release:testversion` und einmal in `npm run release:probe` (ganzer Probelauf bestanden in 3:44 min).
-
-- Im Probelauf davor scheiterte „Zweites Fenster schreibt nicht mit“ einmal, während nebenbei ein weiterer Browsertest lief. Naheliegende Ursache: Der Browser bremst verdeckte Fenster. Diese Bremse betraf auch das Programm und ist jetzt aus. Danach lief die ganze Kette zweimal durch.
-- Übersprungen: ein Kameratest mit symbolischen Links, dafür fehlt unter Windows das Recht.
-- Einmalig von Hand gestartet: Programm aus dem Quellcode mit eigenem Datenordner und Ports 18086/18091, während die installierte App lief. Startete, zeigte den echten Autodarts-Zustand und beendete sich sauber.
-- Update von 1.18.12 auf 2.0.0 und der Rückweg laufen in jedem Probelauf mit echten, signierten Installern.
+Gelaufen am 27.12.2026 in 92 s. Übersprungen ist ein Kameratest mit symbolischen Links, dafür fehlt unter Windows das Recht. Im Lauf davor scheiterte „direct camera POST“ einmal unter Last. Die Ursache lag im Programm und ist behoben.
 
 ## Computergegner
 
@@ -58,21 +46,23 @@ Chromium schreibt den Spielstand von selbst nur etwa einmal je Minute auf die Pl
 
 ## Bekannte Grenzen
 
-- Nichts wurde mit echten Würfen geprüft. Die Laufzeit (Median 135 ms) stammt aus der Simulation.
-- Die Ursache früherer echter Abbrüche von Autodarts ist nicht belegt. Die Diagnose zeichnet sie jetzt auf.
-- Teamspiele bleiben ohne Computer, wie bisher.
-- 1.18.11 liest Vollsicherungen nur bis 8 MB und zeigt nach einem Rückweg von 1.18.12 oder 2.0 nur die nicht ausgelagerten Partien (Test: 32 von 136). Mit 1.18.12 sind sie wieder da. Wer mit 2.0 sehr viele Partien sammelt, kann sie dort nicht mehr vollständig einlesen.
+- **Echte Würfe:** Ein erster Lauf mit 75 Darts am 27.12.2026 galt einem älteren Stand und war auffällig. Der gefundene Fehler ist behoben, ein neuer Lauf fehlt.
+- **Autodarts nennt nur, was gerade steckt.** Im Ausfall geworfene und gezogene Darts kommen nicht nach.
+- **Außenwürfe:** Wie Autodarts sie benennt, ist am Board noch nicht belegt. Alle 15 echten Fehlwürfe hatten eine Position, daraus bestimmt die App den Sektor.
+- **Schwellen** für Empfehlungen, Trainingsanteile und Scoringvergleich sind nur an künstlichen Spielern geprüft.
+- Doppel zwei gegen zwei bleibt ohne Computer.
 - Eine Vollsicherung enthält höchstens die neuesten 60.000 Würfe. Das ganze Archiv gibt es als eigene Datei.
-- 1.18.11 kann Partien gegen die neuen Computer nicht wiedergeben.
+- Version 1.18.11 und älter liest Vollsicherungen nur bis 8 MB und zeigt nach einem Rückweg nur die nicht ausgelagerten Partien. Partien gegen die neuen Computer kann keine 1.18 wiedergeben.
 - Auf einem 4K-Bildschirm ohne Windows-Skalierung ist die Standardansicht klein. Dafür gibt es die TV-Ansicht.
-- Der Installer von 2.0 ist gebaut und in der Probefassung installiert, aber nie über die echte App in „Programme“. `SHA256SUMS.txt` gehört noch zu 1.18.12 und wird beim Release neu geschrieben.
+- Der Installer von 2.0 lief nur in der Probefassung, nie über die echte App in „Programme“.
 
-## Nächster konkreter Arbeitsschritt
+## Wiederherstellen
 
-- **Update und Rückweg:** 1.18.12 → 2.0.0 → 1.18.12 am 27.12.2026 auf `59c9477` geprobt (`npm run release:probe`, 3:49 min), mit Testdaten: 9 Partien, 30 Einheiten und 180 Würfe blieben erhalten.
-- **Testspiel in der EXE:** am 27.12.2026 in einer Kopie der fertigen Testversion mit simuliertem Board durchgespielt, mit Schließen mitten in der Aufnahme und Autodarts-Ausfall: bestanden.
-- **Offener Test:** Praxistest am Board, geführtes Spiel in der Testversion (`V2-ABNAHME.md`).
-- **Letzter geprüfter Code:** siehe `git log`, die Testversion nennt ihren Stand in `LIESMICH.txt`.
-- **Uncommittete Änderungen:** keine.
-- **Betroffene Dateien bei Abweichungen:** `app/tools/autodarts-source.mjs`, `app/web/wurf-eingang.mjs`.
-- **Nächster Befehl:** installierte App schließen, dann Doppelklick auf die Testversion.
+- **Stand vor dem Masterauftrag:** Zweig `sicherung/vor-masterauftrag` (`2aeef2b`) oder `D:\Darts\BullseyeClub-Sicherung-2aeef2b-vor-Masterauftrag.bundle`. Befehle in `V2-ARBEITSSTAND.md`.
+- **App:** 2.0 legt beim ersten Start den alten Spielstand beiseite. Update und Rückweg 1.18.12 → 2.0.0 → 1.18.12 wurden am 27.12.2026 auf `59c9477` mit Testdaten geprobt, vor dem Masterauftrag. Vor einem Release läuft `npm run release:probe` noch einmal.
+
+## Nächster Schritt
+
+1. Installierte App schließen, Testversion starten, „Praxistest öffnen“, alle Schritte machen, auch „In Autodarts korrigiert“ und „Drei Außenwürfe mit Sektor“.
+2. Abweichungen führen nach `app/tools/autodarts-source.mjs` und `app/web/wurf-eingang.mjs`.
+3. Danach entscheidet Thomas über die Freigabe.

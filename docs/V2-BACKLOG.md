@@ -59,6 +59,36 @@ Fehlgeschlagene Punkte gibt es derzeit keine.
 - [x] Ziel-CPU im Sparringscenter auf dem neuen Modell, Ziele 20 bis 110 höchstens 0,6 daneben
 - [~] Wirken die Computer menschlich? Dafür fehlen Vergleichsdaten
 
+## Masterauftrag und Ergänzung vom 27.12.2026
+- [x] Paket 1 Wurfzuordnung nach Ausfällen
+- [x] Paket 2 Direkte Wurfkorrektur mit Vorschau
+- [x] Paket 3 Zielversuche, Finishchancen und Feldtreffer getrennt
+- [x] Paket 4 Spielvorbereitung mit einem Startknopf
+- [x] Paket 5 Persönlicher Trainingsauftrag aus dem Trefferbild
+- [x] Paket 6 Außenwürfe mit Sektor, ohne Verlust
+- [x] Paket 7 Trefferkarte mit sieben Ansichten
+- [x] Paket 8 Scoring und Vergleich der Ziele
+- [x] Paket 9 Doppel im Einzelnen
+- [x] Paket 10 Verlorene Darts im 501
+- [x] Paket 11 Trainingsanteile, die sich mit Belegen verschieben
+- [x] Paket 12 Leistungscenter
+- [H] Pakete 1, 2, 5 und 6 am echten Board
+
+## Offen, nächste Vorhaben
+
+| Nr. | Vorhaben | Nutzen | Priorität | Aufwand | Hängt ab von | Betroffene Dateien | Fertig, wenn |
+|---|---|---|---|---|---|---|---|
+| B1 | **Praxistest auf dem neuen Stand** mit „In Autodarts korrigiert“ und drei Außenwürfen | einzige Prüfung mit echten Würfen, Voraussetzung für 2.0 | hoch | ein Abend am Board | Board, Testversion | `app/web/praxistest.mjs` | Ergebnisdatei ohne Abweichung oder jede Abweichung erklärt |
+| B2 | **Einheitliche Statistikfilter:** Statistik, Trefferbild und Leistungscenter haben je eigene Filter für Zeitraum und Quelle | gleiche Auswahl beim Wechsel der Seite | hoch | mittel | – | `app.mjs`, `leistung-daten.mjs`, `trefferkarte-ansicht.mjs`, `analyse.mjs` | Zeitraum, Spieler und Quelle bleiben beim Seitenwechsel erhalten, Zahlen aller drei Seiten stimmen überein |
+| B3 | **Verbleibende Trainingszeit heute** auf der Startseite. Vorhanden ist nur die Dauer der nächsten Übung | bessere Planung am Abend | mittel | klein | Trainingsprogramm | `app.mjs` (Startseite), `coach-ansicht.mjs` | Startseite nennt die restlichen Minuten aller offenen Übungen des Tages |
+| B4 | **Matchende klarer:** Ergebnis, bester Moment und nächste Aktion ohne Scrollen, auch vom Oche lesbar | schneller zum nächsten Spiel | mittel | klein bis mittel | – | `spiel-ansicht.mjs`, `bericht-ansicht.mjs`, `style.css` | Sieger, Legs, Average und Revanche stehen bei 1366×768 vollständig im Bild |
+| B5 | **Trendaussagen überall gleich absichern:** Die neuen Bereiche verlangen fünf Einheiten und eine Zufallsprüfung. „Formcheck PRO“ nutzt noch die ältere Regel mit drei Spieltagen | keine widersprüchlichen Aussagen auf einer Seite | mittel | mittel | – | `app.mjs`, `player-history.mjs`, `training-evidence.mjs` | alle Trends nutzen dieselbe Regel und denselben Wortlaut |
+| B6 | **Gegen das eigene frühere Leg spielen** | Motivation, direkter Vergleich | mittel | mittel | gespeicherte Partien | `store.mjs`, `spiel-ansicht.mjs`, `vorbereitung.mjs` | ein altes Leg läuft als Gegner mit, zählt nie als neue Partie |
+| B7 | **Automatischer Spielerwechsel am offenen Abend** (Warteliste) | mehr als vier Leute ohne Zettel | niedrig | mittel | Spielvorbereitung | `vorbereitung.mjs`, `club`-Seite | nach dem Match schlägt die App die nächste Paarung vor |
+| B8 | **Bezeichnung von Außenwürfen bei Autodarts** nach B1 festhalten und die Erkennung daran anpassen | sichere Sektoren | mittel | klein | B1 | `aussenwurf.mjs`, `autodarts-source.mjs` | die echte Bezeichnung steht als Prüfung im Projekt |
+| B9 | **Schwellen mit echten Trainingsdaten prüfen:** 30 Positionen, 90 Darts je Ziel, 5 Punkte je 14 Tage | passende Empfehlungen | mittel | klein, nach einigen Wochen Training | echte Daten auf dem Rechner von Thomas | `training-evidence.mjs`, `scoring.mjs`, `gewichtung.mjs` | Schwellen bestätigt oder begründet geändert |
+| B10 | **Große Bestände weiter beschleunigen:** erster Aufruf des Leistungscenters 0,7 s bei 7.500 Würfen | flüssigere Bedienung | niedrig | mittel | – | `leistung-daten.mjs`, `entwicklung.mjs` | unter 0,3 s bei 7.500 Würfen |
+
 ## Vor einem Release
 - [H] Praxistest dokumentiert bestanden
 - [x] Installationspaket baut und prüft `npm run release`, Update von 1.18.11 mit `npm run release:probe` geprobt (Anleitung: `RELEASE.md`)

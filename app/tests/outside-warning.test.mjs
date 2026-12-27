@@ -32,3 +32,11 @@ test('Ältere Würfe außerhalb des Fensters zählen nicht', () => {
   const recent = Array.from({length: 10}, () => ({hit: 'S1'}));
   assert.equal(outsideBoardWarning([...old, ...recent]).warn, false);
 });
+
+test('Beim Zielen auf Doppel sind Fehlwürfe außen normal, widersprüchliche Stellen nicht', () => {
+  const miss = {hit: 'MISS', pos: {x: 3, y: 190}, doppel: true};
+  assert.equal(outsideBoardWarning(Array(10).fill(miss)).warn, false);
+  assert.equal(isOutside({hit: 'D20', pos: {x: 2, y: 172}, doppel: true}), false);
+  assert.equal(outsideBoardWarning(Array(3).fill({hit: 'S20', pos: {x: 3, y: 200}, doppel: true})).warn, true);
+  assert.equal(outsideBoardWarning(Array(3).fill({...miss, doppel: false})).warn, true);
+});

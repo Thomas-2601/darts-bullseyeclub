@@ -38,7 +38,7 @@ flowchart LR
 
 | Ort | Inhalt | Neu in 2.0 |
 |---|---|---|
-| localStorage `darts-tracker-next-v1` | Profile, Spiele, Training, Plan, laufende Einheit, `version: 1` | `wurfEingang` (Fassung 1), `uebungsziele`, `vorgemerkt`, Planfelder `dynamisch`, `replanHistory`, `pause` |
+| localStorage `darts-tracker-next-v1` | Profile, Spiele, Training, Plan, laufende Einheit, `version: 1` | `wurfEingang` (Fassung 1), `uebungsziele`, `vorgemerkt`, `trainingsauftraege`, `dartwechsel`, `trainingsgewichte`, `scoringziel`, Planfelder `dynamisch`, `replanHistory`, `pause` |
 | localStorage `bullseyeclub.autodartsWuerfe.v1` | bisherige Wurfliste | wird einmal übernommen und nicht mehr geändert |
 | IndexedDB `bullseyeclub-wuerfe` | Wurfarchiv: Kennung, Zeit, Feld, Position, Spieler, Sitzung, Ziel, Fassung, Rücknahme | ja |
 | IndexedDB `bullseyeclub-partien` | ältere Partien und Einheiten, sobald der Spielstand über 2,5 Mio. Zeichen wächst. Im Spielstand steht dafür das Feld `lager` mit Verweisen | ja |
@@ -116,6 +116,27 @@ Abgebrochene Übungen und Einwerfen zählen nie. Die Zuordnung je Übung steht i
 - **Trend:** mindestens fünf Einheiten je Zeitraum, Schwelle 5 Prozentpunkte oder 10 % beim Radius, Unsicherheit über Bootstrap mit festem Startwert.
 - **Streuung:** nur Würfe mit Position und gleicher Kalibrierung.
 - **Schwerpunkt:** relative Lücke × Nutzung × Datenmenge, erst nach bestätigter Lücke.
+- **Merkspeicher:** Der Streuungsvergleich wird je Ziel, Regeln und genauen Würfen gemerkt (300 Einträge, nur im Arbeitsspeicher). Eine geänderte Stelle ergibt einen neuen Schlüssel.
+
+## Auswertung aus dem Wurfarchiv
+
+```mermaid
+flowchart LR
+  A[Partien und Einheiten] --> C[analyse.mjs<br>wurfliste und loseWuerfe]
+  B[Wurfarchiv mit Positionen] --> C
+  C --> D[trefferkarte.mjs]
+  C --> E[scoring, doppel-analyse,<br>spielphasen, entwicklung]
+  E --> F[gewichtung.mjs<br>Trainingsanteile]
+  C --> G[training-evidence.mjs] --> H[trefferbild-auftrag.mjs]
+  F --> I[training-plan-dynamik.mjs]
+  H --> I
+```
+
+Jeder Wurf steht genau einmal in der Liste. Die Partie oder Einheit liefert Feld, Ziel und Rest, das Archiv nur Position und Außensektor. Was keiner Partie oder Einheit gehört, erscheint als „Andere Spiele und freie Würfe“. `app/tests/gesamt-uebereinstimmung.test.mjs` prüft, dass alle Ansichten dieselben Zahlen zeigen.
+
+**Außenwürfe:** Sektor aus der Meldung (`M20`), sonst aus dem Winkel der Position, 5 mm um die Sektorgrenze bleibt er offen. Widersprechen sich beide, gibt es keinen Sektor. Felder im Archiv: `sektor`, `abpraller`, `nr`.
+
+**Kalibrierungshinweis:** drei von zehn Darts außerhalb der Scheibe. Geht der Dart auf ein Doppel, zählt nur ein gemeldetes Feld mit einer Stelle mehr als 10 mm neben der Scheibe.
 
 ## Dateien für den Einstieg
 
@@ -124,6 +145,10 @@ Abgebrochene Übungen und Einwerfen zählen nie. Die Zuordnung je Übung steht i
 | Quelle, Eingang, Archiv, Vorstand | `app/tools/autodarts-source.mjs`, `app/web/wurf-eingang.mjs`, `app/web/wurf-archiv.mjs`, `app/web/vorstand.mjs` |
 | Status und Laufzeit | `app/web/ad-status.mjs`, `app/web/ad-messung.mjs` |
 | Kennzahlen, Plan, Analyse | `app/modules/src/training-evidence.mjs`, `training-plan-dynamik.mjs`, `analyse.mjs` |
+| Persönlicher Auftrag | `app/modules/src/trefferbild-auftrag.mjs`, `app/web/coach-ansicht.mjs` |
+| Trefferkarte und Außenwürfe | `app/modules/src/trefferkarte.mjs`, `aussenwurf.mjs`, `app/web/trefferkarte-ansicht.mjs` |
+| Leistungscenter | `app/modules/src/scoring.mjs`, `doppel-analyse.mjs`, `spielphasen.mjs`, `gewichtung.mjs`, `entwicklung.mjs`, `app/web/leistung-daten.mjs`, `leistung-ansicht.mjs` |
+| Spielvorbereitung und Korrektur | `app/web/vorbereitung.mjs`, `korrektur.mjs`, `zugfolge.mjs` |
 | Ansichten | `app/web/spiel-ansicht.mjs`, `bericht-ansicht.mjs`, `coach-ansicht.mjs`, `navigation.mjs` |
 | Computer 4 | `app/engine/src/engine/bot4.js`, `bot4-kalibrierung.js`, `app/tools/bots4.mjs` |
 | Echte Oberfläche prüfen | `desktop/test/ui/` |
@@ -142,4 +167,4 @@ Alle außer der Probefassung lesen Autodarts auf Port 3180, ohne dort etwas zu �
 
 ## Versionsnummern
 
-Programm 1.18.11 (unverändert, kein Release), Projektstamm 0.8.0, App-Paket 1.0.0-rc.14, Datensatz `version: 1`, Wurfeingang 1, Engine-Kennungen siehe oben. Beim Release setzt `npm run release` alle Nummern und schreibt `SHA256SUMS.txt` neu, siehe `RELEASE.md`. Bis dahin passen die Prüfsummen dort absichtlich zu 1.18.11.
+Programm 1.18.13 (veröffentlicht, 2.0 trägt bis zur Freigabe dieselbe Nummer), Projektstamm 0.8.0, App-Paket 1.0.0-rc.14, Datensatz `version: 1`, Wurfeingang 1, Engine-Kennungen siehe oben. Beim Release setzt `npm run release` alle Nummern und schreibt `SHA256SUMS.txt` neu, siehe `RELEASE.md`. Bis dahin passen die Prüfsummen dort absichtlich zu 1.18.11.

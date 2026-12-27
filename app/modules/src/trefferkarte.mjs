@@ -6,7 +6,7 @@ import {setupAm,wilson} from './training-evidence.mjs';
 export const KARTE_REGELN=Object.freeze({nahMm:10,ausreisserFaktor:3,ausreisserMinMm:30,minPositionen:30,minVersuche:30,zelleMm:10,maxPunkte:1500,rahmenMm:205,rahmenMaxMm:260});
 export const KARTE_FILTER=Object.freeze({umfang:'alle',ziel:null,dart:0,feld:null,art:'alle',setup:null,kal:'alle',einheit:null});
 export const UMFANG=Object.freeze([['alle','Alle Darts'],['aufnahme','Letzte Aufnahme'],['einheit','Letzte Einheit'],['10','Letzte 10 Darts'],['30','Letzte 30 Darts'],['50','Letzte 50 Darts'],['100','Letzte 100 Darts']]);
-const median=a=>{const s=[...a].sort((x,y)=>x-y),n=s.length;return n?n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2:null;};
+const median=a=>{const s=Float64Array.from(a).sort(),n=s.length;return n?n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2:null;};
 const anteil=(k,n)=>n?100*k/n:null,istOrt=p=>!!p&&Number.isFinite(p.x)&&Number.isFinite(p.y);
 const zeit=w=>w.um??w.t;
 /** Nach Wurfzeit. Darts ohne eigene Zeit bleiben an ihrer Stelle in der Einheit. */

@@ -10,6 +10,17 @@
 - Sparringscenter: Der neue Computer spielt genau auf deinem gewünschten Average zwischen 20 und 110, auch zwischen zwei Stufen.
 - Der Stand vor Version 2.0 wird beim ersten Start unverändert abgelegt und lässt sich als Sicherung speichern.
 - Trefferbild zeigt gespeicherte Würfe auch dann sofort, wenn die App direkt auf dieser Seite startet.
+- Spielvorbereitung mit einer Auswahl, einer Zusammenfassung und einem Startknopf. Du legst fest, wer beginnt.
+- Falschen Dart direkt antippen und korrigieren. Vor dem Übernehmen siehst du, was sich ändert.
+- Quoten zählen nur noch Darts mit vorher bekanntem Ziel. Finishchancen stehen getrennt daneben.
+- Persönlicher Trainingsauftrag aus deinem Trefferbild, mit Ausgangswert, Kontrolltermin und ehrlichem Ergebnis.
+- Außenwürfe mit Sektor, zum Beispiel M20 für daneben bei der 20.
+- Trefferbild mit sieben Ansichten: Trefferkarte, Heatmap, Zielgenauigkeit, Gruppierung, Fehlwürfe, Verlauf und Vergleich. Würfe lassen sich abspielen, jeder Dart lässt sich exportieren.
+- Leistungscenter mit Scoring, Doppel, Checkout, Spielphasen, Genauigkeit, Entwicklung und Trainingsanteilen.
+- Neue Übung „20 gegen 19“ und der Vergleich, welches Ziel dir die meisten Punkte bringt.
+- Der Plan verteilt dein Training zuerst auf 60 % Scoring, 25 % Doppel und 15 % Checkout und passt das nach deinen Ergebnissen an. Du kannst die Anteile selbst festlegen.
+- Nach einem Neustart von Autodarts werden noch steckende Darts nicht mehr doppelt eingetragen.
+- Autodarts: Der Hinweis auf eine schlechte Kalibrierung erscheint nicht mehr, nur weil Darts beim Zielen auf Doppel außen landen.
 - Handbuch mit einer Übersicht aller Seiten am Ende.
 
 # 1.18.13 – 27.12.2026

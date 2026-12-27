@@ -58,7 +58,7 @@ export function wilson(k,n,z=1.959964){
  const p=k/n,d=1+z*z/n,m=(p+z*z/(2*n))/d,h=z/d*Math.sqrt(p*(1-p)/n+z*z/(4*n*n));
  return {von:100*Math.max(0,m-h),bis:100*Math.min(1,m+h)};
 }
-const median=a=>{const s=[...a].sort((x,y)=>x-y),n=s.length;return n?n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2:null;};
+const median=a=>{const s=Float64Array.from(a).sort(),n=s.length;return n?n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2:null;};
 function zufall(s){s>>>=0;return()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
 /** Streuung um das eigene Gruppenzentrum (Median x, Median y); der Abstand des Zentrums zum Zielpunkt steht getrennt daneben. */
 export function streuung(punkte,ziel){
@@ -69,6 +69,10 @@ export function streuung(punkte,ziel){
 }
 /** Einheiten je Kalendertag zusammengefasst. */
 export const tageAus=l=>{const m=new Map();for(const e of l){const t=m.get(e.day)??{day:e.day,ids:[],punkte:[],zaehler:0,nenner:0};t.ids.push(e.id);for(const p of e.punkte)t.punkte.push({x:p.x,y:p.y});t.zaehler+=e.zaehler;t.nenner+=e.nenner;m.set(e.day,t);}return [...m.values()].sort((a,b)=>a.day.localeCompare(b.day));};
+// Der Vergleich der Streuung ist die teuerste Rechnung und wird beim Speichern mehrfach mit denselben Würfen gebraucht.
+const gemerkt=new Map();
+function merke(key,f){if(gemerkt.has(key))return gemerkt.get(key);const v=f();if(gemerkt.size>=300)gemerkt.delete(gemerkt.keys().next().value);gemerkt.set(key,v);return v;}
+const abdruck=l=>l.map(e=>{let x=0,y=0,q=0;for(const p of e.punkte){x+=p.x;y+=p.y;q+=p.x*p.x+3*p.y*p.y;}return e.id+':'+e.punkte.length+':'+x+':'+y+':'+q;}).join('|');
 // Differenz aktuell minus vorher: ganze Einheiten mit Zurücklegen ziehen, damit Würfe derselben Einheit zusammenbleiben.
 export function bootstrap(a,b,wert,R){
  const rnd=zufall(R.startwert),zieh=l=>Array.from({length:l.length},()=>l[Math.floor(rnd()*l.length)]),d=[];
@@ -113,7 +117,7 @@ export function uebungsKennzahlen({training=[],wuerfe=[]},{playerId,asOf,timeZon
   const setup=[...jetzt].reverse().find(e=>e.punkte.length)?.setup??null,gleich=l=>l.filter(e=>(e.setup??null)===setup),alleAlle=jetzt.flatMap(e=>e.punkte),alle=gleich(jetzt).flatMap(e=>e.punkte),kal=alle.at(-1)?.kal??null,mitPos=l=>gleich(l).map(e=>({...e,punkte:e.punkte.filter(p=>p.kal===kal)})).filter(e=>e.punkte.length),jp=mitPos(jetzt),vp=mitPos(vorher),punkte=jp.flatMap(e=>e.punkte);
   const radius=l=>streuung(l.flatMap(e=>e.punkte),g.ziel)?.radius??null;
   const raum=!g.ziel?{status:'nicht-anwendbar',text:'Nicht anwendbar'}:!punkte.length?{status:'fehlt',text:'Position fehlt',n:0,von:aktuell.nenner}:
-   {status:punkte.length>=R.minPositionen&&jp.length>=R.minPositionEinheiten?'ok':'wenig',n:punkte.length,von:aktuell.nenner,einheiten:jp.length,andereKalibrierung:alle.length-punkte.length,...(setup?{setup,anderesSetup:alleAlle.length-alle.length}:{}),kal,tage:tageAus(jp),...streuung(punkte,g.ziel),trend:trend(jp,vp,radius,{schwelle:R.schwelleRadius,relativ:true,besser:-1},R)};
+   {status:punkte.length>=R.minPositionen&&jp.length>=R.minPositionEinheiten?'ok':'wenig',n:punkte.length,von:aktuell.nenner,einheiten:jp.length,andereKalibrierung:alle.length-punkte.length,...(setup?{setup,anderesSetup:alleAlle.length-alle.length}:{}),kal,tage:tageAus(jp),...streuung(punkte,g.ziel),trend:merke([g.ziel,JSON.stringify(R),abdruck(jp),abdruck(vp)].join('#'),()=>trend(jp,vp,radius,{schwelle:R.schwelleRadius,relativ:true,besser:-1},R))};
   const genug=!fehlt.versuche&&!fehlt.einheiten;
   return {...g,aktuell,vorher:davor,genug,fehlt,trend:trend(jetzt,vorher,wert,{schwelle:g.einheit==='%'?R.schwelleQuote:R.schwellePunkte},R),raum,letzte:einheiten.at(-1).zeit,gesamtEinheiten:einheiten.length,ziel_:ziele[g.key]??null,
    _jetzt:jetzt,verlauf:einheiten.slice(-12).map(e=>({id:e.id,day:e.day,wert:f*e.zaehler/e.nenner,zaehler:e.zaehler,nenner:e.nenner}))};

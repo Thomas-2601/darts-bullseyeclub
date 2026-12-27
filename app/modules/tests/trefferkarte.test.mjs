@@ -44,3 +44,8 @@ test('Ausschnitt um das Ziel: jeder nahe Wurf sichtbar, so groß wie möglich, b
  const weit=M.ausschnitt([{x:5,y:170},{x:0,y:-160}],{zoom:'ziel',ziel:'D20'});assert.deepEqual([weit.cx,weit.cy,weit.halb],[0,0,205]);
  assert.equal(M.ausschnitt([{x:5,y:170},{x:900,y:0}],{zoom:'ziel',ziel:'D20'}).fern.length,1,'ein Ausreißer verkleinert das Bild nicht');
 });
+test('Würfe ohne ausgewertete Einheit bleiben im Trefferbild: Altbestand, Cricket, freie Würfe',()=>{
+ const o={playerId:'ich',asOf:'2026-12-27T12:00:00Z'},w=(id,x)=>({id,t:'2026-12-20T10:00:00Z',hit:'S20',pos:{x:1,y:130},spieler:'ich',...x}),rows=[w('a'),w('b',{sitzung:'cricket1',ziel:20,hit:'T20'}),w('c',{sitzung:'t1'}),w('d',{zurueck:true}),w('e',{spieler:'ben'}),w('f',{art:'nach-zugende'}),w('g',{t:'2025-10-09T10:00:00Z',hit:'MISS',pos:{x:0,y:200}})];
+ const l=M.loseWuerfe({training:[{id:'t1'}],wuerfe:rows},o);assert.deepEqual(l.map(x=>x.id),['a','b','g']);assert.ok(l.every(x=>x.quelle==='frei'));assert.equal(l[1].ziel,null,'Zahl ist kein Feldziel');assert.equal(l[2].sektor,20);
+ assert.deepEqual(M.loseWuerfe({training:[{id:'t1'}],wuerfe:rows},{...o,tage:30}).map(x=>x.id),['a','b']);assert.equal(M.kartenKennzahlen(l).versuche,0,'ohne Ziel keine Quote');
+});
