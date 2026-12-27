@@ -1,4 +1,4 @@
-# 2.0 – in Entwicklung, nicht veröffentlicht
+# 2.0.0 – 27.12.2026
 - Autodarts: Würfe gehen bei kurzen Ausfällen nicht mehr verloren. Ist etwas unklar, fragt die App nach, statt zu raten. Die Frage übersteht auch einen Neustart.
 - Wurfarchiv ohne Obergrenze im großen Speicher des Programms, als Datei sicherbar.
 - Menü mit fünf aufklappbaren Bereichen, Startseite mit eigenem Schnellzugriff.
