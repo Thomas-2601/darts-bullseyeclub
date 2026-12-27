@@ -2,7 +2,9 @@
 
 Stand 27.12.2026. Zweig `v2-entwicklung`, Basis `main` bei `7ced560` (Programm 1.18.11). Nur lokal: kein Push, kein Merge, kein Release, kein Tag.
 
-**Nachtrag:** Vorbereitung und Veröffentlichung laufen jetzt automatisch, siehe `RELEASE.md` und `RELEASE-MESSUNG.md`. 2.0.0 bleibt bis zum Praxistest gesperrt.
+**Testversion:** `D:\Darts\BullseyeClub Testversion\BullseyeClub Testversion.exe`, Start per Doppelklick, eigene Daten, eigene Ports, keine Updates. Neu bauen: `npm run release:testversion`.
+
+**Release:** Vorbereitung und Veröffentlichung laufen automatisch, siehe `RELEASE.md` und `RELEASE-MESSUNG.md`. 2.0.0 bleibt bis zum Praxistest gesperrt.
 
 **Kurz:** Etappen 0 bis 5 sind umgesetzt und automatisch geprüft. Der Praxistest am echten Board fehlt. Deshalb ist nichts für den Spielabend freigegeben.
 
@@ -27,28 +29,26 @@ Alle Bilder sind echte Aufnahmen der laufenden App mit erfundenen Testprofilen.
 
 | Gruppe | Art | Befehl | bestanden | fehlgeschlagen | übersprungen |
 |---|---|---|---|---|---|
-| App | Node | `npm run test:app` | 497 | 0 | 1 |
+| App | Node | `npm run test:app` | 518 | 0 | 1 |
 | Engine | Node | `npm run test:app` | 575 | 0 | 0 |
 | Module | Node | `npm run test:app` | 519 | 0 | 0 |
 | Kamera | Node, künstliche Bilder | `npm run test:camera` | 230 | 0 | 0 |
-| Projektstamm | Node | `npm test` | 11 | 0 | 0 |
-| Programmstart | Desktop, ohne Fenster | `npm --prefix desktop test` | 3 | 0 | 0 |
-| Oberfläche | gerendert in Chrome | `npm --prefix desktop run test:ui` | 18 | 0 | 0 |
-| **Summe** | | | **1.853** | **0** | **1** |
+| Projektstamm | Node | `npm test` | 36 | 0 | 0 |
+| Programmstart | Desktop, ohne Fenster | `npm --prefix desktop test` | 11 | 0 | 0 |
+| Oberfläche | gerendert in Chrome | `npm --prefix desktop run test:ui` | 22 | 0 | 0 |
+| **Summe** | | | **1.911** | **0** | **1** |
 | Echte Hardware | Board, Kameras | Checkliste | nicht ausgeführt | | |
 
-Die Gruppen liefen mit denselben Testdateien gleichzeitig, zusammen 49 Sekunden.
+Gelaufen am 27.12.2026 auf Commit `fec89ee`, einmal in `npm run release:testversion` und einmal in `npm run release:probe` (ganzer Probelauf bestanden in 3:44 min).
 
-- Im Lauf davor scheiterte `autodarts-push` einmal. Ursache war eine feste Wartezeit im Test, nicht die Anbindung. Nach der Korrektur lief alles erneut.
+- Im Probelauf davor scheiterte „Zweites Fenster schreibt nicht mit“ einmal, während nebenbei ein weiterer Browsertest lief. Naheliegende Ursache: Der Browser bremst verdeckte Fenster. Diese Bremse betraf auch das Programm und ist jetzt aus. Danach lief die ganze Kette zweimal durch.
 - Übersprungen: ein Kameratest mit symbolischen Links, dafür fehlt unter Windows das Recht.
-- Nicht ausführbar: `npm --prefix app run test:browser` bricht ab, weil Playwright fehlt. Das alte Skript ist für Linux gebaut und kennt die neuen Seiten nicht. Die Prüfung in Chrome (`test:ui`) deckt die Abläufe ab.
 - Einmalig von Hand gestartet: Programm aus dem Quellcode mit eigenem Datenordner und Ports 18086/18091, während die installierte App lief. Startete, zeigte den echten Autodarts-Zustand und beendete sich sauber.
-- Einmalig geprüft: Der abgelegte Stand vor 2.0 wird vom Code der Version 1.18.11 identisch eingelesen.
-- Einmalig geprüft: sechs Seiten in 1920×1080, 4K und je mit 150 % Skalierung, ohne Querscrollen und abgeschnittene Knöpfe.
+- Update von 1.18.11 auf 2.0.0 und der Rückweg laufen in jedem Probelauf mit echten, signierten Installern.
 
 ## Computergegner
 
-1.085.000 von 1.085.000 Partien gespielt, keine Abbrüche, 92 von 92 Sollwerten erreicht, 3.822 Wiedergaben ohne Abweichung. Seeds 12345 und 987654. Ob die Computer wie Menschen wirken, ist eine Annahme des Modells.
+1.635.000 von 1.635.000 Partien gespielt, keine Abbrüche, 97 von 97 Sollwerten erreicht, 6.022 Wiedergaben ohne Abweichung. Seeds 12345 und 987654. Ob die Computer wie Menschen wirken, ist eine Annahme des Modells.
 
 ## Bekannte Grenzen
 
@@ -64,7 +64,7 @@ Die Gruppen liefen mit denselben Testdateien gleichzeitig, zusammen 49 Sekunden.
 ## Nächster konkreter Arbeitsschritt
 
 - **Offener Test:** Praxistest am Board, Punkt 1 bis 5 in `V2-ABNAHME.md`.
-- **Letzter geprüfter Code:** Abschluss-Commit dieses Zweigs (`git log -1`). Davor `14bf005`.
+- **Letzter geprüfter Code:** `fec89ee`, danach nur Unterlagen und Mindestzahlen der Tests.
 - **Uncommittete Änderungen:** keine.
 - **Betroffene Dateien bei Abweichungen:** `app/tools/autodarts-source.mjs`, `app/web/wurf-eingang.mjs`.
-- **Nächster Befehl:** installierte App schließen, dann `npm --prefix desktop start`.
+- **Nächster Befehl:** installierte App schließen, dann Doppelklick auf die Testversion.

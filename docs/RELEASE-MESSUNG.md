@@ -25,7 +25,11 @@ Den Rest bestimmt der Installer. Er braucht neben den Tests 81 bis 83 s, fast al
 - Die erwartete Dauer der Veröffentlichung setzt sich aus alten Messwerten zusammen: Hochladen 24 bis 43 s, Tests auf GitHub 79 bis 142 s.
 - Schreiben der Notizen ist auf beiden Seiten nicht enthalten.
 
-## Probelauf vom 27.12.2026
+## Letzter Probelauf vom 27.12.2026
+
+Commit `fec89ee`, zusammen 3:44 min. Vorbereitung 1:52 min, 1.911 Tests bestanden, 1 übersprungen. Neu dabei ist der Rückweg: 1.18.11 darüber installiert, Bestand geöffnet, „Stand vor Version 2.0“ eingelesen, Daten und 180 Würfe identisch. Installierte App unverändert.
+
+## Erster Probelauf vom 27.12.2026
 
 | Schritt | Dauer |
 |---|---|
