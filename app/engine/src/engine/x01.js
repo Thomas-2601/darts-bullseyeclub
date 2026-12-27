@@ -117,7 +117,7 @@ export function createMatch(o = {}) {
   if (![1, 2, 3, 4].includes(botVersion)) throw new RangeError('botVersion muss 1, 2, 3 oder 4 sein');
   // Opt-in kontinuierliche Zielstärke (strength.js). Nur mit Version 1; sonst keine stille Änderung.
   const strength = o.strength === undefined || o.strength === null ? null : validStrengthConfig(o.strength);
-  if (strength && botVersion !== 1) throw new RangeError('strength ist nur mit botVersion 1 erlaubt');
+  if (strength && (strength.version === 4) !== (botVersion === 4) || strength && ![1, 4].includes(botVersion)) throw new RangeError('strength ist nur mit botVersion 1 erlaubt, Version 4 nur mit botVersion 4');
   if (strength && strength.version === 2 && strength.target > maxTargetFor(mode)) throw new RangeError(`Ziel ${strength.target} im Modus ${mode} nicht erreichbar (höchstes kalibriertes Ziel ${maxTargetFor(mode)})`);
   if (strength && strength.version === 3) {
     const mx = maxTargetForStyle(mode, strength.style);
@@ -135,6 +135,7 @@ export function createMatch(o = {}) {
       if (p.bot === undefined || p.bot === null) throw new RangeError(`Spieler ${i + 1}: strength nur für Computer`);
       if (botVersion !== 1) throw new RangeError('strength je Spieler ist nur mit botVersion 1 erlaubt');
       const pc = validStrengthConfig(p.strength);
+      if (pc.version === 4) throw new RangeError(`Spieler ${i + 1}: strength Version 4 gilt nur für das ganze Match`);
       if (pc.version === 2 && pc.target > maxTargetFor(mode)) throw new RangeError(`Spieler ${i + 1}: Ziel ${pc.target} im Modus ${mode} nicht erreichbar (höchstes kalibriertes Ziel ${maxTargetFor(mode)})`);
       if (pc.version === 3) {
         const mx = maxTargetForStyle(mode, pc.style);

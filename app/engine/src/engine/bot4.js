@@ -16,6 +16,7 @@ import { coordsToDart } from './dart-input.js';
 import { nextRandom, validateRng } from './rng.js';
 import { isInt } from './validate.js';
 import { KALIBRIERUNG } from './bot4-kalibrierung.js';
+import { feineStufe } from './bot4-ziel.js';
 
 export const BOT_VERSION_4 = 4;
 
@@ -32,7 +33,7 @@ export const STILE_4 = Object.freeze({
 export const RADIAL = 1.12, TENDENZ = 0.18, WEIT = 2.2, KETTE = 0.7, KETTENLAENGE = 6;
 
 function pruefe(stufe, stil) {
-  if (!isInt(stufe, 1, 10)) throw new RangeError('Stufe 1–10');
+  if (!isInt(stufe, 1, 10) && !(Number.isFinite(stufe) && stufe > 1 && stufe < 10)) throw new RangeError('Stufe 1–10'); // Zwischenstufen nur aus bot4-ziel.js
   if (!Object.hasOwn(STILE_4, stil)) throw new RangeError(`unbekannter Spielstil: ${stil}`);
 }
 
@@ -69,7 +70,8 @@ export function zielpunkt(ziel) {
   const a = WINKEL.get(ziel.num), r = ziel.mult === 3 ? 103 : ziel.mult === 2 ? 166 : 134.5;
   return { x: r * Math.sin(a), y: r * Math.cos(a), a };
 }
-const grundstreuung = (stufe, stil, ziel) => { const s = STILE_4[stil]; return KALIBRIERUNG.streuung[stil][stufe - 1] * (ziel.num === 25 ? s.bull : ziel.mult === 2 ? s.doppel : s.punkte); };
+const stufenstreuung = (stufe, stil) => { const l = KALIBRIERUNG.streuung[stil], i = Math.floor(stufe); return i === stufe ? l[i - 1] : Math.round(1000 * l[i - 1] * (l[i] / l[i - 1]) ** (stufe - i)) / 1000; };
+const grundstreuung = (stufe, stil, ziel) => { const s = STILE_4[stil]; return stufenstreuung(stufe, stil) * (ziel.num === 25 ? s.bull : ziel.mult === 2 ? s.doppel : s.punkte); };
 // Abweichung (radial, seitlich) in Boardkoordinaten
 const einschlag = (z, dr, dt) => { const rund = v => Math.round(v * 10) / 10; return { x: rund(z.x + dr * Math.sin(z.a) + dt * Math.cos(z.a)), y: rund(z.y + dr * Math.cos(z.a) - dt * Math.sin(z.a)) }; };
 
@@ -171,7 +173,9 @@ export function waehleFinish(rest, darts, p, end = 'double') {
 const eigeneAufnahme = (m, i) => m.visits.reduce((n, v) => n + (v.player === i ? 1 : 0), 0);
 const kleinsterRest = (m, i) => { const l = m.players.filter(q => q.index !== i).map(q => q.remaining); return l.length ? Math.min(...l) : null; };
 /** Ziel und Wurf eines Computerdarts im X01. Gemeinsame Stelle für Spiel und Prüfung beim Import. */
-export function dart4(m, p) {
+export function dart4(m, spieler) {
+  // Feine Zielstärke: gleiche Taktik und gleicher Wurf, nur mit einer Zwischenstufe.
+  const p = m.config.strength ? { ...spieler, bot: feineStufe(m.config.strength.target, spieler.type) } : spieler;
   const aim = waehleX01({ remaining: p.remaining, opened: p.opened, start: m.config.start, end: m.config.end }, 3 - m.visitDarts, p, kleinsterRest(m, p.index));
   return { aim, ...wirf4(m.rng, p, aim, { start: m.initRng.state, index: p.index, aufnahme: eigeneAufnahme(m, p.index) }) };
 }

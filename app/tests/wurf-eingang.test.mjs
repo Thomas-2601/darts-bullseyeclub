@@ -96,6 +96,11 @@ test('A07b fehlender Dart bei belegtem Anfang kann übernommen werden',async()=>
  const v=s.ansicht();assert.deepEqual(v.optionen.map(o=>o.label),['Fehlenden Dart übernehmen','Neue Aufnahme übernehmen','Bereits erfasst']);
  s.waehle('uebernehmen');assert.deepEqual(s.rest,[436,501]);await s.board([ohne('T20'),ohne('S5'),ohne('D16')]);assert.deepEqual(s.rest,[404,501]);assert.equal(s.archiv().length,3);
 });
+test('A07c Neue Aufnahme dicht neben dem alten Dart nach einem Ausfall: gefragt, kein Wurf geht verloren',async()=>{
+ const s=await start(match());await s.board(['T20','S5','S1']);assert.deepEqual(s.rest,[501-66,501]);
+ await s.board(NETZ);const dicht={segment:{name:'T20'},coords:{x:2,y:104}};await s.board([dicht],5000);assert.ok(s.ansicht(),'es wird gefragt');assert.deepEqual(s.rest,[435,501],'nichts zurückgenommen');
+ assert.equal(s.waehle('uebernehmen').ok,true);assert.deepEqual(s.rest,[435,441]);await s.board([dicht,'S20']);assert.deepEqual(s.rest,[435,421]);
+});
 test('A08 neue Quellgeneration mit kleiner Nummer: keine Wartezeit, keine Doppelwertung',async()=>{
  const s=await start(match());for(let i=0;i<4;i++){await s.board(['S1','S1','S1']);await s.board([]);}
  await s.board(['T20']);const vorher=s.rest.slice();s.quelle();await s.board(['T20']);assert.deepEqual(s.rest,vorher);assert.equal(s.ansicht(),null,'gleicher Boardstand ist eindeutig');

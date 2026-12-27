@@ -1,6 +1,6 @@
 # Computergegner 4: Simulation
 
-Kennung `raum-1-9348846e`. Gespielt: **1.085.000 von 1.085.000** Partien, Rechenzeit zusammen 18,4 Minuten auf allen Kernen.
+Kennung `raum-1-d85d2993`. Gespielt: **1.635.000 von 1.635.000** Partien, Rechenzeit zusammen 18,5 Minuten auf allen Kernen.
 
 Alle Zahlen sind simuliert. Sie belegen, dass die Computer ihre Sollwerte treffen und die Reihenfolge der Stufen stimmt. Ob sie wie Menschen werfen, bleibt ohne echte Vergleichsdaten eine Modellannahme.
 
@@ -83,6 +83,18 @@ Average und Doppelquote zeigen den Charakter, die Siegquote gegen „Ausgewogen�
 | Schwankend | 9 | 100,6 | 113,1 | 49,8 % | 0,24 | -0,3 % | 12–18 | 50,5 % (48,4–52,5 %) | ✔ |
 | Schwankend | 10 | 110,4 | 123,1 | 58,1 % | 0,40 | -0,2 % | 11–16 | 50,8 % (48,7–52,8 %) | ✔ |
 
+## Feine Zielstärke im Sparringscenter
+
+Gewünschter Average zwischen den Stufen, erreicht je Stil aus beiden Seeds. Höchstens ± 1,5 daneben, und jedes höhere Ziel muss stärker sein.
+
+| Stil | Ziel 22,5 | Ziel 25,0 | Ziel 35,0 | Ziel 45,0 | Ziel 55,0 | Ziel 65,0 | Ziel 75,0 | Ziel 85,0 | Ziel 95,0 | Ziel 105,0 | Ziel 107,5 |  |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Ausgewogen | 22,8 | 25,2 | 35,0 | 45,1 | 55,4 | 65,0 | 74,8 | 85,1 | 95,1 | 104,7 | 107,6 | ✔ |
+| Scorer | 22,6 | 25,1 | 35,0 | 45,2 | 55,6 | 64,9 | 74,9 | 85,4 | 95,2 | 104,5 | 107,6 | ✔ |
+| Doppel-Spezialist | 22,7 | 25,2 | 35,0 | 44,9 | 55,2 | 64,9 | 74,7 | 85,3 | 95,3 | 104,6 | 107,6 | ✔ |
+| Konstant | 22,7 | 25,2 | 34,9 | 45,1 | 55,3 | 64,8 | 74,8 | 85,2 | 95,2 | 104,5 | 107,6 | ✔ |
+| Schwankend | 22,5 | 25,1 | 35,0 | 45,1 | 55,5 | 64,9 | 74,7 | 85,1 | 95,4 | 104,4 | 107,6 | ✔ |
+
 ## Duelle: Anwurf, Sitz und Reihenfolge der Stufen
 
 Sitz und Anwurf wechseln unabhängig voneinander. Der Sitz darf nichts ausmachen, der Anwurf schon.
@@ -153,9 +165,9 @@ Je Stufe 1000 Partien gleicher Stufe (Maß, Anwurfvorteil) und 1000 gegen die St
 
 ## Prüfungen
 
-- Replay: 3.822 Partien aus den gespeicherten Aktionen neu gespielt, 0 Abweichungen.
+- Replay: 6.022 Partien aus den gespeicherten Aktionen neu gespielt, 0 Abweichungen.
 - Abbrüche und Auffälligkeiten: keine
-- Sollwerte: 92 von 92 erfüllt.
+- Sollwerte: 97 von 97 erfüllt.
 - Noch offen: nichts, der volle Umfang ist gerechnet.
 
 Neu rechnen: `node tools/bots4.mjs simulieren` und danach `node tools/bots4.mjs bericht`, beides im Ordner `app`. Einzelwerte stehen in `bots4.csv`.

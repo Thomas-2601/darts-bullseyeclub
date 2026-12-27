@@ -44,6 +44,17 @@ function solo({stil,stufe,seed,von,bis,streuung}){
  }
  return o;
 }
+// ---- Feine Zielstärke: trifft der simulierte Average das gewünschte Ziel auch zwischen den Stufen? Startpfad der App wie im Sparringscenter. ----
+function zielserie({stil,ziel,seed,von,bis}){
+ const o={legs:0,abbruch:0,punkte:0,darts:0,geprueft:0,abweichung:0};
+ for(let i=von;i<bis;i++){
+  const m=E.createMatch({mode:501,botVersion:4,strength:{version:4,target:ziel},players:[{name:'Computer',bot:Math.max(1,Math.min(10,Math.round(ziel/10)-1)),type:stil}],seed:mische(seed,Math.round(ziel*10),i),keepHistory:false});
+  while(!m.finished&&m.log.length<MAX_DARTS)E.playBotVisit(m);
+  if(!m.finished){o.abbruch++;continue;}o.legs++;o.darts+=m.log.length;o.punkte+=501;
+  if(i%250===0){o.geprueft++;const n=E.toRecord(E.importMatch(JSON.parse(JSON.stringify(E.exportMatch(m)))));if(JSON.stringify(n)!==JSON.stringify(E.toRecord(m)))o.abweichung++;}
+ }
+ return o;
+}
 // ---- Duelle über den produktiven Startpfad der App (S.newMatch). Stichproben werden aus den Aktionen neu gespielt und verglichen. ----
 function duell({a,b,seed,von,bis,start='straight',ende='double',modus=501}){
  const o={partien:0,abbruch:0,siegA:0,siegStart:0,siegSitz0:0,darts:0,geprueft:0,abweichung:0};
@@ -77,7 +88,7 @@ function modusPartien({spiel,stufe,stil='balanced',gegen=null,seed,von,bis}){
  }
  return o;
 }
-const ARBEIT={solo,duell,modus:modusPartien};
+const ARBEIT={solo,ziel:zielserie,duell,modus:modusPartien};
 if(!isMainThread){parentPort.on('message',t=>{const s=performance.now();try{const r=ARBEIT[t.art](t.daten);parentPort.postMessage({id:t.id,r,ms:Math.round(performance.now()-s)});}catch(e){parentPort.postMessage({id:t.id,fehler:e.stack});}});}
 
 async function rechne(teile,kerne,fertig){
@@ -85,9 +96,11 @@ async function rechne(teile,kerne,fertig){
  await Promise.all(Array.from({length:n},()=>new Promise((ok,nein)=>{const w=new Worker(fileURLToPath(import.meta.url),{workerData:1});const naechstes=()=>{if(i>=teile.length){w.terminate().then(()=>ok());return;}w.postMessage(teile[i++]);};w.on('message',m=>{if(m.fehler){w.terminate();nein(Error(m.id+': '+m.fehler));return;}fertig(m);naechstes();});w.on('error',nein);naechstes();})));
 }
 /** Alle Teilserien des vollen Umfangs mit eindeutiger Kennung. */
+export const ZIELE_FEIN=[22.5,25,35,45,55,65,75,85,95,105,107.5];
 export function plan(anteil=1){
  const t=[],teil=(art,name,daten,gesamt,paket)=>{const g=Math.max(1,Math.round(gesamt*anteil));for(let von=0;von<g;von+=paket)t.push({id:name+':'+von+'-'+Math.min(g,von+paket),serie:name,art,daten:{...daten,von,bis:Math.min(g,von+paket)}});};
  for(const seed of SEEDS)for(const stil of STILE)for(const stufe of STUFEN)teil('solo',['x01-solo',stil,stufe,seed].join('/'),{stil,stufe,seed},SOLL.legs,1000);
+ for(const seed of SEEDS)for(const stil of STILE)for(const ziel of ZIELE_FEIN)teil('ziel',['x01-ziel',stil,ziel,seed].join('/'),{stil,ziel,seed},SOLL.legs,1000);
  for(const seed of SEEDS)for(const stufe of STUFEN)teil('duell',['x01-gleich',stufe,seed].join('/'),{a:[stufe,'balanced'],b:[stufe,'balanced'],seed},SOLL.legs,1000);
  for(const seed of SEEDS)for(const stufe of STUFEN.slice(1))teil('duell',['x01-staerker',stufe,stufe-1,seed].join('/'),{a:[stufe,'balanced'],b:[stufe-1,'balanced'],seed},1000,1000);
  for(const seed of SEEDS)for(const stil of STILE.slice(1))for(const stufe of STUFEN)teil('duell',['x01-stil',stil,stufe,seed].join('/'),{a:[stufe,stil],b:[stufe,'balanced'],seed},2000,1000);
@@ -96,7 +109,7 @@ export function plan(anteil=1){
  return t;
 }
 // Die Kennung hängt am Quelltext des Computergegners: Nach jeder Änderung daran beginnt eine neue Messreihe.
-const QUELLEN=['bot4.js','bot4-kalibrierung.js','modes/bot-profile.js','modes/cricket.js','modes/killer.js','modes/rounds.js','modes/around-the-clock.js','modes/shootout170.js'];
+const QUELLEN=['bot4.js','bot4-kalibrierung.js','bot4-ziel.js','modes/bot-profile.js','modes/cricket.js','modes/killer.js','modes/rounds.js','modes/around-the-clock.js','modes/shootout170.js'];
 export const kennung=()=>KALIBRIERUNG.kennung+'-'+createHash('sha256').update(QUELLEN.map(f=>fs.readFileSync(path.join(hier,'../engine/src/engine',f),'utf8').replace(/\r/g,'')).join('\n')).digest('hex').slice(0,8);
 const lade=datei=>fs.existsSync(datei)?fs.readFileSync(datei,'utf8').split('\n').filter(Boolean).flatMap(z=>{try{return [JSON.parse(z)];}catch{return [];}}):[]; // abgeschnittene letzte Zeile zählt nicht
 

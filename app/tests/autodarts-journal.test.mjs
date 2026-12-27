@@ -41,6 +41,17 @@ test('Ausfall während der Entnahme einer unvollständigen Aufnahme wird gefragt
   const drei=[D('T20'),D('T20'),D('T20')];
   assert.deepEqual(kurz(await lauf([[0,[]],[700,drei],[700,NETZ],[5000,[]],[700,[D('T20')]]])),['T20','T20','T20','entnahme','T20']);
 });
+test('Neuer Dart dicht neben dem alten während eines Ausfalls wird gefragt und nicht als gelöscht gewertet',async()=>{
+  const drei=[D('T20',1,103),D('S5',-30,120),D('S1',30,120)];
+  for(const ms of [2600,5000,7900,60000])assert.deepEqual(kurz(await lauf([[0,[]],[700,drei],[700,NETZ],[ms,[D('T20',2,104)]]])),['T20','S5','S1','?ausfall'],ms+' ms');
+  // Auch nach zwei Darts (überworfen) ist beides möglich
+  assert.deepEqual(kurz(await lauf([[0,[]],[700,drei.slice(0,2)],[700,NETZ],[5000,[D('T20',1,103)]]])),['T20','S5','?ausfall']);
+  // Gleiche Kennung belegt denselben Dart, dann wurde wirklich gelöscht
+  const k=(d,id)=>({...d,id});
+  assert.deepEqual(kurz(await lauf([[0,[]],[700,drei.map((d,i)=>k(d,'k'+i))],[700,NETZ],[5000,[k(drei[0],'k0')]]])),['T20','S5','S1','-S1','-S5']);
+  // Kurze Lücke: niemand zieht und wirft in dieser Zeit
+  assert.deepEqual(kurz(await lauf([[0,[]],[700,drei],[700,NETZ],[700,[drei[0]]]])),['T20','S5','S1','-S1','-S5']);
+});
 test('A04 drei gleiche Treffer sind drei Darts, Kennungen eindeutig',async()=>{
   const s=await lauf([[0,[]],[700,[D('T20',1,103)]],[700,[D('T20',1,103),D('T20',2,104)]],[700,[D('T20',1.1,103),D('T20',2,104),D('T20',-1,102)]]]);
   const w=s.since(0);assert.deepEqual(w.map(e=>e.dart),[1,2,3]);assert.equal(new Set(w.map(e=>e.id)).size,3);

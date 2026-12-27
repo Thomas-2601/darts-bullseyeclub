@@ -54,7 +54,8 @@ export function checkSchema(data) {
   assertKeys(data.config, ['mode', 'start', 'end', 'legs', 'sets', 'starter', 'botVersion', 'strength', 'bullOffAfter'], 'config', ['mode', 'start', 'end', 'legs', 'sets', 'starter']);
   if (data.config.strength !== undefined) {
     validStrengthConfig(data.config.strength);
-    if (data.config.botVersion !== undefined && data.config.botVersion !== 1) throw new RangeError('config.strength nur mit botVersion 1 oder fehlend');
+    const v = data.config.botVersion;
+    if (data.config.strength.version === 4 ? v !== 4 : v !== undefined && v !== 1) throw new RangeError('config.strength nur mit botVersion 1 oder fehlend, Version 4 nur mit botVersion 4');
   }
   if (data.config.botVersion !== undefined && ![2, 3, 4].includes(data.config.botVersion)) throw new RangeError('config.botVersion nur 2, 3, 4 oder fehlend');
   const v2 = [2, 3, 4].includes(data.config.botVersion);

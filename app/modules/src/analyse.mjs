@@ -88,6 +88,13 @@ export function zielWuerfe(liste,feld=null,dart=0){
  const l=liste.filter(d=>(!feld||d.ziel===feld)&&(!dart||d.dart===dart)),verteilung={};for(const d of l)verteilung[d.feld]=(verteilung[d.feld]??0)+1;
  return {wuerfe:l,n:l.length,treffer:feld?l.filter(d=>d.feld===feld).length:null,ohneZiel:feld?liste.filter(d=>d.feld===feld&&d.ziel==null&&(!dart||d.dart===dart)).length:0,mitPosition:l.filter(d=>d.pos),verteilung};
 }
+/** Dasselbe Ziel in Übungen und im Match. Im Match zählt ein Dart nur mit erfasstem Ziel oder, beim Doppel, bei genau diesem Rest mit Double-Out. */
+export function uebungGegenMatch(liste,feld,dart=0){
+ const doppel=/^D(?:B|\d+)$/.test(feld),wert=feld==='DB'?50:2*+feld.slice(1),l=liste.filter(d=>!dart||d.dart===dart);
+ const zaehl=x=>({n:x.length,treffer:x.filter(d=>d.feld===feld).length,quote:r1(100*x.filter(d=>d.feld===feld).length,x.length),genug:x.length>=30});
+ const uebung=zaehl(l.filter(d=>d.quelle==='training'&&d.ziel===feld)),match=zaehl(l.filter(d=>d.quelle==='match'&&(d.ziel===feld||doppel&&d.ziel==null&&d.regel==='double'&&d.rest===wert)));
+ return {feld,rest:doppel?wert:null,uebung,match,abstand:uebung.genug&&match.genug?Math.round(10*(match.quote-uebung.quote))/10:null};
+}
 /** Getrennte lokale Elo-Liste: nur beendete Duelle Mensch gegen Mensch, chronologisch neu gerechnet. */
 export function eloListe(partien,{start=1500,k=24}={}){
  const l=new Map(),holen=(id,name)=>{const x=l.get(id)??{id,name,wert:start,spiele:0,siege:0};x.name=name;l.set(id,x);return x;},gesehen=new Set();

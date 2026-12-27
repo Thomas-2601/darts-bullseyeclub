@@ -19,7 +19,8 @@ test('Host-Gate: Stärke v2 bleibt auf ihrer alten Kennung', () => {
 
 test('Host-Gate: unbekannter Stil, falsche Version und fremder Modus werden abgelehnt', () => {
   assert.throws(() => S.newMatch({ ...base, strength: { version: 3, target: 60, seed: 5, style: 'x' }, players: players() }, ['p', 'c']), /Computerstil unbekannt/);
-  assert.throws(() => S.newMatch({ ...base, strength: { version: 4, target: 60, seed: 5 }, players: players() }, ['p', 'c']), /nicht freigegeben/);
+  assert.throws(() => S.newMatch({ ...base, strength: { version: 5, target: 60, seed: 5 }, players: players() }, ['p', 'c']), /nicht freigegeben/);
+  assert.throws(() => S.newMatch({ ...base, strength: { version: 4, target: 60, seed: 5 }, players: players() }, ['p', 'c']), /501-Sparring freigegeben/);
   assert.throws(() => S.newMatch({ ...base, mode: 301, strength: { version: 3, target: 60, seed: 5, style: 'scorer' }, players: players() }, ['p', 'c']), /freigegeben/);
 });
 

@@ -103,17 +103,18 @@ export function adaptiveKey(playerId,preset,style=''){
  if(typeof playerId!=='string'||!playerId||!['equal','plus5','plus10','training'].includes(preset)||typeof style!=='string')throw Error('Ungültige CPU-Vorgabe');
  return JSON.stringify([playerId,preset,style]);
 }
-export function profileTarget(db,profile,preset,style=''){
+// modell 4: räumlicher Computergegner, in jedem Stil von 20 bis 110 abgestimmt.
+export function profileTarget(db,profile,preset,style='',{modell=null}={}){
  const key=adaptiveKey(db.profile.id,preset,style);
  if(profile?.target==null)throw Error('Für diese Voreinstellung fehlen Messdaten (mindestens 3 Matches, 90 Darts, 2 Tage in 30 Tagen).');
  const goal=presetTarget(preset,profile.target),previous=db.cpuAdaptiveByProfile?.[key];
  const target=nextCpuTarget(Number.isFinite(previous)&&previous>=20&&previous<=110?previous:null,goal);
- const availability=style?reachability(target,style):{ok:true,max:110,text:'Ziel '+target+' ist mit klassischer Stärke erreichbar.'};
+ const availability=modell===4?{ok:true,max:110,text:'Der Computer spielt auf Average '+target.toFixed(1).replace('.',',')+'.'}:style?reachability(target,style):{ok:true,max:110,text:'Ziel '+target+' ist mit klassischer Stärke erreichbar.'};
  return {key,goal,target,...availability};
 }
 export function rememberCompletedTarget(db,a){
  if(!a.cpuPreset)return db;
- const style=a.options.strength?.style??'',target=a.options.strength?.target;
+ const style=a.options.strength?.version===4?a.options.players[1].type:a.options.strength?.style??'',target=a.options.strength?.target;
  if(a.fixture||!Number.isFinite(target)||target<20||target>110||a.playerIds[0]!==db.profile.id||a.playerIds[1]!=='cpu-strength')throw Error('Ungültiges abgeschlossenes CPU-Sparring');
  const key=adaptiveKey(a.playerIds[0],a.cpuPreset,style);
  return {...db,cpuAdaptiveByProfile:{...db.cpuAdaptiveByProfile,[key]:target}};

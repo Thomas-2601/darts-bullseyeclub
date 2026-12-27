@@ -9,6 +9,7 @@
 export const STRENGTH_VERSION = 1;      // Legacy (0.13.0): Stufenfolge nur aus Seed und Aufnahme, unverändert für Replays
 export const STRENGTH_VERSION_V2 = 2;   // 0.14.0: Stufenfolge je Spieler aus Match-Anfangszustand, Seed, Spielerindex, Aufnahme
 export const STRENGTH_VERSION_V3 = 3;   // 0.15.0: wie v2 plus CPU-Stil (styles.js), eigene Kalibrierung je Stil
+export const STRENGTH_VERSION_V4 = 4; // Computergegner 4 mit Zwischenstufe (bot4-ziel.js)
 export const STRENGTH_MIN = 20;      // Mitte Stufe 1
 export const STRENGTH_MAX = 110;     // Mitte Stufe 10
 export const MODES = Object.freeze({ equal: 0, plus5: 5, plus10: 10 });
@@ -104,11 +105,12 @@ export function profileFromVisits(points) {
 export function validStrengthConfig(c) {
   if (c === null || typeof c !== 'object' || Array.isArray(c)) throw new TypeError('config.strength: Objekt erwartet');
   const keys = Object.keys(c).sort().join(',');
-  const expect = c.version === STRENGTH_VERSION_V3 ? 'seed,style,target,version' : 'seed,target,version';
+  const expect = c.version === STRENGTH_VERSION_V4 ? 'target,version' : c.version === STRENGTH_VERSION_V3 ? 'seed,style,target,version' : 'seed,target,version';
   if (keys !== expect) throw new RangeError(`config.strength: Felder ${keys} (erwartet ${expect})`);
-  if (c.version !== STRENGTH_VERSION && c.version !== STRENGTH_VERSION_V2 && c.version !== STRENGTH_VERSION_V3) throw new RangeError(`config.strength.version ${c.version} unbekannt (erwartet 1, 2 oder 3)`);
+  if (c.version !== STRENGTH_VERSION && c.version !== STRENGTH_VERSION_V2 && c.version !== STRENGTH_VERSION_V3 && c.version !== STRENGTH_VERSION_V4) throw new RangeError(`config.strength.version ${c.version} unbekannt (erwartet 1 bis 4)`);
   finiteNumber(c.target, 'config.strength.target');
   if (c.target < STRENGTH_MIN || c.target > STRENGTH_MAX) throw new RangeError(`config.strength.target außerhalb ${STRENGTH_MIN}–${STRENGTH_MAX}`);
+  if (c.version === STRENGTH_VERSION_V4) return { version: c.version, target: c.target }; // nur mit botVersion 4, Stil steht beim Spieler
   validSeed(c.seed);
   if (c.version === STRENGTH_VERSION_V3) return { version: c.version, target: c.target, seed: c.seed, style: validStyle(c.style) };
   return { version: c.version, target: c.target, seed: c.seed };

@@ -146,6 +146,8 @@ export function createAutodartsSource({fetcher=globalThis.fetch,base='http://127
     if(!gleich)return vor.length>=3&&jetzt.length<3&&dauer<=LANGE_LUECKE_MS&&vor.slice(0,n).every((x,i)=>selberDart(x,jetzt[i])!==true);
     const beweis=vor.slice(0,n).map((x,i)=>selberDart(x,jetzt[i]));
     if(beweis.includes(false))return vor.length>=3&&jetzt.length<3&&dauer<=LANGE_LUECKE_MS;
+    // Weniger Darts als vorher: gelöscht oder schon gezogen und neu geworfen. Die Position allein entscheidet das nicht, nur die Kennung.
+    if(!kurzWeg&&jetzt.length<vor.length)return jetzt.every((x,i)=>!!x.kid&&x.kid===vor[i].kid);
     return kurzWeg||beweis.every(x=>x===true);
   }
   function neueAufnahme(jetzt,ctx){

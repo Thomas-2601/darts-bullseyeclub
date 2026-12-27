@@ -11,16 +11,19 @@ export const BOT2_ENGINE_VERSION='0.10.0';
 export const STRENGTH_ENGINE_VERSION='0.14.0-strength-v2';
 // 0.15.0: Stärke v3 mit CPU-Stil. Eigene Kennung, damit v2-Matches unverändert bleiben.
 export const STRENGTH_ENGINE_VERSION_V3='0.15.0-cpu-pro';
+// V2: räumliches Wurfmodell mit feiner Zielstärke zwischen den Stufen (Sparringscenter).
+export const BOT4_ZIEL_ENGINE_VERSION='2.0.0-bots4-ziel-1';
 // V2: räumliches Wurfmodell für alle neuen Partien mit Computer. Ältere Partien behalten ihre Kennung und ihre Engine.
 export const BOT4_ENGINE_VERSION='2.0.0-bots4-raum-1';
-export const supportsReplayVersion=v=>[ENGINE_VERSION,BOT2_ENGINE_VERSION,BOT4_ENGINE_VERSION,STRENGTH_ENGINE_VERSION,STRENGTH_ENGINE_VERSION_V3].includes(v);
+export const supportsReplayVersion=v=>[ENGINE_VERSION,BOT2_ENGINE_VERSION,BOT4_ENGINE_VERSION,BOT4_ZIEL_ENGINE_VERSION,STRENGTH_ENGINE_VERSION,STRENGTH_ENGINE_VERSION_V3].includes(v);
 function releasedTag(o){
  if(o?.botVersion!=null&&![1,2,4].includes(o.botVersion))throw Error('Diese Computer-Version ist noch nicht für die App freigegeben.');
  if(Array.isArray(o?.players)&&o.players.some(p=>p?.strength!=null))throw Error('Zielstärke je Spieler ist noch nicht freigegeben.');
  if(o?.strength!=null){
   const c=o.strength;
   // Freigegeben: kalibriertes 501-Sparring Straight-In / Double-Out, Mensch gegen CPU.
-  if((o.botVersion??1)!==1||o.mode!==501||o.start!=='straight'||o.end!=='double'||!Array.isArray(o.players)||o.players.length!==2||o.players[0]?.bot!=null||!Number.isInteger(o.players[1]?.bot))throw Error('Zielstärke nur im kalibrierten 501-Sparring freigegeben.');
+  if((o.botVersion??1)!==(c.version===4?4:1)||o.mode!==501||o.start!=='straight'||o.end!=='double'||!Array.isArray(o.players)||o.players.length!==2||o.players[0]?.bot!=null||!Number.isInteger(o.players[1]?.bot))throw Error('Zielstärke nur im kalibrierten 501-Sparring freigegeben.');
+  if(c.version===4)return BOT4_ZIEL_ENGINE_VERSION;
   if(c.version===2)return STRENGTH_ENGINE_VERSION;
   if(c.version===3){if(!STYLES.includes(c.style))throw Error('Computerstil unbekannt.');return STRENGTH_ENGINE_VERSION_V3;}
   throw Error('Zielstärke-Version nicht freigegeben.');
