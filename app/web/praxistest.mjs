@@ -17,7 +17,7 @@ const ANWEISUNG={
  gewonnen:['Gewinne eine Runde.','Bring den Rest genau auf 0. Ein Doppel ist nicht nötig.'],
  korrektur:['Korrigiere einen Dart in Autodarts.','Wirf einen Dart. Ändere ihn in Autodarts auf ein falsches Feld und danach wieder auf das richtige. BullseyeClub muss beides mitmachen.'],
  neustart:['Starte diese Testversion mitten in der Aufnahme neu.','1. Wirf genau 2 Darts und lass sie stecken. 2. Schließ dieses Fenster. 3. Öffne die Testversion wieder. 4. Wirf den dritten Dart.'],
- ausfall:['Beende Autodarts und starte es wieder.','1. Wirf 1 Dart und lass ihn stecken. 2. Beende Autodarts ganz. 3. Warte, bis hier „Autodarts ist weg“ steht. 4. Starte Autodarts wieder. 5. Fragt BullseyeClub nach, antworte so, wie es wirklich war. 6. Spiel noch eine ganze Aufnahme.']
+ ausfall:['Beende Autodarts und starte es wieder.','1. Wirf 1 Dart und lass ihn stecken. 2. Beende Autodarts ganz. 3. Warte, bis hier „Autodarts ist weg“ steht. 4. Starte Autodarts wieder und drücke dort auf Start. 5. Fragt BullseyeClub nach, antworte so, wie es wirklich war. 6. Spiel noch eine ganze Aufnahme.']
 };
 const SPAETER=['neustart','ausfall'];
 export const SPIELER=['praxistest-1','praxistest-2'];
@@ -88,7 +88,7 @@ export function antworte(p,active,key,{wahr=null,spielerFalsch=false}={}){
 /** Was ist als Nächstes zu tun? */
 export function naechster(p,active){
  const k=[...ZIELE.map(z=>z[0]).filter(k=>!SPAETER.includes(k)),...SPAETER].find(k=>!p.ziele[k]);
- if(k)return {id:k,titel:ANWEISUNG[k][0],text:k==='ausfall'&&p.weg&&!p.weg.zurueck?'Autodarts ist weg. Starte es jetzt wieder.':k==='ausfall'&&p.weg?.zurueck?'Autodarts ist wieder da. Beantworte offene Fragen und spiel noch eine ganze Aufnahme.':ANWEISUNG[k][1]};
+ if(k)return {id:k,titel:ANWEISUNG[k][0],text:k==='ausfall'&&p.weg&&!p.weg.zurueck?'Autodarts ist weg. Starte es jetzt wieder und drücke dort auf Start.':k==='ausfall'&&p.weg?.zurueck?'Autodarts ist wieder da. Beantworte offene Fragen und spiel noch eine ganze Aufnahme.':ANWEISUNG[k][1]};
  const fehlen=SOLL-bestaetigt(p,active);
  if(offene(p,active).length)return {id:'pruefen',titel:'Beantworte noch die offene Frage.',text:''};
  return fehlen>0?{id:'rest',titel:'Spiel einfach weiter.',text:'Noch '+fehlen+' bestätigte Darts bis zum Ende.'}:{id:'fertig',titel:'Alles erledigt.',text:'Die Datei wird geschrieben.'};

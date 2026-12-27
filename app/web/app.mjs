@@ -1555,7 +1555,7 @@ function testlauf(){
 }
 // ---- Praxistest: geführtes Spiel am echten Board, nur in der Testversion. Regeln und Auswertung stehen in praxistest.mjs. ----
 const PT_KEY='bullseyeclub.praxistest';
-let pt=null,ptEdit=null,ptHtml='',ptBoard=null,ptMeldung='',ptSpeichern=null;
+let pt=null,ptEdit=null,ptHtml='',ptBoard=null,ptSieht='',ptMeldung='',ptSpeichern=null;
 function praxisLaden(){
  try{pt=JSON.parse(localStorage.getItem(PT_KEY)||'null');}catch(e){pt=null;}
  if(pt&&pt.v!==1)pt=null;
@@ -1573,15 +1573,18 @@ async function praxisRoh(){
 }
 function praxisTakt(status,events,meldungen){
  if(!testversion)return;
- if(status&&JSON.stringify(status.board)!==JSON.stringify(ptBoard)){ptBoard=status.board;if(page==='praxistest'&&!praxisLaeuft())render();}
+ const sieht=JSON.stringify([status?.board,status?.state==='stopped',status?.reachable]);
+ if(status&&sieht!==ptSieht){ptSieht=sieht;ptBoard=status.board;if(page==='praxistest'&&!praxisLaeuft())render();}
  if(!praxisLaeuft())return;
  const alt=pt;praxisMerke(PT.beobachte(pt,{status,events,meldungen,active:db.active,fall:!!W.eingang(db).fall}));
  if(pt!==alt||events.length)praxisRoh().catch(()=>{});
  praxisZeigen();praxisEnde();
 }
+const ptGestoppt=()=>adLive.reachable===true&&adLive.state==='stopped';
 // Vom Wurfplatz lesbar: wer ist dran, wie viel Rest, oder warten.
 function praxisDran(offen){
  const l=W.lage(db.active);if(W.eingang(db).fall)return '<p class="pt-dran">Beantworte zuerst die Rückfrage oben.</p>';
+ if(ptGestoppt())return '<p class="pt-dran">Drücke in Autodarts auf Start. Vorher kommt kein Wurf an.</p>';
  if(offen)return '<p class="pt-dran">Noch nicht ziehen. Erst die Frage beantworten.</p>';
  return '<p class="pt-dran">'+(l.bot?'Der Computer wirft. Zieh deine Darts und warte kurz.':esc(l.name)+' wirft Dart '+(l.darts+1)+' · Rest '+l.rest)+'</p>';
 }
@@ -1660,7 +1663,7 @@ function praxistest(){
  if(praxisLaeuft())return kopf+card('Der Test läuft',nav('active','Weiter testen','primary'));
  const b=ptBoard??[],da=adLive.reachable===true;
  return kopf+(db.active?card('Laufende Einheit','<p>Beende zuerst die laufende Einheit.</p>'+nav('active','Zur Einheit')):'')+card('So geht es','<ol><li>Du spielst abwechselnd Spieler 1 und Spieler 2. Dazu kommt ein Computer.</li><li>Oben im Spiel steht immer, was als Nächstes dran ist.</li><li>Nach jeder Aufnahme drückst du „Ja, stimmt“ oder „Nein“. Schau dafür aufs Board, bevor du die Darts ziehst.</li><li>Nach 50 bestätigten Darts und allen Schritten schreibt die Testversion die Datei selbst.</li></ol><p>Rechne mit etwa 20 bis 30 Minuten. Du kannst jederzeit schließen und später weitermachen.</p>')+
-  card('Vor dem Start','<ul class="pt-ziele"><li class="'+(da?'ok':'jetzt')+'"><span aria-hidden="true">'+(da?'✓':'○')+'</span> '+(da?'Autodarts ist verbunden.':'Autodarts ist noch nicht verbunden.')+'</li><li class="'+(b.length===2?'ok':'jetzt')+'"><span aria-hidden="true">'+(b.length===2?'✓':'○')+'</span> Wirf 2 Darts und lass sie stecken. Am Board laut Autodarts: <b>'+(b.length?b.map(ptFeld).map(esc).join(', '):'keine Darts')+'</b>.</li></ul><div class="row">'+(da?'':btn('ad-app-start','Autodarts starten'))+btn('praxis:start',b.length||!da?'Testspiel starten':'Ohne steckende Darts starten','primary',da&&!db.active?'':'disabled')+'</div>');
+  card('Vor dem Start','<ul class="pt-ziele"><li class="'+(da?'ok':'jetzt')+'"><span aria-hidden="true">'+(da?'✓':'○')+'</span> '+(da?'Autodarts ist verbunden.':'Autodarts ist noch nicht verbunden.')+'</li>'+(da?'<li class="'+(ptGestoppt()?'jetzt':'ok')+'"><span aria-hidden="true">'+(ptGestoppt()?'○':'✓')+'</span> '+(ptGestoppt()?'Das Board ist angehalten. Drücke in Autodarts auf Start.':'Das Board läuft.')+'</li>':'')+'<li class="'+(b.length===2?'ok':'jetzt')+'"><span aria-hidden="true">'+(b.length===2?'✓':'○')+'</span> Wirf 2 Darts und lass sie stecken. Am Board laut Autodarts: <b>'+(b.length?b.map(ptFeld).map(esc).join(', '):'keine Darts')+'</b>.</li></ul><div class="row">'+(da?'':btn('ad-app-start','Autodarts starten'))+btn('praxis:start',b.length||!da?'Testspiel starten':'Ohne steckende Darts starten','primary',da&&!ptGestoppt()&&!db.active?'':'disabled')+'</div>');
 }
 // Protokoll für die Fehlersuche: nur Ereignisse und Zustandswechsel, ohne Namen, IDs oder Schlüssel. Wird im Fehlerpaket mitgeschickt.
 let dlogBuf=[],dlogPrev={};

@@ -63,6 +63,7 @@ test('Oberfläche',nebeneinander,async t=>{
   const a=await app({interval:50,testversion:true});t.after(()=>a.zu());const k=await B.kontext(),s=await k.seite();
   await s.ruf('Page.navigate',{url:a.url+'style.css'});await s.warte("location.pathname.endsWith('style.css')&&document.readyState==='complete'");await s.js("localStorage.setItem('bullseyeclub.welcomed','1')");
   await a.board([]);await s.lade(a.url+'#home');await s.warte("document.querySelector('#app').innerText.includes('Praxistest mit Autodarts')");await s.klick('#app [data-nav="praxistest"]');
+  await a.board([],'stopped');await s.warte("document.querySelector('#app').innerText.includes('Drücke in Autodarts auf Start')&&document.querySelector('[data-action=\"praxis:start\"]').disabled",'angehaltenes Board');
   await a.board(['S20','S5']);await s.warte("document.querySelector('#app').innerText.includes('S20, S5')",'Darts am Board sichtbar');if(process.env.BILDER)await s.bild(process.env.BILDER+'/1-start.png',true);
   await s.aktion('praxis:start');await s.warte("document.querySelector('#praxis').innerText.includes('Zieh jetzt die Darts')");
   const zahl="Number(/(\\d+) von 50/.exec(document.querySelector('#praxis').innerText)?.[1]??50)",ziel=k=>s.warte("JSON.parse(localStorage.getItem('bullseyeclub.praxistest')).ziele."+k+"?.ok===true",'Schritt '+k);
@@ -83,7 +84,7 @@ test('Oberfläche',nebeneinander,async t=>{
   await s.warte("document.querySelector('#praxis').innerText.includes('mitten in der Aufnahme neu')");await dran();
   const n="JSON.parse(localStorage.getItem('darts-tracker-next-v1')).active.actions.length",n0=await s.js(n);await a.board(['S1','S2']);await s.warte(n+'==='+(n0+2));await s.js("location.hash='home'");await a.neustart();await s.neuLaden();
   await ziel('neustart');assert.equal(await s.js('location.hash'),'#active','springt zurück ins Spiel');assert.equal(await s.js(n),n0+2);await zug(['S1','S2','S3']);
-  await dran();if(process.env.BILDER)await s.bild(process.env.BILDER+'/5-dran.png');await a.board(['S4']);await a.trenne(300);await s.warte("document.querySelector('#praxis').innerText.includes('Autodarts ist weg')");a.verbinde();await a.board(['S4']);await s.warte("document.querySelector('#praxis').innerText.includes('wieder da')");await zug(['S4','S1','S2']);await ziel('ausfall');
+  await dran();if(process.env.BILDER)await s.bild(process.env.BILDER+'/5-dran.png');await a.board(['S4']);await a.trenne(300);await s.warte("document.querySelector('#praxis').innerText.includes('Autodarts ist weg')");a.verbinde();await a.board(['S4'],'stopped');await s.warte("document.querySelector('.pt-dran').innerText.includes('auf Start')",'Hinweis nach Neustart');await a.board(['S4']);await s.warte("document.querySelector('#praxis').innerText.includes('wieder da')");await zug(['S4','S1','S2']);await ziel('ausfall');
   for(let i=0;i<25&&await s.js("location.hash")==='#active';i++)await zug(['S1','S2','S3']);
   await s.warte("document.querySelector('#app').innerText.includes('Ergebnis:')",'Ergebnis');if(process.env.BILDER)await pause(1500);if(process.env.BILDER)await s.bild(process.env.BILDER+'/4-ergebnis.png',true);
   const ordner=path.join(a.dataDir,'praxistest'),l=fs.readdirSync(ordner);assert.equal(l.length,1);const d=JSON.parse(fs.readFileSync(path.join(ordner,l[0]),'utf8'));
