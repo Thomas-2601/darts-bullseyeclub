@@ -20,7 +20,7 @@ async function start(t,active,{extra={},hash='active',ls={},fenster={}}={}){
 const x01=(namen,o={})=>match(o,['ich','v','c','d'].slice(0,namen.length),namen.map(mensch));
 const nebeneinander={concurrency:6};
 test('Oberfläche',nebeneinander,async t=>{
- const teile=[];const fall=(name,fn)=>teile.push(t.test(name,{timeout:45000},fn));
+ const teile=[];const fall=(name,fn)=>{if(process.env.NUR&&!name.includes(process.env.NUR))return;teile.push(t.test(name,{timeout:45000},fn));};
  fall('Wurf kommt an, wird gezeichnet, überlebt Neuladen und liegt im Archiv',async t=>{
   const {a,s,punkte}=await start(t,match());
   await a.board(['T20']);await punkte(441,501);await a.board(['T20','S5','D16']);await punkte(404,501);
@@ -203,5 +203,37 @@ test('Oberfläche',nebeneinander,async t=>{
   await s.js("(()=>{const e=document.querySelector('.ib[data-action=\"an-ziel:D8\"]');e.focus();e.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));})()");await s.warte("document.querySelector('.an-board').innerText.includes('Kein belegter Versuch auf D8')");
   await s.js("(()=>{const e=document.querySelector('[data-an=quelle]');e.value='match';e.dispatchEvent(new Event('change',{bubbles:true}));})()");await s.warte("document.querySelector('#app').innerText.includes('Keine Würfe in dieser Auswahl')");await s.klick('[data-action="an-weg"]');await s.warte("document.querySelector('.an-board')");assert.deepEqual(s.fehler,[]);
  });
+ // Löst den früheren Playwright-Test (app/tools/browser-check.mjs) ab, gleiche Schritte ohne Zusatzpaket. Die Akademie-Seite aus dem alten Test gibt es in der App nicht mehr.
+ fall('Rundgang: Profil, Solo-Partie, Training mit Neuladen, Plan, Statistik, Checkout, Karriere, schmales Fenster',async t=>{
+  const {s}=await start(t,null,{hash:'settings',extra:{profile:{id:'ich',name:'Spieler'},friends:[]}});
+  const geh=async p=>{await s.js("location.hash="+JSON.stringify(p));await s.warte("document.querySelector('nav [aria-current]')?.dataset.nav==="+JSON.stringify(p)+"||location.hash==="+JSON.stringify('#'+p));await pause(60);},hat=w=>s.warte("document.querySelector('#app').innerText.toLowerCase().includes("+JSON.stringify(w.toLowerCase())+")",'Text: '+w);
+  const setze=(sel,v)=>s.js("(()=>{const e=document.querySelector("+JSON.stringify(sel)+");e.value="+JSON.stringify(v)+";e.dispatchEvent(new Event('change',{bubbles:true}));})()"),sende=f=>s.klick(f+' button:not([type=button]):not([data-action])');
+  const hand=async()=>{if(await s.js("!!document.querySelector('[data-action=\"mode-manual\"]')"))await s.aktion('mode-manual');await pause(250);};
+  await geh('players');await setze('#profile-form input','Thomas');await sende('#profile-form');await s.warte("JSON.parse(localStorage.getItem('darts-tracker-next-v1')).profile.name==='Thomas'");await setze('#friend-form input','Vanessa');await sende('#friend-form');await hat('Vanessa');
+  await geh('play');await setze('#match-form [name=opponent]','solo');await setze('#match-form [name=mode]','101');await sende('#match-form');await hat('101');await hand();
+  await s.aktion('mult:T');await s.aktion('hit:T20');await hat('41');await s.aktion('mult:S');await s.aktion('hit:S1');await hat('40');await s.aktion('mult:D');await s.aktion('hit:D20');await hat('Match beendet');await s.aktion('finish-match');await s.warte("JSON.parse(localStorage.getItem('darts-tracker-next-v1')).matches.length===1",'Partie gespeichert');
+  await geh('training');await s.aktion('train-setup:segment');await setze('#training-form [name=target]','D20');await setze('#training-form [name=limit]','2');await sende('#training-form');await hand();await s.aktion('mult:D');await s.aktion('hit:D20');await s.neuLaden();await hand();await s.js("document.querySelector('[data-action=\"mult:S\"]')?.click()");await s.aktion('hit:S20');await hat('Training beendet');await s.aktion('undo');await s.warte("JSON.parse(localStorage.getItem('darts-tracker-next-v1')).active.session.events.length===1");await hand();await s.aktion('hit:S20');await hat('Training beendet');await s.aktion('finish-training');await s.warte("JSON.parse(localStorage.getItem('darts-tracker-next-v1')).trainingSessionsV1.length===1",'Training gespeichert');
+  await geh('stats');await hat('Matchanalyse');await hat('Analyse');
+  await geh('checkout');await sende('#checkout-form');await hat('T20');
+  await geh('career');await sende('#career-form');await hat('Rookie League');await s.aktion('simulate');await hat('Spieltag 1');await s.aktion('fixture');await hat('501');await s.neuLaden();await hat('501');
+  const db=await s.db();assert.equal(db.matches.length,1);assert.equal(db.trainingSessionsV1.length,1);assert.equal(db.competitions[0].fixtures.filter(f=>f.result).length,3);assert.ok(db.active.fixture);
+  await s.groesse(390,844);await s.neuLaden();for(const p of ['active','career','home']){await geh(p);assert.ok(await s.js("document.documentElement.scrollWidth<=innerWidth"),p+' läuft bei 390 Punkten Breite seitlich über');}
+  assert.deepEqual(s.fehler,[]);
+ });
+ fall('Alle Seiten in fünf Größen: kein Querscrollen, kein abgeschnittener Knopf',async t=>{
+  const {s}=await start(t,x01(['Maximilian Oberhuber-Lindenthal','Ben']),{hash:'home'}),seiten=await s.js("import('./navigation.mjs').then(m=>[...new Set(['active',...m.groups.flatMap(g=>g[1])])])");assert.ok(seiten.length>=25);
+  // Bildschirm und Skalierung in Windows: 150 % heißt zwei Drittel der Punkte.
+  for(const [name,b,h,f] of [['1366×768',1366,768,1],['1366×768 mit 150 %',911,512,1.5],['1920×1080',1920,1080,1],['4K',3840,2160,1],['4K mit 150 %',2560,1440,1.5]]){
+   await s.groesse(b,h,f);
+   for(const p of seiten){
+    const m=await s.js(messen(p,""));
+    assert.deepEqual(m,{l:[],leer:false},p+' bei '+name);
+   }
+  }
+  // Gegenprobe: Die Messung muss einen Knopf außerhalb und einen abgeschnittenen Text wirklich finden.
+  const falsch=await s.js(messen('home',"document.querySelector('#app').insertAdjacentHTML('beforeend','<button style=position:absolute;left:99vw;width:200px>X</button><button style=width:40px;overflow:hidden;white-space:nowrap>Sehr langer Text im Knopf</button>');"));assert.ok(falsch.l.some(x=>x.startsWith('Knopf außerhalb'))&&falsch.l.some(x=>x.startsWith('Text abgeschnitten')),JSON.stringify(falsch.l));
+  assert.deepEqual(s.fehler,[]);
+ });
+ const messen=(p,vorher)=>"(async()=>{location.hash="+JSON.stringify(p)+";for(let i=0;i<3;i++)await new Promise(r=>requestAnimationFrame(r));"+vorher+"const l=[];if(document.documentElement.scrollWidth>innerWidth)l.push('Seite '+document.documentElement.scrollWidth+' statt '+innerWidth);for(const e of document.querySelectorAll('#app button,#app a.btn,#topinfo button,header button')){const r=e.getBoundingClientRect();if(!r.width||!e.checkVisibility())continue;const c=getComputedStyle(e);if(e.scrollWidth>e.clientWidth+1&&c.overflowX!=='visible'&&c.display!=='inline')l.push('Text abgeschnitten: '+e.innerText.slice(0,40));let q=e.parentElement,rollt=false;while(q&&q!==document.body){if(['auto','scroll'].includes(getComputedStyle(q).overflowX))rollt=true;q=q.parentElement;}if(!rollt&&(r.right>innerWidth+1||r.left<-1))l.push('Knopf außerhalb: '+e.innerText.slice(0,40));}return {l,leer:document.querySelector('#app').innerText.trim().length<20};})()";
  await Promise.all(teile);
 });

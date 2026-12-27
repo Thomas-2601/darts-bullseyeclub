@@ -30,7 +30,21 @@ export async function updateProbe({ordner,alt,neu,srv,daten}){
   erg.push(`Daten unverändert: ${b.matches.length} Partien, ${b.trainingSessionsV1.length} Trainingseinheiten, laufendes Spiel ${b.active?'vorhanden':'fehlt'}`);
   const w=await s.bis("new Promise((r,x)=>{const o=indexedDB.open('bullseyeclub-wuerfe');o.onerror=x;o.onsuccess=()=>{const q=o.result.transaction('wuerfe').objectStore('wuerfe').count();q.onsuccess=()=>r(q.result);};})",'Wurfarchiv').catch(()=>0),soll=JSON.parse(daten['bullseyeclub.autodartsWuerfe.v1']).length;if(w!==soll)throw Error('Wurfarchiv hat '+w+' statt '+soll+' Würfe');erg.push(w+' gespeicherte Würfe übernommen');
   await s.bis("document.querySelector('.upd-chip')?.innerText.includes('aktuell')",'Meldung „aktuell“');if(s.fehler.length)throw Error('Fehler in der Oberfläche: '+s.fehler[0]);
+  const vorstand=await s.js("Promise.all([import('./vorstand.mjs'),import('./full-backup.mjs')]).then(async([v,f])=>JSON.stringify(await f.makeSnapshot(v.vorstandDaten(await (await v.idbStand()).lese()))))");
   await s.beende();s=null;
+  // Rückweg: alte Version darüber installieren, danach die abgelegte Vollsicherung über die Oberfläche der alten Version einlesen.
+  await setup(alt.datei,['/S','/currentuser','/D='+programm]);nimmAnschluss(ANSCHLUSS.alt);profil(programm,{server:srv.url});s=await starte(exe);
+  const v1=await s.js("import('./release-safety.mjs').then(m=>m.APP_VERSION)");if(v1!==alt.version)throw Error('Nach dem Rückweg läuft '+v1);
+  const offen=await s.js("import('./store.mjs').then(m=>{const d=m.load(localStorage);return [d.matches.length,d.trainingSessionsV1.length,!!d.active];})");if(offen.join()!==[a.matches.length,a.trainingSessionsV1.length,!!a.active].join())throw Error('Version '+alt.version+' liest nach dem Rückweg nur '+offen.join(', '));
+  if(s.fehler.length)throw Error('Fehler in der alten Oberfläche: '+s.fehler[0]);erg.push('Rückweg: Version '+alt.version+' darüber installiert, öffnet alle '+offen[0]+' Partien und '+offen[1]+' Trainingseinheiten');
+  const datei=path.join(ordner,'stand-vor-2.0.json');fs.writeFileSync(datei,vorstand);
+  const da=await s.js('location.href');await s.ruf('Page.enable');await s.ruf('Page.navigate',{url:new URL('style.css',da).href});await s.bis("location.pathname.endsWith('style.css')&&document.readyState==='complete'",'Speicher leeren');await s.js("localStorage.clear();localStorage.setItem('bullseyeclub.welcomed','1')");
+  await s.ruf('Page.navigate',{url:da.split('#')[0]+'#settings'});await s.bis("!!document.querySelector('#full-import')",'Einstellungen der alten Version');await s.js('window.confirm=()=>true');
+  const {root}=await s.ruf('DOM.getDocument'),{nodeId}=await s.ruf('DOM.querySelector',{nodeId:root.nodeId,selector:'#full-import'});await s.ruf('DOM.setFileInputFiles',{nodeId,files:[datei]});
+  await s.bis("(()=>{const b=document.querySelector('[data-action=\"full-restore\"]');if(!b||b.disabled)return false;b.click();return true;})()",'Alte Version nimmt die Vollsicherung an');
+  const zurueck=JSON.parse(await s.bis("localStorage.getItem('"+K+"')",'Wiederhergestellter Stand')),anders=Object.keys(a).filter(k=>JSON.stringify(a[k])!==JSON.stringify(zurueck[k]));if(anders.length)throw Error('Rückweg verändert: '+anders.join(', '));
+  const wz=await s.js("JSON.parse(localStorage.getItem('bullseyeclub.autodartsWuerfe.v1')??'[]').length");if(wz!==soll)throw Error('Rückweg: '+wz+' statt '+soll+' Würfe');
+  if(s.fehler.length)throw Error('Fehler in der alten Oberfläche: '+s.fehler[0]);erg.push('Vollsicherung „Stand vor Version 2.0“ dort eingelesen: Daten und '+wz+' Würfe identisch');await s.beende();s=null;
  }finally{
   if(s)await s.beende().catch(()=>{});nimmAnschluss(ANSCHLUSS.alt);
   if(fs.existsSync(unins)){await setup(unins,['/S','/currentuser']).catch(()=>{});for(let i=0;i<100&&fs.existsSync(exe);i++)await warte(200);if(fs.existsSync(exe))erg.push('ACHTUNG: Die Probefassung wurde nicht vollständig entfernt: '+programm);else erg.push('Probefassung wieder entfernt');}
@@ -64,7 +78,7 @@ export async function probelauf(projekt,{melde,version,behalten}){
    const bau=(q,n)=>installer({quelle:q,projekt,log:path.join(o,'bau-'+n+'.txt'),aus:path.join(o,'bau-'+n),zusatz:PROBE_BAU,env:{ELECTRON_BUILDER_COMPRESSION_LEVEL:'1'}});
    const l=await Promise.all([bau(alt,'alt'),bau(quelle,'neu')]);return {l,zeilen:['Zwei signierte Installer mit eigener Kennung „'+PROBE_NAME+'“']};})).l;
   srv.ersatz['BullseyeClub-Setup-'+m.version+'.exe']=ineu;
-  await schritt('5. Update von '+m.vorher+' auf '+m.version,async()=>{
+  await schritt('5. Update von '+m.vorher+' auf '+m.version+' und zurück',async()=>{
    const {szenen}=await import(pathToFileURL(path.join(HIER,'..','szenen.mjs')).href),l=szenen(),db=l.find(x=>x.bild==='matchende').db,w=l.find(x=>x.bild==='camera').ls;
    return {zeilen:await updateProbe({ordner:o,alt:{datei:ia,version:m.vorher},neu:{version:m.version},srv,daten:{'darts-tracker-next-v1':JSON.stringify({...db,active:l.find(x=>x.bild==='klaerung').db.active}),'bullseyeclub.welcomed':'1',...w}})};});
   await schritt('6. Installierte App unberührt',async()=>{const n=await installierteApp();if(n!==vorApp)throw Error('Die installierte App hat sich während des Probelaufs verändert');return {zeilen:['Einträge, Programmdateien und laufende Prozesse sind gleich geblieben']};});

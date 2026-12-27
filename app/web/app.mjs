@@ -1627,7 +1627,7 @@ let upd=null,updBusy=false,updAt=0;
 const verNum=v=>String(v).replace(/^v/i,'').split('.').map(n=>parseInt(n,10)||0);
 const verNewer=(a2,b2)=>{const x=verNum(a2),y=verNum(b2);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0);}return false;};
 async function updCheck(manual){
- if(updBusy)return;updBusy=true;if(manual){upd={state:'busy'};render();}
+ await fassungBereit;if(updBusy||testversion)return;updBusy=true;if(manual){upd={state:'busy'};render();}
  try{
   const r=await fetch('https://api.github.com/repos/'+UPD_REPO+'/releases/latest?_='+Date.now(),{cache:'no-store',headers:{Accept:'application/vnd.github+json'}});
   if(!r.ok)throw Error('GitHub antwortet mit '+r.status);
@@ -1641,15 +1641,16 @@ async function updCheck(manual){
 }
 const updAsset=(re)=>(upd?.assets||[]).find(x=>re.test(x.name)&&!/-ci\./.test(x.name));
 let updLater=false,updRun=null;
-let desktopSvc=null;
+let desktopSvc=null,testversion=false;
 // PC-Programm: am Electron-Fenster oder daran erkennbar, dass der lokale Update-Dienst antwortet (auch im Browser-Tab).
 const isDesktopApp=()=>/Electron/i.test(navigator.userAgent)||desktopSvc===true;
-try{if(typeof fetch==='function'&&typeof location!=='undefined'&&/^https?:$/.test(location.protocol||''))fetch('/api/update/progress',{cache:'no-store'}).then(r=>{desktopSvc=r.ok;}).catch(()=>{});}catch(e){}
+let fassungBereit=null;
+try{if(typeof fetch==='function'&&typeof location!=='undefined'&&/^https?:$/.test(location.protocol||''))fassungBereit=fetch('/api/update/progress',{cache:'no-store'}).then(async r=>{desktopSvc=r.ok;testversion=(await r.json()).testversion===true;if(testversion){document.title='BullseyeClub Testversion';topInfo();if(page==='settings')render();}}).catch(()=>{});}catch(e){}
 // Kopfzeile: Version und Update-Hinweis. Nur dieser kleine Bereich wird neu gezeichnet, die Seite bleibt unverändert.
 function topInfo(){
  const el=$('#topinfo');if(!el)return;
  const st=upd?.state;
- const chip=st==='new'?'<button class="upd-chip" data-action="upd-open">Update '+esc(upd.latest)+' verfügbar</button>':
+ const chip=testversion?'<span class="upd-chip test" title="Eigene Testdaten, getrennt von der installierten App. Keine Updates.">Testversion</span>':st==='new'?'<button class="upd-chip" data-action="upd-open">Update '+esc(upd.latest)+' verfügbar</button>':
   st==='busy'?'<span class="upd-chip quiet">prüft …</span>':
   st==='current'?'<span class="upd-chip ok">aktuell</span>':
   st==='error'?'<span class="upd-chip bad" title="'+esc(upd.msg)+'">Update-Prüfung nicht möglich</span>':'';
@@ -1716,6 +1717,7 @@ async function updNow(){
  location.reload();
 }
 function updPanel(){
+ if(testversion)return card('Updates','<p><b>Testversion '+esc(R.APP_VERSION)+'</b></p><p class="muted">Sie hat eigene Testdaten und installiert keine Updates. Deine normale App bleibt unberührt.</p>');
  const on=pref('updAuto',true),isAndroid=!!window.BullseyeAndroid,isDesktop=isDesktopApp();
  const want=isAndroid?/\.apk$/i:isDesktop?/Setup.*\.exe$/i:null,a2=want?updAsset(want):null;
  let st='<p class="muted">Du hast Version '+esc(R.APP_VERSION)+'. Die Prüfung läuft bei jedem Start und fragt nur öffentlich bei GitHub nach der neuesten Version, es werden keine Daten von dir gesendet.</p>';

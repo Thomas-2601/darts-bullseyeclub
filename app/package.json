@@ -10,7 +10,7 @@
     "test": "node --test engine/tests/*.test.js modules/tests/*.test.mjs tests/*.test.mjs",
     "sim": "node tools/simulate-statistics.mjs",
     "start": "node tools/serve.mjs",
-    "test:browser": "node tools/browser-check.mjs",
+    "test:browser": "npm --prefix ../desktop run test:ui",
     "benchmark:mega": "node tools/mega-benchmark.mjs"
   },
   "devDependencies": {

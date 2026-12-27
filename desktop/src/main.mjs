@@ -4,14 +4,15 @@ import {fileURLToPath} from 'node:url';
 import fs from 'node:fs';
 import {startAll} from './launcher.mjs';
 import {probeStand} from './probe.mjs';
+import {testStand,NORMAL,TEST_NAME} from './testversion.mjs';
 
 const here=path.dirname(fileURLToPath(import.meta.url));
 // Eingebaut: payload neben dem Programm. Entwicklung: das Paketverzeichnis darüber.
 const root=app.isPackaged?path.join(process.resourcesPath,'payload'):path.resolve(here,'..','..');
-// Start aus dem Quellcode: eigener Datenordner und eigene Ports, damit die installierte App und ihre Daten unberührt bleiben.
-const ENTWICKLUNG=!app.isPackaged;
-if(ENTWICKLUNG)app.setPath('userData',path.join(root,'desktop','testprofil'));
-const APP_PORT=ENTWICKLUNG?18086:8086,CAMERA_PORT=ENTWICKLUNG?18091:8091;
+// Testversion und Start aus dem Quellcode: eigener Datenordner und eigene Ports, damit die installierte App und ihre Daten unberührt bleiben.
+const TEST=testStand({verpackt:app.isPackaged,name:app.getName(),exe:app.getPath('exe'),root});
+if(TEST){app.setPath('userData',TEST.ordner);app.setAppUserModelId('de.bullseyeclub.testversion');}
+const PORTS=TEST?.ports??NORMAL,NAME=TEST?TEST_NAME:'BullseyeClub';
 // Nur für die Release-Prüfung, siehe probe.mjs. In der normalen App immer null.
 const PROBE=probeStand({verpackt:app.isPackaged,name:app.getName(),exe:app.getPath('exe')});
 if(PROBE){app.setPath('userData',PROBE.ordner);if(PROBE.debugPort)app.commandLine.appendSwitch('remote-debugging-port',String(PROBE.debugPort));}
@@ -26,14 +27,14 @@ else{
 function fail(e){
   if(PROBE){fs.writeFileSync(path.join(PROBE.ordner,'fehler.txt'),String(e?.stack??e));app.exit(1);return;}
   const busy=e?.code==='EADDRINUSE';
-  dialog.showErrorBox('BullseyeClub kann nicht starten',busy
-    ?'Port '+APP_PORT+' oder '+CAMERA_PORT+' ist schon belegt (läuft BullseyeClub oder die alte Test-Version noch?). Bitte das andere Programm schließen und neu starten.'
+  dialog.showErrorBox(NAME+' kann nicht starten',busy
+    ?'Port '+PORTS.app+' oder '+PORTS.camera+' ist schon belegt (läuft BullseyeClub oder die alte Test-Version noch?). Bitte das andere Programm schließen und neu starten.'
     :String(e?.message??e));
   app.exit(1);
 }
 
 function openWindow(url,opts={}){
-  const w=new BrowserWindow({width:1280,height:860,minWidth:420,minHeight:600,backgroundColor:'#101614',title:ENTWICKLUNG?'BullseyeClub Testversion':'BullseyeClub',show:!PROBE&&!(ENTWICKLUNG&&process.env.BC_UNSICHTBAR),
+  const w=new BrowserWindow({width:1280,height:860,minWidth:420,minHeight:600,backgroundColor:'#101614',title:NAME,show:!PROBE&&!(TEST&&process.env.BC_UNSICHTBAR),
     icon:path.join(root,'app','web','icon-512.png'),autoHideMenuBar:true,...opts,
     webPreferences:{contextIsolation:true,nodeIntegration:false,sandbox:true,spellcheck:false}});
   w.loadURL(url);
@@ -63,7 +64,7 @@ function buildMenu(){
       {label:'Autodarts-Verbindung prüfen',click:()=>{const s=servers.source.status();dialog.showMessageBox(win,{type:'info',title:'Autodarts',message:s.reachable?'Autodarts ist erreichbar.':'Autodarts ist nicht erreichbar.',detail:(s.reachable?'Status: '+(s.state||'?')+'\nErkannte Würfe seit Start: '+s.seq+'\nNicht lesbare Würfe: '+s.unknown:'Läuft Autodarts Desktop? '+(s.error||''))+'\n\nIn einer Partie: „Autodarts einschalten“ im Spielbildschirm.'});}},
       {label:'Autodarts Desktop öffnen',click:()=>openWindow('http://127.0.0.1:3180/',{width:1200,height:800})},
       {label:'Datenordner öffnen',click:()=>shell.openPath(app.getPath('userData'))}]},
-    {label:'Hilfe',submenu:[{label:'Über BullseyeClub',click:()=>dialog.showMessageBox(win,{type:'info',title:'BullseyeClub',message:'BullseyeClub '+app.getVersion(),detail:'Darts-Tracker mit Autodarts-Anbindung und eigener Kameraerkennung.\nDaten bleiben auf diesem PC.'})}]}
+    {label:'Hilfe',submenu:[{label:'Über BullseyeClub',click:()=>dialog.showMessageBox(win,{type:'info',title:NAME,message:NAME+' '+app.getVersion(),detail:(TEST?'Eigene Testdaten, getrennt von der installierten App. Keine Updates.\n':'')+'Darts-Tracker mit Autodarts-Anbindung und eigener Kameraerkennung.\nDaten bleiben auf diesem PC.'})}]}
   ];
   Menu.setApplicationMenu(Menu.buildFromTemplate(t));
 }
@@ -71,7 +72,7 @@ function buildMenu(){
 async function main(){
   const dataDir=path.join(app.getPath('userData'),'daten');
   fs.mkdirSync(dataDir,{recursive:true});
-  servers=await startAll({root,dataDir,appPort:APP_PORT,cameraPort:CAMERA_PORT,...(PROBE?{appPort:PROBE.appPort,cameraPort:PROBE.cameraPort,syncPort:PROBE.syncPort,autodartsBase:PROBE.autodartsBase,fetcher:PROBE.fetcher}:{}),onQuit:()=>app.quit(),pickFolder:async()=>{const r=await dialog.showOpenDialog(win??undefined,{title:'Ordner für automatische Sicherungen',properties:['openDirectory','createDirectory']});return r.canceled?null:r.filePaths[0];}});
+  servers=await startAll({root,dataDir,appPort:PORTS.app,cameraPort:PORTS.camera,syncPort:PORTS.sync,testversion:!!TEST,...(PROBE?{appPort:PROBE.appPort,cameraPort:PROBE.cameraPort,syncPort:PROBE.syncPort,autodartsBase:PROBE.autodartsBase,fetcher:PROBE.fetcher}:{}),onQuit:()=>app.quit(),pickFolder:async()=>{const r=await dialog.showOpenDialog(win??undefined,{title:'Ordner für automatische Sicherungen',properties:['openDirectory','createDirectory']});return r.canceled?null:r.filePaths[0];}});
   // Kamera nur für die eigenen lokalen Seiten erlauben.
   session.defaultSession.setPermissionRequestHandler((wc,permission,cb)=>{
     const url=wc.getURL();cb(permission==='media'&&url.startsWith('http://127.0.0.1:'));

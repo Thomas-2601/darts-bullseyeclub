@@ -5,7 +5,6 @@ import path from 'node:path';
 import {installUpdate} from './update-install.mjs';
 
 export const WM_URL='https://99darts.com/world-championship-results/';
-const FILE=/^bullseyeclub-backup-\d{8}-\d{6}\.json$/;
 
 function balanced(text,start){
   let depth=0,inStr=false,esc=false;
@@ -41,7 +40,9 @@ async function body(req,limit){
   return JSON.parse(Buffer.concat(chunks).toString('utf8')||'{}');
 }
 
-export function servicesHandler({dataDir,pickFolder=null,fetcher=globalThis.fetch,now=()=>new Date(),installer=installUpdate,onQuit=null}){
+export function servicesHandler({dataDir,pickFolder=null,fetcher=globalThis.fetch,now=()=>new Date(),installer=installUpdate,onQuit=null,testversion=false}){
+  // Testversion: eigener Dateiname, damit das Aufräumen nie Sicherungen der installierten App löscht, auch nicht im selben Ordner.
+  const vorn='bullseyeclub-'+(testversion?'testversion-':'')+'backup-',FILE=new RegExp('^'+vorn+'\\d{8}-\\d{6}\\.json$');
   const cfgFile=path.join(dataDir,'backup-config.json'),wmFile=path.join(dataDir,'wm-cache.json');
   const defaults={enabled:false,dir:path.join(dataDir,'backups'),keep:14,maxAgeDays:0,everyHours:24};
   const getCfg=async()=>({...defaults,...await readJson(cfgFile,{})});
@@ -65,8 +66,9 @@ export function servicesHandler({dataDir,pickFolder=null,fetcher=globalThis.fetc
     if(req.headers.origin&&req.headers.origin!=='http://'+host)return reply(403,{error:'Nur gleicher lokaler Ursprung'});
     try{
       if(isUp){
-        if(pathname==='/api/update/progress')return reply(200,upProgress);
+        if(pathname==='/api/update/progress')return reply(200,testversion?{...upProgress,testversion:true}:upProgress);
         if(req.method!=='POST')return reply(405,{error:'Nur POST'});
+        if(testversion)return reply(403,{error:'Die Testversion installiert keine Updates.'}); // sonst liefe der Installer in die normale App
         const b=await body(req,4096);
         upProgress={phase:'start',received:0,total:0};
         try{await installer({url:b.url,fetcher,onProgress:p=>{upProgress=p;}});}catch(e){return reply(400,{error:String(e.message||e)});}
@@ -106,7 +108,7 @@ export function servicesHandler({dataDir,pickFolder=null,fetcher=globalThis.fetc
         const b=await body(req,80*1024*1024),cfg=await getCfg();
         if(!b.snapshot||typeof b.snapshot!=='object')return reply(400,{error:'Sicherung fehlt'});
         await fs.mkdir(cfg.dir,{recursive:true});
-        const name='bullseyeclub-backup-'+stamp(now())+'.json';
+        const name=vorn+stamp(now())+'.json';
         await fs.writeFile(path.join(cfg.dir,name),JSON.stringify(b.snapshot));
         const removed=await clean(cfg);
         return reply(200,{name,dir:cfg.dir,removed,files:await list(cfg.dir)});

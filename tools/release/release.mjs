@@ -13,6 +13,12 @@ const befehle={
   console.log('Vorschau: '+vorschau+'\nFreigabe: npm run release:freigeben -- '+m.code);
   if(flags.includes('--zeigen')&&process.platform==='win32')spawn('explorer.exe',[vorschau],{detached:true,stdio:'ignore'}).unref();
  },
+ // Bereitet vor (Fertiges wird übernommen) und legt aus genau diesem Installer eine Testversion an. Ohne Angabe neben dem Projektordner.
+ async testversion(){
+  sperre();const {m,ordner}=await vorbereiten(projekt,{melde}),{baueTestversion}=await import('./lib/testfassung.mjs'),ziel=path.resolve(wert??path.join(projekt,'..','BullseyeClub Testversion'));
+  const r=await baueTestversion({setup:path.join(ordner,'dateien','BullseyeClub-Setup-'+m.version+'.exe'),quelle:path.join(ordner,'quelle'),version:m.version,stand:m.basis.slice(0,7),zwischen:path.join(ordner,'testversion'),ziel,melde:t=>console.log('  … '+t)});
+  console.log('\nTestversion '+m.version+' ist fertig'+(r.ersetzt?', vorhandene Testdaten sind erhalten':'')+' ('+r.seiten+' Seiten geöffnet, keine Fehler).\nDoppelklick: '+r.exe);
+ },
  async status(){
   const d=path.join(projekt,'release');for(const v of fs.existsSync(d)?fs.readdirSync(d):[]){const m=liesJson(path.join(d,v,'manifest.json')),f=liesJson(path.join(d,v,'veroeffentlicht.json'));if(f)console.log(v+': veröffentlicht, '+f.url);else if(m)console.log(v+': vorbereitet am '+m.datum+', Freigabecode '+m.code+(await git(projekt,'rev-parse','HEAD')!==m.basis?' (der Zweig ist inzwischen weiter)':''));else if(fs.existsSync(path.join(d,v,'stand.json')))console.log(v+': Vorbereitung unvollständig');}
   const p=await planung(projekt,wert);console.log(`Nächste Version: ${p.version} (${p.grund}), ${p.commits.length} Commits seit ${p.vorher}`);for(const x of p.punkte)console.log('  - '+x);for(const h of p.hinweise)console.log('Hinweis: '+h.text);for(const s of sperren(projekt,p.version))console.log('GESPERRT: '+s.text);

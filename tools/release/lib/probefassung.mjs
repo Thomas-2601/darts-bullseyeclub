@@ -7,7 +7,7 @@ export const nimmAnschluss=p=>{port=p;};
 export function verkleide(ordner){const f=path.join(ordner,'resources','app','package.json');schreibJson(f,{...liesJson(f),name:'bullseyeclub-probe',productName:PROBE_NAME});}
 export const profilOrdner=programm=>path.join(programm,'..','probeprofil');
 export function profil(programm,o={}){const d=profilOrdner(programm);fs.mkdirSync(d,{recursive:true});schreibJson(path.join(d,'probe.json'),{debugPort:port,...o});return d;}
-async function sitzung(url){
+export async function sitzung(url){
  const ws=new WebSocket(url);await new Promise((ja,nein)=>{ws.onopen=ja;ws.onerror=()=>nein(Error('Prüfschnittstelle nicht erreichbar'));});let n=0;const o=new Map(),fehler=[];
  ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.id){const p=o.get(m.id);o.delete(m.id);m.error?p?.nein(Error(m.error.message)):p?.ja(m.result);}else if(m.method==='Runtime.exceptionThrown')fehler.push(m.params.exceptionDetails.exception?.description??m.params.exceptionDetails.text);};
  ws.onclose=()=>{for(const p of o.values())p.nein(Error('Programm hat die Verbindung geschlossen'));o.clear();};
