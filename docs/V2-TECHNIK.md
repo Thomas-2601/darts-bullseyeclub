@@ -15,7 +15,7 @@ Gilt für den Zweig `v2-entwicklung`. Bedienung: Handbuch in der App. Stand und 
 | Echte Oberfläche in Chrome ohne Fenster, simuliertes Autodarts | `npm --prefix desktop run test:ui` |
 | Computergegner simulieren | in `app`: `node tools/bots4.mjs simulieren`, danach `node tools/bots4.mjs bericht` |
 
-`npm --prefix app run test:browser` läuft hier nicht: Das alte Skript erwartet Playwright, `python3` und Chromium unter Linux und klickt Seiten an, die es nicht mehr gibt. Seine Aufgabe übernimmt `test:ui`.
+`npm --prefix app run test:browser` startet dieselbe Prüfung. Das frühere Skript `app/tools/browser-check.mjs` brauchte Playwright und Linux, seine Schritte stehen jetzt als „Rundgang“ in `test:ui`. Einen einzelnen Fall startet die Umgebungsvariable `NUR`, zum Beispiel `NUR=Rundgang`.
 
 ## Weg eines Wurfs
 

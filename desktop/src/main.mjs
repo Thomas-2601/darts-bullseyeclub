@@ -36,7 +36,9 @@ function fail(e){
 function openWindow(url,opts={}){
   const w=new BrowserWindow({width:1280,height:860,minWidth:420,minHeight:600,backgroundColor:'#101614',title:NAME,show:!PROBE&&!(TEST&&process.env.BC_UNSICHTBAR),
     icon:path.join(root,'app','web','icon-512.png'),autoHideMenuBar:true,...opts,
-    webPreferences:{contextIsolation:true,nodeIntegration:false,sandbox:true,spellcheck:false}});
+    // Ohne Bremse für verdeckte Fenster: Sonst zählt ein Wurf erst nach einer Sekunde und nach fünf Minuten nur einmal je Minute,
+    // wenn Autodarts oder das Zuschauerfenster davor liegt.
+    webPreferences:{contextIsolation:true,nodeIntegration:false,sandbox:true,spellcheck:false,backgroundThrottling:false}});
   w.loadURL(url);
   w.webContents.setWindowOpenHandler(({url:u})=>{
     if(u.startsWith('http://127.0.0.1:')){return {action:'allow'};}

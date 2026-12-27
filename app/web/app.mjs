@@ -137,6 +137,7 @@ async function raumSchaffen(){
  catch(e){raumAb=Date.now()+60000;dlog('partien-lager',{fehler:String(e?.message??e).slice(0,200)});}
  finally{raumLaeuft=false;}
 }
+raumSchaffen(); // auch beim Start: Ein fast voller Bestand aus einer älteren Version könnte sonst gar nichts mehr speichern
 // Großer neuer Bestand (Wiederherstellung, Import, Abgleich): zuerst auslagern, dann in einem Schritt übernehmen.
 function mitPlatz(next,fn){if(!lager||lager.groesse(next)<=LAGER_GRENZE)return fn();return lager.auslagern(next).then(fn);}
 let letzteAktionMs=Date.now();

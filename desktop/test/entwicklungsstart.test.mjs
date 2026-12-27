@@ -13,3 +13,7 @@ test('Entwicklungsstart: eigener Datenordner vor der Einzelinstanz-Sperre, eigen
  const t=testStand({verpackt:false,name:'bullseyeclub-desktop',exe:'x',root:'r'});assert.equal(t.ordner,path.join('r','desktop','testprofil'));assert.deepEqual(t.ports,{app:18086,camera:18091,sync:18095});
  assert.ok(lies('../../.gitignore').split(/\r?\n/).includes('desktop/testprofil/'));
 });
+// Mit Bremse brauchten zehn Zeitgeber zu 50 ms in einem verdeckten Fenster 9.258 ms, ohne 623 ms (Electron 45, 27.12.2026).
+test('Verdecktes Fenster wird nicht gebremst, sonst kommen Würfe zu spät an',()=>{
+ const s=lies('../src/main.mjs');assert.equal(s.split('new BrowserWindow(').length-1,s.split('backgroundThrottling:false').length-1);
+});

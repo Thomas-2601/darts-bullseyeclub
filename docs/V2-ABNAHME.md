@@ -34,6 +34,7 @@ Dateien: `app/tools/autodarts-source.mjs`, `app/web/wurf-eingang.mjs`. Tests: J 
 | Anforderung | Dateien | Test | Ergebnis | Noch offen |
 |---|---|---|---|---|
 | Status nur bei belegtem Zustand, Hinweis nach 45 s | `ad-status.mjs` | `ad-status.test.mjs` | bestanden | Punkt 3 |
+| Verdecktes Fenster zählt ohne Verzögerung | `desktop/src/main.mjs` | Messung in Electron: 9.258 ms mit Bremse, 623 ms ohne. `entwicklungsstart.test.mjs` hält die Einstellung fest | bestanden | ja, Punkt 4 |
 | Laufzeit vom Abruf bis zur Anzeige | `ad-messung.mjs` | U, 60 simulierte Würfe: Median 135 ms, 95 % unter 219 ms | bestanden | echte Laufzeit, Punkt 4 |
 | Vollsicherung: leeres Profil, beschädigte Datei, falsches Passwort, belegtes Ziel, voller Speicher | `full-backup.mjs`, `crypto-backup.mjs` | `wurf-sicherung`, `wurfe-backup`, `crypto-backup` | bestanden | Punkt 5 |
 | Rückweg zu 1.18.11 | `vorstand.mjs` | `vorstand.test.mjs`, dazu `npm run release:probe` mit der echten Version 1.18.11 | bestanden | – |

@@ -237,6 +237,13 @@ test('Oberfläche',nebeneinander,async t=>{
   const danach=JSON.parse(await s.js(lies));assert.equal(danach.length,221);assert.deepEqual(danach.slice(0,220),JSON.parse(JSON.stringify(db.matches)));assert.equal(danach[220].record.config.mode,101);
   await s.js("location.hash='stats'");await s.warte("document.querySelector('#app').innerText.includes('Matchanalyse')");assert.deepEqual(s.fehler,[]);
  });
+ fall('Fast voller Speicher aus einer älteren Version: Start schafft Platz, der nächste Wurf wird gespeichert',async t=>{
+  const muster=szenen().find(x=>x.bild==='matchende').db,matches=[];for(let i=0,n=0;;i++){const m={...structuredClone(muster.matches[i%muster.matches.length]),id:'m'+i};n+=JSON.stringify(m).length+1;if(n>5_215_000)break;matches.push(m);}
+  const {a,s,punkte}=await start(t,match(),{extra:{matches}});await s.warte("localStorage.getItem('darts-tracker-next-v1').includes('\"lager\"')",'Platz geschafft');
+  await a.board(['T20']);await punkte(441,501);await s.neuLaden();await punkte(441,501);
+  assert.equal(await s.js("(async()=>{const [p,r]=await Promise.all([import('./partien-lager.mjs'),import('./release-safety.mjs')]),l=p.partienLager();await l.lade(localStorage.getItem('darts-tracker-next-v1'));return JSON.stringify(r.openLocalSession(localStorage,l).initial.matches);})()"),JSON.stringify(matches));
+  assert.deepEqual(s.fehler,[]);
+ });
  fall('Alle Seiten in fünf Größen: kein Querscrollen, kein abgeschnittener Knopf',async t=>{
   const {s}=await start(t,x01(['Maximilian Oberhuber-Lindenthal','Ben']),{hash:'home'}),seiten=await s.js("import('./navigation.mjs').then(m=>[...new Set(['active',...m.groups.flatMap(g=>g[1])])])");assert.ok(seiten.length>=25);
   // Bildschirm und Skalierung in Windows: 150 % heißt zwei Drittel der Punkte.

@@ -11,7 +11,7 @@ export const dart=(n,i=0)=>({segment:{name:n==='MISS'?'Outside':n},...(PO[n]?{co
 export async function browser(){
  if(!CHROME)throw Error('Kein Chrome oder Edge gefunden');
  const profil=fs.mkdtempSync(path.join(os.tmpdir(),'bec-chrome-'));
- const kind=spawn(CHROME,['--headless=new','--remote-debugging-port=0','--user-data-dir='+profil,'--no-first-run','--no-default-browser-check','--disable-extensions','--mute-audio','--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1','about:blank'],{stdio:['ignore','ignore','pipe']});
+ const kind=spawn(CHROME,['--headless=new',/* wie im Programm: verdeckte Fenster laufen ungebremst */'--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows','--remote-debugging-port=0','--user-data-dir='+profil,'--no-first-run','--no-default-browser-check','--disable-extensions','--mute-audio','--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1','about:blank'],{stdio:['ignore','ignore','pipe']});
  const ws=await new Promise((ja,nein)=>{let t='';const z=setTimeout(()=>nein(Error('Chrome startet nicht: '+t.slice(0,300))),15000);kind.stderr.on('data',d=>{t+=d;const m=/ws:\/\/\S+/.exec(t);if(m){clearTimeout(z);ja(new WebSocket(m[0]));}});});
  await new Promise((ja,nein)=>{ws.onopen=ja;ws.onerror=()=>nein(Error('CDP-Verbindung fehlgeschlagen'));});
  let n=0;const offen=new Map(),hoerer=new Map();
@@ -45,7 +45,7 @@ export async function browser(){
   }
   return {seite};
  }
- return {kontext,async zu(){try{await ruf('Browser.close');}catch{}await new Promise(r=>{kind.once('exit',r);setTimeout(r,3000);});try{fs.rmSync(profil,{recursive:true,force:true,maxRetries:3});}catch{}}};
+ return {kontext,async zu(){ruf('Browser.close').catch(()=>{});if(kind.exitCode===null)await new Promise(r=>{kind.once('exit',r);setTimeout(r,5000);});if(kind.exitCode===null)kind.kill();kind.stderr.destroy();ws.close();try{fs.rmSync(profil,{recursive:true,force:true,maxRetries:3});}catch{}}};
 }
 export async function app({interval=150}={}){
  let liste=[],weg=false,status='Throw';

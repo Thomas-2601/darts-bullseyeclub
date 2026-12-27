@@ -28,11 +28,7 @@ Trainings-, Akademie-, Coach- und Karrieremodule sowie eine lokale Web-Vorschau.
 ## Tests und Dokumentation
 `npm test`: vollständige Engine-/Modul-/Host-Tests.
 `npm run benchmark:mega`: 2.000 X01-Analyselegs und 875 synthetische Trainings.
-`npm run test:browser`: optionaler Playwright-E2E-Test; benötigt lauffähiges
-Chromium, Playwright und Python3. In der Testumgebung fehlte die Chromium-Binärdatei.
-Siehe docs/MEGA-AUDIT-0.5.0.md, docs/MEGA-API-0.5.0.md,
-docs/CODEX-0.5.0-HANDOFF.md, docs/MEGA-TRAINING-RULES.md, CHANGELOG-0.5.0.md.
-Frühere Dokumente und Logs sind historische Versionen, nicht der aktuelle Stand.
+`npm run test:browser`: prüft die gerenderte Oberfläche in Chrome oder Edge (dasselbe wie `npm --prefix desktop run test:ui`), ohne Zusatzpakete.
 
 ## Daten
 Neue Web-App nutzt denselben lokalen Speicher wie 0.4.0, getrennt von der alten

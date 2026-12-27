@@ -1,6 +1,7 @@
 # 2.0 – in Entwicklung, nicht veröffentlicht
 - Autodarts: Würfe gehen bei kurzen Ausfällen nicht mehr verloren. Ist etwas unklar, fragt die App nach, statt zu raten. Die Frage übersteht auch einen Neustart.
 - Wurfarchiv ohne Obergrenze im großen Speicher des Programms, als Datei sicherbar.
+- Würfe kommen auch dann sofort an, wenn das Fenster von Autodarts oder vom Zuschauerfenster verdeckt ist. Bisher konnte das eine Sekunde dauern, nach fünf Minuten sogar bis zu einer Minute.
 - Beliebig viele Partien: Bisher war der Speicher nach rund 140 Partien 501 voll. Ältere Partien liegen jetzt im großen Speicher des Programms, in der App ändert sich nichts. Vollsicherungen dürfen entsprechend größer sein.
 - Statistik, Startseite und Leistungscenter öffnen sich bei vielen Partien deutlich schneller.
 - Menü mit fünf aufklappbaren Bereichen, Startseite mit eigenem Schnellzugriff.
