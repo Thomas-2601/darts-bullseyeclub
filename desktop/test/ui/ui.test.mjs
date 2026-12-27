@@ -50,6 +50,12 @@ test('Oberfläche',nebeneinander,async t=>{
   await punkte(404,501);if(process.env.BILDER)await s.bild(process.env.BILDER+'/klaerung-gleich.png');await s.aktion('kl:uebernehmen');await punkte(404,404);await s.neuLaden();await punkte(404,404);
   assert.equal(await s.js("JSON.parse(localStorage.getItem('darts-tracker-next-v1')).active.actions.length"),6);await a.board([]);await a.board(['S19']);await punkte(385,404);assert.deepEqual(s.fehler,[]);
  });
+ fall('Autodarts mitten in der Aufnahme neu gestartet: Aufnahme geht weiter, S15 und S14 zählen einmal',async t=>{
+  const {a,s,punkte}=await start(t,match());await a.board(['S20']);await punkte(481,501);await a.trenne(700);a.setze([]);a.verbinde();await s.warte("document.querySelector('#kl-titel')");await a.board(['S15']);await a.board(['S15','S14']);
+  await s.warte("document.querySelector('.kl-seitdem')?.innerText.includes('S14')",'gemeldete Darts');const x=await s.text('#klaerung');assert.ok(x.includes('Danach zählen S15, S14 für Anna'),x);await punkte(481,501);
+  await s.js("(()=>{for(const [i,h] of [[0,'S15'],[1,'S14']]){const e=document.querySelector('#kl-feld-'+i);e.value=h;e.dispatchEvent(new Event('change',{bubbles:true}));}})()");await s.warte("document.querySelector('#klaerung').innerText.includes('zählen dann zweimal')",'Warnung');if(process.env.BILDER)await s.bild(process.env.BILDER+'/klaerung-neustart.png');
+  await s.klick('[data-action="kl:bereits"]');await punkte(452,501);assert.equal((await s.db()).active.actions.length,3);assert.deepEqual(s.fehler,[]);
+ });
  fall('Zu früh gezogen: fehlenden Dart nachtragen, Auswahl ändert die Vorschau',async t=>{
   const {a,s,punkte}=await start(t,match());
   await a.board(['T20','S5']);await punkte(436,501);await a.board([]);await s.warte("!!document.querySelector('#kl-feld-0')");
@@ -96,6 +102,32 @@ test('Oberfläche',nebeneinander,async t=>{
   const ordner=path.join(a.dataDir,'praxistest'),l=fs.readdirSync(ordner);assert.equal(l.length,1);const d=JSON.parse(fs.readFileSync(path.join(ordner,l[0]),'utf8'));
   assert.equal(d.urteil,'bestanden',JSON.stringify([d.zahlen,d.schritte,d.sicherung]));assert.ok(d.zahlen.bestaetigt>=50);assert.equal(d.zahlen.feldAutodarts,1);assert.equal(d.zahlen.feldNurBullseye,0);assert.ok(d.sicherung.ok);
   assert.ok((await s.text('#app')).includes(l[0]));assert.equal(await s.js("JSON.parse(localStorage.getItem('darts-tracker-next-v1')).active"),null);assert.deepEqual(s.fehler,[]);
+ });
+ const offen="document.querySelector('#korrektur').open",tippe=async(s,text)=>{for(const c of text){await s.ruf('Input.dispatchKeyEvent',{type:'keyDown',text:c,key:c});await s.ruf('Input.dispatchKeyEvent',{type:'keyUp',key:c});}},taste=async(s,key,code,vk)=>{await s.ruf('Input.dispatchKeyEvent',{type:'rawKeyDown',key,code,windowsVirtualKeyCode:vk});if(key==='Enter')await s.ruf('Input.dispatchKeyEvent',{type:'char',text:'\r',key});await s.ruf('Input.dispatchKeyEvent',{type:'keyUp',key,code,windowsVirtualKeyCode:vk});};
+ fall('Korrektur am angezeigten Dart: Vorschau, Abbrechen, Bestätigen in allen vier Ansichten',async t=>{
+  const {a,s,punkte}=await start(t,match());await a.board(['S20']);await punkte(481,501);
+  for(const v of ['standard','fokus','tv','analyse']){
+   await s.aktion('ansicht:'+v);await s.klick('.sp-wurf [data-action="wk:0"]');await s.warte(offen);await s.klick('.kor-nah [data-action="kf:T20"]');
+   await s.warte("document.querySelector('.kor-vorschau').innerText.replace(/\\s+/g,' ').includes('481 → 441')",'Vorschau '+v);const x=await s.text('#korrektur');for(const w of ['Anna','Aufnahme 1','Dart 1','S20','T20','Am Wurf bleibt Anna, Dart 2'])assert.ok(x.includes(w),w+' fehlt: '+x);
+   if(process.env.BILDER&&v==='standard')await s.bild(process.env.BILDER+'/korrektur-dialog.png');await punkte(481,501);await s.aktion('kor-nein');await s.warte('!'+offen);await punkte(481,501);
+  }
+  await s.aktion('ansicht:standard');await s.klick('.sp-wurf [data-action="wk:0"]');await s.klick('.kor-nah [data-action="kf:T20"]');await s.js("(()=>{const b=document.querySelector('[data-action=\"kor-ja\"]');b.click();b.click();})()");await s.warte('!'+offen);await punkte(441,501);
+  const d=await s.db();assert.equal(d.active.actions.length,1);assert.equal(d.active.positions[0].unpassend,true,'Stelle im Single passt nicht zum Triple');await a.board(['S20','S5','D16']);await punkte(404,501);await s.neuLaden();await punkte(404,501);
+  if(process.env.BILDER){await s.klick('.sp-letzte [data-action="wk:1"]');await s.warte(offen);await s.bild(process.env.BILDER+'/korrektur-letzte.png');await s.aktion('kor-nein');}
+  assert.deepEqual(s.fehler,[]);
+ });
+ fall('Korrektur nur mit der Tastatur, neue Würfe zählen weiter, Autodarts ändert denselben Dart',async t=>{
+  const {a,s,punkte}=await start(t,match());await a.board(['S20']);await punkte(481,501);
+  await s.js("document.querySelector('.sp-wurf [data-action=\"wk:0\"]').focus()");await taste(s,'Enter','Enter',13);await s.warte(offen);await s.js("document.querySelector('#kor-text').focus()");await tippe(s,'t20');await s.warte("document.querySelector('.kor-vorschau').innerText.includes('441')");
+  await a.board(['S20','S5']);await s.warte("document.querySelector('#korrektur').innerText.includes('Inzwischen kam ein weiterer Wurf dazu')",'weiterer Wurf');await s.warte("document.querySelector('.kor-vorschau').innerText.replace(/\\s+/g,' ').includes('476 → 436')");
+  assert.equal(await s.js("document.activeElement.id"),'kor-text','Eingabe bleibt im Feld');await taste(s,'Enter','Enter',13);await s.warte('!'+offen);await punkte(436,501);
+  await s.js("document.querySelector('.sp-wurf [data-action=\"wk:1\"]').focus()");await taste(s,'Enter','Enter',13);await s.warte(offen);await a.board(['S20','S1']);await s.warte("document.querySelector('#korrektur').innerText.includes('in Autodarts geändert: S5 → S1')",'gleichzeitige Änderung');
+  await taste(s,'Escape','Escape',27);await s.warte('!'+offen);await punkte(440,501);assert.equal((await s.db()).active.actions.length,2);assert.deepEqual(s.fehler,[]);
+ });
+ fall('Korrektur mit Folgen: Überworfen, Finish und gestrichene Würfe stehen vorher da',async t=>{
+  let x=match({mode:101});for(const h of ['T20','S1','MISS','MISS','MISS','MISS','S20','MISS','MISS','S19'])x=S.matchAction(x,{type:'dart',hit:h});const {s,punkte}=await start(t,x);await punkte(20,82);
+  await s.klick('.sp-letzte [data-action="wk:6"]');await s.warte(offen);await s.klick('.kor-nah [data-action="kf:D20"]');await s.warte("document.querySelector('.kor-vorschau').innerText.includes('Damit gewinnt Anna das Spiel')");const k=await s.text('#korrektur');assert.ok(k.includes('Ben S19')&&k.includes('Korrigieren und streichen'),k);
+  if(process.env.BILDER)await s.bild(process.env.BILDER+'/korrektur-folgen.png');await s.klick('.kor-nah [data-action="kf:T20"]');await s.warte("document.querySelector('.kor-vorschau').innerText.includes('Anna überwirft damit')");await s.aktion('kor-ja');await punkte(40,82);
  });
  fall('Pause: Würfe zählen nicht, danach geht es weiter',async t=>{
   const {a,s,punkte}=await start(t,match());await a.board(['T20']);await punkte(441,501);

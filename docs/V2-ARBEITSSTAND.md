@@ -13,8 +13,8 @@ Auftragstext: `D:\Darts\Uebergabe\BullseyeClub-2.0_2026-12-27\01-URSPRUENGLICHER
 | Paket | Status |
 |---|---|
 | 1 Wurfzuordnung nach Ausfällen | AUTOMATISCH GEPRÜFT, MANUELLE HARDWAREPRÜFUNG OFFEN |
-| 2 Direkte Wurfkorrektur | IN BEARBEITUNG |
-| 3 Verlässliche Statistik | OFFEN |
+| 2 Direkte Wurfkorrektur | AUTOMATISCH GEPRÜFT, MANUELLE HARDWAREPRÜFUNG OFFEN |
+| 3 Verlässliche Statistik | IN BEARBEITUNG |
 | 4 Spielvorbereitung | OFFEN |
 | 5 Trainingscoach aus dem Trefferbild | OFFEN |
 | Gesamtprüfung, Benutzerwege, Bilder, Leistung | OFFEN |
@@ -35,6 +35,24 @@ Prüfungen: `app/tests/wurf-ausfall.test.mjs` (AD01 bis AD24, alle Spielarten, 1
 
 Grenzen der Schnittstelle: Autodarts zeigt nur, was gerade steckt. Aufnahmen, die im Ausfall geworfen und gezogen wurden, meldet es nicht nach. Trägt jemand im Ausfall eine ganze Aufnahme von Hand ein und steckt danach eine gleiche, nicht eingetragene Aufnahme des Gegners, hält die App sie für die eingetragene.
 
+## Paket 2
+
+Neu: `app/web/zugfolge.mjs` (rechnet eine Änderung so nach, dass jede Aufnahme ihren Werfer behält), `app/web/korrektur.mjs` (Vorschau und Folgen), Dialog `#korrektur` in `app.mjs`. Beim Prüfen gefunden: Die alte Liste änderte sofort und spielte einfach neu ab. Wurde dadurch der zweite Dart zum Überwurf, bekam der Gegner den dritten. Das ist behoben, auch für Korrekturen, die Autodarts meldet.
+
+- Eine Änderung, die ein schon begonnenes nächstes Leg ungültig macht, wird abgelehnt.
+- Passt die gemessene Stelle nicht zum neuen Feld (mehr als 5 mm daneben), bleibt sie als „unpassend“ in der Partie, zählt aber in keiner Auswertung. Im Wurfarchiv wird sie entfernt.
+- Prüfungen: `app/tests/korrektur.test.mjs` (15 Fälle, davon 400 zufällige Partien), drei Fälle in der Oberfläche.
+
+## Praxistest vom 27.12.2026 (echtes Board, Stand 53b4aa2)
+
+75 Darts, 27 Aufnahmen, urteil „auffällig“. Gemeldet waren 2 fehlende Darts.
+
+- **Fehlalarm:** Spieler 1 hatte 9 Rest und überwarf mit S17. Zwei weitere Darts dieser Aufnahme zählen nach den Regeln nicht. Die Auswertung erkennt das jetzt.
+- **Echter Fehler, vom Test nicht gemeldet:** Nach dem Neustart sieht Autodarts die noch steckenden Darts nicht mehr. BullseyeClub schlug vor, die „fehlenden“ Darts einzutragen, und verschwieg, dass Autodarts S15 und S14 schon gemeldet hatte. Beide stehen im Spiel zweimal, für Spieler 1 und danach für Spieler 2. Dass es dieselben Darts waren, ist aus Reihenfolge und Zeit geschlossen, nicht bewiesen. Jetzt steht „Aufnahme geht weiter“ oben, die gemeldeten Darts sind sichtbar, und vor dem Doppelzählen wird gewarnt.
+- **Bestätigt:** steckende Darts, dreimal dasselbe Feld, daneben, überworfen, gewonnen, Neustart der App mitten in der Aufnahme, Ausfall von Autodarts. Kein Feld wich von Autodarts ab. Autodarts meldet vor fast jedem Wurf kurz „takeoutInProgress“; das beendet keine Aufnahme.
+- **Offen:** Der Schritt „In Autodarts korrigiert“ wurde übersprungen. Der Test lief auf dem Stand vor Paket 1. Beides braucht einen neuen Lauf.
+- Prüfungen: `app/tests/praxistest-board.test.mjs`, ein Fall in der Oberfläche.
+
 ## Entscheidungen
 
 - Der Prüfstand `Stand` liegt jetzt in `app/tests/wurf-stand.mjs`, damit beide Testdateien ihn nutzen. Kein bestehender Fall wurde geändert.
@@ -42,4 +60,4 @@ Grenzen der Schnittstelle: Autodarts zeigt nur, was gerade steckt. Aufnahmen, di
 
 ## Nächster Schritt
 
-Paket 2.
+Paket 3.

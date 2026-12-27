@@ -7,6 +7,7 @@ import * as M from '../modules/src/index.mjs';
 import * as S from './store.mjs';
 import * as V from './modes.mjs';
 import * as T from './team-match.mjs';
+import {neuRechnen,stellePasst} from './zugfolge.mjs';
 
 export const MAX_WARTEND=2000,MAX_GENERATIONEN=1000,NACHHOL_MS=120000;
 export const neuerEingang=()=>({version:1,epoch:'',nr:0,erledigt:{},warte:[],zug:null,fall:null,training:null,pause:false,archiv:[]});
@@ -28,7 +29,7 @@ export function lage(a){
    eintraege:a.session.events.map((e,i)=>({aktion:i,zug:0,nr:i+1,spielerId:a.session.playerId,hit:e.hit,ref:null}))};
  }
  const eintraege=[];let vorher=0;
- const sammle=(x,i,m)=>{for(let j=vorher;j<m.log.length;j++){const d=m.log[j],nr=d.dartNo??d.visitDart;eintraege.push({aktion:i,zug:j-nr+1,nr,spieler:d.player,hit:d.hit?.points!==undefined?feldName(d.hit):feldName(d),bot:x.type==='bot',ref:x.cameraEvent??null,bust:!!d.bust,leg:d.leg??1});}vorher=m.log.length;};
+ const sammle=(x,i,m)=>{for(let j=vorher;j<m.log.length;j++){const d=m.log[j],nr=d.dartNo??d.visitDart;eintraege.push({aktion:i,zug:j-nr+1,nr,spieler:d.player,hit:d.hit?.points!==undefined?feldName(d.hit):feldName(d),bot:x.type==='bot',ref:x.cameraEvent??null,bust:!!d.bust,checkout:!!d.checkout,leg:d.leg??1});}vorher=m.log.length;};
  let m,name,idx,rest,ids=a.playerIds,spielerId;
  if(a.kind==='match'){
   m=S.replay(a,sammle);idx=E.currentIndex(m);name=m.players[idx].name;rest=m.players[idx].remaining;spielerId=ids[idx];
@@ -72,10 +73,8 @@ function ersetze(a,aktion,hit,ref){
  if(a.kind==='training')return pruefe({...a,session:{...a.session,events:a.session.events.map((e,i)=>i===aktion?{...e,hit}:e)}});
  return pruefe({...a,actions:a.actions.map((x,i)=>i===aktion?{...x,hit,...(ref?{cameraEvent:schluessel(ref)}:{})}:x)});
 }
-function entferne(a,aktion){
- if(a.kind==='training')return pruefe({...a,session:{...a.session,events:a.session.events.filter((_,i)=>i!==aktion)}});
- return pruefe({...a,actions:a.actions.filter((_,i)=>i!==aktion)});
-}
+// In der Rückfrage fallen höchstens Darts derselben Aufnahme weg. Mehr streicht nur die direkte Korrektur, dort steht vorher, was.
+function sicher(r){if(r.gestrichen.some(g=>!g.gleicheAufnahme&&g.zug!==undefined))throw Error('Danach wurde schon weitergeworfen. Berichtige den Dart direkt im Spiel, dort siehst du alle Folgen.');return r.active;}
 // Ändert die Korrektur nur diesen einen Dart, oder verschiebt sich dadurch die Zugfolge (Bust, Finish, anderer Werfer)?
 function zugfolgeGleich(a,b){
  const x=lage(a),y=lage(b);
@@ -137,7 +136,7 @@ export function archivAnwenden(rows,auftraege){
  for(const x of auftraege){
   if(x.op==='neu'){if(!m.has(x.row.id))m.set(x.row.id,x.row);continue;}
   const r=m.get(x.ref);if(!r)continue;
-  if(x.op==='korrektur'&&r.hit!==x.hit)m.set(x.ref,{...r,hit:x.hit,...(x.pos!==undefined?{pos:x.pos}:{}),urspruenglich:r.urspruenglich??r.hit,rev:(r.rev??0)+1});
+  if(x.op==='korrektur'&&r.hit!==x.hit)m.set(x.ref,{...r,hit:x.hit,pos:x.pos!==undefined?x.pos:stellePasst(r.pos,x.hit)?r.pos:null,urspruenglich:r.urspruenglich??r.hit,rev:(r.rev??0)+1});
   if(x.op==='zurueck'&&!r.zurueck)m.set(x.ref,{...r,zurueck:true,rev:(r.rev??0)+1});
  }
  return [...m.values()];
@@ -203,8 +202,10 @@ export function angleichen(vorher,nachher){
  let d=nachher;
  if(b.kind==='match'&&b.positions?.length){
   const l=lage(b),nr=new Map();l.eintraege.forEach((e,i)=>{const r=e.ref&&refVon(e.ref);if(r)nr.set(r,{n:i+1,hit:e.hit});});
+  // Passt die gemessene Stelle nicht mehr zum berichtigten Feld, zeigt sie kein Trefferbild mehr. Sie wäre ein falscher Messwert.
+  const gilt=(p,x)=>{if(p.hit===x.hit)return {...p,...x};const {unpassend,...q}=p;return {...q,...x,...(stellePasst(p,x.hit)?{}:{unpassend:true})};};
   const anzahl=l.eintraege.length;
-  const positions=b.positions.flatMap(p=>p.ref?(nr.has(p.ref)?[{...p,...nr.get(p.ref)}]:[]):p.n<=anzahl?[p]:[]);
+  const positions=b.positions.flatMap(p=>p.ref?(nr.has(p.ref)?[gilt(p,nr.get(p.ref))]:[]):p.n<=anzahl?[p]:[]);
   d={...d,active:{...b,positions}};
  }
  return ops.length||g!==eingang(nachher)?mit(d,auftrag(g,...ops)):d;
@@ -251,7 +252,7 @@ function schritt(db,ev,opt,meldungen,bull){
   const eindeutig=neu&&(a.kind==='training'?i===l.eintraege.length-1:zugfolgeGleich(a,neu));
   if(!eindeutig)return neuerFall(db,g,ev,'korrektur',l);
   meldungen.push({art:'korrigiert',id:ev.ref,von:ev.von,hit:ev.hit,name:nameVon(l,i)});
-  const mitOp=mit(db,auftrag(g,op)),d=angleichen(mitOp,{...mitOp,active:neu});
+  const mitOp=mit(db,auftrag(g,op)),d=neuePosition(angleichen(mitOp,{...mitOp,active:neu}),op);
   return weiter(d,eingang(d));
  }
  if(ev.typ==='ausfall'){if(!ruht)meldungen.push({art:'ausfall',dauerMs:ev.dauerMs});return weiter(db,g);}
@@ -285,6 +286,11 @@ function schritt(db,ev,opt,meldungen,bull){
   return neuerFall(db,g,ev,'luecke',l,{vorher:ev.vorher,jetzt:ev.jetzt});
  }
  return weiter(db,g); // unbekannter Eintrag: überspringen statt blockieren
+}
+// Nennt Autodarts zur Korrektur eine neue Stelle, gilt sie auch im Trefferbild der Partie.
+function neuePosition(d,op){
+ const a=d.active;if(!op.pos||a?.kind!=='match')return d;
+ const n=lage(a).eintraege.findIndex(e=>e.ref===schluessel(op.ref))+1;return n?{...d,active:mitPosition(a,n,op.ref,op.hit,op.pos)}:d;
 }
 const nameVon=(l,i)=>l.namen?.[l.eintraege[i]?.spieler]??l.name;
 function stelle(a,g,l,ref){
@@ -431,7 +437,7 @@ function wege(db,f,daten={},opt={}){
  if(f.grund==='unvollstaendig'){
   const n=3-l.darts;
   weg('uebernehmen',n===1?'Fehlenden Dart übernehmen':'Fehlende Darts übernehmen',()=>zu({...db,active:fuelle(db,l,daten.hits).active},{zug:null}));
-  weg('bereits','Aufnahme läuft noch',()=>zu(db,{zug:null}));
+  weg('bereits','Aufnahme geht weiter',()=>zu(db,{zug:null}));
  }
  if(f.grund==='luecke'){
   const J=treffer(f.jetzt),H=treffer(hier);
@@ -448,15 +454,16 @@ function wege(db,f,daten={},opt={}){
     const y=lage(x.active),offen=y.zug===l.zug&&!y.fertig;if(!offen&&J.length>H.length)throw Error('Mit diesen Treffern endet die Aufnahme früher.');
     return angleichen(db,zu(bookListe(x,f.jetzt.slice(H.length)),{zug:zugAuf(l.zug)}));});
    if(hier.length&&J.length)weg('neue-aufnahme','Neue Aufnahme übernehmen',()=>{const x=bookListe({...db,active:fuelle(db,l).active},f.jetzt),b=boardZug(lage(x.active));return zu(x,{zug:zugAuf(b[0].zug)});});
-   if(hier.length&&!J.length)weg('uebernehmen','Fehlende Darts übernehmen',()=>zu({...db,active:fuelle(db,l,daten.hits).active},{zug:null}));
+   // Nach einem Neustart sieht Autodarts die noch steckenden Darts nicht mehr. Ein leeres Board heißt deshalb nicht, dass die Aufnahme zu Ende ist.
+   if(hier.length&&!J.length){weg('bereits','Aufnahme geht weiter',()=>zu(verbinde(board,f.jetzt),{zug:null}));weg('uebernehmen','Aufnahme ist zu Ende',()=>zu({...db,active:fuelle(db,l,daten.hits).active},{zug:null}));}
   }
-  weg('bereits','Bereits erfasst',()=>l.art==='training'?zu(db):zu(verbinde(board,f.jetzt),{zug:board.length&&J.length?zugAuf(board[0].zug):null}));
+  if(!out.some(o=>o.id==='bereits'))weg('bereits','Bereits erfasst',()=>l.art==='training'?zu(db):zu(verbinde(board,f.jetzt),{zug:board.length&&J.length?zugAuf(board[0].zug):null}));
  }
  if(f.grund==='korrektur'||f.grund==='entfernt'){
   const i=stelle(a,g,l,ev.ref);
-  if(i>=0&&f.grund==='korrektur')weg('korrigieren','Treffer korrigieren',()=>angleichen(db,zu({...db,active:ersetze(a,l.eintraege[i].aktion,ev.hit)},{zug:g.zug})));
+  if(i>=0&&f.grund==='korrektur')weg('korrigieren','Treffer korrigieren',()=>angleichen(db,zu({...db,active:sicher(neuRechnen(a,l.eintraege[i].aktion,ev.hit))},{zug:g.zug})));
   if(i>=0&&f.grund==='entfernt')weg('korrigieren','Treffer zurücknehmen',()=>{
-   const d=angleichen(db,zu({...db,active:entferne(a,l.eintraege[i].aktion)}));
+   const d=angleichen(db,zu({...db,active:sicher(neuRechnen(a,l.eintraege[i].aktion,null))}));
    const t=eingang(d);return l.art==='training'&&t.training?mit(d,auftrag({...t,training:{...t.training,refs:g.training.refs.filter((_,j)=>j!==i)}},{op:'zurueck',ref:ev.ref})):d;});
   weg('bereits','So lassen',()=>zu(db));
  }
@@ -515,6 +522,14 @@ function satz(vor,nach){
  return teile.length?'Wertet '+teile.join(' und ')+(b.art==='training'?B.length-A.length===1?' als neuen Versuch':' als neue Versuche':'')+'.':'';
 }
 const NICHTS={luecke:'Die Darts am Board sind schon gezählt. Es kommt nichts dazu.',doppelt:'Es ist derselbe Dart. Deine Eingabe bleibt.',unvollstaendig:'Es fehlt kein Dart. Die Aufnahme geht weiter.',korrektur:'Deine Wertung bleibt, die Änderung in Autodarts zählt nicht.',entfernt:'Der Dart bleibt gewertet.',unlesbar:'Der Dart ist schon eingetragen.',spaet:'Deine Eingabe bleibt, dieser Dart wird nicht gewertet.'};
+const leeresBoard=f=>f.grund==='unvollstaendig'||f.grund==='luecke'&&!f.jetzt.length;
+// Würfe, die Autodarts seit der Frage gemeldet hat: Wem gehören sie nach dieser Entscheidung?
+function danach(vor,nach,opt,hits){
+ const w=eingang(nach).warte.filter(e=>e?.typ==='wurf');if(!w.length)return {db:nach,text:'',warnung:''};
+ const n=verarbeite(nach,opt).db,s=satz(nach,n),neu=lage(n.active).eintraege.slice(lage(nach.active).eintraege.length).map(e=>e.hit),von=(hits??[]).filter(h=>h!=='MISS');
+ const doppelt=von.length>0&&gleich(von,neu.slice(0,von.length));
+ return {db:n,text:s?s.replace(/^Wertet /,'Danach zählen ').replace(/\.$/,', schon von Autodarts gemeldet.'):'',warnung:doppelt?liste(von)+(von.length===1?' zählt':' zählen')+' dann zweimal: einmal von dir eingetragen und einmal von Autodarts. Stecken nur diese Darts, nimm „Aufnahme geht weiter“.':''};
+}
 // Was der Dialog zeigt. null = nichts offen. Veraltet ist ein Dialog, dessen marke nicht mehr passt.
 export function fallAnsicht(db,daten={},opt={}){
  const g=eingang(db),f=g.fall;if(!f||!db.active)return null;
@@ -522,11 +537,11 @@ export function fallAnsicht(db,daten={},opt={}){
  const zug=l.art==='training'?l.eintraege.slice(-3):f.grund==='korrektur'||f.grund==='entfernt'?(()=>{const i=stelle(db.active,g,l,f.ev.ref);return i<0?[]:zugDarts(l,l.eintraege[i].zug);})():boardZug(l);
  const werIdx=l.art==='training'?null:l.darts&&f.grund!=='korrektur'&&f.grund!=='entfernt'?l.idx:zug.length&&f.grund!=='bot-zug'?zug[0].spieler:l.idx,wer=werIdx==null?'':l.namen[werIdx];
  const board=f.grund==='luecke'?treffer(f.jetzt):f.grund==='unvollstaendig'?[]:f.ev?.hit?(f.grund==='korrektur'?zug.map(e=>e.ref===schluessel(f.ev.ref)?f.ev.hit:e.hit):f.grund==='entfernt'?zug.filter(e=>e.ref!==schluessel(f.ev.ref)).map(e=>e.hit):[f.ev.hit]):null;
- const optionen=wege(db,f,daten,opt).map(w=>{let text='',fehler='',was='';try{const n=w.fn();text=wirkung(db,n);was=satz(db,n)||NICHTS[f.grund]||'';}catch(e){fehler=String(e.message);}return {id:w.id,label:w.label,was,text,fehler};});
+ const optionen=wege(db,f,daten,opt).map(w=>{let text='',fehler='',was='',warnung='';try{const n=w.fn(),leer=leeresBoard(f)&&l.art!=='training',d=leer?danach(db,n,opt,w.id==='uebernehmen'?daten.hits:null):{db:n,text:'',warnung:''};text=wirkung(db,d.db);was=[satz(db,n)||(leer&&f.grund==='luecke'&&w.id==='bereits'?l.name+' wirft weiter, es kommt nichts dazu. Autodarts sieht nach seinem Neustart die noch steckenden Darts nicht.':NICHTS[f.grund])||'',d.text].filter(Boolean).join(' ');warnung=d.warnung;}catch(e){fehler=String(e.message);}return {id:w.id,label:w.label,was,text,fehler,...(warnung?{warnung}:{})};});
  const neuAmBoard=board&&(f.grund==='luecke'?f.jetzt.map(d=>!zug.some(e=>derselbe(g,l,e,d)===true)):f.grund==='doppelt'||f.grund==='spaet'||GRUND_EIN_DART.has(f.grund)?board.map(()=>true):null);
  return {id:f.id,marke:marke(db),grund:f.grund,text:GRUND_TEXT[f.grund],detail:f.fehler??(f.fehlen?f.fehlen+' Einträge fehlen.':f.grund==='luecke'&&f.jetzt.length&&gleich(treffer(f.jetzt),treffer(zug))?'Dort stecken dieselben Felder wie in der letzten Aufnahme. Ob es neue Darts sind, weißt nur du.':''),hand:!!f.hand,spieler:wer,rest:l.art==='training'?l.rest:l.reste[werIdx],
   leg:l.art==='match'||l.art==='team'?zug[0]?.leg??l.leg:null,aufnahme:l.art==='training'?null:aufnahmeNr(l,zug[0]?.zug??l.zug),dran:l.fertig||l.art==='training'?'':l.name,uebung:l.art==='training',neuAmBoard,
-  imSpiel:zug.map(e=>({hit:e.hit,hand:l.art==='training'?vonHand(g,l,e):!e.ref})),board,fehlende:f.grund==='unvollstaendig'?3-l.darts:f.grund==='unlesbar'?1:f.grund==='luecke'&&!f.jetzt.length&&l.art!=='training'?3-l.darts:0,wartend:g.warte.filter(e=>e?.typ==='wurf').length,optionen};
+  imSpiel:zug.map(e=>({hit:e.hit,hand:l.art==='training'?vonHand(g,l,e):!e.ref})),board,fehlende:f.grund==='unvollstaendig'?3-l.darts:f.grund==='unlesbar'?1:f.grund==='luecke'&&!f.jetzt.length&&l.art!=='training'?3-l.darts:0,wartend:g.warte.filter(e=>e?.typ==='wurf').length,seitdem:leeresBoard(f)?g.warte.filter(e=>e?.typ==='wurf').map(e=>e.hit):[],optionen};
 }
 // Genau eine Entscheidung je Fall. Zweiter Klick oder veralteter Dialog ändern nichts.
 export function entscheide(db,{id,marke:m,option,daten={}},opt={}){

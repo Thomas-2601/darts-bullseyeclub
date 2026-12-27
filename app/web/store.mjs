@@ -80,6 +80,8 @@ function applyAction(m,x){
  const d=M.field(x.hit),aim=x.aim==null?null:M.field(x.aim);
  E.throwDart(m,E.dart(d.segment,d.multiplier),aim?E.dart(aim.segment,aim.multiplier):null);
 }
+/** Schritt für Schritt spielen, ohne jedes Mal von vorn zu beginnen. Gleiche Regeln wie replay. */
+export function matchLaeufer(a){const m=E.createMatch(a.options);return {stand:()=>m,tu:x=>applyAction(m,x)};}
 export function matchAction(a,x){const m=replay(a);applyAction(m,x);return {...a,actions:[...a.actions,x]};}
 export function undoAction(a){
  const actions=a.actions.slice();

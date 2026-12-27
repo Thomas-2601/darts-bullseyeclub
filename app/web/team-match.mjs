@@ -17,6 +17,7 @@ function apply(tm,x){
  else if(x.type==='end'){if(!tm.match.visitDarts)throw Error('Keine laufende Aufnahme');T.endTeamVisit(tm);}
  else throw Error('Ungültige Teamaktion');
 }
+export function teamLaeufer(a){const tm=T.createTeamMatch({...a.options,teams:a.teams});return {stand:()=>tm.match,tu:x=>apply(tm,x)};}
 export function teamAction(a,x){const tm=replayTeam(a);apply(tm,x);return {...a,actions:[...a.actions,x]};}
 export function undoTeam(a){const n={...a,actions:a.actions.slice(0,-1)};replayTeam(n);return n;}
 export function teamView(a){

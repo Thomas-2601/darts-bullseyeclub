@@ -38,6 +38,7 @@ export function szenen(){
   {bild:'spiel',db:basis({active:bot}),seite:'active'},
   {bild:'tv',db:basis({active:zwei}),seite:'active',ls:ansicht('x01','tv')},
   {bild:'klaerung',db:basis({active:einfach()}),seite:'active',tun:async({s,a,pause})=>{await s.warte("document.querySelector('#topinfo').innerText.includes('Verbunden')");await a.board(['T20']);await pause(400);await a.trenne(700);a.setze(['S5','S20']);a.verbinde();await s.warte("!!document.querySelector('.klaerung')",'Klärung');await pause(700);}},
+  {bild:'korrektur',db:basis({active:wirf(einfach(),['S20'])}),seite:'active',fenster:f(780),tun:async({s,pause})=>{await s.js("document.querySelector('.sp-wurf [data-action=\"wk:0\"]').click()");await pause(200);await s.js("document.querySelector('.kor-nah [data-action=\"kf:T20\"]').click()");}},
   {bild:'matchende',db:{...auswertung,active:spiel('neu')},seite:'active',fenster:f(1000)},
   {bild:'training',db:training,seite:'training',fenster:f(1000)},
   {bild:'plan',db:training,seite:'program',fenster:f(1000)},

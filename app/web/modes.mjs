@@ -53,7 +53,7 @@ export function newMode({id,game,players,playerIds,seed,slots=9}){
  const a={kind:'mode',id,game,players,playerIds,seed,engineVersion:MODE_VERSION,...(game==='shootout170'?{slots}:{}),actions:[]};replayMode(a);return a;
 }
 /** Spielt Computerzüge ohne erneutes Abspielen von vorn. Gleiche Regeln wie replayMode, für lange Simulationen. */
-export function modeLaeufer(a){let s=replayMode(a);return {stand:()=>s,bot:()=>s=apply(a,s,{type:'bot'})};}
+export function modeLaeufer(a){let s=replayMode(a);return {stand:()=>s,tu:x=>s=apply(a,s,x),bot:()=>s=apply(a,s,{type:'bot'})};}
 export function modeAction(a,x){const s=replayMode(a);apply(a,s,x);return {...a,actions:[...a.actions,x]};}
 export function undoMode(a){
  const actions=a.actions.slice();while(actions.at(-1)?.type==='bot')actions.pop();actions.pop();const n={...a,actions};replayMode(n);return n;

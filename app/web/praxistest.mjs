@@ -114,20 +114,25 @@ function gemeldet(p,a,bis){
 }
 /** Auswertung. „nurBullseye“ sind Fehler, bei denen Autodarts richtig lag. */
 export function ergebnis(p,active,{sicherung=null}={}){
- const l=aufnahmen(active),z={darts:0,bestaetigt:0,fehlend:0,doppelt:0,falscherSpieler:0,feldAutodarts:0,feldNurBullseye:0,feldUnklar:0,vonHand:0,klaerungen:p.ereignisse.filter(e=>e.typ==='klaerung').length,abweichungAutomatisch:0,ungewertet:0,doppeltGebucht:0},liste=[],ids=new Set();
+ const l=aufnahmen(active),nachEnde=p.ereignisse.filter(e=>e.typ==='wertung'&&e.art==='nach-zugende'),z={darts:0,bestaetigt:0,fehlend:0,doppelt:0,falscherSpieler:0,feldAutodarts:0,feldNurBullseye:0,feldUnklar:0,vonHand:0,klaerungen:p.ereignisse.filter(e=>e.typ==='klaerung').length,abweichungAutomatisch:0,ungewertet:0,doppeltGebucht:0,nachEnde:0,handUndAutodarts:0},liste=[],ids=new Set();
  l.forEach((a,i)=>{
   const h=hits(a),r=antwortVon(p,a),w=r?.wahr??null,naechste=l.slice(i+1).flatMap(x=>x.darts).find(d=>d.id&&p.wuerfe[d.id]),bis=naechste?p.wuerfe[naechste.id].at:null,roh=rohStand(p,a,bis);
   z.darts+=h.length;z.vonHand+=a.darts.filter(d=>!d.id).length;for(const d of a.darts)if(d.id){if(ids.has(d.id))z.doppeltGebucht++;ids.add(d.id);}
+  // Von Hand eingetragen und gleich danach noch einmal von Autodarts gemeldet: derselbe Dart steht vermutlich zweimal da.
+  const hand=a.darts.slice(a.darts.findLastIndex(d=>d.id)+1).map(d=>d.hit).filter(x=>x!=='MISS'),dann=l.slice(i+1).find(x=>x.darts.length);
+  if(hand.length&&dann&&hand.every((x,k)=>dann.darts[k]?.id&&dann.darts[k].hit===x))z.handUndAutodarts+=hand.length;
   const auto=!roh||gleich(roh,h);if(!auto)z.abweichungAutomatisch++;
   if(w){
-   z.bestaetigt+=w.length;z.fehlend+=Math.max(0,w.length-h.length);z.doppelt+=Math.max(0,h.length-w.length);if(r.spielerFalsch)z.falscherSpieler++;
+   // Nach Überwerfen oder Finish zählen weitere Darts nicht. Hat der Tester sie trotzdem eingetragen, fehlt nichts.
+   const erster=a.darts.map(d=>d.id&&p.wuerfe[d.id]?.at).filter(Boolean).sort()[0],zuviel=a.ueberworfen||a.gewonnen?Math.min(Math.max(0,w.length-h.length),nachEnde.filter(e=>erster&&e.at>=erster&&(!bis||e.at<bis)).length):0;z.nachEnde+=zuviel;
+   z.bestaetigt+=w.length-zuviel;z.fehlend+=Math.max(0,w.length-h.length-zuviel);z.doppelt+=Math.max(0,h.length-w.length);if(r.spielerFalsch)z.falscherSpieler++;
    const m=gemeldet(p,a,bis);for(const u of unterschiede(h,w))z[m.has(u.gewertet)?'feldAutodarts':m.has(u.wirklich)?'feldNurBullseye':'feldUnklar']++;
   }
   liste.push({spieler:a.spieler,gewertet:h,wirklich:w,autodarts:roh,automatischGleich:roh?auto:null,...(r?.spielerFalsch?{spielerFalsch:true}:{}),ids:a.darts.map(d=>d.id),fertig:a.fertig});
  });
  const erklaert=new Set(p.ereignisse.filter(e=>e.typ==='wertung'&&e.id).map(e=>e.id));z.ungewertet=Object.keys(p.wuerfe).filter(id=>!ids.has(id)&&!erklaert.has(id)).length;
  const schritte=ZIELE.map(([k,name])=>({id:k,name,stand:!p.ziele[k]?'offen':p.ziele[k].uebersprungen?'übersprungen':p.ziele[k].ok?'bestanden':'Fehler',...(p.ziele[k]?.text?{text:p.ziele[k].text}:{})}));
- const fehler=z.fehlend+z.doppelt+z.falscherSpieler+z.feldNurBullseye+z.feldUnklar+z.abweichungAutomatisch+z.ungewertet+z.doppeltGebucht+schritte.filter(s=>s.stand==='Fehler').length+(sicherung&&!sicherung.ok?1:0);
+ const fehler=z.fehlend+z.doppelt+z.falscherSpieler+z.feldNurBullseye+z.feldUnklar+z.abweichungAutomatisch+z.ungewertet+z.doppeltGebucht+z.handUndAutodarts+schritte.filter(s=>s.stand==='Fehler').length+(sicherung&&!sicherung.ok?1:0);
  const ganz=z.bestaetigt>=SOLL&&schritte.every(s=>s.stand!=='offen'&&s.stand!=='übersprungen')&&!l.some(a=>a.fertig&&!antwortVon(p,a));
  return {urteil:fehler?'auffällig':ganz?'bestanden':'unvollständig',zahlen:z,schritte,sicherung,aufnahmen:liste};
 }
