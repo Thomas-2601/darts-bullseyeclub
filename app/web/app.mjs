@@ -496,7 +496,7 @@ function adZustand(st){
 }
 function adVerarbeiten(feed,empfangen=Date.now()){
  const vorher=db;let n=db;
- if(feed?.status){n=W.empfange(n,feed,{jetzt:Date.now(),erster:adErster});if(!feed.status.reachable&&feed.status.basis)n=W.merkeAusfall(n);}
+ if(feed?.status){n=W.empfange(n,feed,{jetzt:Date.now(),erster:adErster});n=W.verbindung(n,feed.status);}
  const neue=n===vorher?[]:(feed.events??[]).filter(e=>e.nr>(W.eingang(vorher).epoch===feed.status.epoch?W.eingang(vorher).nr:0)&&W.eingang(vorher).epoch!=='');
  let v={db:n,meldungen:[],bull:[],halt:''};
  if(W.eingang(n).warte.length)v=W.verarbeite(n,adOptionen());
@@ -560,11 +560,12 @@ function klaerungHtml(){
  const v=g.fall?W.fallAnsicht(db,klDaten(),adOptionen()):null;
  if(!v)return stilleHtml();
  if(page!=='active')return '<section class="klaerung" role="status"><b>Aufnahme prüfen.</b> <span>Die Wertung wartet auf deine Entscheidung.</span> '+nav('active','Jetzt klären','primary')+'</section>';
- const kopf='<h2 id="kl-titel">Aufnahme prüfen'+(v.spieler?' · '+esc(v.spieler):'')+'</h2><p>'+esc(v.text)+(v.detail?' '+esc(v.detail):'')+'</p><div class="kl-stand"><div><small>Im Spiel gewertet</small><div>'+(v.imSpiel.length?v.imSpiel.map(d=>klFeld(d.hit)+(d.hand?'<small> von Hand</small>':'')).join(' '):'keine Darts')+'</div></div>'+(v.board?'<div><small>Laut Autodarts</small><div>'+(v.board.length?v.board.map(h=>klFeld(h)).join(' '):'keine Darts mehr am Board')+'</div></div>':'')+(v.rest!=null?'<div><small>Rest im Spiel</small><div><b>'+v.rest+'</b></div></div>':'')+'</div>';
+ const alleNeu=!!v.neuAmBoard?.length&&v.neuAmBoard.every(Boolean);
+ const kopf='<h2 id="kl-titel">'+(v.uebung?'Übung prüfen':'Aufnahme prüfen')+(v.spieler?' · '+esc(v.spieler):'')+'</h2>'+(v.aufnahme?'<p class="kl-wo">'+(v.leg?'Leg '+v.leg+' · ':'')+'Aufnahme '+v.aufnahme+(v.dran&&v.dran!==v.spieler?' · am Wurf ist jetzt '+esc(v.dran):'')+'</p>':'')+'<p>'+esc(v.text)+(v.detail?' '+esc(v.detail):'')+'</p><div class="kl-stand"><div><small>Im Spiel gewertet</small><div>'+(v.imSpiel.length?v.imSpiel.map(d=>klFeld(d.hit)+(d.hand?'<small> von Hand</small>':'')).join(' '):'keine Darts')+'</div></div>'+(v.board?'<div><small>Laut Autodarts'+(alleNeu?', neu gemeldet':'')+'</small><div>'+(v.board.length?v.board.map((h,i)=>klFeld(h,v.neuAmBoard?.[i]?' neu':'')+(v.neuAmBoard?.[i]&&!alleNeu?'<small> neu gemeldet</small>':'')).join(' '):'keine Darts mehr am Board')+'</div></div>':'')+(v.rest!=null?'<div><small>Rest'+(v.spieler?' von '+esc(v.spieler):' im Spiel')+'</small><div><b>'+v.rest+'</b></div></div>':'')+'</div>';
  const warten=v.wartend?'<p class="muted">'+(v.wartend===1?'1 weiterer Wurf wartet':v.wartend+' weitere Würfe warten')+' und '+(v.wartend===1?'wird':'werden')+' danach in der richtigen Reihenfolge verarbeitet.</p>':'';
  if(v.hand)return '<section class="klaerung" aria-labelledby="kl-titel">'+kopf+'<p><b>Du klärst von Hand.</b> Trag die Aufnahme über die Eingabe ein oder nimm Darts zurück. Drücke danach „Fertig“.</p><div class="row">'+btn('kl:fertig','Fertig, weiter werten','primary')+'</div>'+warten+'</section>';
  const felder=v.fehlende?'<div class="row">'+Array.from({length:v.fehlende},(_,i)=>'<label>'+(v.fehlende===1?'Fehlender Dart':'Fehlender Dart '+(i+1))+'<select id="kl-feld-'+i+'" data-kl="'+i+'">'+FIX_FIELDS.map(f=>'<option value="'+f+'"'+(f===(klHits[i]??'MISS')?' selected':'')+'>'+(f==='MISS'?'Fehlwurf':f)+'</option>').join('')+'</select></label>').join('')+'</div>':'';
- return '<section class="klaerung" aria-labelledby="kl-titel">'+kopf+felder+'<div class="kl-optionen">'+v.optionen.map((o,i)=>'<div>'+btn('kl:'+o.id,o.label,i===0&&!o.fehler?'primary':'',o.fehler?'disabled':'')+'<small>'+esc(o.fehler?'Nicht möglich: '+o.fehler:o.text)+'</small></div>').join('')+'<div>'+btn('kl:hand','Manuell klären','quiet')+'<small>Du trägst selbst ein. Die Wertung wartet so lange.</small></div></div>'+warten+'</section>';
+ return '<section class="klaerung" aria-labelledby="kl-titel">'+kopf+felder+'<div class="kl-optionen">'+v.optionen.map((o,i)=>'<div>'+btn('kl:'+o.id,o.label,i===0&&!o.fehler?'primary':'',o.fehler?'disabled':'')+(o.was&&!o.fehler?'<p>'+esc(o.was)+'</p>':'')+'<small>'+esc(o.fehler?'Nicht möglich: '+o.fehler:o.text)+'</small></div>').join('')+'<div>'+btn('kl:hand','Manuell klären','quiet')+'<small>Du trägst selbst ein. Die Wertung wartet so lange.</small></div></div>'+warten+'</section>';
 }
 const stilleMs=()=>{try{const v=localStorage.getItem('bullseyeclub.adStilleSek');return v===null?STILLE_SCHWELLE_MS:Number(v)*1000;}catch(e){return STILLE_SCHWELLE_MS;}};
 function stilleHtml(){

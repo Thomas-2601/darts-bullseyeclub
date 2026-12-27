@@ -28,7 +28,7 @@ export function lage(a){
    eintraege:a.session.events.map((e,i)=>({aktion:i,zug:0,nr:i+1,spielerId:a.session.playerId,hit:e.hit,ref:null}))};
  }
  const eintraege=[];let vorher=0;
- const sammle=(x,i,m)=>{for(let j=vorher;j<m.log.length;j++){const d=m.log[j],nr=d.dartNo??d.visitDart;eintraege.push({aktion:i,zug:j-nr+1,nr,spieler:d.player,hit:d.hit?.points!==undefined?feldName(d.hit):feldName(d),bot:x.type==='bot',ref:x.cameraEvent??null,bust:!!d.bust});}vorher=m.log.length;};
+ const sammle=(x,i,m)=>{for(let j=vorher;j<m.log.length;j++){const d=m.log[j],nr=d.dartNo??d.visitDart;eintraege.push({aktion:i,zug:j-nr+1,nr,spieler:d.player,hit:d.hit?.points!==undefined?feldName(d.hit):feldName(d),bot:x.type==='bot',ref:x.cameraEvent??null,bust:!!d.bust,leg:d.leg??1});}vorher=m.log.length;};
  let m,name,idx,rest,ids=a.playerIds,spielerId;
  if(a.kind==='match'){
   m=S.replay(a,sammle);idx=E.currentIndex(m);name=m.players[idx].name;rest=m.players[idx].remaining;spielerId=ids[idx];
@@ -52,6 +52,8 @@ function zusammen(art,a,m,x,eintraege){
 }
 function trainingsZiel(r){const t=r.target;return r.rest!=null||t==null?null:String(t);}
 const zugDarts=(l,zug)=>l.eintraege.filter(e=>e.zug===zug);
+// Wievielte Aufnahme dieses Spielers im Leg ist der Zug? Nur für die Anzeige.
+const aufnahmeNr=(l,zug)=>{const e=l.eintraege.find(x=>x.zug===zug),wer=e?.spieler??l.idx,leg=e?.leg??l.leg;return new Set(l.eintraege.filter(x=>x.spieler===wer&&x.leg===leg&&(e?x.zug<=zug:true)).map(x=>x.zug)).size+(e?0:1);};
 const letzterMensch=l=>{const e=[...l.eintraege].reverse().find(x=>!x.bot);return e?zugDarts(l,e.zug):[];};
 // Aufnahme, die zum Boardstand gehört: die laufende, sonst die zuletzt beendete menschliche.
 const boardZug=l=>l.darts?zugDarts(l,l.zug):letzterMensch(l);
@@ -98,7 +100,8 @@ export function migriere(db){
 }
 const kappe=o=>{const k=Object.keys(o);return k.length<=MAX_GENERATIONEN?o:Object.fromEntries(k.slice(-MAX_GENERATIONEN).map(x=>[x,o[x]]));};
 const istErledigt=(g,id)=>{const [ep,n]=String(id).split(':');return (g.erledigt[ep]??0)>=Number(n);};
-function erledige(g,id){const [ep,n]=String(id).split(':');if((g.erledigt[ep]??0)>=Number(n))return g;const {[ep]:alt,...o}=g.erledigt;return {...g,erledigt:kappe({...o,[ep]:Number(n)})};}
+function erledige(g,id){const [ep,n]=String(id).split(':');if(!/^\d+$/.test(n??''))return g; // geklärte Darts tragen keine laufende Nummer
+ if((g.erledigt[ep]??0)>=Number(n))return g;const {[ep]:alt,...o}=g.erledigt;return {...g,erledigt:kappe({...o,[ep]:Number(n)})};}
 
 // ---------- Empfangen: lückenlos sichern, noch nichts werten ----------
 export function empfange(db,{status,events=[]}={},{jetzt=Date.now(),erster=false}={}){
@@ -140,6 +143,45 @@ export function archivAnwenden(rows,auftraege){
  return [...m.values()];
 }
 export const archivErledigt=(db,n)=>{const g=eingang(db);return n&&g.archiv.length?mit(db,{...g,archiv:g.archiv.slice(n)}):db;};
+
+// ---------- Dieselben Darts oder neue? ----------
+// Gleiche Felder beweisen nichts: Zwei Spieler können dieselbe Aufnahme werfen. Als schon gewertet gilt ein Dart am Board nur,
+// wenn er an derselben Stelle steckt wie beim Werten, oder wenn er während dieses Ausfalls von Hand eingetragen wurde.
+// g.brett: was Autodarts zu den letzten gewerteten Darts gemeldet hat. g.alias: weitere Kennungen derselben Darts nach einer Klärung.
+export const GLEICHER_DART_MM=3;
+const MAX_BRETT=9;
+const nah=(a,b)=>a&&b?a.unit===b.unit&&Math.hypot(a.x-b.x,a.y-b.y)<=GLEICHER_DART_MM:null;
+const merkeBrett=(g,ref,d,at=d.at)=>({...g,brett:[...(g.brett??[]).filter(x=>x.ref!==ref),{ref,hit:d.hit,...(d.pos?{pos:d.pos}:{}),...(at?{at}:{})}].slice(-MAX_BRETT)});
+// In dieser Zeit kann niemand Darts ziehen und neu werfen (gleiche Schwelle wie in der Quelle)
+export const KURZE_LUECKE_MS=2500;
+const merkeAlias=(g,id,ref)=>!id||id===ref?g:{...g,alias:Object.fromEntries([...Object.entries(g.alias??{}).filter(([k])=>k!==id),[id,ref]].slice(-MAX_BRETT))};
+const echteRef=(g,ref)=>g.alias?.[ref]??ref;
+const refTraining=(g,l,e)=>g.training?.sitzung===l.id?g.training.refs[e.aktion]??null:null;
+const refDart=(g,l,e)=>l.art==='training'?refTraining(g,l,e):e.ref?refVon(e.ref):null;
+const vonHand=(g,l,e)=>!e.bot&&!refDart(g,l,e)&&g.ausfall?.sitzung===l.id&&e.aktion>=g.ausfall.aktionen;
+// true: nachweislich derselbe Dart. false: nachweislich ein anderer. null: kein Beleg.
+function derselbe(g,l,e,d){
+ const ref=refDart(g,l,e);if(ref&&d.id&&echteRef(g,d.id)===ref)return true;
+ if(!ref)return vonHand(g,l,e)&&e.hit===d.hit?true:null;
+ const b=(g.brett??[]).find(x=>x.ref===ref),ort=nah(b?.pos,d.pos);
+ if(ort===true)return b.hit===d.hit||e.hit===d.hit?true:null;
+ return ort===false||(b&&b.hit!==d.hit)?false:null;
+}
+// Ein von Hand nachgetragener Fehlwurf steckt nicht im Board und zählt beim Vergleich nur mit, wenn die Anzahl sonst passt.
+const amBoard=(g,l,darts,liste)=>darts.length===liste.length?darts:darts.filter(e=>e.hit!=='MISS'||refDart(g,l,e));
+// Sind die Darts am Board genau diese schon gewerteten? Ein Fehlwurf ohne Position braucht einen belegten Nachbarn.
+function schonGewertet(g,l,zug,liste,at){
+ const darts=amBoard(g,l,zug,liste);if(!darts.length||darts.length!==liste.length)return false;
+ const r=darts.map((e,i)=>derselbe(g,l,e,liste[i])),zuletzt=Math.max(...darts.map(e=>Date.parse((g.brett??[]).find(b=>b.ref===refDart(g,l,e))?.at??0)));
+ if(!r.includes(false)&&gleich(treffer(darts),treffer(liste))&&Math.abs(Date.parse(at)-zuletzt)<=KURZE_LUECKE_MS)return true;
+ return r.includes(true)&&r.every((x,i)=>x===true||(x===null&&liste[i].hit==='MISS'&&darts[i].hit==='MISS'));
+}
+// Darts, die in einer Übung neu am Board stecken: weder schon gemeldet noch während des Ausfalls von Hand eingetragen.
+function neueUebungsdarts(g,l,liste){
+ const frei=l.eintraege.slice(-MAX_BRETT),paare=[],neu=[];
+ for(const d of liste){const i=frei.findIndex(e=>derselbe(g,l,e,d)===true);if(i<0)neu.push(d);else paare.push([frei.splice(i,1)[0],d]);}
+ return {neu,paare};
+}
 
 const refVon=k=>{try{const v=JSON.parse(k);return v?.[0]==='autodarts'?v[1]:null;}catch{return null;}};
 function verweise(a,g){
@@ -187,7 +229,7 @@ const neuerFall=(db,g,ev,grund,l,extra={})=>({db:mit(db,{...g,warte:g.warte.slic
 const gebunden=(g,l)=>g.zug?.sitzung===l.id||l.eintraege.some(e=>e.ref&&refVon(e.ref))||(g.training?.sitzung===l.id);
 
 function schritt(db,ev,opt,meldungen,bull){
- let g=eingang(db);const a=db.active;
+ let g=eingang(db);if(ev.ref&&g.alias?.[ev.ref])ev={...ev,ref:echteRef(g,ev.ref)};const a=db.active;
  const ruht=opt.modus==='test'?'test':g.pause?'pause':!a?'frei':opt.modus==='aus'?'handeingabe':'';
  if(ev.typ==='wurf'){
   if(istErledigt(g,ev.id))return weiter(db,g); // erneute Zustellung
@@ -200,7 +242,8 @@ function schritt(db,ev,opt,meldungen,bull){
  }
  if(ev.typ==='korrektur'||ev.typ==='entfernt'){
   if(!ev.ref)return weiter(db,g);
-  const l=a?lage(a):null,i=l?stelle(a,g,l,ev.ref):-1;
+  const l=a?lage(a):null,i=l?stelle(a,g,l,ev.ref):-1,b=(g.brett??[]).find(x=>x.ref===ev.ref);
+  if(b&&ev.typ==='korrektur')g=merkeBrett(g,ev.ref,{hit:ev.hit,pos:ev.pos??b.pos},ev.at);
   const op=ev.typ==='korrektur'?{op:'korrektur',ref:ev.ref,hit:ev.hit,...(ev.pos?{pos:opt.position?opt.position(ev.pos):ev.pos}:{})}:{op:'zurueck',ref:ev.ref};
   if(i<0)return weiter(db,auftrag(g,op)); // freier Wurf oder schon zurückgenommen: nur das Archiv betrifft es
   if(ev.typ==='entfernt')return neuerFall(db,g,ev,'entfernt',l);
@@ -224,11 +267,11 @@ function schritt(db,ev,opt,meldungen,bull){
  if(ev.typ==='unlesbar')return l.bot?weiter(db,g):neuerFall(db,g,ev,'unlesbar',l);
  if(ev.typ==='nachholen')return neuerFall(db,g,ev,'nachholen',l,{bis:ev.bis});
  if(ev.typ==='neustart'){
-  if(!gebunden(g,l))return weiter(db,{...g,zug:null,training:g.training});
-  if(l.art==='training')return weiter(db,{...g,zug:null});
-  const b=boardZug(l),basis=treffer(ev.basis);
-  if(gleich(basis,treffer(b)))return weiter(db,{...g,zug:b.length?{sitzung:l.id,epoch:ev.epoch,aufnahme:ev.aufnahme,start:b[0].zug}:null});
-  if(!basis.length){
+  if(!gebunden(g,l)&&!l.eintraege.some(e=>vonHand(g,l,e)))return weiter(db,{...g,zug:null,training:g.training});
+  if(l.art==='training')return uebungNachLuecke(db,g,ev,l,ev.basis,opt,true);
+  const b=boardZug(l);
+  if(schonGewertet(g,l,b,ev.basis,ev.at)){const r=verknuepfe(db,g,l,b,ev.basis,ev,opt);return weiter(r.db,r.g);}
+  if(!ev.basis.length){
    if(l.darts&&!l.bot&&zugDarts(l,l.zug).some(e=>e.ref))return neuerFall(db,g,ev,'unvollstaendig',l);
    return weiter(db,{...g,zug:null});
   }
@@ -236,10 +279,9 @@ function schritt(db,ev,opt,meldungen,bull){
  }
  if(ev.typ==='klaerung'){
   if(ev.grund==='puffer')return neuerFall(db,g,ev,'puffer',l,{fehlen:ev.fehlen});
-  if(l.art!=='training'){
-   const b=boardZug(l);
-   if(b.length&&gleich(treffer(ev.jetzt),treffer(b)))return weiter(db,{...g,zug:{sitzung:l.id,epoch:ev.epoch,aufnahme:ev.aufnahme,start:b[0].zug}}); // inzwischen von Hand vollständig erfasst
-  }
+  if(l.art==='training')return uebungNachLuecke(db,g,ev,l,ev.jetzt,opt,false);
+  const b=boardZug(l);
+  if(schonGewertet(g,l,b,ev.jetzt,ev.at)){const r=verknuepfe(db,g,l,b,ev.jetzt,ev,opt);return weiter(r.db,r.g);} // dieselben Darts oder inzwischen von Hand vollständig erfasst
   return neuerFall(db,g,ev,'luecke',l,{vorher:ev.vorher,jetzt:ev.jetzt});
  }
  return weiter(db,g); // unbekannter Eintrag: überspringen statt blockieren
@@ -249,30 +291,71 @@ function stelle(a,g,l,ref){
  if(a.kind==='training')return g.training?.sitzung===l.id?g.training.refs.indexOf(ref):-1;
  const k=schluessel(ref);return l.eintraege.findIndex(e=>e.ref===k);
 }
-// Handeingabe während eines Ausfalls: Steht an derselben Stelle der Aufnahme schon ein Dart von Hand?
+// Bekannte Darts mit den neuen Kennungen verbinden: automatisch gewertete bekommen einen zweiten Namen, von Hand eingetragene werden bestätigt.
+function verknuepfe(db,g,l,zug,liste,ev,opt){
+ const darts=amBoard(g,l,zug,liste);let r={db,g};
+ darts.forEach((e,i)=>{const d=liste[i],ref=refDart(g,l,e);
+  if(ref)r.g=merkeBrett(merkeAlias(r.g,d.id,ref),ref,d,ev.at);
+  else if(d.id&&!e.bot)r=koppeln(r.db,r.g,r.db.active,l,e,{id:d.id,at:ev.at,hit:d.hit,pos:d.pos,epoch:ev.epoch,aufnahme:ev.aufnahme,dart:e.nr},opt);});
+ return {db:r.db,g:l.art==='training'?r.g:{...r.g,zug:{sitzung:l.id,epoch:ev.epoch,aufnahme:ev.aufnahme,start:zug[0].zug}}};
+}
+function uebungNachLuecke(db,g,ev,l,liste,opt,neustart){
+ const {neu,paare}=neueUebungsdarts(g,l,liste);
+ if(neu.length)return neuerFall(db,g,ev,'luecke',l,{vorher:ev.vorher??[],jetzt:liste,...(neustart?{neustart:true}:{})});
+ const r=paare.length?verknuepfe(db,g,l,paare.map(p=>p[0]),paare.map(p=>p[1]),ev,opt):{db,g};return weiter(r.db,{...r.g,zug:null});
+}
+// Handeingabe während eines Ausfalls: Steht an derselben Stelle schon ein Dart von Hand? In einer Übung ohne Aufnahmen zählt die
+// Reihenfolge: Der erste nachgemeldete Dart gehört zur ersten noch unbestätigten Handeingabe.
 // Nur Eingaben seit Beginn des Ausfalls kommen in Frage, sonst träfe es eine ältere, unabhängige Aufnahme.
 function handDart(g,l,ev){
  if(!ev.nachgeholt||g.ausfall?.sitzung!==l.id)return null;
- const e=boardZug(l).find(x=>x.nr===ev.dart);
- return e&&!e.ref&&!e.bot&&e.aktion>=g.ausfall.aktionen?e:null;
+ if(l.art==='training')return l.eintraege.find(e=>vonHand(g,l,e))??null;
+ const z=g.zug,zug=z?.sitzung===l.id&&z.epoch===ev.epoch&&z.aufnahme===ev.aufnahme?zugDarts(l,z.start):boardZug(l);
+ const e=zug.find(x=>x.nr===ev.dart);return e&&vonHand(g,l,e)?e:null;
 }
+// Wurde die Aufnahme während des Ausfalls von Hand beendet, obwohl dieser Dart noch dazugehört? Liefert die Stelle von „Aufnahme beenden“.
+function handEnde(db,g,l,ev){
+ const z=g.zug;if(!ev.nachgeholt||l.art==='training'||g.ausfall?.sitzung!==l.id||z?.sitzung!==l.id||z.epoch!==ev.epoch||z.aufnahme!==ev.aufnahme)return -1;
+ const zug=zugDarts(l,z.start),i=zug.length?zug.at(-1).aktion+1:-1;
+ return zug.length===ev.dart-1&&i>=g.ausfall.aktionen&&db.active.actions[i]?.type==='end'?i:-1;
+}
+// Merkt sich, ab welcher Eingabe die Verbindung fehlte. Jeder neue Ausfall zählt neu, solange keine nachgemeldeten Würfe des alten warten.
 export function merkeAusfall(db){
- const a=db.active,g=eingang(db);if(!a||a.kind==='training'||g.ausfall?.sitzung===a.id)return db;
- return mit(db,{...g,ausfall:{sitzung:a.id,aktionen:a.actions.length}});
+ const a=db.active,g=eingang(db);if(!a)return db;
+ const sitzung=a.id??a.session.id,alt=g.ausfall?.sitzung===sitzung?g.ausfall:null;
+ if(alt&&(alt.offen!==false||g.fall||g.warte.some(e=>e?.nachgeholt)))return alt?.offen===false?mit(db,{...g,ausfall:{...alt,offen:true}}):db;
+ return mit(db,{...g,ausfall:{sitzung,aktionen:(a.actions??a.session.events).length,offen:true}});
+}
+// Nach jedem Abruf: Ausfall beginnt oder ist vorbei. Ohne je gesehenes Autodarts gibt es nichts zu merken.
+export function verbindung(db,status){
+ if(!status)return db;const g=eingang(db);
+ if(!status.reachable)return status.basis||g.epoch?merkeAusfall(db):db;
+ return g.ausfall&&g.ausfall.offen!==false?mit(db,{...g,ausfall:{...g.ausfall,offen:false}}):db;
 }
 function koppeln(db,g,a,l,e,ev,opt){
- const active=ersetze(a,e.aktion,e.hit,ev.id);
- const wer={...l,spielerId:e.spielerId};
- return {db:{...db,active},g:auftrag(erledige({...g,zug:{sitzung:l.id,epoch:ev.epoch,aufnahme:ev.aufnahme,start:e.zug}},ev.id),zeile({...ev,hit:e.hit},wer,l.art,opt))};
+ let active=ersetze(a,e.aktion,e.hit,ev.id);const training=l.art==='training';
+ const wer=training?{...l,ziel:lage({...a,session:{...a.session,events:a.session.events.slice(0,e.aktion)}}).ziel}:{...l,spielerId:e.spielerId,leg:e.leg??l.leg,rest:null};
+ // Zählt der Eintrag von Hand, passt die gemeldete Position nicht zum Feld. Dann lieber keine Position als eine falsche.
+ const gewertet={...ev,hit:e.hit,...(e.hit!==ev.hit?{pos:null}:{})};
+ let n=auftrag(merkeBrett(erledige(g,ev.id),ev.id,ev),zeile(gewertet,wer,l.art,opt));
+ if(training)n={...n,training:{sitzung:l.id,refs:refsMit(n,l,e.aktion,ev.id)}};
+ else{
+  n={...n,zug:{sitzung:l.id,epoch:ev.epoch,aufnahme:ev.aufnahme,start:e.zug}};
+  const pos=n.archiv.at(-1).row.pos;if(l.art==='match'&&pos)active=mitPosition(active,l.eintraege.findIndex(x=>x.aktion===e.aktion)+1,ev.id,e.hit,pos);
+ }
+ return {db:{...db,active},g:n};
 }
+const refsMit=(g,l,i,ref)=>{const refs=g.training?.sitzung===l.id?g.training.refs.slice():[];refs[i]=ref;for(let k=0;k<refs.length;k++)refs[k]??=null;return refs;};
+const mitPosition=(a,n,ref,hit,pos)=>({...a,positions:[...(a.positions??[]).filter(p=>p.ref!==ref),{n,ref,hit,x:Math.round(pos.x*10)/10,y:Math.round(pos.y*10)/10,src:'ad'}].sort((x,y)=>x.n-y.n)});
 function wurf(db,g,a,l,ev,opt,meldungen){
- if(l.art==='training')return gebucht(db,g,a,l,ev,opt,meldungen);
  const z=g.zug?.sitzung===l.id&&g.zug.epoch===ev.epoch?g.zug:null;
  const hand=handDart(g,l,ev);
  if(hand){
   if(hand.hit===ev.hit){const r=koppeln(db,g,a,l,hand,ev,opt);meldungen.push({art:'gekoppelt',id:ev.id,hit:ev.hit,name:nameVon(l,l.eintraege.indexOf(hand))});return weiter(r.db,r.g);}
-  if(hand.hit!=='MISS')return neuerFall(db,g,ev,'doppelt',l);
+  return neuerFall(db,g,ev,'doppelt',l);
  }
+ if(l.art==='training')return gebucht(db,g,a,l,ev,opt,meldungen);
+ if(handEnde(db,g,l,ev)>=0)return neuerFall(db,g,ev,'spaet',l);
  if(z&&z.aufnahme===ev.aufnahme&&z.start!==l.zug){
   if(l.zug>z.start){ // Zug schon beendet (Bust, Finish, von Hand vervollständigt): gehört nicht dem nächsten Werfer
    meldungen.push({art:'nach-zugende',hit:ev.hit,id:ev.id});
@@ -294,11 +377,12 @@ function gebucht(db,g,a,l,ev,opt,meldungen,extra={}){
  try{active=buche(a,ev.hit,ev.id,l.art==='match'?opt.ziel??null:null);}
  catch(e){return neuerFall(db,g,ev,'nicht-buchbar',l,{fehler:String(e.message).slice(0,200)});}
  const wer=opt.ziel&&l.art==='match'?{...l,ziel:opt.ziel}:l;
- let n=auftrag(erledige(g,ev.id),zeile(ev,wer,l.art,opt,extra));
- if(l.art==='training'){const alt=n.training?.sitzung===l.id?n.training.refs:[];const refs=alt.slice();refs[l.darts]=ev.id;for(let i=0;i<refs.length;i++)refs[i]??=null;n={...n,training:{sitzung:l.id,refs}};}
- else n={...n,zug:{sitzung:l.id,epoch:ev.epoch,aufnahme:ev.aufnahme,start:l.zug},...(ev.nachgeholt?{}:{ausfall:null})};
+ let n=auftrag(merkeBrett(erledige(g,ev.id),ev.id,ev),zeile(ev,wer,l.art,opt,extra));
+ if(l.art==='training')n={...n,training:{sitzung:l.id,refs:refsMit(n,l,a.session.events.length,ev.id)}};
+ else n={...n,zug:{sitzung:l.id,epoch:ev.epoch,aufnahme:ev.aufnahme,start:l.zug}};
+ if(!ev.nachgeholt&&n.ausfall?.offen===false)n={...n,ausfall:null};
  const pos=n.archiv.at(-1).row.pos;
- if(l.art==='match'&&pos)active={...active,positions:[...(active.positions??[]),{n:l.eintraege.length+1,ref:ev.id,hit:ev.hit,x:Math.round(pos.x*10)/10,y:Math.round(pos.y*10)/10,src:'ad'}]};
+ if(l.art==='match'&&pos)active=mitPosition(active,l.eintraege.length+1,ev.id,ev.hit,pos);
  opt.ziel=null; // die Zielwahl gilt für genau einen Dart
  meldungen.push({art:'gebucht',id:ev.id,hit:ev.hit,name:l.name});
  return weiter({...db,active},n);
@@ -316,6 +400,7 @@ export const GRUND_TEXT={
  korrektur:'In Autodarts wurde ein Treffer geändert. Das verschiebt die Reihenfolge im Spiel.',
  entfernt:'In Autodarts wurde ein Dart gelöscht.',
  'bot-zug':'Ein Dart kam an, während der Computer dran war.',
+ spaet:'Du hast die Aufnahme während der Unterbrechung von Hand beendet. Autodarts meldet jetzt noch einen Dart dazu.',
  doppelt:'Du hast während der Unterbrechung von Hand eingegeben. Autodarts meldet an derselben Stelle einen anderen Treffer.',
  'zug-unklar':'Nach dem Zurücknehmen ist unklar, zu welcher Aufnahme dieser Dart gehört.',
  'nicht-buchbar':'Dieser Dart konnte nicht gewertet werden.',
@@ -335,8 +420,13 @@ function wege(db,f,daten={},opt={}){
  const bookListe=(d,hits)=>{let x=d;hits.forEach((h,i)=>{
   let y=lage(x.active);while(y.bot&&!y.fertig){x={...x,active:x.active.kind==='mode'?V.modeAction(x.active,{type:'bot'}):S.matchAction(x.active,{type:'bot'})};y=lage(x.active);}
   if(y.fertig)throw Error('Das Spiel ist dann schon beendet.');
-  const id=f.id+':'+i;
-  x=mit({...x,active:buche(x.active,h.hit,id)},auftrag(eingang(x),zeile({id,at:f.at,hit:h.hit,pos:h.pos,aufnahme:f.aufnahme,dart:y.darts+1},y,y.art,opt,{geklaert:true})));});return x;};
+  const id=h.id??f.id+':'+i,e={id,at:f.at,hit:h.hit,pos:h.pos,aufnahme:f.aufnahme,dart:y.art==='training'?(f.jetzt?.indexOf(h)??i)+1:y.darts+1};
+  let n=auftrag(merkeBrett(eingang(x),id,h,f.at),zeile(e,y,y.art,opt,{geklaert:true})),active=buche(x.active,h.hit,id);const pos=n.archiv.at(-1).row.pos;
+  if(y.art==='match'&&pos)active=mitPosition(active,y.eintraege.length+1,id,h.hit,pos);
+  if(y.art==='training')n={...n,training:{sitzung:l.id,refs:refsMit(n,l,y.darts,id)}};
+  x=mit({...x,active},n);});return x;};
+ // Schon gewertete Darts, die weiter am Board stecken: ihre neuen Kennungen merken, damit spätere Korrekturen sie finden.
+ const verbinde=(darts,liste)=>{const n=Math.min(darts.length,liste.length);if(!n)return db;const r=verknuepfe(db,g,l,darts.slice(0,n),liste.slice(0,n),{at:f.at,epoch:f.epoch,aufnahme:f.aufnahme},opt);return mit(r.db,r.g);};
  const hier=l.art==='training'?[]:zugDarts(l,l.zug),board=l.art==='training'?[]:boardZug(l);
  if(f.grund==='unvollstaendig'){
   const n=3-l.darts;
@@ -346,10 +436,13 @@ function wege(db,f,daten={},opt={}){
  if(f.grund==='luecke'){
   const J=treffer(f.jetzt),H=treffer(hier);
   if(l.art==='training'){
-   const neu=beginntMit(J,treffer(f.vorher))?f.jetzt.slice(f.vorher.length):f.jetzt;
-   if(neu.length)weg('uebernehmen',neu.length===1?'Fehlenden Dart übernehmen':'Fehlende Darts übernehmen',()=>zu(bookListe(db,neu)));
+   const {neu,paare}=neueUebungsdarts(g,l,f.jetzt),alleNeu=f.vorher.length&&neu.length===f.jetzt.length&&beginntMit(J,treffer(f.vorher))?f.jetzt.slice(f.vorher.length):null;
+   const basis=()=>{const d=verbinde(paare.map(p=>p[0]),paare.map(p=>p[1]));return d;};
+   if(alleNeu?.length)weg('uebernehmen',alleNeu.length===1?'Fehlenden Dart übernehmen':'Fehlende Darts übernehmen',()=>zu(bookListe(db,alleNeu)));
+   if(alleNeu===null||!paare.length)weg(alleNeu?.length?'neue-aufnahme':'uebernehmen',neu.length===f.jetzt.length?'Neue Aufnahme übernehmen':neu.length===1?'Fehlenden Dart übernehmen':'Fehlende Darts übernehmen',()=>zu(bookListe(basis(),neu)));
   }else{
-   if(!l.bot&&J.length>H.length&&beginntMit(J,H)&&!gleich(J,treffer(board)))weg('uebernehmen',J.length-H.length===1?'Fehlenden Dart übernehmen':'Fehlende Darts übernehmen',()=>zu(bookListe(db,f.jetzt.slice(H.length)),{zug:zugAuf(l.zug)}));
+   if(!hier.length&&J.length)weg('uebernehmen','Neue Aufnahme übernehmen',()=>{const x=bookListe(db,f.jetzt);return zu(x,{zug:zugAuf(boardZug(lage(x.active))[0].zug)});});
+   else if(!l.bot&&J.length>H.length&&beginntMit(J,H))weg('uebernehmen',J.length-H.length===1?'Fehlenden Dart übernehmen':'Fehlende Darts übernehmen',()=>zu(bookListe(verbinde(hier,f.jetzt),f.jetzt.slice(H.length)),{zug:zugAuf(l.zug)}));
    if(hier.length&&J.length>=H.length&&!beginntMit(J,H))weg('korrigieren','Treffer korrigieren',()=>{
     let x=db;for(let i=0;i<H.length;i++)if(H[i]!==J[i])x={...x,active:ersetze(x.active,hier[i].aktion,J[i])};
     const y=lage(x.active),offen=y.zug===l.zug&&!y.fertig;if(!offen&&J.length>H.length)throw Error('Mit diesen Treffern endet die Aufnahme früher.');
@@ -357,7 +450,7 @@ function wege(db,f,daten={},opt={}){
    if(hier.length&&J.length)weg('neue-aufnahme','Neue Aufnahme übernehmen',()=>{const x=bookListe({...db,active:fuelle(db,l).active},f.jetzt),b=boardZug(lage(x.active));return zu(x,{zug:zugAuf(b[0].zug)});});
    if(hier.length&&!J.length)weg('uebernehmen','Fehlende Darts übernehmen',()=>zu({...db,active:fuelle(db,l,daten.hits).active},{zug:null}));
   }
-  weg('bereits','Bereits erfasst',()=>zu(db,{zug:board.length&&J.length?zugAuf(board[0].zug):null}));
+  weg('bereits','Bereits erfasst',()=>l.art==='training'?zu(db):zu(verbinde(board,f.jetzt),{zug:board.length&&J.length?zugAuf(board[0].zug):null}));
  }
  if(f.grund==='korrektur'||f.grund==='entfernt'){
   const i=stelle(a,g,l,ev.ref);
@@ -371,10 +464,20 @@ function wege(db,f,daten={},opt={}){
   if(!l.bot&&!l.fertig)weg('uebernehmen','Für '+(l.name||'dich')+' werten',()=>{const r=gebucht(mit(db,{...g,fall:null,warte:[null,...g.warte]}),{...g,fall:null,warte:[null,...g.warte]},a,l,ev,{...opt},[]);if(eingang(r.db).fall)throw Error(eingang(r.db).fall.fehler||'Nicht möglich');return r.db;});
   weg('verwerfen','Zählt nicht',()=>mit(db,frei({...g,fall:null},ev,'ungeklaert',opt)));
  }
+ if(f.grund==='spaet'){
+  const i=handEnde(db,g,l,ev);
+  if(i>=0)weg('uebernehmen','Dart nachtragen',()=>{
+   const teil={...a,actions:a.actions.slice(0,i)},v=lage(teil),r=gebucht({...db,active:teil},{...g,fall:null,warte:[null,...g.warte]},teil,v,ev,{...opt,ziel:null},[]);
+   if(eingang(r.db).fall)throw Error('Nicht möglich');
+   const offen=lage(r.db.active);let active=r.db.active;
+   if(offen.fertig&&a.actions.length>i+1)throw Error('Danach wurde schon weitergespielt.');
+   active=pruefe({...active,actions:[...active.actions,...(offen.zug===v.zug&&!offen.fertig?[a.actions[i]]:[]),...a.actions.slice(i+1)]});return {...r.db,active};});
+  weg('verwerfen','Zählt nicht',()=>mit(db,frei({...g,fall:null},ev,'ungeklaert',opt)));
+ }
  if(f.grund==='doppelt'){
   const e=handDart(g,l,ev);
   if(e){
-   weg('korrigieren','Treffer korrigieren',()=>{const r=koppeln(db,{...g,fall:null},ersetze(a,e.aktion,ev.hit),l,{...e,hit:ev.hit},ev,opt);return mit(r.db,r.g);});
+   weg('korrigieren','Treffer korrigieren',()=>{const neu=ersetze(a,e.aktion,ev.hit),r=koppeln(db,{...g,fall:null},neu,lage(neu),{...e,hit:ev.hit},ev,opt);return mit(r.db,r.g);});
    weg('bereits','Bereits erfasst',()=>{const r=koppeln(db,{...g,fall:null},a,l,e,ev,opt);return mit(r.db,r.g);});
   }
   if(!l.bot&&!l.fertig)weg('uebernehmen','Fehlenden Dart übernehmen',()=>{const w={...g,fall:null,warte:[null,...g.warte]};const r=gebucht(mit(db,w),w,a,l,ev,{...opt},[]);if(eingang(r.db).fall)throw Error('Nicht möglich');return r.db;});
@@ -391,25 +494,39 @@ function wege(db,f,daten={},opt={}){
  }
  return out;
 }
+const GRUND_EIN_DART=new Set(['bot-zug','zug-unklar','nicht-buchbar']);
 const marke=db=>{const a=db.active,g=eingang(db);return a?(a.id??a.session.id)+'/'+(a.actions??a.session.events).length+'/'+(g.fall?.id??''):'';};
 function wirkung(vor,nach){
  const a=lage(vor.active),b=lage(nach.active);
- if(b.art==='training')return b.darts===a.darts?'Es ändert sich nichts.':'Danach '+b.darts+' Darts in dieser Übung.';
+ if(b.art==='training')return b.darts===a.darts?'Es bleiben '+b.darts+' Darts in dieser Übung.':'Danach '+b.darts+' Darts in dieser Übung.';
  const teile=a.namen.flatMap((n,i)=>a.reste[i]!==b.reste[i]?[n+': '+a.reste[i]+' → '+b.reste[i]]:[]);
  if(b.fertig)return [...teile,'Das Spiel ist damit beendet.'].join(' · ');
- teile.push(a.zug===b.zug&&a.darts===b.darts&&!teile.length?'Der Spielstand bleibt gleich.':'Danach: '+b.name+', Dart '+(b.darts+1));
+ teile.push((a.zug===b.zug&&a.darts===b.darts&&!teile.length?'Der Spielstand bleibt gleich. ':'')+'Danach: '+b.name+', Dart '+(b.darts+1));
  return teile.join(' · ');
 }
+// Was die Entscheidung tut, in einem Satz: welche Darts dazukommen, sich ändern oder wegfallen, und für wen.
+function satz(vor,nach){
+ const a=lage(vor.active),b=lage(nach.active),A=a.eintraege.filter(e=>!e.bot),B=b.eintraege.filter(e=>!e.bot),wer=e=>b.art==='training'?'':b.namen[e.spieler];
+ if(B.length<A.length)return 'Nimmt '+(A.length-B.length===1?'einen Dart':A.length-B.length+' Darts')+' zurück.';
+ const i=A.findIndex((e,k)=>e.hit!==B[k].hit||e.spieler!==B[k].spieler),teile=[];
+ if(i>=0&&A.length===B.length)return 'Ändert '+klartext(A[i].hit)+' zu '+klartext(B[i].hit)+(wer(B[i])?' für '+wer(B[i]):'')+'.';
+ const neu=[];for(const e of B.slice(i<0?A.length:i,i<0?undefined:i+B.length-A.length)){const w=wer(e);if(neu.at(-1)?.w===w)neu.at(-1).h.push(e.hit);else neu.push({w,h:[e.hit]});}
+ for(const n of neu)teile.push(liste(n.h)+(n.w?' für '+n.w:''));
+ return teile.length?'Wertet '+teile.join(' und ')+(b.art==='training'?B.length-A.length===1?' als neuen Versuch':' als neue Versuche':'')+'.':'';
+}
+const NICHTS={luecke:'Die Darts am Board sind schon gezählt. Es kommt nichts dazu.',doppelt:'Es ist derselbe Dart. Deine Eingabe bleibt.',unvollstaendig:'Es fehlt kein Dart. Die Aufnahme geht weiter.',korrektur:'Deine Wertung bleibt, die Änderung in Autodarts zählt nicht.',entfernt:'Der Dart bleibt gewertet.',unlesbar:'Der Dart ist schon eingetragen.',spaet:'Deine Eingabe bleibt, dieser Dart wird nicht gewertet.'};
 // Was der Dialog zeigt. null = nichts offen. Veraltet ist ein Dialog, dessen marke nicht mehr passt.
 export function fallAnsicht(db,daten={},opt={}){
  const g=eingang(db),f=g.fall;if(!f||!db.active)return null;
  const l=lage(db.active);if(l.id!==f.sitzung)return null;
  const zug=l.art==='training'?l.eintraege.slice(-3):f.grund==='korrektur'||f.grund==='entfernt'?(()=>{const i=stelle(db.active,g,l,f.ev.ref);return i<0?[]:zugDarts(l,l.eintraege[i].zug);})():boardZug(l);
- const wer=l.art==='training'?'':l.darts?l.name:zug.length&&f.grund!=='bot-zug'?l.namen[zug[0].spieler]:l.name;
+ const werIdx=l.art==='training'?null:l.darts&&f.grund!=='korrektur'&&f.grund!=='entfernt'?l.idx:zug.length&&f.grund!=='bot-zug'?zug[0].spieler:l.idx,wer=werIdx==null?'':l.namen[werIdx];
  const board=f.grund==='luecke'?treffer(f.jetzt):f.grund==='unvollstaendig'?[]:f.ev?.hit?(f.grund==='korrektur'?zug.map(e=>e.ref===schluessel(f.ev.ref)?f.ev.hit:e.hit):f.grund==='entfernt'?zug.filter(e=>e.ref!==schluessel(f.ev.ref)).map(e=>e.hit):[f.ev.hit]):null;
- const optionen=wege(db,f,daten,opt).map(w=>{let text='',fehler='';try{text=wirkung(db,w.fn());}catch(e){fehler=String(e.message);}return {id:w.id,label:w.label,text,fehler};});
- return {id:f.id,marke:marke(db),grund:f.grund,text:GRUND_TEXT[f.grund],detail:f.fehler??(f.fehlen?f.fehlen+' Einträge fehlen.':''),hand:!!f.hand,spieler:wer,rest:l.rest,
-  imSpiel:zug.map(e=>({hit:e.hit,hand:!e.ref&&l.art!=='training'})),board,fehlende:f.grund==='unvollstaendig'?3-l.darts:f.grund==='unlesbar'?1:f.grund==='luecke'&&!f.jetzt.length&&l.art!=='training'?3-l.darts:0,wartend:g.warte.filter(e=>e?.typ==='wurf').length,optionen};
+ const optionen=wege(db,f,daten,opt).map(w=>{let text='',fehler='',was='';try{const n=w.fn();text=wirkung(db,n);was=satz(db,n)||NICHTS[f.grund]||'';}catch(e){fehler=String(e.message);}return {id:w.id,label:w.label,was,text,fehler};});
+ const neuAmBoard=board&&(f.grund==='luecke'?f.jetzt.map(d=>!zug.some(e=>derselbe(g,l,e,d)===true)):f.grund==='doppelt'||f.grund==='spaet'||GRUND_EIN_DART.has(f.grund)?board.map(()=>true):null);
+ return {id:f.id,marke:marke(db),grund:f.grund,text:GRUND_TEXT[f.grund],detail:f.fehler??(f.fehlen?f.fehlen+' Einträge fehlen.':f.grund==='luecke'&&f.jetzt.length&&gleich(treffer(f.jetzt),treffer(zug))?'Dort stecken dieselben Felder wie in der letzten Aufnahme. Ob es neue Darts sind, weißt nur du.':''),hand:!!f.hand,spieler:wer,rest:l.art==='training'?l.rest:l.reste[werIdx],
+  leg:l.art==='match'||l.art==='team'?zug[0]?.leg??l.leg:null,aufnahme:l.art==='training'?null:aufnahmeNr(l,zug[0]?.zug??l.zug),dran:l.fertig||l.art==='training'?'':l.name,uebung:l.art==='training',neuAmBoard,
+  imSpiel:zug.map(e=>({hit:e.hit,hand:l.art==='training'?vonHand(g,l,e):!e.ref})),board,fehlende:f.grund==='unvollstaendig'?3-l.darts:f.grund==='unlesbar'?1:f.grund==='luecke'&&!f.jetzt.length&&l.art!=='training'?3-l.darts:0,wartend:g.warte.filter(e=>e?.typ==='wurf').length,optionen};
 }
 // Genau eine Entscheidung je Fall. Zweiter Klick oder veralteter Dialog ändern nichts.
 export function entscheide(db,{id,marke:m,option,daten={}},opt={}){

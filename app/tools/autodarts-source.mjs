@@ -126,7 +126,7 @@ export function createAutodartsSource({fetcher=globalThis.fetch,base='http://127
   const diag={paths:new Map(),samples:[],sampleKeys:new Set(),withThrows:0,topKeys:new Set(),lastScalars:{},firstAt:null};
   // Vergleich nach erkanntem Feld, nicht nach dem ganzen Objekt: Zeit, Konfidenz oder nachgerechnete Koordinaten dürfen keinen Wurf doppelt buchen.
   const sig=t=>normalizeThrow(t)??JSON.stringify(t);
-  const kurz=x=>({hit:x.hit,...(x.pos?{pos:x.pos}:{})});
+  const kurz=x=>({hit:x.hit,...(x.pos?{pos:x.pos}:{}),...(x.id?{id:x.id}:{})});
   const zeit=()=>new Date(uhr()).toISOString();
   // Rohstände für den Praxistest: was Autodarts gemeldet hat, vor jeder Deutung. Nur Änderungen.
   let roh=[],rohNr=0,rohAlt='';
@@ -161,12 +161,13 @@ export function createAutodartsSource({fetcher=globalThis.fetch,base='http://127
     klaerungen++;
     const alt=vor.map(kurz),altNr=aufnahme;
     if(jetzt.length)aufnahme++;
+    jetzt.forEach((x,i)=>{x.id=epoch+':k'+klaerungen+':'+i;}); // eigene Kennung: Spätere Korrekturen in Autodarts finden so auch geklärte Darts
     melde({typ:'klaerung',id:epoch+':k'+klaerungen,grund,vorher:alt,vorherAufnahme:altNr,jetzt:jetzt.map(kurz),...extra});
     vor=jetzt;
   }
   // Vergleicht den letzten bestätigten Stand mit dem neuen und schreibt nur Belegtes ins Journal.
   function abgleich(jetzt,ctx){
-    if(vor===null){vor=jetzt;aufnahme=jetzt.length?1:0;basis={liste:jetzt.map(kurz),at:zeit()};luecke=false;return;} // erster Stand = Ausgangslage, nichts buchen
+    if(vor===null){jetzt.forEach((x,i)=>{x.id=epoch+':b:'+i;});vor=jetzt;aufnahme=jetzt.length?1:0;basis={liste:jetzt.map(kurz),at:zeit()};luecke=false;return;} // erster Stand = Ausgangslage, nichts buchen
     if(luecke){
       const dauer=uhr()-erfolgAt;luecke=false;ausfaelle++;ctx.nachgeholt=true;
       if(!belegt(jetzt,dauer)){klaere('ausfall',jetzt,{dauerMs:dauer});return;}

@@ -7,7 +7,10 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..','..','
 const CHROME=[process.env.CHROME_PATH,'C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe','/usr/bin/google-chrome','/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].filter(Boolean).find(p=>fs.existsSync(p));
 export const pause=ms=>new Promise(r=>setTimeout(r,ms));
 const PO={T20:[1,103],S20:[2,130],S5:[-35,125],D16:[-140,-90],T19:[-32,-98],S1:[40,120],S19:[-40,-120],D20:[0,166]};
-export const dart=(n,i=0)=>({segment:{name:n==='MISS'?'Outside':n},...(PO[n]?{coords:{x:PO[n][0]+i*5,y:PO[n][1]}}:{})});
+// Mitte des Feldes, y nach oben. Das echte Autodarts nennt zu jedem Treffer eine Position.
+const RING=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
+function ort(n){if(n==='DB')return [0,0];if(n==='SB')return [0,11];const m=/^([SDT])(\d+)$/.exec(n);if(!m)return null;const r={S:130,D:166,T:103}[m[1]],w=RING.indexOf(+m[2])*Math.PI/10;return [Math.round(r*Math.sin(w)),Math.round(r*Math.cos(w))];}
+export const dart=(n,i=0,dx=0,dy=0)=>{const p=PO[n]??ort(n);return {segment:{name:n==='MISS'?'Outside':n},...(p?{coords:{x:p[0]+i*5+dx,y:p[1]+dy}}:{})};};
 export async function browser(){
  if(!CHROME)throw Error('Kein Chrome oder Edge gefunden');
  const profil=fs.mkdtempSync(path.join(os.tmpdir(),'bec-chrome-'));

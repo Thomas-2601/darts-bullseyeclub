@@ -512,6 +512,10 @@ body.nav-hidden{grid-template-columns:minmax(0,1fr)}
 .kl-optionen>div{display:flex;flex-direction:column;gap:4px}
 .kl-optionen button{width:100%}
 .kl-optionen small{color:var(--muted)}
+.kl-optionen p{margin:0;font-weight:600}
+.kl-wo{color:var(--muted);font-weight:600}
+.kl-dart.neu{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.kl-stand .kl-dart+small{display:inline;margin-right:8px}
 
 /* V2: Seitenleiste mit fünf aufklappbaren Bereichen */
 .nav-liste{display:grid;gap:2px}

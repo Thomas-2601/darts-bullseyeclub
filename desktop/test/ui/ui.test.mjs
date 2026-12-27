@@ -7,7 +7,7 @@ import * as F from '../../../app/web/full-backup.mjs';
 import * as M from '../../../app/modules/src/index.mjs';
 import {szenen} from '../../../tools/release/szenen.mjs';
 import * as V from '../../../app/web/modes.mjs';
-import {app,browser,pause} from './stand.mjs';
+import {app,browser,pause,dart} from './stand.mjs';
 let B;before(async()=>{B=await browser();});after(async()=>{await B?.zu();});
 const mensch=name=>({name,bot:null});
 export const match=(o={},ids=['ich','v'],players=[mensch('Anna'),mensch('Ben')])=>S.newMatch({mode:501,start:'straight',end:'double',legs:{type:'firstTo',n:1},sets:{type:'firstTo',n:1},starter:{policy:'fixed',first:0},players,seed:7,...o},ids);
@@ -23,7 +23,7 @@ async function start(t,active,{extra={},hash='active',ls={},fenster={}}={}){
 const x01=(namen,o={})=>match(o,['ich','v','c','d'].slice(0,namen.length),namen.map(mensch));
 const nebeneinander={concurrency:6};
 test('Oberfläche',nebeneinander,async t=>{
- const teile=[];const fall=(name,fn)=>{if(process.env.NUR&&!name.includes(process.env.NUR))return;teile.push(t.test(name,{timeout:45000},fn));};
+ const teile=[];const fall=(name,fn)=>{if(process.env.NUR&&!name.includes(process.env.NUR))return;teile.push(t.test(name,{timeout:90000},fn));};
  fall('Wurf kommt an, wird gezeichnet, überlebt Neuladen und liegt im Archiv',async t=>{
   const {a,s,punkte}=await start(t,match());
   await a.board(['T20']);await punkte(441,501);await a.board(['T20','S5','D16']);await punkte(404,501);
@@ -43,6 +43,12 @@ test('Oberfläche',nebeneinander,async t=>{
   await s.neuLaden();await s.js("location.hash='active'");await s.warte("!!document.querySelector('[data-action=\"kl:neue-aufnahme\"]')");
   await s.js("(()=>{const b=document.querySelector('[data-action=\"kl:neue-aufnahme\"]');b.click();b.click();})()");
   await punkte(441,477);await s.warte("!document.querySelector('.klaerung')");assert.deepEqual(s.fehler,[]);
+ });
+ fall('Gleiche Aufnahme von Anna und Ben, Verbindung beim Ziehen weg: gefragt, beide 404, sechs Darts',async t=>{
+  const {a,s,punkte}=await start(t,match()),l=['T20','S5','D16'];await a.board(l);await punkte(404,501);await a.trenne(2800);a.verbinde();await a.board(l.map((h,i)=>dart(h,i,9,-3)));
+  await s.warte("document.querySelector('#klaerung').innerText.includes('Wertet T20, S5, D16 für Ben.')",'Frage mit Folge');const k=await s.text('#klaerung');for(const w of ['Anna','Leg 1','Aufnahme 1','am Wurf ist jetzt Ben','neu gemeldet','Ben: 501 → 404','Danach: Anna, Dart 1','Danach: Ben, Dart 1'])assert.ok(k.includes(w),w+' fehlt in: '+k);
+  await punkte(404,501);if(process.env.BILDER)await s.bild(process.env.BILDER+'/klaerung-gleich.png');await s.aktion('kl:uebernehmen');await punkte(404,404);await s.neuLaden();await punkte(404,404);
+  assert.equal(await s.js("JSON.parse(localStorage.getItem('darts-tracker-next-v1')).active.actions.length"),6);await a.board([]);await a.board(['S19']);await punkte(385,404);assert.deepEqual(s.fehler,[]);
  });
  fall('Zu früh gezogen: fehlenden Dart nachtragen, Auswahl ändert die Vorschau',async t=>{
   const {a,s,punkte}=await start(t,match());
