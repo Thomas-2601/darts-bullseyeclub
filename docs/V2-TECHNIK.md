@@ -41,14 +41,17 @@ flowchart LR
 | localStorage `darts-tracker-next-v1` | Profile, Spiele, Training, Plan, laufende Einheit, `version: 1` | `wurfEingang` (Fassung 1), `uebungsziele`, `vorgemerkt`, Planfelder `dynamisch`, `replanHistory`, `pause` |
 | localStorage `bullseyeclub.autodartsWuerfe.v1` | bisherige Wurfliste | wird einmal übernommen und nicht mehr geändert |
 | IndexedDB `bullseyeclub-wuerfe` | Wurfarchiv: Kennung, Zeit, Feld, Position, Spieler, Sitzung, Ziel, Fassung, Rücknahme | ja |
+| IndexedDB `bullseyeclub-partien` | ältere Partien und Einheiten, sobald der Spielstand über 2,5 Mio. Zeichen wächst. Im Spielstand steht dafür das Feld `lager` mit Verweisen | ja |
 | IndexedDB `bullseyeclub-vorstand` | unveränderter Bestand vor dem ersten Start mit 2.0 | ja |
 | localStorage `bullseyeclub.ansicht.<Profil>` | gewählte Spielansicht je Spiel | ja |
 
 **Grenze:** Eine Vollsicherung enthält die neuesten 60.000 Würfe und meldet, wie viele ältere fehlen. Das ganze Archiv gibt es als eigene Datei.
 
+**Lange Historie:** localStorage fasst 5.242.308 Zeichen, eine Partie 501 belegt 30.000 bis 44.000. Bis 1.18.11 war deshalb nach rund 140 Partien Schluss. Jetzt legt `app/web/partien-lager.mjs` die ältesten Einträge ab, liest sie zurück und streicht sie erst dann aus dem Spielstand. Fehlt ein Eintrag beim Laden, meldet die App das und behält den Verweis. Gemessen mit 1.000 Partien: Neustart 0,9 s, Statistik 1,1 s, Startseite 0,4 s, je Wurf rund 15 ms. Verweise auf überholte Fassungen räumt die App nicht auf, das kostet nur Plattenplatz.
+
 **Umstellung:** Die alten Autodarts-Kennungen in `liveCameraConsumed` werden zu einer Höchstnummer je Quelle zusammengefasst. Zweimal ausgeführt ändert sich nichts (Test A16).
 
-**Weg zurück zu 1.18.11:** Einstellungen → Vollständige Sicherung → „Stand vor Version 2.0“ speichern. Mit dem Code von `7ced560` geprüft: Die Datei wird dort identisch eingelesen. 1.18.11 öffnet auch einen neuen Datenbestand, eine laufende Partie gegen einen neuen Computer lehnt sie aber ab.
+**Weg zurück zu 1.18.11:** Einstellungen → Vollständige Sicherung → „Stand vor Version 2.0“ speichern. `npm run release:probe` prüft beides mit der echten Version 1.18.11: darüber installieren und Bestand öffnen, dann die Datei in einem leeren Speicher einlesen. 1.18.11 liest höchstens 16 MB große Vollsicherungen. Ausgelagerte Partien sieht sie nicht, lässt sie aber stehen: Zurück in 2.0 sind sie wieder da. 1.18.11 öffnet auch einen neuen Datenbestand, eine laufende Partie gegen einen neuen Computer lehnt sie aber ab.
 
 ## Engine-Kennungen
 
@@ -58,7 +61,8 @@ Jede Partie speichert ihre Kennung. Wiedergabe und Sicherungsprüfung benutzen g
 |---|---|---|
 | `0.2.2` | X01 ohne Computer, Computer 1 | nur ohne Computer |
 | `0.10.0` | X01 mit Computer 2 | nein |
-| Zielstärke 2 und 3 | Ziel-CPU im Sparringscenter, nur 501 SI/DO | ja |
+| Zielstärke 2 und 3 | frühere Ziel-CPU im Sparringscenter, nur 501 SI/DO | nein |
+| `2.0.0-bots4-ziel-1` | feine Zielstärke im Sparringscenter auf Computer 4 (`bot4-ziel.js`), nur 501 SI/DO | ja |
 | `2.0.0-bots4-raum-1` | X01 und alle 13 Spiele mit Computer 4 | ja |
 | `0.3.0-interim`, `0.3.0-variant-bots`, `0.8.0-shootout` | ältere Partien der übrigen Spiele | nein |
 
@@ -123,6 +127,18 @@ Abgebrochene Übungen und Einwerfen zählen nie. Die Zuordnung je Übung steht i
 | Ansichten | `app/web/spiel-ansicht.mjs`, `bericht-ansicht.mjs`, `coach-ansicht.mjs`, `navigation.mjs` |
 | Computer 4 | `app/engine/src/engine/bot4.js`, `bot4-kalibrierung.js`, `app/tools/bots4.mjs` |
 | Echte Oberfläche prüfen | `desktop/test/ui/` |
+| Testversion | `desktop/src/testversion.mjs`, `tools/release/lib/testfassung.mjs` |
+
+## Getrennte Programme
+
+| Programm | Daten | Ports (App, Kamera, Abgleich) | Updates |
+|---|---|---|---|
+| Installierte App | `%APPDATA%` | 8086, 8091, 8095 | ja |
+| Testversion zum Doppelklicken | `Testdaten` neben dem Programm | 38086, 38091, 38095 | nein |
+| Start aus dem Quellcode | `desktop/testprofil` | 18086, 18091, 18095 | nein |
+| Probefassung im Release-Probelauf | `release/probe` | 28086, 28091, 28095 | nur vom Prüfserver |
+
+Alle außer der Probefassung lesen Autodarts auf Port 3180, ohne dort etwas zu ändern. Ordner-Sicherungen der Testversion tragen einen eigenen Dateinamen. Ihr Aufräumen kann deshalb keine Sicherungen der installierten App löschen, auch nicht im selben Ordner.
 
 ## Versionsnummern
 

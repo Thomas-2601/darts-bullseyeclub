@@ -14,4 +14,6 @@ Anleitung und Grenzen: `docs/RELEASE.md`. Alle Befehle im Projektordner.
 5. Auf die ausdrückliche Freigabe von Thomas im Chat für genau diese Version warten. Vorbereiten ist keine Freigabe. Eine Sperre in `tools/release/sperren.json` trägst du nur als erledigt ein, wenn Thomas den Nachweis nennt.
 6. `npm run release:freigeben -- <Code>`. Danach Adresse, Version und Hinweise melden. Bei Abbruch denselben Befehl wiederholen, nichts von Hand auf GitHub nachbauen.
 
+Möchte Thomas nur testen: `npm run release:testversion`. Das veröffentlicht nichts und lässt seine Testdaten stehen. Vorher muss die Testversion geschlossen sein, schließen darf nur Thomas.
+
 Nach Änderungen an den Release-Werkzeugen, am Installer oder am Update-Weg zuerst `npm run release:probe`.

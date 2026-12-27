@@ -54,12 +54,12 @@ Die Gruppen liefen mit denselben Testdateien gleichzeitig, zusammen 49 Sekunden.
 
 - Nichts wurde mit echten Würfen geprüft. Die Laufzeit (Median 135 ms) stammt aus der Simulation.
 - Die Ursache früherer echter Abbrüche von Autodarts ist nicht belegt. Die Diagnose zeichnet sie jetzt auf.
-- Die Ziel-CPU im Sparringscenter nutzt noch das bisherige Modell.
 - Teamspiele bleiben ohne Computer, wie bisher.
+- 1.18.11 liest Vollsicherungen nur bis 16 MB. Wer mit 2.0 sehr viele Partien sammelt, kann sie dort nicht mehr vollständig einlesen.
 - Eine Vollsicherung enthält höchstens die neuesten 60.000 Würfe. Das ganze Archiv gibt es als eigene Datei.
 - 1.18.11 kann Partien gegen die neuen Computer nicht wiedergeben.
 - Auf einem 4K-Bildschirm ohne Windows-Skalierung ist die Standardansicht klein. Dafür gibt es die TV-Ansicht.
-- Das Installationspaket von 2.0 wurde nicht gebaut. `SHA256SUMS.txt` gehört noch zu 1.18.11 und wird beim Release neu geschrieben.
+- Der Installer von 2.0 ist gebaut und in der Probefassung installiert, aber nie über die echte App in „Programme“. `SHA256SUMS.txt` gehört noch zu 1.18.11 und wird beim Release neu geschrieben.
 
 ## Nächster konkreter Arbeitsschritt
 

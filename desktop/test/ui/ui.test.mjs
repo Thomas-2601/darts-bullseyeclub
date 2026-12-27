@@ -1,8 +1,11 @@
 // Echte Oberfläche von der simulierten Autodarts-Antwort über HTTP bis zum gezeichneten Stand. Start: npm run test:ui
 import test,{after,before} from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';import os from 'node:os';import path from 'node:path';
 import * as S from '../../../app/web/store.mjs';
+import * as F from '../../../app/web/full-backup.mjs';
 import * as M from '../../../app/modules/src/index.mjs';
+import {szenen} from '../../../tools/release/szenen.mjs';
 import * as V from '../../../app/web/modes.mjs';
 import {app,browser,pause} from './stand.mjs';
 let B;before(async()=>{B=await browser();});after(async()=>{await B?.zu();});
@@ -219,6 +222,20 @@ test('Oberfläche',nebeneinander,async t=>{
   const db=await s.db();assert.equal(db.matches.length,1);assert.equal(db.trainingSessionsV1.length,1);assert.equal(db.competitions[0].fixtures.filter(f=>f.result).length,3);assert.ok(db.active.fixture);
   await s.groesse(390,844);await s.neuLaden();for(const p of ['active','career','home']){await geh(p);assert.ok(await s.js("document.documentElement.scrollWidth<=innerWidth"),p+' läuft bei 390 Punkten Breite seitlich über');}
   assert.deepEqual(s.fehler,[]);
+ });
+ fall('Lange Historie: 220 Partien einlesen, auslagern, neu starten, weiterspielen, alles bleibt da',async t=>{
+  const muster=szenen().find(x=>x.bild==='matchende').db;
+  const {wurfEingang,...rest}=muster,db={...rest,active:null,matches:Array.from({length:220},(_,i)=>({...structuredClone(muster.matches[i%muster.matches.length]),id:'m'+i}))},text=JSON.stringify(await F.makeSnapshot(db));
+  assert.ok(JSON.stringify(db).length>5_300_000,'größer als der Platz in localStorage');
+  const {s}=await start(t,null,{hash:'settings',extra:S.fresh()}),datei=path.join(os.tmpdir(),'bec-lang-'+process.pid+'.json');fs.writeFileSync(datei,text);
+  try{const {root}=await s.ruf('DOM.getDocument'),{nodeId}=await s.ruf('DOM.querySelector',{nodeId:root.nodeId,selector:'#full-import'});await s.ruf('DOM.setFileInputFiles',{nodeId,files:[datei]});await s.aktion('full-restore');await s.warte("localStorage.getItem('darts-tracker-next-v1').includes('\"lager\"')",'ausgelagert',15000);}finally{fs.rmSync(datei,{force:true});}
+  const lies="Promise.all([import('./partien-lager.mjs'),import('./release-safety.mjs')]).then(async([p,r])=>{const l=p.partienLager();await l.lade(localStorage.getItem('darts-tracker-next-v1'));return JSON.stringify(r.openLocalSession(localStorage,l).initial.matches);})";
+  assert.ok(await s.js("localStorage.getItem('darts-tracker-next-v1').length")<2_500_000);assert.equal(await s.js(lies),JSON.stringify(db.matches));
+  await s.neuLaden();await s.js("location.hash='play'");await s.warte("!!document.querySelector('#match-form')");await s.js("(()=>{for(const [k,v] of [['opponent','solo'],['mode','101']]){const e=document.querySelector('#match-form [name='+k+']');e.value=v;e.dispatchEvent(new Event('change',{bubbles:true}));}})()");await s.klick('#match-form button:not([type=button]):not([data-action])');
+  await pause(300);if(await s.js("!!document.querySelector('[data-action=\"mode-manual\"]')"))await s.aktion('mode-manual');await pause(250);await s.aktion('mult:T');await s.aktion('hit:T20');await s.warte("document.querySelector('#app').innerText.includes('41')");await s.aktion('mult:S');await s.aktion('hit:S1');await s.warte("document.querySelector('#app').innerText.includes('40')");await s.aktion('mult:D');await s.aktion('hit:D20');await s.aktion('finish-match');
+  await s.warte("JSON.parse(localStorage.getItem('darts-tracker-next-v1')).active===null",'Partie gespeichert');await s.neuLaden();
+  const danach=JSON.parse(await s.js(lies));assert.equal(danach.length,221);assert.deepEqual(danach.slice(0,220),JSON.parse(JSON.stringify(db.matches)));assert.equal(danach[220].record.config.mode,101);
+  await s.js("location.hash='stats'");await s.warte("document.querySelector('#app').innerText.includes('Matchanalyse')");assert.deepEqual(s.fehler,[]);
  });
  fall('Alle Seiten in fünf Größen: kein Querscrollen, kein abgeschnittener Knopf',async t=>{
   const {s}=await start(t,x01(['Maximilian Oberhuber-Lindenthal','Ben']),{hash:'home'}),seiten=await s.js("import('./navigation.mjs').then(m=>[...new Set(['active',...m.groups.flatMap(g=>g[1])])])");assert.ok(seiten.length>=25);

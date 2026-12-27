@@ -6,7 +6,7 @@ Arbeitspakete auf dem Zweig `v2-entwicklung`. Stand und Testzahlen: `V2-STATUS.m
 - [~] umgesetzt, Prüfung offen
 - [ ] noch offen
 - [H] wartet auf das echte Board
-- [B] blockiert
+- [B] blockiert (derzeit nichts)
 
 Fehlgeschlagene Punkte gibt es derzeit keine.
 
@@ -17,7 +17,9 @@ Fehlgeschlagene Punkte gibt es derzeit keine.
 - [x] Vollsicherung und verschlüsselte Sicherung in leeren Profilen, Fehlerfälle ohne Teilimport
 - [x] Umstellung zweimal mit gleichem Ergebnis, Stand vor 2.0 abgelegt, Rückweg zu 1.18.11 geprüft
 - [x] Neue Logik in eigenen Modulen statt in `app.mjs`
-- [x] Start aus dem Quellcode mit eigenem Datenordner und eigenen Ports
+- [x] Speichergrenze nach rund 140 Partien 501 behoben, Vollsicherung bis 64 MB, Seiten mit vielen Partien beschleunigt
+- [x] Start aus dem Quellcode mit eigenem Datenordner und eigenen Ports, ohne Updates
+- [x] Testversion zum Doppelklicken (`npm run release:testversion`)
 
 ## Etappe 1 · Autodarts
 - [x] Würfe gehen bei Ausfällen nicht verloren, unklare Fälle werden gefragt
@@ -37,20 +39,21 @@ Fehlgeschlagene Punkte gibt es derzeit keine.
 - [x] Schwerpunkt nur nach bestätigter Lücke, mit sichtbarer Rechnung
 - [x] Plan mit 4, 8, 12 Wochen und 15 bis 60 Minuten, passt offene Termine an
 - [x] Anheften, Tauschen, Verschieben, Pausieren
-- [ ] Übungsleistung und Match direkt nebeneinander zeigen (heute über den Filter „Quelle“)
+- [x] Empfehlung nennt Übung, Umfang und Tag des Nachtests
+- [x] Übungsleistung und Match für ein gewähltes Ziel nebeneinander
 
 ## Etappe 4 · Ansichten und Auswertung
 - [x] Standard, Fokus, TV und Analyse für alle Spielarten, Zuschauerfenster
 - [x] Matchbericht mit Restverlauf, Wiedergabe, Vergleich und vorgemerkter Übung
 - [x] Analyse mit Zielwürfen, Doppelmatrix, Situationen, Spielabend und Elo
-- [ ] Matchbericht auch für ältere gespeicherte Spiele öffnen
+- [x] Matchbericht auch für ältere gespeicherte Partien, freie Spiele, Liga und Pokal
 - [H] Lesbarkeit der TV-Ansicht vom Wurfplatz
 
 ## Etappe 5 · Computergegner
 - [x] Räumliches Wurfmodell, zehn Stufen, fünf Stile, Taktik für alle Spiele
-- [x] 1.085.000 Partien, zwei Seeds, Bericht und CSV
+- [x] 1.635.000 Partien, zwei Seeds, Bericht und CSV
 - [x] Alte Partien unverändert
-- [ ] Ziel-CPU im Sparringscenter auf das neue Modell umstellen
+- [x] Ziel-CPU im Sparringscenter auf dem neuen Modell, Ziele 20 bis 110 höchstens 0,6 daneben
 - [~] Wirken die Computer menschlich? Dafür fehlen Vergleichsdaten
 
 ## Vor einem Release
@@ -58,7 +61,8 @@ Fehlgeschlagene Punkte gibt es derzeit keine.
 - [x] Installationspaket baut und prüft `npm run release`, Update von 1.18.11 mit `npm run release:probe` geprobt (Anleitung: `RELEASE.md`)
 - [x] Versionsnummer und `SHA256SUMS.txt` setzt `npm run release`
 - [ ] Freigabe: erst nach dem Praxistest, siehe `tools/release/sperren.json`
-- [B] `npm --prefix app run test:browser`: Playwright fehlt. Skript entfernen oder auf `test:ui` umstellen
+- [x] `npm --prefix app run test:browser` startet jetzt `test:ui`. Die Schritte des alten Skripts stehen dort als „Rundgang“
+- [x] Rückweg zu 1.18.11 ist Teil von `npm run release:probe`
 
 ## Eigene Vorhaben, nicht Teil von 2.0
 - [x] Entscheidungsvorlage „Eigenes Autodarts-System“ (Empfehlung: Weg A)
@@ -66,4 +70,5 @@ Fehlgeschlagene Punkte gibt es derzeit keine.
 
 ## Bekannte Grenze der Wurfzählung
 
-- Fällt Autodarts zwischen 2,5 und 8 s genau während der Entnahme aus und steckt der erste neue Pfeil höchstens 3 mm neben dem alten ersten Pfeil im selben Feld, hält die App ihn für den alten. Der neue Wurf fehlt dann. Im Praxistest beobachten.
+- Fällt Autodarts länger als 2,5 s aus und stecken danach weniger Darts am selben Platz, fragt die App. Vorher hat sie den neuen Wurf für den alten gehalten.
+- Es bleibt ein Restfall: Alle Darts werden im Ausfall gezogen und danach gleich viele wieder höchstens 3 mm neben die alten geworfen. Das ist vom alten Stand nicht zu unterscheiden und sehr unwahrscheinlich.

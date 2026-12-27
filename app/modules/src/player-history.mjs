@@ -1,8 +1,11 @@
 import {evaluate} from './training.mjs';
 // Calendar helpers: calendar dates in explicitly selected IANA timezone; no ambient clock.
+// Ein Formatierer je Zeitzone: Das Anlegen kostet tausendmal mehr als das Benutzen.
+const formatierer=new Map();
 export function calendarDay(value,timeZone='Europe/Berlin'){
   if(!Number.isFinite(Date.parse(value)))throw new RangeError('Invalid timestamp');
-  const parts=new Intl.DateTimeFormat('en-CA',{timeZone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(value));
+  let f=formatierer.get(timeZone);if(!f){f=new Intl.DateTimeFormat('en-CA',{timeZone,year:'numeric',month:'2-digit',day:'2-digit'});formatierer.set(timeZone,f);}
+  const parts=f.formatToParts(new Date(value));
   const get=t=>parts.find(p=>p.type===t).value;
   return get('year')+'-'+get('month')+'-'+get('day');
 }

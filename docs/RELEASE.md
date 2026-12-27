@@ -6,6 +6,7 @@ Du brauchst zwei Schritte: vorbereiten und freigeben. Sag Claude „Bereite eine
 |---|---|
 | Alles vorbereiten, nichts veröffentlichen | `npm run release` |
 | Dasselbe mit fester Nummer | `npm run release -- 2.0.1` |
+| Testversion zum Doppelklicken anlegen oder erneuern | `npm run release:testversion` |
 | Was käme in die nächste Version? | `npm run release:status` |
 | Nach dem Lesen der Vorschau veröffentlichen | `npm run release:freigeben -- <Freigabecode>` |
 | Alles gefahrlos durchspielen, mit simuliertem Release und Update | `npm run release:probe` |
@@ -47,9 +48,17 @@ Grundlage ist der oberste Abschnitt in `CHANGELOG.md`:
 
 **Fehlerhafte Version schon draußen?** Am einfachsten den Fehler beheben und eine neue Version freigeben. Damit sie bis dahin niemand mehr angeboten bekommt: auf GitHub die vorige Version bearbeiten und „Set as the latest release“ wählen. Wer schon aktualisiert hat, bleibt auf der neuen Version, bis die nächste erscheint.
 
+## Testversion
+
+`npm run release:testversion` bereitet vor (Fertiges wird übernommen), packt genau diesen Installer aus und legt den Ordner `BullseyeClub Testversion` neben den Projektordner. Ein anderer Ort geht mit `-- "D:\Ziel\BullseyeClub Testversion"`. Gestartet wird sie per Doppelklick auf `BullseyeClub Testversion.exe`, ohne Installation.
+
+- Eigene Testdaten im Unterordner `Testdaten`, eigene Ports, keine Updates, Kennzeichnung in Titel und Kopfzeile.
+- Beim Erneuern bleiben die Testdaten erhalten. Ein Ordner mit anderem Inhalt wird nie ersetzt.
+- Vor dem Ablegen startet das Werkzeug sie einmal unsichtbar, öffnet jede Seite und prüft die Trennung.
+
 ## Probelauf
 
-`npm run release:probe` spielt alles in `release/probe` durch: Kopie des Projekts, Vorbereitung, Veröffentlichung in ein nachgebautes GitHub, dann ein echtes Update. Dafür wird die letzte veröffentlichte Version als „BullseyeClub Probe“ installiert, mit eigener Kennung, eigenem Datenordner und eigenen Ports, ohne sichtbares Fenster. Sie findet das Update, lädt es, prüft die Signatur, installiert still und startet neu. Danach werden die Daten verglichen und die Probefassung wieder entfernt.
+`npm run release:probe` spielt alles in `release/probe` durch: Kopie des Projekts, Vorbereitung, Veröffentlichung in ein nachgebautes GitHub, dann ein echtes Update. Dafür wird die letzte veröffentlichte Version als „BullseyeClub Probe“ installiert, mit eigener Kennung, eigenem Datenordner und eigenen Ports, ohne sichtbares Fenster. Sie findet das Update, lädt es, prüft die Signatur, installiert still und startet neu. Danach werden die Daten verglichen. Dann kommt der Rückweg: die alte Version darüber, Bestand öffnen und den „Stand vor Version 2.0“ einlesen. Zum Schluss wird die Probefassung entfernt.
 
 **Grenzen des Probelaufs**
 - Das echte GitHub ist nicht beteiligt. Rechte, Netzausfälle und Laufzeiten dort zeigt erst das erste echte Release.
@@ -64,6 +73,7 @@ Grundlage ist der oberste Abschnitt in `CHANGELOG.md`:
 | `lib/vorbereiten.mjs`, `lib/veroeffentlichen.mjs` | die beiden Abläufe |
 | `lib/notizen.mjs`, `lib/handbuch.mjs`, `lib/pruefen.mjs`, `lib/bauen.mjs`, `lib/vorschau.mjs` | einzelne Bausteine |
 | `lib/probefassung.mjs`, `desktop/src/probe.mjs` | abgeschotteter Programmstart |
+| `lib/testfassung.mjs`, `desktop/src/testversion.mjs` | Testversion zum Doppelklicken |
 | `bilder.mjs`, `szenen.mjs` | Handbuchbilder mit festen Beispieldaten |
 | `pruefstand.json` | Mindestzahl der Tests je Gruppe. Weniger Tests als beim letzten Release sind ein Fehler |
 | `sperren.json` | offene Bedingungen |

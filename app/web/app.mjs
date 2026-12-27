@@ -15,6 +15,7 @@ import * as OW from '../modules/src/outside-warning.mjs';
 import * as S from './store.mjs';
 import * as CB from './crypto-backup.mjs';
 import * as P from './bot-preferences.mjs';
+import {partienLager,GRENZE as LAGER_GRENZE} from './partien-lager.mjs';
 import * as C from './double-cup.mjs';
 import * as B from './verified-backup.mjs';
 import * as CP from './cup-performance.mjs';
@@ -109,9 +110,13 @@ let localSession,localScan=null,localScanError='',localScanBusy=false,localScanS
 // Vor dem ersten Schreiben: Bestand aus der Zeit vor Version 2.0 unverändert beiseitelegen
 let vorstand=null,vorstandFehler='';
 if(typeof localStorage!=='undefined'&&globalThis.indexedDB&&!/[?&]zuschauer\b/.test(globalThis.location?.search??''))try{merkeVorstand(leseRoh(localStorage,S.KEY)).then(v=>{vorstand=v;},e=>{vorstandFehler=String(e?.message??e);dlog('vorstand',{fehler:vorstandFehler.slice(0,120)});});}catch(e){vorstandFehler=String(e?.message??e);}
-try{localSession=R.openLocalSession(localStorage);db=localSession.initial;}catch(e){bootError=e.message;db=S.fresh();}
+// Lange Historie: ältere Partien liegen in IndexedDB. Gewartet wird nur, wenn der Spielstand Verweise darauf enthält.
+const lager=typeof localStorage!=='undefined'&&globalThis.indexedDB?partienLager():null;
+{let roh=null;try{roh=localStorage.getItem(S.KEY);}catch(e){}if(lager&&roh?.includes('"lager"'))try{await lager.lade(roh);}catch(e){}}
+try{localSession=R.openLocalSession(localStorage,lager);db=localSession.initial;}catch(e){bootError=e.message;db=S.fresh();}
 /* 0.27.1 AP01: Doppelte Kennungen blockieren den Start nicht; die Daten bleiben unverändert. */
 let dataWarning=null;try{const dup=S.duplicateIds(db);if(dup.count)dataWarning='Im gespeicherten Datenbestand gibt es '+dup.count+' doppelte Kennung(en) ('+dup.examples.join('; ')+'). Die Daten wurden nicht verändert. Bitte eine Vollsicherung exportieren, bevor du weiterspielst.';}catch(e){}
+if(lager?.status().fehlend)dataWarning=(dataWarning?dataWarning+' ':'')+lager.status().fehlend+' ältere Partien oder Einheiten ließen sich nicht laden. Neue Daten werden weiter gespeichert. Starte das Programm neu. Bleibt die Meldung, spiele deine letzte Vollsicherung in ein leeres Profil ein.';
 // Zuschauerfenster (?zuschauer): liest den gespeicherten Stand und schreibt nie.
 const ZUSCHAUER=typeof location!=='undefined'&&/[?&]zuschauer\b/.test(location.search??'');
 function commit(next){
@@ -122,8 +127,18 @@ function commit(next){
  next=plaeneAnpassen(vorher,archivKuerzen(W.einheitBeendet(next)));
  try{db=localSession.commit(next);}catch(e){if(e instanceof R.StaleStorageError){bootError=e.message;clearTimeout(botTimer);render();}throw e;}
  if(vorher.active!==db.active)letzteAktionMs=Date.now();
- archivSpuelen();
+ archivSpuelen();raumSchaffen();
 }
+let raumAb=0,raumLaeuft=false;
+async function raumSchaffen(){
+ if(!lager||ZUSCHAUER||bootError||raumLaeuft||Date.now()<raumAb||(localSession?.groesse()??0)<=LAGER_GRENZE)return;
+ raumLaeuft=true;
+ try{if(await lager.auslagern(db)&&!bootError)localSession.commit(db);}
+ catch(e){raumAb=Date.now()+60000;dlog('partien-lager',{fehler:String(e?.message??e).slice(0,200)});}
+ finally{raumLaeuft=false;}
+}
+// Großer neuer Bestand (Wiederherstellung, Import, Abgleich): zuerst auslagern, dann in einem Schritt übernehmen.
+function mitPlatz(next,fn){if(!lager||lager.groesse(next)<=LAGER_GRENZE)return fn();return lager.auslagern(next).then(fn);}
 let letzteAktionMs=Date.now();
 // Wurfarchiv: Aufträge stehen im Spielstand, bis sie dauerhaft im Archiv liegen. Erst danach werden sie gestrichen.
 const archiv=typeof localStorage!=='undefined'?oeffneArchiv({storage:localStorage}):null;
@@ -1289,9 +1304,9 @@ async function syApply(snap,from){
  const v=await Full.inspectSnapshot(JSON.stringify(snap));
  const info=Object.keys(v.data??{}).length+' Datenbereiche';
  if(!confirm('Alle Daten auf diesem Gerät durch die Daten '+from+' ersetzen?\n\nVorher wird eine Sicherheitskopie der aktuellen Daten angelegt ('+info+' in der Sicherung). Das lässt sich nicht automatisch rückgängig machen.'))return false;
- try{localStorage.setItem('bullseyeclub.preSyncBackup',JSON.stringify(await Full.makeSnapshot(db)));}
+ try{const kopie=JSON.stringify(await Full.makeSnapshot(db));if(kopie.length>LAGER_GRENZE/2)throw Error('zu groß');localStorage.setItem('bullseyeclub.preSyncBackup',kopie);}
  catch(e){if(!confirm('Die Sicherheitskopie ist zu groß für den Browser-Speicher. Trotzdem ersetzen? (Besser vorher unter „Vollständige Sicherung“ als Datei sichern.)'))return false;}
- {const {autodartsWuerfe:_,...rest}=v.data;commit(W.nachWiederherstellung(db,rest));}return true;
+ {const {autodartsWuerfe:_,...rest}=v.data;await mitPlatz(rest,()=>commit(W.nachWiederherstellung(db,rest)));}return true;
 }
 const peerUrl=p=>{let u=String(p.addr??'').trim().replace(/\/+$/,'');if(!u)throw Error('Bitte die PC-Adresse eintragen.');if(!/^https?:\/\//.test(u))u='http://'+u;if(!/:\d+$/.test(u))u+=':8095';return u;};
 async function peerCall(method,body){
@@ -2130,7 +2145,7 @@ function doAction(a){
  if(k==='full-export'){if(fullBusy)return;fullBusy=true;const snapshot={...db,autodartsWuerfe:archiv.sicherung().rows};const pw=fullPw();Full.makeSnapshot(snapshot).then(async v=>{if(pw){const env=await CB.encryptBackup(JSON.stringify(v),pw);downloadJson(env,'bullseyeclub-vollbackup-verschluesselt.json');notice('Verschlüsseltes Backup bereitgestellt'+archivHinweis()+'. Das Passwort wird nirgends gespeichert, ohne es ist die Datei nicht lesbar.');}else{downloadJson(v,'bullseyeclub-vollbackup.json');notice('Vollständiges Backup zum Download bereitgestellt'+archivHinweis()+'.');}}).catch(e=>notice(e.message)).finally(()=>{fullBusy=false;});return;}
  if(k==='full-cancel'){fullSeq++;fullPending=null;fullEnc=null;return render();}
  if(k==='full-decrypt'){const raw=fullEnc,pw=fullPw(),seq=++fullSeq;if(!raw)return;CB.decryptBackup(raw,pw).then(t=>Full.inspectSnapshot(t)).then(r=>{if(seq!==fullSeq)return;fullPending=r;fullEnc=null;render();}).catch(e=>notice(e.message));return;}
- if(k==='full-restore'){if(!fullPending)throw Error('Zuerst Sicherung prüfen');if(!confirm('Alle Daten in den unbenutzten App-Speicher wiederherstellen?'))return;{const {autodartsWuerfe:wd,...restDb}=fullPending.data;commit(Full.restoreSnapshot(db,{data:restDb}));if(Array.isArray(wd))archiv.ersetzen(wd).then(()=>render()).catch(e=>notice('Spielstand wiederhergestellt, Wurfarchiv nicht: '+e.message));}fullPending=null;return go('home');}
+ if(k==='full-restore'){if(!fullPending)throw Error('Zuerst Sicherung prüfen');if(!confirm('Alle Daten in den unbenutzten App-Speicher wiederherstellen?'))return;{const {autodartsWuerfe:wd,...restDb}=fullPending.data;Full.restoreSnapshot(db,{data:restDb});const fertig=()=>{commit(Full.restoreSnapshot(db,{data:restDb}));if(Array.isArray(wd))archiv.ersetzen(wd).then(()=>render()).catch(e=>notice('Spielstand wiederhergestellt, Wurfarchiv nicht: '+e.message));fullPending=null;go('home');};const p=mitPlatz(restDb,fertig);p?.catch?.(e=>notice('Nicht wiederhergestellt: '+e.message));return;}}
  if(k==='live-arm'){armLive();return;}
  if(k==='bull-win'||k==='bull-me'||k==='bull-sim'){const x=db.active;if(x?.kind!=='match')throw Error('Keine laufende Einheit');const m=S.replay(x),why=E.bullOffDue(m)?'leg':startBullOpen(x,m)?'start':'';if(!why)throw Error('Ausbullen ist gerade nicht dran');let w;if(k==='bull-win')w=+v;else if(k==='bull-me'){const [i,c]=v.split(':').map(Number),r=bullResult(m,i,c);w=r.winner;notice('Du: '+BULL_NAMES[c]+' · Computer: '+BULL_NAMES[r.cats.find((_,j)=>j!==i)]+(r.tie?' · Gleichstand, Los entscheidet':''));}else w=Math.floor(Math.random()*m.players.length);bullApply(x,m,w,why);return render();}
  if(k==='tp-add'){const [fid,n]=v.split('|');tpAppend(fid,n==='*all'?[db.profile,...db.friends].map(p=>p.name):[n]);return;}
@@ -2162,7 +2177,7 @@ function doAction(a){
   commit(next);stopLocalCamera();clearTimeout(botTimer);labImportSeq++;cameraImportSeq++;backupImportSeq++;labPending=null;cameraPending=null;bridgePending=null;backupPending=null;careerId='';statPlayer='';duelOpponent='';labIndex=0;labDemoMode=false;cameraDemo=false;location.hash='home';if(typeof location.reload==='function')location.reload();else go('home');return;
  }
  if(k==='reload'){location.reload();return;}
- if(k==='raw-recovery'){const raw=R.rawRecovery(localStorage);const blob=new Blob([raw],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='darts-tracker-rohdaten.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);notice('Rohdaten zum Download bereitgestellt.');return;}
+ if(k==='raw-recovery'){let raw=R.rawRecovery(localStorage);if(lager&&raw.includes('"lager"'))try{raw=JSON.stringify(lager.fuellen(JSON.parse(raw)));}catch(e){}const blob=new Blob([raw],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='darts-tracker-rohdaten.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);notice('Rohdaten zum Download bereitgestellt.');return;}
  if(k.startsWith('conflict-'))return resolveConflict(k.slice(9));
  if(k==='recovery-undo'){recoveryVisit=M.recoveryUndo(recoveryVisit);return render();}
  if(k==='recovery-quiz-start'){recoveryQuiz={questions:M.recoveryQuestions(recoveryProfile(),S.seed()),answers:[]};return render();}
@@ -2221,7 +2236,7 @@ function doAction(a){
  if(k==='bridge-apply'){if(bridgePending?.raw)Profiles.assertSessionOwner(db,bridgePending.raw);if(!bridgePending||bridgePending.demo)throw Error('Keine echte Journaldatei');const r=M.previewBridgeImport(db,bridgePending.raw,{playerId:db.profile.id});if(r.cursor!==bridgePending.result.cursor||r.added!==bridgePending.result.added||r.addedSnapshots!==bridgePending.result.addedSnapshots)throw Error('Vorschau veraltet, Journal erneut auswählen');commit(r.db);bridgePending=null;labDemoMode=false;labIndex=0;labTarget='';render();notice('Journal übernommen: '+r.addedSnapshots+' neue Revisionen.');return;}
  if(k==='lab-density'){labDensityMode=!labDensityMode;return render();}
  if(k==='backup-cancel'){backupImportSeq++;backupPending=null;return render();}
- if(k==='backup-apply'){if(!backupPending)throw Error('Keine Sicherung ausgewählt');const p=B.previewVerifiedBackup(db,backupPending.raw);if(JSON.stringify([p.summary,p.skipped])!==JSON.stringify([backupPending.preview.summary,backupPending.preview.skipped]))throw Error('Vorschau veraltet, Datei erneut auswählen');commit(p.db);backupPending=null;render();notice('Ausgewählte Daten übernommen.');return;}
+ if(k==='backup-apply'){if(!backupPending)throw Error('Keine Sicherung ausgewählt');const p=B.previewVerifiedBackup(db,backupPending.raw);if(JSON.stringify([p.summary,p.skipped])!==JSON.stringify([backupPending.preview.summary,backupPending.preview.skipped]))throw Error('Vorschau veraltet, Datei erneut auswählen');const stand=db,q=mitPlatz(p.db,()=>{if(db!==stand)throw Error('Der Spielstand hat sich geändert, bitte noch einmal übernehmen.');commit(p.db);backupPending=null;render();notice('Ausgewählte Daten übernommen.');});q?.catch?.(e=>notice(e.message));return;}
  if(k==='replan-preview'||k==='replan-apply'){const p=(db.trainingPrograms??[]).find(p=>p.id===programId);if(!p)throw Error('Programm fehlt');const result=M.previewProgramReplan(p,data(),{...opts(),goal:replanGoal,activeBlockId:db.active?.programLink?.blockId});if(k==='replan-preview'){replanPending={id:p.id,base:p,result};return render();}if(!replanPending||replanPending.base!==p||JSON.stringify(result.program.sessions)!==JSON.stringify(replanPending.result.program.sessions))throw Error('Vorschau veraltet');if(result.changedDays.length)commit({...db,trainingPrograms:db.trainingPrograms.map(a=>a.id===p.id?result.program:a)});replanPending=null;return render();}
  if(k==='lab-demo'){labDemoMode=!labDemoMode;labIndex=0;labTarget='';return render();}
  if(k==='lab-csv-template'){const blob=new Blob([M.labCsvTemplate()],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='darts-session-template.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);return;}
@@ -2480,7 +2495,7 @@ if(f.id==='ko-result'){const c=curKo();saveKo(CS.recordCupResult(c,v.matchId,v.w
  if(f.id==='checkout-form'){$('#routes').innerHTML=tacticalResult(+v.rest,+v.darts,v.rule)+personalCheckoutPanel(+v.rest,+v.darts,v.rule,v.profileSource??'training',+(v.profileDays??90));}
 });});
 window.addEventListener('hashchange',()=>{const p=location.hash.slice(1);if(p!==page&&(Object.hasOwn(pages,p)||p==='active')){if(p!=='lab')stopLocalCamera();closeConflict();page=p;menueSeite(p);if(p==='active')weiterspielen();if(p==='live')lvDarts=[];render();}});
-window.addEventListener('storage',e=>{if(e.key===S.KEY){if(ZUSCHAUER){try{db=R.openLocalSession(localStorage).initial;}catch(err){return;}render();return;}cancelLive();closeConflict();clearTimeout(botTimer);bootError=R.STALE_MESSAGE;render();}});
+window.addEventListener('storage',e=>{if(e.key===S.KEY){if(ZUSCHAUER){try{db=R.openLocalSession(localStorage,lager).initial;}catch(err){return;}render();return;}cancelLive();closeConflict();clearTimeout(botTimer);bootError=R.STALE_MESSAGE;render();}});
 document.addEventListener('cancel',e=>{if(e.target.id==='active-conflict'){e.preventDefault();resolveConflict('cancel');}},true);
 document.addEventListener('keydown',e=>{if(pendingConflict||page!=='active'||!db.active||['INPUT','SELECT','TEXTAREA','BUTTON'].includes(e.target.tagName))return;if(['s','d','t'].includes(e.key.toLowerCase()))run(()=>doAction('mult:'+e.key.toUpperCase()));if(e.key==='Backspace'){e.preventDefault();run(()=>doAction('undo'));return;}
  if(e.key==='Enter'){e.preventDefault();run(()=>doAction('end'));return;}

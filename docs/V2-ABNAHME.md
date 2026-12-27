@@ -36,29 +36,35 @@ Dateien: `app/tools/autodarts-source.mjs`, `app/web/wurf-eingang.mjs`. Tests: J 
 | Status nur bei belegtem Zustand, Hinweis nach 45 s | `ad-status.mjs` | `ad-status.test.mjs` | bestanden | Punkt 3 |
 | Laufzeit vom Abruf bis zur Anzeige | `ad-messung.mjs` | U, 60 simulierte Würfe: Median 135 ms, 95 % unter 219 ms | bestanden | echte Laufzeit, Punkt 4 |
 | Vollsicherung: leeres Profil, beschädigte Datei, falsches Passwort, belegtes Ziel, voller Speicher | `full-backup.mjs`, `crypto-backup.mjs` | `wurf-sicherung`, `wurfe-backup`, `crypto-backup` | bestanden | Punkt 5 |
-| Rückweg zu 1.18.11 | `vorstand.mjs` | `vorstand.test.mjs`, U, einmaliger Lauf mit dem Code von `7ced560` | bestanden | – |
+| Rückweg zu 1.18.11 | `vorstand.mjs` | `vorstand.test.mjs`, dazu `npm run release:probe` mit der echten Version 1.18.11 | bestanden | – |
 | Fünf Menügruppen, alle alten Ziele, Tastatur, Zustand je Profil | `navigation.mjs` | `navigation.test.mjs`, U | bestanden | – |
 | Kennzahlen je Übung, Grenzen 29/30 und 99/100, Streuung und Versatz | `training-evidence.mjs` | `training-evidence.test.mjs`, U | bestanden | mit echten Positionen |
 | Plan passt offene Termine an, Erledigtes und Angeheftetes bleibt | `training-plan-dynamik.mjs` | `training-evidence.test.mjs`, U | bestanden | – |
 | Ansichten Standard, Fokus, TV, Analyse für alle Spielarten | `spiel-ansicht.mjs` | `spiel-ansicht.test.mjs`, U bei 1366×768 | bestanden | Lesbarkeit vom Wurfplatz |
-| Größen 1920×1080, 4K, 4K und 1366×768 mit 150 % | `style.css` | sechs Seiten in vier Größen: kein Querscrollen, kein abgeschnittener Knopf | bestanden, einmaliger Lauf | – |
+| Größen 1366×768, 1920×1080, 4K, dazu 1366×768 und 4K mit 150 % | `style.css` | U: jede Seite in fünf Größen, kein Querscrollen, kein abgeschnittener Knopf, mit Gegenprobe | bestanden | – |
+| Matchbericht für ältere Partien, Übung und Match im Vergleich | `app.mjs`, `analyse.mjs` | `alter-bericht-ui.test.mjs` | bestanden | – |
+| Lange Historie: 1.000 Partien, volle Platte, Absturz, beschädigter Eintrag, alte Version dazwischen | `partien-lager.mjs` | `partien-lager.test.mjs`, U mit 220 Partien | bestanden | – |
+| Empfehlung mit Datum des Nachtests | `coach-ansicht.mjs` | `coach-nachtest.test.mjs` | bestanden | – |
+| Feine Zielstärke 20 bis 110 auf Computer 4 | `bot4-ziel.js`, `store.mjs` | `bots4-zielstaerke.test.mjs`, 550.000 Partien, höchstens 0,6 neben dem Ziel | bestanden | wirkt sie passend? |
+| Weniger Darts nach einem Ausfall: fragen statt raten | `autodarts-source.mjs` | J, E (A07c) | bestanden | ja, Punkt 3 |
 | 42 Rest: S10 → D16, nach S6 D18 | `spiel-ansicht.mjs` | U | bestanden | – |
 | Analyse zeigt Fehlversuche auf D16, Average 75 aus vier Darts | `analyse.mjs` | `analyse.test.mjs`, U | bestanden | – |
-| Computer in allen Spielen, zehn Stufen, fünf Stile | `bot4.js`, `modes.mjs`, `store.mjs` | `bot4.test.js`, `bots4-app.test.mjs`, 1.085.000 Partien | bestanden | wirken sie menschlich? |
+| Computer in allen Spielen, zehn Stufen, fünf Stile | `bot4.js`, `modes.mjs`, `store.mjs` | `bot4.test.js`, `bots4-app.test.mjs`, 1.635.000 Partien | bestanden | wirken sie menschlich? |
 | Alte Partien unverändert | `engine/` | `alte-computer.test.mjs` | bestanden | – |
 | Programm startet getrennt von der installierten App | `desktop/src/main.mjs` | `entwicklungsstart.test.mjs`, einmal echt gestartet | bestanden | – |
-| Fertiges Installationspaket von 2.0 | `desktop/build/` | – | nicht ausgeführt | vor einem Release |
-| `npm --prefix app run test:browser` | `app/tools/browser-check.mjs` | bricht ab: Playwright fehlt, Skript für Linux | blockiert | ersetzt durch U |
+| Fertiges Installationspaket von 2.0 | `tools/release/` | `npm run release` und `npm run release:probe` | bestanden | Installation unter „Programme“ mit Windows-Rückfrage |
+| Testversion zum Doppelklicken: eigene Daten, eigene Ports, keine Updates | `testversion.mjs`, `testfassung.mjs` | `testversion.test.mjs`, `release-testversion.test.mjs`, dazu ein echter Start bei jedem Bau | bestanden | dein erster Doppelklick |
+| `npm --prefix app run test:browser` | `desktop/test/ui/` | startet jetzt U, die alten Schritte stehen dort als „Rundgang“ | bestanden | – |
 
 ## Praxistest an einem Abend
 
-Voraussetzung: BullseyeClub normal schließen, Testversion mit `npm --prefix desktop start` öffnen. Sie hat einen eigenen, leeren Datenordner. Jemand schreibt die Würfe unabhängig mit.
+Voraussetzung: BullseyeClub normal schließen, dann im Ordner `BullseyeClub Testversion` doppelt auf `BullseyeClub Testversion.exe` klicken. Sie hat eigene, leere Testdaten. In der Kopfzeile steht „Testversion“. Jemand schreibt die Würfe unabhängig mit.
 
 - [ ] **1 Verbindung:** leeres Board verbinden. Zwei Darts stecken lassen und neu starten, sie dürfen nicht zählen. Dreimal dasselbe Feld werfen, dann ziehen.
 - [ ] **2 Spiel:** zwei Menschen und ein Computer. Mit Fehlwurf, Überwerfen, einer Korrektur in Autodarts und Finish. Danach das Trefferbild jedes Spielers getrennt ansehen.
 - [ ] **3 Ausfall:** Autodarts mitten in einer Aufnahme beenden und neu starten. Nachgetragene Würfe und Rückfragen prüfen. 45 Sekunden warten. Einmal von Hand eingeben. Diagnose speichern.
 - [ ] **4 Mindestens 100 Würfe** mit der Liste vergleichen und in die Tabelle eintragen.
-- [ ] **5 Sicherung:** vollständiges Backup speichern. Testversion schließen, `desktop/testprofil` umbenennen, neu starten, Backup einlesen. Spiele, laufendes Spiel, Positionen und Plan vergleichen. Die echte App bleibt unberührt.
+- [ ] **5 Sicherung:** vollständiges Backup speichern. Testversion schließen, den Unterordner `Testdaten` umbenennen, neu starten, Backup einlesen. Spiele, laufendes Spiel, Positionen und Plan vergleichen. Die echte App bleibt unberührt.
 
 | Würfe gesamt | fehlend | doppelt | falscher Spieler | falsches Feld (Autodarts selbst) | falsches Feld (nur BullseyeClub) | von Hand geklärt |
 |---|---|---|---|---|---|---|
@@ -76,4 +82,7 @@ Bei jeder Abweichung Uhrzeit notieren und unter Einstellungen → Autodarts „P
 | `profile-ui-r2` | Menügruppe „Kamera“ | dieselben Ziele unter „System“ | neue Menügruppen |
 | `wurfe-backup` | Grenze 20.000 Würfe | Grenze 60.000 | Archiv endet nicht mehr bei 5.000 |
 | `checkout-pro-vollstaendig` | ein langer Test für Rest 181 bis 350 | neun Dateien mit gleichem Umfang | läuft gleichzeitig |
+| `ap02-015-host` | Zielstärke 4 ist unbekannt | Zielstärke 5 ist unbekannt, 4 mit altem Computer wird abgelehnt | Fassung 4 gibt es jetzt |
+| `r4-preset-ui`, `web-ui-smoke` | Sparring startet Zielstärke 2 oder 3 | startet Zielstärke 4 mit gewähltem Stil, 2 und 3 weiter in `ap02-015-host` und `r4-profile-adaptive` | neue Ziel-CPU |
+| `entwicklungsstart` | prüft zwei Ports | prüft drei Ports, Datenordner und die Update-Sperre | Testversion |
 | `web-ui-smoke`, `bot-v2-integration`, `engine-013`, `engine-080`, `sparring-center` | neue Partien mit Computer 2, Referenz aus 2.000 Legs | Computer 4, Referenz aus 500.000 Legs, Computer 2 weiter geprüft | neue Computergegner |

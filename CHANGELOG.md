@@ -1,11 +1,15 @@
 # 2.0 – in Entwicklung, nicht veröffentlicht
 - Autodarts: Würfe gehen bei kurzen Ausfällen nicht mehr verloren. Ist etwas unklar, fragt die App nach, statt zu raten. Die Frage übersteht auch einen Neustart.
 - Wurfarchiv ohne Obergrenze im großen Speicher des Programms, als Datei sicherbar.
+- Beliebig viele Partien: Bisher war der Speicher nach rund 140 Partien 501 voll. Ältere Partien liegen jetzt im großen Speicher des Programms, in der App ändert sich nichts. Vollsicherungen dürfen entsprechend größer sein.
+- Statistik, Startseite und Leistungscenter öffnen sich bei vielen Partien deutlich schneller.
 - Menü mit fünf aufklappbaren Bereichen, Startseite mit eigenem Schnellzugriff.
-- Training: Trefferquote, Streuung und Trend getrennt je Übung. Der Trainingsplan passt sich nach jeder Einheit an und nennt den Grund.
+- Training: Trefferquote, Streuung und Trend getrennt je Übung. Der Trainingsplan passt sich nach jeder Einheit an und nennt den Grund und den nächsten Vergleichstest.
 - Spielansichten Standard, Fokus, TV und Analyse für alle Spiele, dazu ein Zuschauerfenster für den zweiten Bildschirm.
 - Matchbericht mit Restverlauf und Wiedergabe, Statistik mit Zielauswahl auf der Scheibe und Doppelmatrix.
+- Der Matchbericht öffnet sich auch für ältere gespeicherte Partien. Für ein gewähltes Ziel stehen deine Quoten in Übungen und im Match nebeneinander.
 - Neue Computergegner für alle Spiele: zehn Stufen, fünf Stile, mit Streuung auf der Scheibe und passender Taktik. Alte Partien bleiben unverändert.
+- Sparringscenter: Der neue Computer spielt genau auf deinem gewünschten Average zwischen 20 und 110, auch zwischen zwei Stufen.
 - Der Stand vor Version 2.0 wird beim ersten Start unverändert abgelegt und lässt sich als Sicherung speichern.
 - Trefferbild zeigt gespeicherte Würfe auch dann sofort, wenn die App direkt auf dieser Seite startet.
 - Handbuch mit einer Übersicht aller Seiten am Ende.
