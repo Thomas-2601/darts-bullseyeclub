@@ -21,7 +21,8 @@ export function notAblage(storage){
   async schreibe(rows,{leeren=false}={}){const m=new Map((leeren?[]:alle).map(r=>[r.id,r]));for(const r of rows)m.set(r.id,r);alle=[...m.values()].slice(-NOT_MAX);storage.setItem(ALT_KEY,JSON.stringify(alle));}};
 }
 function altLesen(storage){try{const a=JSON.parse(storage.getItem(ALT_KEY)||'[]');return Array.isArray(a)?a.filter(r=>r&&typeof r.id==='string'):[];}catch{return [];}}
-const nachZeit=(a,b)=>String(a.t).localeCompare(String(b.t));
+// Mehrere Darts einer Abfrage tragen dieselbe Zeit. Ohne die Nummer stünde nach dem Neustart Dart 10 vor Dart 9.
+export const nachZeit=(a,b)=>String(a.t).localeCompare(String(b.t))||String(a.id).localeCompare(String(b.id),undefined,{numeric:true});
 export function oeffneArchiv({storage,ablage}={}){
  let rows=[],lager=null,fehler='',kette=Promise.resolve();
  const bereit=(async()=>{
