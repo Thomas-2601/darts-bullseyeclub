@@ -1,69 +1,64 @@
-# BullseyeClub V2 · Backlog
+# BullseyeClub 2.0: Backlog
 
-Pflegedokument für den V2-Entwicklungsauftrag. Arbeitszweig: `v2-entwicklung` (abgezweigt von `main` @ 7ced560, Desktop 1.18.11).
-Status je Etappe und Nachweise: siehe `docs/V2-STATUS.md`. Diese Datei listet nur Arbeitspakete und ihren Zustand.
+Arbeitspakete auf dem Zweig `v2-entwicklung`. Stand und Testzahlen: `V2-STATUS.md`. Nachweise je Anforderung: `V2-ABNAHME.md`.
 
-Legende: [x] fertig und getestet · [~] begonnen · [ ] offen · [H] wartet auf Hardware-/Praxistest durch Thomas
+- [x] umgesetzt und geprüft
+- [~] umgesetzt, Prüfung offen
+- [ ] noch offen
+- [H] wartet auf das echte Board
+- [B] blockiert
+
+Fehlgeschlagene Punkte gibt es derzeit keine.
 
 ## Etappe 0 · Bestand und Sicherung
-- [x] Repo-Stand prüfen (main = 7ced560, Arbeitsbaum sauber), Arbeitszweig anlegen
-- [x] Wiederherstellbare Sicherung: `D:\Darts\BullseyeClub-backup-7ced560.bundle` (git bundle, verifiziert)
-- [x] Baseline: `npm run test:app` 1463 bestanden / 1 übersprungen; `npm run test:camera` 230; `npm test` (Wurzel) 11
-- [~] Funktions- und Speicherformat-Matrix (Spielvarianten, Eingaben, Bot-Versionen, Replay, Bildschirme)
-- [ ] Referenzprofil (zwei Freunde, Gast, Bot, beendetes und laufendes Match, Übungsprogramm, historische Würfe)
-- [ ] Sicherungs-Prüfung in leeren Profilen: Vollsicherung, Ordnersicherung, verschlüsselte Sicherung, Fehlerfälle ohne Teilimport
-- [ ] Schemawechsel: versionierte Sicherung vor Migration, zweimalige Migration mit identischem Ergebnis
-- [ ] Extraktion neuer Logik aus `app/web/app.mjs` in testbare Module (laufend, pro Paket)
+- [x] Stand geprüft, Zweig angelegt, Sicherung `D:\Darts\BullseyeClub-backup-7ced560.bundle`
+- [x] Matrix der Spiele, Eingaben, Computer und Formate (`V2-TECHNIK.md`)
+- [x] Testprofile mit zwei Menschen, Computer, laufendem Spiel, Plan und alten Würfen
+- [x] Vollsicherung und verschlüsselte Sicherung in leeren Profilen, Fehlerfälle ohne Teilimport
+- [x] Umstellung zweimal mit gleichem Ergebnis, Stand vor 2.0 abgelegt, Rückweg zu 1.18.11 geprüft
+- [x] Neue Logik in eigenen Modulen statt in `app.mjs`
+- [x] Start aus dem Quellcode mit eigenem Datenordner und eigenen Ports
 
-## Etappe 1 · Autodarts hat Vorrang
-- [x] 1.1a Abruf-Lücke: Netzwerkfehler verlor Würfe (`prev=null`). Behoben: letzter bestätigter Stand bleibt, Nachholen bei Anschluss, sonst Klärung. Test `tests/autodarts-luecke.test.mjs`
-- [x] 1.1b Altes Verhalten im Testfall `autodarts-formats` (nach Wiederverbindung nur Ausgangslage) auf Lückenlogik umgestellt
-- [ ] 1.2 Trennung Erreichbarkeit / Board / Feed / letzte bestätigte Buchung; begrenzte Wiederholungen mit Abstand
-- [ ] 1.2 Stabile Wurf-IDs aus Payloads prüfen (Feed-Epoche + Sequenz; Aufnahme und Dartposition)
-- [ ] 1.2 Ereignisarten: Erstkontakt, Fortsetzung, Korrektur, Entnahme, neue Aufnahme, Prozessneustart, Pufferlücke
-- [ ] 1.2 Aufnahme-Klärung in der Oberfläche („Aufnahme prüfen“ mit Übernehmen / Korrigieren / Verwerfen)
-- [ ] 1.2 Gemeinsame Ereignisverarbeitung für adPoll, Hintergrundrekorder, Live-Anzeige und Training
-- [ ] 1.2 Werfer aus dem Spielzustand vor jedem Dart (kein Zuordnen während Bot-Zug, Pause, nach Finish)
-- [ ] 1.2 Dauerhafter lokaler Eingang mit eindeutiger ID, atomarer Cursor, Doppelbuchungsschutz
-- [ ] 1.2 Zielpositionen erst nach Annahme; Korrektur, Undo und Kameratreffer auf denselben logischen Dart
-- [ ] 1.3 Statuszeile mit Symbol (Desktop nicht erreichbar / Autodarts öffnen / auf Start klicken / verbunden / verbinde erneut / Aufnahme prüfen)
-- [ ] 1.3 Stille-Hinweis nach 45 Sekunden bei aktivem menschlichem Zug (unterdrückt bei Bot, Entnahme, Menü, Pause, Spielende)
-- [ ] 1.3 Lokale begrenzte Diagnose mit Median / p95, Exportpaket, Anleitung für echte Würfe
-- [H] Praxistest am Board: leeres Board, Neustart mit steckenden Darts, Verbindungsunterbrechung während einer Aufnahme, 100 reale Würfe mit Referenzliste
+## Etappe 1 · Autodarts
+- [x] Würfe gehen bei Ausfällen nicht verloren, unklare Fälle werden gefragt
+- [x] Journal mit Nummern, ein gemeinsamer Eingang für alle Spielarten, Wertung und Lesestand in einem Schritt
+- [x] Korrektur, Undo, Handeingabe und verspätete Würfe treffen denselben Dart
+- [x] Wurfarchiv ohne Sperre bei 20.000
+- [x] Ehrliche Statuszeile, Hinweis bei Stille, Diagnose, Laufzeitmessung
+- [H] Praxistest am Board mit mindestens 100 Würfen
+- [H] Ursache echter Abbrüche aus der Diagnose ableiten
 
-## Etappe 2 · Kompaktes Menü
-- [ ] Bereiche Start / Spielen / Training / Auswertung / System mit aufklappbaren Gruppen
-- [ ] Aktive Gruppe automatisch öffnen, Auswahl je Profil speichern
-- [ ] Alle bisherigen Ziele über Alt-neu-Liste nachweisen
-- [ ] Tastatur, Fokus, aria-expanded, F11/Esc erhalten; schmale Flächen mit ausblendbarer Seitenleiste
+## Etappe 2 · Menü
+- [x] Fünf Bereiche, Zustand je Profil, alle alten Ziele, Tastatur, F11 und Esc
+- [x] Startseite mit Fortsetzen und eigenem Schnellzugriff
 
-## Etappe 3 · Spielerbezogene Analyse und lernender Plan
-- [ ] Datenqualität je Dart (stabile ID, Revision, Quelle, Ziel und Zielherkunft, Position, Kalibrierung)
-- [ ] Kennzahlen je Übung: Trefferquote, Streuung, Trend (mit Stichprobe und Zeitraum)
-- [ ] Entscheidungsregeln: Mindestumfang 30, Wilson-Intervall, Bootstrap-Differenz, Schwellen 5 Prozentpunkte / 10 % Radius
-- [ ] Priorisierung der Lücken mit dokumentierter Formel
-- [ ] Plan mit 4/8/12 Wochen und 15/20/30/45/60 Minuten; Eingangstest 15 Minuten
-- [ ] Planrevision, Festpinnen, Verschieben; keine Stapelung verpasster Einheiten
+## Etappe 3 · Training
+- [x] Trefferquote, Streuung, Versatz und Trend je Übung, mit Mindestmengen
+- [x] Schwerpunkt nur nach bestätigter Lücke, mit sichtbarer Rechnung
+- [x] Plan mit 4, 8, 12 Wochen und 15 bis 60 Minuten, passt offene Termine an
+- [x] Anheften, Tauschen, Verschieben, Pausieren
+- [ ] Übungsleistung und Match direkt nebeneinander zeigen (heute über den Filter „Quelle“)
 
-## Etappe 4 · Spielansichten und Auswertungen
-- [ ] Standardansicht je Modus (Tabelle in V2-STATUS), TV-Ansicht, Fokus-Ansicht
-- [ ] X01-Abnahme: 42 Rest mit S10 → D16, Bust, Finish mit Dart eins, Undo
-- [ ] Analysecenter: 3-Dart-Average (Konvention dokumentiert), Aufnahmeverteilung, Doppelmatrix, Trefferbild, Verlauf, Spielende
-- [ ] Lokaler Abendbericht; optional getrennte Elo-Liste (nur Mensch gegen Mensch)
-- [ ] UI-Abnahme 1366×768, 1920×1080, 4K mit Skalierung; Vorher-/Nachher-Bilder
+## Etappe 4 · Ansichten und Auswertung
+- [x] Standard, Fokus, TV und Analyse für alle Spielarten, Zuschauerfenster
+- [x] Matchbericht mit Restverlauf, Wiedergabe, Vergleich und vorgemerkter Übung
+- [x] Analyse mit Zielwürfen, Doppelmatrix, Situationen, Spielabend und Elo
+- [ ] Matchbericht auch für ältere gespeicherte Spiele öffnen
+- [H] Lesbarkeit der TV-Ansicht vom Wurfplatz
 
-## Etappe 5 · Realistische Bots und lokaler Spielabend
-- [ ] Inventar Bot-Versionen je Spiel und Variante (Tabelle), fehlende Bot-Unterstützung ergänzen
-- [ ] Versionierte Simulation mit Seed, Kalibrierstand, Stil und Regelversion
-- [ ] Räumliches Wurfmodell (radial, tangential, Ausreißer) getrennt von realen Messdaten
-- [ ] Kalibrierung: je Stufe mind. 5.000 Legs 501 DO pro Seed (12345 und 987654), 1.000 Partien je Variante
-- [ ] CLI-Befehl, CSV, Bericht Soll/Ist; Gleichstand-Test mit vertauschtem Antritt
-- [ ] Replay identisch nach Speichern und Laden; Mehrspieler am Spielabend geprüft
+## Etappe 5 · Computergegner
+- [x] Räumliches Wurfmodell, zehn Stufen, fünf Stile, Taktik für alle Spiele
+- [x] 1.085.000 Partien, zwei Seeds, Bericht und CSV
+- [x] Alte Partien unverändert
+- [ ] Ziel-CPU im Sparringscenter auf das neue Modell umstellen
+- [~] Wirken die Computer menschlich? Dafür fehlen Vergleichsdaten
 
-## Separat · Eigenes Erkennungssystem
-- [ ] Entscheidungsvorlage (Weg A Schnittstellenschicht, Weg B eigene Erkennung) ohne Kameraaktivierung
+## Vor einem Release
+- [H] Praxistest dokumentiert bestanden
+- [ ] Installationspaket bauen und in einem Testprofil installieren
+- [ ] Versionsnummer und `SHA256SUMS.txt` mit `npm run bump`
+- [B] `npm --prefix app run test:browser`: Playwright fehlt. Skript entfernen oder auf `test:ui` umstellen
 
-## Querschnitt
-- [ ] Nach jedem Paket: automatisierte Tests, Dokumentation, Handbuch mit neuen Screenshots
-- [ ] Versionsnummern getrennt führen (Root, App, Engine, Datenformat, Desktop)
-- [ ] SHA256SUMS und Geräte-Prüfung erst beim Release-Gate (nicht bei jedem Zwischenstand)
+## Eigene Vorhaben, nicht Teil von 2.0
+- [x] Entscheidungsvorlage „Eigenes Autodarts-System“ (Empfehlung: Weg A)
+- Eigene Kameraerkennung, Online-Mehrspieler, Abgleich zwischen Geräten, Android

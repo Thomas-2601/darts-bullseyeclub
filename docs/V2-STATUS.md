@@ -1,44 +1,68 @@
-# BullseyeClub V2 · Status
+# BullseyeClub 2.0: Status
 
-Arbeitszweig `v2-entwicklung`, Basis `main` @ 7ced560 (Desktop 1.18.11). Backlog: `docs/V2-BACKLOG.md`.
-Veröffentlicht wird nichts in dieser Phase: kein Push, kein Release, kein produktives Update.
+Stand 27.12.2026. Zweig `v2-entwicklung`, Basis `main` bei `7ced560` (Programm 1.18.11). Nur lokal: kein Push, kein Merge, kein Release, kein Tag.
 
-## Etappe 0 · Bestand und Sicherung · teilweise
+**Kurz:** Etappen 0 bis 5 sind umgesetzt und automatisch geprüft. Der Praxistest am echten Board fehlt. Deshalb ist nichts für den Spielabend freigegeben.
 
-| Punkt | Stand | Nachweis |
-|---|---|---|
-| Repo-Stand und Arbeitszweig | fertig | `git branch --show-current` → `v2-entwicklung` |
-| Wiederherstellbare Kopie | fertig | `D:\Darts\BullseyeClub-backup-7ced560.bundle`, `git bundle verify` ok |
-| Baseline-Tests | fertig | `npm run test:app`: 1463 bestanden, 1 übersprungen, 0 fehlgeschlagen. `npm run test:camera`: 230 bestanden. `npm test` (Wurzel): 11 bestanden |
-| Funktions- und Formatmatrix | offen | — |
-| Referenzprofil und Sicherungsprüfung in leeren Profilen | offen | — |
-| Schemawechsel mit Rückweg | offen | — |
+Dieses Dokument nennt den Stand. Arbeitspakete: `V2-BACKLOG.md`. Prüfungen und Checkliste: `V2-ABNAHME.md`. Technik, Formate und Befehle: `V2-TECHNIK.md`. Eigene Erkennung: `V2-ENTSCHEIDUNG-AUTODARTS.md`. Computer: `bots4/BERICHT.md`.
 
-## Etappe 1 · Autodarts hat Vorrang · begonnen
+## Etappen
 
-### 1.1 Reproduzierter Ausfall · behoben
+| Etappe | Stand | Commit | Bild (App-Ordner `app/web/handbuch/`) |
+|---|---|---|---|
+| 0 Bestand und Sicherung | umgesetzt und geprüft | `7639e8d`, Abschluss-Commit | – |
+| 1 Autodarts | umgesetzt und geprüft (simuliert), Board offen | `7639e8d`, `53c24b9`, `98c034f` | `klaerung.png`, `settings.png` |
+| 2 Menü und Startseite | umgesetzt und geprüft | `156b11e` | `home.png` |
+| 3 Training und Plan | umgesetzt und geprüft | `7d80f07` | `training.png`, `plan.png` |
+| 4 Ansichten und Analyse | umgesetzt und geprüft | `302b8bf` | `spiel.png`, `tv.png`, `matchende.png`, `analyse.png` |
+| 5 Computergegner | umgesetzt und geprüft (simuliert) | `14bf005` | `play.png` |
+| Handbuch und Unterlagen | umgesetzt und geprüft | Abschluss-Commit | alle |
+| Eigenes Erkennungssystem | nur Entscheidungsvorlage, wie beauftragt | Abschluss-Commit | – |
 
-**Befund (reproduziert):** Bei einem Abruffehler setzte `pollOnce` den letzten bestätigten Stand `prev` auf `null`. Der nächste erfolgreiche Abruf galt dann als Ausgangslage, und alle dazwischen gefallenen Würfe gingen verloren. Im Regressionstest kamen für T20, S5, D16 nur T20 und D16 an.
+Alle Bilder sind echte Aufnahmen der laufenden App mit erfundenen Testprofilen.
 
-**Änderung** (`app/tools/autodarts-source.mjs`):
-- Der letzte bestätigte Stand bleibt beim Fehler erhalten, eine Lücke wird vermerkt (`gap`).
-- Passt der nächste Stand an den letzten bestätigten an, werden die fehlenden Würfe nachgetragen.
-- Passt er nicht, wird nichts geraten: Der Vorgang wird als Klärung gezählt (`status().klaerung`).
-- Der erste Stand nach dem Start bleibt Ausgangslage, steckende Darts werden nicht gebucht.
+## Letzter vollständiger Testlauf
 
-**Teständerung** (`app/tests/autodarts-formats.test.mjs`): Der Test „echter HTTP-Server … Wiederverbindung“ erwartete bisher, dass der erste Stand nach der Wiederverbindung nur Ausgangslage ist. Das war genau der Fehler. Die Erwartung ist jetzt D16, S3, T1 (S3 fiel während des Ausfalls).
+| Gruppe | Art | Befehl | bestanden | fehlgeschlagen | übersprungen |
+|---|---|---|---|---|---|
+| App | Node | `npm run test:app` | 497 | 0 | 1 |
+| Engine | Node | `npm run test:app` | 575 | 0 | 0 |
+| Module | Node | `npm run test:app` | 519 | 0 | 0 |
+| Kamera | Node, künstliche Bilder | `npm run test:camera` | 230 | 0 | 0 |
+| Projektstamm | Node | `npm test` | 11 | 0 | 0 |
+| Programmstart | Desktop, ohne Fenster | `npm --prefix desktop test` | 3 | 0 | 0 |
+| Oberfläche | gerendert in Chrome | `npm --prefix desktop run test:ui` | 18 | 0 | 0 |
+| **Summe** | | | **1.853** | **0** | **1** |
+| Echte Hardware | Board, Kameras | Checkliste | nicht ausgeführt | | |
 
-**Tests:**
-- neu: `app/tests/autodarts-luecke.test.mjs` (3 Tests: Abfolge mit Ausfall, Klärung bei fehlendem Anschluss, Start mit steckenden Darts)
-- `npm run test:app` nach der Änderung: 1466 bestanden, 0 fehlgeschlagen, 1 übersprungen
+Die Gruppen liefen mit denselben Testdateien gleichzeitig, zusammen 49 Sekunden.
 
-**Offen in 1.1:** Die Pflichtfälle „Push und Poll gleichzeitig“, „drei identische Treffer“, „Korrektur S20 zu T20“, „Entnahme“, „Pufferüberlauf“, „Verlust der Antwort nach erfolgreichem Schreiben“ sind noch nicht alle automatisiert geprüft.
+- Im Lauf davor scheiterte `autodarts-push` einmal. Ursache war eine feste Wartezeit im Test, nicht die Anbindung. Nach der Korrektur lief alles erneut.
+- Übersprungen: ein Kameratest mit symbolischen Links, dafür fehlt unter Windows das Recht.
+- Nicht ausführbar: `npm --prefix app run test:browser` bricht ab, weil Playwright fehlt. Das alte Skript ist für Linux gebaut und kennt die neuen Seiten nicht. Die Prüfung in Chrome (`test:ui`) deckt die Abläufe ab.
+- Einmalig von Hand gestartet: Programm aus dem Quellcode mit eigenem Datenordner und Ports 18086/18091, während die installierte App lief. Startete, zeigte den echten Autodarts-Zustand und beendete sich sauber.
+- Einmalig geprüft: Der abgelegte Stand vor 2.0 wird vom Code der Version 1.18.11 identisch eingelesen.
+- Einmalig geprüft: sechs Seiten in 1920×1080, 4K und je mit 150 % Skalierung, ohne Querscrollen und abgeschnittene Knöpfe.
 
-### 1.2 bis 1.3 · offen
-Siehe Backlog. Am Board nötige Prüfungen sind als Hardware-Tests markiert, sie wurden nicht ausgeführt.
+## Computergegner
 
-## Hardware-Tests (offen, nicht von mir ausführbar)
-- Praxistest am echten Board (Etappe 1.3, Checkliste in der Auftragsbeschreibung)
-- Verbindungsunterbrechung während einer laufenden Aufnahme
-- 100 reale Würfe mit Referenzliste
-- Vollsicherung auf einem leeren Testprofil am echten PC
+1.085.000 von 1.085.000 Partien gespielt, keine Abbrüche, 92 von 92 Sollwerten erreicht, 3.822 Wiedergaben ohne Abweichung. Seeds 12345 und 987654. Ob die Computer wie Menschen wirken, ist eine Annahme des Modells.
+
+## Bekannte Grenzen
+
+- Nichts wurde mit echten Würfen geprüft. Die Laufzeit (Median 135 ms) stammt aus der Simulation.
+- Die Ursache früherer echter Abbrüche von Autodarts ist nicht belegt. Die Diagnose zeichnet sie jetzt auf.
+- Die Ziel-CPU im Sparringscenter nutzt noch das bisherige Modell.
+- Teamspiele bleiben ohne Computer, wie bisher.
+- Eine Vollsicherung enthält höchstens die neuesten 60.000 Würfe. Das ganze Archiv gibt es als eigene Datei.
+- 1.18.11 kann Partien gegen die neuen Computer nicht wiedergeben.
+- Auf einem 4K-Bildschirm ohne Windows-Skalierung ist die Standardansicht klein. Dafür gibt es die TV-Ansicht.
+- Das Installationspaket von 2.0 wurde nicht gebaut. `SHA256SUMS.txt` gehört noch zu 1.18.11 und wird beim Release neu geschrieben.
+
+## Nächster konkreter Arbeitsschritt
+
+- **Offener Test:** Praxistest am Board, Punkt 1 bis 5 in `V2-ABNAHME.md`.
+- **Letzter geprüfter Code:** Abschluss-Commit dieses Zweigs (`git log -1`). Davor `14bf005`.
+- **Uncommittete Änderungen:** keine.
+- **Betroffene Dateien bei Abweichungen:** `app/tools/autodarts-source.mjs`, `app/web/wurf-eingang.mjs`.
+- **Nächster Befehl:** installierte App schließen, dann `npm --prefix desktop start`.

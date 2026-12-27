@@ -84,6 +84,13 @@ test('Oberfläche',nebeneinander,async t=>{
   await a.board(['T20']);await punkte(441,501);
   const n=await s.js("new Promise(r=>{const o=indexedDB.open('bullseyeclub-wuerfe');o.onsuccess=()=>{const q=o.result.transaction('wuerfe').objectStore('wuerfe').count();q.onsuccess=()=>r(q.result);};})");assert.equal(n,301);
   assert.equal(await s.js("JSON.parse(localStorage.getItem('bullseyeclub.autodartsWuerfe.v1')).length"),300,'alter Speicher unverändert');
+  // Weg zurück: Stand vor 2.0 liegt bytegleich bereit, auch nach neuen Würfen und Neuladen, und lässt sich speichern
+  const vor=()=>s.js("new Promise(r=>{const o=indexedDB.open('bullseyeclub-vorstand');o.onsuccess=()=>{const q=o.result.transaction('stand').objectStore('stand').get('vor-2.0');q.onsuccess=()=>r(q.result);};})");
+  const v=await vor();assert.equal(JSON.parse(v.roh).liveCameraConsumed.length,20000);assert.ok(!('wurfEingang' in JSON.parse(v.roh)));assert.equal(JSON.parse(v.wuerfe).length,300);
+  await s.neuLaden();assert.deepEqual(await vor(),v);
+  // Direkt auf dem Trefferbild gestartet: Früher stand dort bis zum nächsten Klick „Noch keine Würfe gespeichert“
+  await s.js("location.hash='camera'");await s.neuLaden();await s.warte("document.querySelector('main').innerText.includes('301')",'Archiv im Trefferbild nach Neustart');
+  await s.js("location.hash='settings'");await s.js("window.__datei='';HTMLAnchorElement.prototype.click=function(){window.__datei=this.download;}");await s.warte("!!document.querySelector('[data-action=vorstand-export]')",'Knopf für den alten Stand');await s.js("document.querySelector('[data-action=vorstand-export]').click()");await s.warte("window.__datei==='bullseyeclub-stand-vor-2.0.json'",'Datei angeboten');
  });
  fall('Alle Spielarten zeigen den Wurf aus Autodarts',async t=>{
   const {a,s}=await start(t,null,{hash:'home'});

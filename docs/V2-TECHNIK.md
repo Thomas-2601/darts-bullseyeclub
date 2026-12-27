@@ -1,0 +1,129 @@
+# BullseyeClub 2.0: technische Beschreibung
+
+Gilt für den Zweig `v2-entwicklung`. Bedienung: Handbuch in der App. Stand und Nachweise: `V2-STATUS.md`. Abnahme: `V2-ABNAHME.md`.
+
+## Starten und prüfen
+
+| Zweck | Befehl im Projektordner |
+|---|---|
+| Testversion als Programm, eigener Datenordner `desktop/testprofil`, Ports 18086 und 18091 | `npm --prefix desktop start` |
+| Testdaten verwerfen | Testversion schließen, Ordner `desktop/testprofil` löschen |
+| App, Engine und Module | `npm run test:app` |
+| Kamera | `npm run test:camera` |
+| Projektstamm | `npm test` |
+| Programmstart | `npm --prefix desktop test` |
+| Echte Oberfläche in Chrome ohne Fenster, simuliertes Autodarts | `npm --prefix desktop run test:ui` |
+| Computergegner simulieren | in `app`: `node tools/bots4.mjs simulieren`, danach `node tools/bots4.mjs bericht` |
+
+`npm --prefix app run test:browser` läuft hier nicht: Das alte Skript erwartet Playwright, `python3` und Chromium unter Linux und klickt Seiten an, die es nicht mehr gibt. Seine Aufgabe übernimmt `test:ui`.
+
+## Weg eines Wurfs
+
+```mermaid
+flowchart LR
+  A[Autodarts Desktop<br>Port 3180, nur Lesen] --> B[autodarts-source.mjs<br>Journal mit Nummern]
+  B --> C[wurf-eingang.mjs<br>zuordnen oder klären]
+  C --> D[Spielstand<br>localStorage]
+  D --> E[wurf-archiv.mjs<br>IndexedDB]
+  D --> F[Ansichten, Statistik, Coach]
+  E --> F
+```
+
+- **Quelle:** vergleicht jeden Boardstand mit dem letzten bestätigten und schreibt Ereignisse: Wurf, Korrektur, Entnahme, Klärung, Ausfall. Kennung `epoch:nr`. Jeder Neustart der Quelle beginnt eine neue `epoch`.
+- **Eingang:** Lesestand, Wertung, offene Klärung und Archivauftrag stehen im selben Datensatz wie der Spielstand. Ein Schreibvorgang sichert alles oder nichts. Dadurch zählt ein Wurf nach einem Absturz genau einmal.
+- **Archiv:** Aufträge bleiben im Spielstand, bis sie in IndexedDB liegen. Mehrfach ausgeführt ergibt dasselbe.
+- **Fenster:** Nur ein Fenster schreibt. `?zuschauer` liest nur.
+
+## Speicherformate
+
+| Ort | Inhalt | Neu in 2.0 |
+|---|---|---|
+| localStorage `darts-tracker-next-v1` | Profile, Spiele, Training, Plan, laufende Einheit, `version: 1` | `wurfEingang` (Fassung 1), `uebungsziele`, `vorgemerkt`, Planfelder `dynamisch`, `replanHistory`, `pause` |
+| localStorage `bullseyeclub.autodartsWuerfe.v1` | bisherige Wurfliste | wird einmal übernommen und nicht mehr geändert |
+| IndexedDB `bullseyeclub-wuerfe` | Wurfarchiv: Kennung, Zeit, Feld, Position, Spieler, Sitzung, Ziel, Fassung, Rücknahme | ja |
+| IndexedDB `bullseyeclub-vorstand` | unveränderter Bestand vor dem ersten Start mit 2.0 | ja |
+| localStorage `bullseyeclub.ansicht.<Profil>` | gewählte Spielansicht je Spiel | ja |
+
+**Grenze:** Eine Vollsicherung enthält die neuesten 60.000 Würfe und meldet, wie viele ältere fehlen. Das ganze Archiv gibt es als eigene Datei.
+
+**Umstellung:** Die alten Autodarts-Kennungen in `liveCameraConsumed` werden zu einer Höchstnummer je Quelle zusammengefasst. Zweimal ausgeführt ändert sich nichts (Test A16).
+
+**Weg zurück zu 1.18.11:** Einstellungen → Vollständige Sicherung → „Stand vor Version 2.0“ speichern. Mit dem Code von `7ced560` geprüft: Die Datei wird dort identisch eingelesen. 1.18.11 öffnet auch einen neuen Datenbestand, eine laufende Partie gegen einen neuen Computer lehnt sie aber ab.
+
+## Engine-Kennungen
+
+Jede Partie speichert ihre Kennung. Wiedergabe und Sicherungsprüfung benutzen genau diese Fassung.
+
+| Kennung | Verwendet für | Neue Partien |
+|---|---|---|
+| `0.2.2` | X01 ohne Computer, Computer 1 | nur ohne Computer |
+| `0.10.0` | X01 mit Computer 2 | nein |
+| Zielstärke 2 und 3 | Ziel-CPU im Sparringscenter, nur 501 SI/DO | ja |
+| `2.0.0-bots4-raum-1` | X01 und alle 13 Spiele mit Computer 4 | ja |
+| `0.3.0-interim`, `0.3.0-variant-bots`, `0.8.0-shootout` | ältere Partien der übrigen Spiele | nein |
+
+Prüfsummen über zehn X01-Partien und 25 Partien der übrigen Spiele, erzeugt mit dem Stand vor dem Umbau, sichern die alten Fassungen ab (`app/tests/alte-computer.test.mjs`).
+
+## Spiele, Eingabe und Computer
+
+Alle Zeilen: Autodarts und Handeingabe, Korrektur, Undo, vier Ansichten, Wiedergabe, Vollsicherung. Computer mit zehn Stufen und fünf Stilen.
+
+| Spiel | Wertung | Zielwahl des Computers 4 | Gespeichert als |
+|---|---|---|---|
+| X01 101 bis 901, In und Out Straight, Double, Master | Rest, Überwerfen, Sätze und Legs | Tabelle je Stufe, Stil und Out-Regel bis Rest 190, Lieblingsdoppel, mehr Risiko vor dem Finish des Gegners | `matches` |
+| Around the Clock, Double, Triple | Feld 1 bis 20 | verlangtes Feld | `modeMatches` |
+| Cricket, Tactics | Marken und Punkte | schließen, bei Rückstand punkten | `modeMatches` |
+| Cricket No Score | nur Marken | wirft nie auf geschlossene Felder | `modeMatches` |
+| Cricket Cut-Throat | Punkte beim Gegner | belastet den Führenden, schließt bedrohte Felder | `modeMatches` |
+| Killer | Leben über Doppel | erst Killer werden, dann andere Killer | `modeMatches` |
+| Count Up, High Score | Summe | höchster Erwartungswert | `modeMatches` |
+| Halve It | Pflichtfeld oder Halbierung | bleibt beim Pflichtfeld, letzter Dart sicher | `modeMatches` |
+| Shanghai | Zielfeld, Single, Double, Triple | ergänzt zum Shanghai, wenn möglich | `modeMatches` |
+| 170 Shootout | Finish aus 170 | Finish im Dartbudget | `modeMatches` |
+| Team X01 | wie X01 | nur Menschen, wie bisher | `teamMatches` |
+| Turniere, Karriere, WM | X01 | Computer 4 bei neuen Wettbewerben, begonnene behalten ihre Fassung | `doubleCups`, `competitions` |
+
+## Computer 4
+
+Vier getrennte Schritte: Ziel wählen, Wurfpunkt auf der Scheibe in Millimetern, Feld aus der Boardgeometrie, Wertung durch das Spiel.
+
+- **Streuung:** seitlich und in der Höhe getrennt, mit persönlicher Tendenz, Tagesform, Serienform und seltenen Ausreißern. Je Wurf genau drei Zufallszahlen, dadurch gleicher Start gleich gleiche Partie.
+- **Stile** ändern Genauigkeit auf Triple und Doppel, Lieblingsdoppel und Schwankung. Sie sind auf gleiche Stärke abgestimmt.
+- **Keine Aufholhilfe:** Der Wurf hängt nicht vom Spielstand ab. Nur die Zielwahl kennt den Rest des Gegners, wie bei einem Menschen.
+- **Abstimmung:** `bot4-kalibrierung.js`, erzeugt mit Seed 12345, geprüft mit Seed 987654. Eine neue Abstimmung braucht eine neue Kennung.
+- **Simulation:** `docs/bots4/BERICHT.md` und `bots4.csv`. Beispiele: `node tools/bots4.mjs zeige 1` bis `zeige 6`.
+
+Die Abstimmung trifft die vorhandenen Projektziele. Ob die Computer wie Menschen werfen, ist eine Annahme des Modells. Dafür fehlen Vergleichsdaten.
+
+## Kennzahlen im Training
+
+| Art der Übung | Gezählt | Geteilt durch |
+|---|---|---|
+| Festes Feld | Treffer auf das Feld | geworfene Darts |
+| 100+ Challenge | Aufnahmen ab der Schwelle, 100 zählt | abgeschlossene Aufnahmen |
+| Übungen mit Aufnahmeregel | erfolgreiche Aufnahmen | abgeschlossene Aufnahmen |
+| Checkout | erfolgreiche Durchgänge | Durchgänge, nicht einzelne Doppelversuche |
+| Punkteübungen | Punkte × 3 | geworfene Darts |
+| Wechselnde Felder | Treffer auf das verlangte Feld | geworfene Darts |
+
+Abgebrochene Übungen und Einwerfen zählen nie. Die Zuordnung je Übung steht in `MASS_BESCHREIBUNG` (`app/modules/src/training-evidence.mjs`), dieselben Texte zeigt die App unter „Rechnung und Ziel“.
+
+- **Aussage ab** 30 Versuchen aus mindestens drei Einheiten. Unsicherheit der Quote: Wilson-Intervall 95 %.
+- **Trend:** mindestens fünf Einheiten je Zeitraum, Schwelle 5 Prozentpunkte oder 10 % beim Radius, Unsicherheit über Bootstrap mit festem Startwert.
+- **Streuung:** nur Würfe mit Position und gleicher Kalibrierung.
+- **Schwerpunkt:** relative Lücke × Nutzung × Datenmenge, erst nach bestätigter Lücke.
+
+## Dateien für den Einstieg
+
+| Thema | Datei |
+|---|---|
+| Quelle, Eingang, Archiv, Vorstand | `app/tools/autodarts-source.mjs`, `app/web/wurf-eingang.mjs`, `app/web/wurf-archiv.mjs`, `app/web/vorstand.mjs` |
+| Status und Laufzeit | `app/web/ad-status.mjs`, `app/web/ad-messung.mjs` |
+| Kennzahlen, Plan, Analyse | `app/modules/src/training-evidence.mjs`, `training-plan-dynamik.mjs`, `analyse.mjs` |
+| Ansichten | `app/web/spiel-ansicht.mjs`, `bericht-ansicht.mjs`, `coach-ansicht.mjs`, `navigation.mjs` |
+| Computer 4 | `app/engine/src/engine/bot4.js`, `bot4-kalibrierung.js`, `app/tools/bots4.mjs` |
+| Echte Oberfläche prüfen | `desktop/test/ui/` |
+
+## Versionsnummern
+
+Programm 1.18.11 (unverändert, kein Release), Projektstamm 0.8.0, App-Paket 1.0.0-rc.14, Datensatz `version: 1`, Wurfeingang 1, Engine-Kennungen siehe oben. Beim Release hebt `npm run bump` die Programmversion an und schreibt `SHA256SUMS.txt` neu. Bis dahin passen die Prüfsummen dort absichtlich zu 1.18.11.

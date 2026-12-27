@@ -7,7 +7,10 @@ import {startAll} from './launcher.mjs';
 const here=path.dirname(fileURLToPath(import.meta.url));
 // Eingebaut: payload neben dem Programm. Entwicklung: das Paketverzeichnis darüber.
 const root=app.isPackaged?path.join(process.resourcesPath,'payload'):path.resolve(here,'..','..');
-const APP_PORT=8086,CAMERA_PORT=8091;
+// Start aus dem Quellcode: eigener Datenordner und eigene Ports, damit die installierte App und ihre Daten unberührt bleiben.
+const ENTWICKLUNG=!app.isPackaged;
+if(ENTWICKLUNG)app.setPath('userData',path.join(root,'desktop','testprofil'));
+const APP_PORT=ENTWICKLUNG?18086:8086,CAMERA_PORT=ENTWICKLUNG?18091:8091;
 let servers=null,win=null;
 
 if(!app.requestSingleInstanceLock()){app.quit();}
@@ -25,7 +28,7 @@ function fail(e){
 }
 
 function openWindow(url,opts={}){
-  const w=new BrowserWindow({width:1280,height:860,minWidth:420,minHeight:600,backgroundColor:'#101614',title:'BullseyeClub',
+  const w=new BrowserWindow({width:1280,height:860,minWidth:420,minHeight:600,backgroundColor:'#101614',title:ENTWICKLUNG?'BullseyeClub Testversion':'BullseyeClub',show:!(ENTWICKLUNG&&process.env.BC_UNSICHTBAR),
     icon:path.join(root,'app','web','icon-512.png'),autoHideMenuBar:true,...opts,
     webPreferences:{contextIsolation:true,nodeIntegration:false,sandbox:true,spellcheck:false}});
   w.loadURL(url);
