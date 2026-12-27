@@ -52,7 +52,7 @@ Chromium schreibt den Spielstand von selbst nur etwa einmal je Minute auf die Pl
 - **Schwellen** für Empfehlungen, Trainingsanteile und Scoringvergleich sind nur an künstlichen Spielern geprüft.
 - Doppel zwei gegen zwei bleibt ohne Computer.
 - Eine Vollsicherung enthält höchstens die neuesten 60.000 Würfe. Das ganze Archiv gibt es als eigene Datei.
-- Version 1.18.11 und älter liest Vollsicherungen nur bis 8 MB und zeigt nach einem Rückweg nur die nicht ausgelagerten Partien. Partien gegen die neuen Computer kann keine 1.18 wiedergeben.
+- Version 1.18.11 und älter liest Vollsicherungen nur bis 8 MB und zeigt nach einem Rückweg nur die nicht ausgelagerten Partien und höchstens die neuesten 5.000 Würfe. Partien gegen die neuen Computer kann keine 1.18 wiedergeben.
 - Auf einem 4K-Bildschirm ohne Windows-Skalierung ist die Standardansicht klein. Dafür gibt es die TV-Ansicht.
 - Der Installer von 2.0 lief nur in der Probefassung, nie über die echte App in „Programme“.
 

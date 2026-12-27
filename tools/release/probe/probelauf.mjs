@@ -79,7 +79,9 @@ export async function probelauf(projekt,{melde,version,behalten}){
    const l=await Promise.all([bau(alt,'alt'),bau(quelle,'neu')]);return {l,zeilen:['Zwei signierte Installer mit eigener Kennung „'+PROBE_NAME+'“']};})).l;
   srv.ersatz['BullseyeClub-Setup-'+m.version+'.exe']=ineu;
   await schritt('5. Update von '+m.vorher+' auf '+m.version+' und zurück',async()=>{
-   const {szenen}=await import(pathToFileURL(path.join(HIER,'..','szenen.mjs')).href),l=szenen(),db=l.find(x=>x.bild==='matchende').db,w=l.find(x=>x.bild==='camera').ls;
+   const {szenen}=await import(pathToFileURL(path.join(HIER,'..','szenen.mjs')).href),l=szenen(),db=l.find(x=>x.bild==='matchende').db,w={...l.find(x=>x.bild==='camera').ls},K='bullseyeclub.autodartsWuerfe.v1';
+   // 1.18 behält nur die neuesten 5000 Würfe. Mehr kann ein echter Bestand vor dem Update nicht haben.
+   w[K]=JSON.stringify(JSON.parse(w[K]).slice(-5000));
    return {zeilen:await updateProbe({ordner:o,alt:{datei:ia,version:m.vorher},neu:{version:m.version},srv,daten:{'darts-tracker-next-v1':JSON.stringify({...db,active:l.find(x=>x.bild==='klaerung').db.active}),'bullseyeclub.welcomed':'1',...w}})};});
   await schritt('6. Installierte App unberührt',async()=>{const n=await installierteApp();if(n!==vorApp)throw Error('Die installierte App hat sich während des Probelaufs verändert');return {zeilen:['Einträge, Programmdateien und laufende Prozesse sind gleich geblieben']};});
   const b={version:m.version,vorher:m.vorher,am:new Date().toISOString(),sekunden:(performance.now()-t0)/1000,schritte,tests:m.tests,zeiten:m.zeiten,aufrufe:fs.readFileSync(path.join(ghDir,'aufrufe.txt'),'utf8').trim().split('\n')};schreibJson(path.join(projekt,'release','probelauf.json'),b);
