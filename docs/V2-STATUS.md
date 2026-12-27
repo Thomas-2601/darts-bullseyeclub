@@ -2,7 +2,7 @@
 
 Stand 27.12.2026. Zweig `v2-entwicklung`, enthält `main` bei `d528b4d` (Programm 1.18.12, veröffentlicht am 27.12.2026). 2.0 liegt nur lokal: kein Push, kein Merge nach main, kein Release, kein Tag.
 
-**Schon mit 1.18.12 ausgeliefert:** Partienlager ohne Obergrenze, keine Bremse für verdeckte Fenster, schnellere Statistik, Vollsicherung bis 64 MB. Alles andere aus 2.0 wartet auf den Praxistest.
+**Schon mit 1.18.12 ausgeliefert:** Partienlager ohne Obergrenze, keine Bremse für verdeckte Fenster, schnellere Statistik, Vollsicherung bis 64 MB. Mit 1.18.13 dazu: Spielstand übersteht Absturz und Stromausfall. Alles andere aus 2.0 wartet auf den Praxistest.
 
 **Testversion:** `D:\Darts\BullseyeClub Testversion\BullseyeClub Testversion.exe`, Start per Doppelklick, eigene Daten, eigene Ports, keine Updates. Neu bauen: `npm run release:testversion`.
 
@@ -54,7 +54,7 @@ Gelaufen am 27.12.2026 auf Commit `fec89ee`, einmal in `npm run release:testvers
 
 ## Absturz und Stromausfall
 
-Chromium schreibt den Spielstand von selbst nur etwa einmal je Minute auf die Platte. Gemessen in der fertigen EXE: 25 s nach der letzten Änderung fehlten nach einem harten Abschuss vier von sechs Änderungen. 2.0 schreibt jetzt alle 5 s, danach fehlte nichts mehr. `npm run release:testversion` prüft das bei jedem Bau. 1.18.12 hat diese Schwäche noch. Normales Schließen war nie betroffen.
+Chromium schreibt den Spielstand von selbst nur etwa einmal je Minute auf die Platte. Gemessen in der fertigen EXE: 25 s nach der letzten Änderung fehlten nach einem harten Abschuss vier von sechs Änderungen. 2.0 schreibt jetzt alle 5 s, danach fehlte nichts mehr. `npm run release:testversion` prüft das bei jedem Bau. Seit 1.18.13 auch in der veröffentlichten App. Normales Schließen war nie betroffen.
 
 ## Bekannte Grenzen
 

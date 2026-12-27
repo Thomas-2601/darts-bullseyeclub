@@ -1,6 +1,5 @@
 # 2.0 – in Entwicklung, nicht veröffentlicht
 - Autodarts: Würfe gehen bei kurzen Ausfällen nicht mehr verloren. Ist etwas unklar, fragt die App nach, statt zu raten. Die Frage übersteht auch einen Neustart.
-- Der Spielstand übersteht jetzt auch einen Absturz oder Stromausfall. Verloren gehen höchstens die letzten Sekunden.
 - Wurfarchiv ohne Obergrenze im großen Speicher des Programms, als Datei sicherbar.
 - Menü mit fünf aufklappbaren Bereichen, Startseite mit eigenem Schnellzugriff.
 - Training: Trefferquote, Streuung und Trend getrennt je Übung. Der Trainingsplan passt sich nach jeder Einheit an und nennt den Grund und den nächsten Vergleichstest.
@@ -12,6 +11,9 @@
 - Der Stand vor Version 2.0 wird beim ersten Start unverändert abgelegt und lässt sich als Sicherung speichern.
 - Trefferbild zeigt gespeicherte Würfe auch dann sofort, wenn die App direkt auf dieser Seite startet.
 - Handbuch mit einer Übersicht aller Seiten am Ende.
+
+# 1.18.13 – 27.12.2026
+- Der Spielstand übersteht jetzt auch einen Absturz oder Stromausfall. Bisher konnten dabei die letzten Würfe fehlen, jetzt gehen höchstens die letzten Sekunden verloren.
 
 # 1.18.12 – 27.12.2026
 - Beliebig viele Partien: Bisher war der Speicher nach rund 140 Partien 501 voll, danach wurde nichts mehr gespeichert. Ältere Partien liegen jetzt in einem größeren Speicher. In der App ändert sich nichts.
