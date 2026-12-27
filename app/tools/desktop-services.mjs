@@ -103,7 +103,7 @@ export function servicesHandler({dataDir,pickFolder=null,fetcher=globalThis.fetc
         return reply(200,{config:next,files:await list(next.dir)});
       }
       if(pathname==='/api/backup/save'){
-        const b=await body(req,80*1024*1024),cfg=await getCfg();
+        const b=await body(req,160*1024*1024),cfg=await getCfg();
         if(!b.snapshot||typeof b.snapshot!=='object')return reply(400,{error:'Sicherung fehlt'});
         await fs.mkdir(cfg.dir,{recursive:true});
         const name='bullseyeclub-backup-'+stamp(now())+'.json';

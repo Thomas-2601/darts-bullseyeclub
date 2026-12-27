@@ -27,7 +27,8 @@ function fail(e){
 function openWindow(url,opts={}){
   const w=new BrowserWindow({width:1280,height:860,minWidth:420,minHeight:600,backgroundColor:'#101614',title:'BullseyeClub',
     icon:path.join(root,'app','web','icon-512.png'),autoHideMenuBar:true,...opts,
-    webPreferences:{contextIsolation:true,nodeIntegration:false,sandbox:true,spellcheck:false}});
+    // Ohne Bremse für verdeckte Fenster, sonst kommen Würfe verspätet an, wenn Autodarts davor liegt.
+    webPreferences:{contextIsolation:true,nodeIntegration:false,sandbox:true,spellcheck:false,backgroundThrottling:false}});
   w.loadURL(url);
   w.webContents.setWindowOpenHandler(({url:u})=>{
     if(u.startsWith('http://127.0.0.1:')){return {action:'allow'};}

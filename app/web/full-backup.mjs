@@ -6,14 +6,14 @@ import * as T from './team-match.mjs';
 import * as I from './visit-input.mjs';
 import * as SW from '../engine/src/engine/swiss.js';
 const schema='darts-tracker.full-local-snapshot.v1';
-export const MAX_BYTES=8*1024*1024;
+export const MAX_BYTES=64*1024*1024; // Version 1.18.11 und älter lesen höchstens 8 MB
 const bytes=s=>new TextEncoder().encode(s);
 const hash=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes(s))),n=>n.toString(16).padStart(2,'0')).join('');
 const lists=['friends','trainingSessionsV1','academyAnswersV1','matches','competitions','modeMatches','teamMatches','doubleCups','swissTournaments','labHistory','cameraRecords','captureJournals','equipmentSetups','equipmentTrials','checkoutExams','developmentCycles','trainingPrograms','matchFollowups','seasonMissions','liveCameraConsumed','autodartsWuerfe'];
 const validId=s=>typeof s==='string'&&s.length>0&&s.length<=200;
 export const pristine=d=>JSON.stringify(d)===JSON.stringify(S.fresh());
 function tree(v,depth=0,limit={n:0}){
- if(++limit.n>800000||depth>50)throw Error('Sicherung zu komplex.');
+ if(++limit.n>12000000||depth>50)throw Error('Sicherung zu komplex.');
  if(v===null||typeof v!=='object')return;
  for(const [k,x] of Object.entries(v)){if(['__proto__','prototype','constructor'].includes(k))throw Error('Unerlaubter Schlüssel.');tree(x,depth+1,limit);}
 }

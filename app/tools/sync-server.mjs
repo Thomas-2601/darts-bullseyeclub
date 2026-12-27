@@ -6,7 +6,7 @@ import path from 'node:path';
 import os from 'node:os';
 import crypto from 'node:crypto';
 
-const MAX=24*1024*1024,ALPHA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const MAX=160*1024*1024,ALPHA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const readJson=async(f,d)=>{try{return JSON.parse(await fs.readFile(f,'utf8'));}catch{return d;}};
 export const newToken=()=>{const b=crypto.randomBytes(10);const s=[...b].map(x=>ALPHA[x%ALPHA.length]).join('');return s.slice(0,5)+'-'+s.slice(5);};
 const same=(a,b)=>{const x=Buffer.from(String(a)),y=Buffer.from(String(b));return x.length===y.length&&crypto.timingSafeEqual(x,y);};

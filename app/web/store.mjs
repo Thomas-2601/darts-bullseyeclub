@@ -101,8 +101,11 @@ export function finishMatch(d,endedAt=now()){
  M.adaptEngineMatch(record,{matchId:a.id,playerIds:a.playerIds,date:endedAt});
  return rememberCompletedTarget({...d,matches:[...d.matches,stored],active:null},a);
 }
+// Gespeicherte Partien ändern sich nicht mehr: je Eintrag nur einmal aufbereiten. Eine geänderte Partie ist ein neuer Eintrag.
+const aufbereitet=new WeakMap();
+function aufbereiten(r){let x=aufbereitet.get(r);if(!x){x=M.adaptEngineMatch(r.record,{matchId:r.id,playerIds:r.playerIds,date:r.date});aufbereitet.set(r,x);}return x;}
 export function getAdaptedMatches(d){
- const regular=d.matches.map(r=>M.adaptEngineMatch(r.record,{matchId:r.id,playerIds:r.playerIds,date:r.date}));
+ const regular=d.matches.map(aufbereiten);
  return [...regular,...M.careerRecords(d.competitions)];
 }
 // Laufendes Match (noch nicht gespeichert) als vorläufiges Ergebnis für Statistik und Leistungscenter.
