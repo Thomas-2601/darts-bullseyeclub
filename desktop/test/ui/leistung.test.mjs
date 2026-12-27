@@ -44,6 +44,6 @@ test('Leistungsansicht',{concurrency:3},async T=>{
  }),
  fall('20 gegen 19: Ziel wechselt sichtbar je Aufnahme',async t=>{
   const {a,s}=await H.start(B,t,null,{hash:'level'});await s.aktion('ls-tab:scoring');await s.aktion('ls-uebung:duell');await s.warte(DB+".active?.session.mode==='scoring-duel'");await app(s,'T20');await pause(300);await bild(s,'duell-t20');
-  const {dart}=await import('./stand.mjs');a.board([dart('T20'),dart('S20'),dart('S5')]);await s.warte(DB+".active.session.events.length===3",'drei Darts');a.board([]);await app(s,'T19');await pause(300);await bild(s,'duell-t19');assert.deepEqual(s.fehler,[]);
+  const {dart}=await import('./stand.mjs');await a.board([dart('T20'),dart('S20'),dart('S5')]);await s.warte(DB+".active.session.events.length===3",'drei Darts');await a.board([]);await app(s,'T19');await pause(300);await bild(s,'duell-t19');assert.deepEqual(s.fehler,[]);
  })]);
 });

@@ -38,8 +38,8 @@ test('Trefferkarte',{concurrency:3},async T=>{
   const {a,s}=await H.start(B,t,null,{hash:'training'});
   await s.js("(()=>{const d="+KEY+";d.active={kind:'training',session:{schemaVersion:1,id:'aus1',playerId:'ich',mode:'segment',seed:1,startedAt:new Date().toISOString(),config:{target:'D20',limit:9},events:[]}};localStorage.setItem('darts-tracker-next-v1',JSON.stringify(d));location.hash='active';})()");await s.neuLaden();
   const seg=(name,num,x,y)=>({segmentName:name,segmentNumber:num,bed:'outside',multiplier:0,bouncer:false,...(x==null?{}:{coordsX:x/170,coordsY:y/170})});
-  const eins=[seg('M20',20,2,214),seg('M5',5,-58,178),seg('Outside',0,58,178)];for(let i=1;i<=3;i++){a.board(eins.slice(0,i));await s.warte(KEY+".active.session.events.length==="+i);}
-  a.board([]);await pause(900);a.board([seg('Outside',0)]);await s.warte(KEY+".active.session.events.length===4");
+  const eins=[seg('M20',20,2,214),seg('M5',5,-58,178),seg('Outside',0,58,178)];for(let i=1;i<=3;i++){await a.board(eins.slice(0,i));await s.warte(KEY+".active.session.events.length==="+i);}
+  await a.board([]);await pause(900);await a.board([seg('Outside',0)]);await s.warte(KEY+".active.session.events.length===4");
   await s.warte("document.querySelector('.tk-voll')?.innerText.includes('4 Darts gewertet, 3 mit Position')",'Vollständigkeit');assert.equal(await s.js("document.querySelectorAll('.tk-p').length"),3);
   assert.equal(await s.js("(()=>{const v=document.querySelector('.tk-svg').viewBox.baseVal;return [...document.querySelectorAll('.tk-p')].every(e=>+e.getAttribute('cy')>v.y);})()"),true,'nichts abgeschnitten');
   await s.neuLaden();await s.warte("document.querySelectorAll('.tk-p').length===3",'nach Neustart alle Punkte');await s.js("document.querySelector('.tk-voll').open=true");await pause(600);await bild(s,'karte-training');

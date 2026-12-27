@@ -57,8 +57,7 @@ export async function app({interval=150,testversion=false}={}){
  const dataDir=fs.mkdtempSync(path.join(os.tmpdir(),'bec-ui-'));
  const starte=appPort=>startAll({root,dataDir,appPort,cameraPort:0,autodartsBase:'http://127.0.0.1:'+ad.address().port,autodartsInterval:interval,syncPort:0,testversion,fetcher:async()=>{throw Error('im Test kein Internet');}});
  let srv=await starte(0);
- // Eigene Verbindung je Abfrage: Eine wiederverwendete kann der Server im selben Moment schließen, unter Last kam so ECONNRESET.
- const holt=p=>new Promise((gut,schlecht)=>http.get(new URL(p,srv.appUrl),{agent:false},a=>{let t='';a.setEncoding('utf8').on('data',x=>t+=x).on('end',()=>{try{gut(JSON.parse(t));}catch(e){schlecht(e);}}).on('error',schlecht);}).on('error',schlecht));
+ const holt=async p=>(await fetch(new URL(p,srv.appUrl))).json();
  const st={url:srv.appUrl,holt,dataDir,setze(l,z='Throw'){liste=l.map((x,i)=>typeof x==='string'?dart(x,i):x);status=z;},
   // Boardstand setzen und warten, bis die Quelle ihn gelesen hat
   async board(l,z){st.setze(l,z);const v=(await holt('/api/autodarts-feed/status')).polls;for(let i=0;i<100;i++){await pause(25);if((await holt('/api/autodarts-feed/status')).polls>=v+2)return;}throw Error('Quelle fragt nicht ab');},

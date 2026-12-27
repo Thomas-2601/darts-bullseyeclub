@@ -34,7 +34,7 @@ Stand 27.12.2026. Zweig `v2-entwicklung`, nur lokal: kein Push, kein Merge nach 
 | **Summe** | | | **2.108** | **0** | **1** | **1.920** |
 | Echte Hardware | Board, Kameras | Checkliste | nicht ausgeführt | | | |
 
-Gelaufen am 27.12.2026 in 92 s. Übersprungen ist ein Kameratest mit symbolischen Links, dafür fehlt unter Windows das Recht. Im Lauf davor scheiterte „direct camera POST“ einmal unter Last. Die Ursache lag im Programm und ist behoben. In einem weiteren Lauf brach einmal eine Verbindung im Prüfaufbau der Oberfläche ab (`ECONNRESET`). Der Aufbau öffnet jetzt je Abfrage eine eigene Verbindung, der nächste volle Lauf war fehlerfrei.
+Gelaufen am 27.12.2026 in 92 s. Übersprungen ist ein Kameratest mit symbolischen Links, dafür fehlt unter Windows das Recht. Im Lauf davor scheiterte „direct camera POST“ einmal unter Last. Die Ursache lag im Programm und ist behoben. Zwei Prüfungen der Oberfläche scheiterten unter Last am eigenen Ablauf: „20 gegen 19“ wartete nicht auf das simulierte Board, „Weg 03“ verlor einen Klick, während der Computer warf. Beide sind berichtigt, die Erwartungen blieben gleich.
 
 ## Computergegner
 
