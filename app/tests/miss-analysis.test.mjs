@@ -31,17 +31,18 @@ test('zu wenig Daten: keine Empfehlung',()=>{
   assert.equal(r.enoughData,false);assert.equal(r.suggestions.length,0);
 });
 
-test('Match: Finish-Doubles werden aus dem Rest abgeleitet, andere Darts nicht',()=>{
+// Seit 2.0 sind Darts mit passendem Rest Finishchancen. Ohne bekanntes Ziel gehen sie in keine Quote ein.
+test('Match: Finish-Doubles aus dem Rest sind Finishchancen, keine Versuche',()=>{
   const leg=[{players:[{playerId:'p',visits:[
     {restBefore:100,outRule:'double',darts:[{hit:'T20',target:null},{hit:'S20',target:null},{hit:'S20',target:null}]}, // kein Ziel ableitbar
     {restBefore:32,outRule:'double',darts:[{hit:'S16',target:null},{hit:'D8',target:null},{hit:'MISS',target:null}]},  // D16 verfehlt, dann Rest 16 -> D8 getroffen
     {restBefore:40,outRule:'straight',darts:[{hit:'S20',target:null}]}  // Straight-Out: keine Ableitung
   ]}]}];
   const r=analyzeMisses({legs:leg,playerId:'p',minAttempts:1});
-  const t=Object.fromEntries(r.rows.map(x=>[x.target,x]));
-  assert.equal(r.totalAttempts,4); // D20 und D10 (Rest 40, 20 nach T20), D16, D8
-  assert.equal(t.D16.attempts,1);assert.equal(t.D16.hits,0);
-  assert.equal(t.D8.hits,1);
+  const t=Object.fromEntries(r.nurChancen.map(x=>[x.target,x]));
+  assert.equal(r.totalAttempts,0);assert.equal(r.rows.length,0);assert.equal(r.overallRate,null);assert.equal(r.chancen,4); // D20 und D10 (Rest 40, 20 nach T20), D16, D8
+  assert.equal(t.D16.chancen.n,1);assert.equal(t.D16.chancen.hits,0);assert.equal(t.D16.attempts,0);assert.equal(t.D16.rate,null);
+  assert.equal(t.D8.chancen.hits,1);
 });
 
 import {targetCenterMm,spreadStats} from '../modules/src/miss-analysis.mjs';

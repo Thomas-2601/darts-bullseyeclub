@@ -1,6 +1,7 @@
 // Fehlwurf-Analyse: sammelt Versuche mit bekanntem Zielfeld und zeigt, wohin die Darts stattdessen gehen.
-// Quellen: (1) Training mit festem Ziel, (2) Match-Darts mit eingetragenem Ziel,
-// (3) Finish-Doubles, wenn der Rest ein Double ergibt (Ziel dann eindeutig). Alles andere zählt nicht.
+// Quellen: (1) Training mit festem Ziel, (2) Match-Darts mit eingetragenem Ziel.
+// Darts, bei denen der Rest genau ein Double ergibt, sind Finishchancen: Das Ziel ist unbekannt. Sie werden getrennt gezählt
+// (row.chancen) und gehen in keine Quote, keine Tendenz und keine Empfehlung ein.
 // Hinweise sind Faustregeln aus Zählungen, keine Messung der Wurfbewegung.
 import {field} from './darts.mjs';
 
@@ -64,24 +65,26 @@ function attemptsFromLegs(legs,playerId){
 
 export function analyzeMisses({legs=[],trainings=[],playerId=null,minAttempts=8}={}){
   const all=[...attemptsFromTraining(trainings,playerId),...attemptsFromLegs(legs,playerId)];
-  const map=new Map();
+  const map=new Map();let chancen=0;
   for(const a of all){
-    const t=map.get(a.target)??{target:a.target,attempts:0,hits:0,miss:{ring:0,left:0,right:0,far:0,out:0,other:0},fields:{},sources:{training:0,aim:0,finish:0}};
-    t.attempts++;t.sources[a.source]++;
+    const t=map.get(a.target)??{target:a.target,attempts:0,hits:0,miss:{ring:0,left:0,right:0,far:0,out:0,other:0},fields:{},sources:{training:0,aim:0,finish:0},chancen:{n:0,hits:0}};map.set(a.target,t);
+    t.sources[a.source]++;if(a.source==='finish'){chancen++;t.chancen.n++;if(a.hit===a.target)t.chancen.hits++;continue;}
+    t.attempts++;
     if(a.hit===a.target)t.hits++;
     else{t.miss[classifyMiss(a.target,a.hit)]++;t.fields[a.hit]=(t.fields[a.hit]??0)+1;}
-    map.set(a.target,t);
   }
-  const rows=[...map.values()].map(t=>{
-    const misses=t.attempts-t.hits,rate=t.attempts?t.hits/t.attempts:0;
+  const alle=[...map.values()].map(t=>{
+    const misses=t.attempts-t.hits,rate=t.attempts?t.hits/t.attempts:null;
     const top=Object.entries(t.miss).sort((a,b)=>b[1]-a[1])[0];
     const share=misses?top[1]/misses:0;
     const topFields=Object.entries(t.fields).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([f,n])=>({field:f,count:n}));
     return {...t,misses,rate,tendency:misses>=4&&share>=0.4&&top[1]>=3?top[0]:null,tendencyShare:share,topFields,enough:t.attempts>=minAttempts};
   });
-  const total=all.length,hits=rows.reduce((a,r)=>a+r.hits,0);
+  // rows: Felder mit bestätigten Zielversuchen. nurChancen: Felder, für die es bisher nur Finishchancen gibt.
+  const rows=alle.filter(r=>r.attempts),nurChancen=alle.filter(r=>!r.attempts).sort((a,b)=>b.chancen.n-a.chancen.n);
+  const total=all.length-chancen,hits=rows.reduce((a,r)=>a+r.hits,0);
   const weak=rows.filter(r=>r.enough).sort((a,b)=>a.rate-b.rate||b.misses-a.misses).slice(0,5);
-  return {totalAttempts:total,overallRate:total?hits/total:null,rows:rows.sort((a,b)=>b.attempts-a.attempts),weak,minAttempts,
+  return {totalAttempts:total,chancen,nurChancen,overallRate:total?hits/total:null,rows:rows.sort((a,b)=>b.attempts-a.attempts),weak,minAttempts,
     suggestions:weak.slice(0,3).map(r=>suggest(r)),enoughData:weak.length>0};
 }
 

@@ -1,6 +1,6 @@
 // Etappe 4: Matchbericht und Wurfanalyse. Reine Auswertung gespeicherter Partien, Übungen und Archivwürfe.
 // Average = 3 × gewertete Punkte / geworfene Darts, Bust-Darts zählen als geworfen, ihre Punkte nicht.
-import {canFinish} from './darts.mjs';
+import {canFinish,outAllowed} from './darts.mjs';
 import {calendarDay,shiftDay} from './player-history.mjs';
 import {evaluate} from './training.mjs';
 const r1=(a,b)=>b?a/b:null,summe=(l,f)=>l.reduce((n,x)=>n+f(x),0);
@@ -76,24 +76,31 @@ export function wurfliste({partien=[],training=[],wuerfe=[]},{playerId,asOf,time
  }
  return {wuerfe:out,legs,ab,heute};
 }
-/** Doppelmatrix D1 bis D20 und Bull: Treffer im Feld, bestätigte Versuche und regelgerechte Chancen im Match getrennt. */
+const punkteVon=f=>f==='DB'?50:f==='SB'?25:'SDT'.indexOf(f[0])*+f.slice(1)+ +f.slice(1);
+/** Finishchance auf ein Doppel: Im Match hätte genau dieses Feld das Leg beendet. Ob es das Ziel war, sagt das nicht.
+ *  Nur mit Doppel- oder Master-Out. Mit Straight-Out ist das Doppel meist nur einer von mehreren Wegen. */
+export const finishChance=(d,feld)=>d.quelle==='match'&&/^D(?:B|\d+)$/.test(feld)&&(d.regel==='double'||d.regel==='master')&&d.rest===punkteVon(feld)&&outAllowed(feld,d.regel);
+/** Grundlage eines Darts für ein Feld: 'versuch' (Ziel vorher bekannt), 'chance' (Finish möglich, Ziel unbekannt), 'treffer' (nur im Feld gelandet) oder null. */
+export const grundlage=(d,feld)=>d.ziel===feld?'versuch':d.ziel!=null?d.feld===feld?'treffer':null:finishChance(d,feld)?'chance':d.feld===feld?'treffer':null;
+/** Doppelmatrix D1 bis D20 und Bull: Treffer im Feld, bestätigte Zielversuche und Finishchancen im Match getrennt. */
 export function doppelMatrix(liste){
  return [...Array.from({length:20},(_,i)=>'D'+(i+1)),'DB'].map(f=>{
-  const wert=f==='DB'?50:2*+f.slice(1),v=liste.filter(d=>d.ziel===f),c=liste.filter(d=>d.quelle==='match'&&d.regel==='double'&&d.rest===wert),t=v.filter(d=>d.feld===f).length,e=c.filter(d=>d.checkout&&d.feld===f).length;
-  return {feld:f,getroffen:liste.filter(d=>d.feld===f).length,versuche:v.length,treffer:t,quote:r1(100*t,v.length),chancen:c.length,erfolge:e,chancenQuote:r1(100*e,c.length)};
+  const v=liste.filter(d=>d.ziel===f),c=liste.filter(d=>finishChance(d,f)),t=v.filter(d=>d.feld===f).length,e=c.filter(d=>d.checkout&&d.feld===f).length;
+  return {feld:f,getroffen:liste.filter(d=>d.feld===f).length,versuche:v.length,treffer:t,quote:r1(100*t,v.length),chancen:c.length,erfolge:e,chancenQuote:r1(100*e,c.length),ohneZiel:c.filter(d=>d.ziel==null).length};
  });
 }
 /** Würfe auf ein Ziel einschließlich Fehlwürfe. feld null: alle Würfe. dart 1–3 oder 0 für alle. */
 export function zielWuerfe(liste,feld=null,dart=0){
  const l=liste.filter(d=>(!feld||d.ziel===feld)&&(!dart||d.dart===dart)),verteilung={};for(const d of l)verteilung[d.feld]=(verteilung[d.feld]??0)+1;
- return {wuerfe:l,n:l.length,treffer:feld?l.filter(d=>d.feld===feld).length:null,ohneZiel:feld?liste.filter(d=>d.feld===feld&&d.ziel==null&&(!dart||d.dart===dart)).length:0,mitPosition:l.filter(d=>d.pos),verteilung};
+ return {wuerfe:l,n:l.length,treffer:feld?l.filter(d=>d.feld===feld).length:null,ohneZiel:feld?liste.filter(d=>d.feld===feld&&d.ziel==null&&(!dart||d.dart===dart)).length:0,mitPosition:l.filter(d=>d.pos),verteilung,chancen:feld?liste.filter(d=>(!dart||d.dart===dart)&&grundlage(d,feld)==='chance'):[]};
 }
-/** Dasselbe Ziel in Übungen und im Match. Im Match zählt ein Dart nur mit erfasstem Ziel oder, beim Doppel, bei genau diesem Rest mit Double-Out. */
+/** Dasselbe Ziel in Übungen und im Match. Verglichen werden nur bestätigte Zielversuche: Das Ziel war vor dem Wurf bekannt.
+ *  Finishchancen ohne bekanntes Ziel stehen getrennt daneben und ändern keine Quote. */
 export function uebungGegenMatch(liste,feld,dart=0){
  const doppel=/^D(?:B|\d+)$/.test(feld),wert=feld==='DB'?50:2*+feld.slice(1),l=liste.filter(d=>!dart||d.dart===dart);
  const zaehl=x=>({n:x.length,treffer:x.filter(d=>d.feld===feld).length,quote:r1(100*x.filter(d=>d.feld===feld).length,x.length),genug:x.length>=30});
- const uebung=zaehl(l.filter(d=>d.quelle==='training'&&d.ziel===feld)),match=zaehl(l.filter(d=>d.quelle==='match'&&(d.ziel===feld||doppel&&d.ziel==null&&d.regel==='double'&&d.rest===wert)));
- return {feld,rest:doppel?wert:null,uebung,match,abstand:uebung.genug&&match.genug?Math.round(10*(match.quote-uebung.quote))/10:null};
+ const uebung=zaehl(l.filter(d=>d.quelle==='training'&&d.ziel===feld)),match=zaehl(l.filter(d=>d.quelle==='match'&&d.ziel===feld)),c=l.filter(d=>d.quelle==='match'&&grundlage(d,feld)==='chance');
+ return {feld,rest:doppel?wert:null,uebung,match,chancen:{n:c.length,treffer:c.filter(d=>d.feld===feld).length},abstand:uebung.genug&&match.genug?Math.round(10*(match.quote-uebung.quote))/10:null};
 }
 /** Getrennte lokale Elo-Liste: nur beendete Duelle Mensch gegen Mensch, chronologisch neu gerechnet. */
 export function eloListe(partien,{start=1500,k=24}={}){

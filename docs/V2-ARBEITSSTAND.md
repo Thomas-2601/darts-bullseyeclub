@@ -14,7 +14,7 @@ Auftragstext: `D:\Darts\Uebergabe\BullseyeClub-2.0_2026-12-27\01-URSPRUENGLICHER
 |---|---|
 | 1 Wurfzuordnung nach Ausfällen | AUTOMATISCH GEPRÜFT, MANUELLE HARDWAREPRÜFUNG OFFEN |
 | 2 Direkte Wurfkorrektur | AUTOMATISCH GEPRÜFT, MANUELLE HARDWAREPRÜFUNG OFFEN |
-| 3 Verlässliche Statistik | IN BEARBEITUNG |
+| 3 Verlässliche Statistik | AUTOMATISCH GEPRÜFT |
 | 4 Spielvorbereitung | OFFEN |
 | 5 Trainingscoach aus dem Trefferbild | OFFEN |
 | Gesamtprüfung, Benutzerwege, Bilder, Leistung | OFFEN |
@@ -43,6 +43,18 @@ Neu: `app/web/zugfolge.mjs` (rechnet eine Änderung so nach, dass jede Aufnahme 
 - Passt die gemessene Stelle nicht zum neuen Feld (mehr als 5 mm daneben), bleibt sie als „unpassend“ in der Partie, zählt aber in keiner Auswertung. Im Wurfarchiv wird sie entfernt.
 - Prüfungen: `app/tests/korrektur.test.mjs` (15 Fälle, davon 400 zufällige Partien), drei Fälle in der Oberfläche.
 
+## Paket 3
+
+Geänderte Berechnungsgrundlagen gegenüber 1.18.13:
+
+| Stelle | Früher | Jetzt |
+|---|---|---|
+| Übung und Match (`uebungGegenMatch`) | Match zählte auch Darts bei passendem Rest ohne Ziel | nur Darts mit vorher bekanntem Ziel, Finishchancen getrennt unter `chancen` |
+| Fehlwurf-Analyse, Doppel-Diagramm, nächster Schritt, Wochenziele (`analyzeMisses`) | passender Rest galt als Versuch auf das Doppel | nur bestätigte Zielversuche, Finishchancen unter `chancen` und `nurChancen` |
+| Doppelmatrix | Finishchancen nur mit Double-Out | auch mit Master-Out, wenn das Doppel beendet. Straight-Out bleibt außen vor, dort führen mehrere Felder zum Ende |
+
+Folge: Wer im Match nie ein Ziel erfasst hat, sieht dort „Keine bestätigten Zielversuche“ statt einer Quote. Alte Partien bleiben lesbar und liefern Finishchancen und Feldtreffer. Neu im Spiel: „Ich ziele auf D16“ legt das Ziel für den nächsten Dart fest. Zwei Prüfungen, die die alte Regel festschrieben (`miss-analysis`, `alter-bericht-ui`), prüfen jetzt die neue.
+
 ## Praxistest vom 27.12.2026 (echtes Board, Stand 53b4aa2)
 
 75 Darts, 27 Aufnahmen, urteil „auffällig“. Gemeldet waren 2 fehlende Darts.
@@ -60,4 +72,4 @@ Neu: `app/web/zugfolge.mjs` (rechnet eine Änderung so nach, dass jede Aufnahme 
 
 ## Nächster Schritt
 
-Paket 3.
+Paket 4.
