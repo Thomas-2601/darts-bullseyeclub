@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createPressMemory} from '../web/input-guard.mjs';
+const knopf=(d,mehr={})=>{const b={dataset:d,textContent:'T20',isConnected:true,disabled:false,...mehr};b.closest=s=>s==='#app'?(mehr.fremd?null:b):b;return b;};
+const lauf=(alt,neu,{weg=0,echt=true,da=false}={})=>{const m=createPressMemory(()=>({querySelectorAll:()=>neu}));m.druecken({target:alt,isTrusted:true,clientX:50,clientY:50});alt.isConnected=da;const e={isTrusted:echt,clientX:50+weg,clientY:50};return [m.ersatz(e),m.ersatz(e)];};
+test('Gedrückter Knopf neu gezeichnet: genau einmal derselbe Knopf',()=>{const n=knopf({action:'wk:0'});assert.deepEqual(lauf(knopf({action:'wk:0'}),[knopf({action:'wk:1'}),n]),[n,null]);const w=knopf({nav:'home'});assert.equal(lauf(knopf({nav:'home'}),[w])[0],w);});
+test('Kein Ersatz, wenn unklar ist, was gemeint war',()=>{const a=()=>knopf({action:'wk:0'});
+ assert.equal(lauf(a(),[a()],{da:true})[0],null,'Knopf steht noch, der Browser klickt selbst');
+ assert.equal(lauf(a(),[a()],{weg:40})[0],null,'weggezogen');assert.equal(lauf(a(),[a()],{echt:false})[0],null,'künstlich');
+ assert.equal(lauf(a(),[a(),a()])[0],null,'zwei gleiche');assert.equal(lauf(a(),[])[0],null,'Knopf ist weg');
+ assert.equal(lauf(a(),[knopf({action:'wk:0'},{textContent:'S5'})])[0],null,'andere Aufschrift');assert.equal(lauf(a(),[knopf({action:'wk:0'},{disabled:true})])[0],null,'gesperrt');
+ assert.equal(lauf(knopf({action:'kor-ja'},{fremd:true}),[knopf({action:'kor-ja'})])[0],null,'Knopf in einem Dialog');});
+test('Rückgängig, Würfe von Hand und Halten-Knöpfe werden nie nachgeholt',()=>{for(const d of [{action:'undo'},{action:'recovery-undo'},{action:'hit:T20'},{action:'discard',hold:'1'}])assert.equal(lauf(knopf(d),[knopf(d)])[0],null,JSON.stringify(d));});

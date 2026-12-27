@@ -368,6 +368,19 @@ test('Oberfläche',nebeneinander,async t=>{
   const falsch=await s.js(messen('home',"document.querySelector('#app').insertAdjacentHTML('beforeend','<button style=position:absolute;left:99vw;width:200px>X</button><button style=width:40px;overflow:hidden;white-space:nowrap>Sehr langer Text im Knopf</button>');"));assert.ok(falsch.l.some(x=>x.startsWith('Knopf außerhalb'))&&falsch.l.some(x=>x.startsWith('Text abgeschnitten')),JSON.stringify(falsch.l));
   assert.deepEqual(s.fehler,[]);
  });
+ // Zwischen Drücken und Loslassen trifft ein Wurf ein, die App zeichnet neu. weg: Maus vor dem Loslassen wegziehen.
+ const druecken=async(s,a,sel,feld,anzahl,weg=0)=>{const p=await s.js("(()=>{const e=document.querySelector("+JSON.stringify(sel)+");e.scrollIntoView({block:'center'});const b=e.getBoundingClientRect();return {x:b.x+b.width/2,y:b.y+b.height/2};})()"),maus=(type,q=p)=>s.ruf('Input.dispatchMouseEvent',{type,...q,button:'left',clickCount:1});
+  await s.js("window.__alt=document.querySelector("+JSON.stringify(sel)+")");await maus('mousePressed');await a.board(feld);await s.warte("!window.__alt.isConnected&&JSON.parse(localStorage.getItem('darts-tracker-next-v1')).active.actions.filter(x=>x.type==='dart').length==="+anzahl,'neu gezeichnet');await maus('mouseReleased',{x:p.x+weg,y:p.y});await pause(300);};
+ fall('Wurf trifft während des Klicks ein: Der Klick geht nicht verloren, der Wurf zählt einmal',async t=>{
+  const {a,s}=await start(t,match()),offen="document.querySelector('#korrektur').open",darts=async()=>(await s.db()).active.actions.filter(x=>x.type==='dart').length;await a.board(['T20']);await s.warte("!!document.querySelector('[data-action=\"wk:0\"]')");
+  await druecken(s,a,'[data-action="wk:0"]',['T20','S5'],2);await s.warte(offen,'Korrektur offen');assert.match(await s.text('#korrektur'),/T20/);await s.aktion('kor-nein');await s.warte('!'+offen);
+  assert.equal(await darts(),2);assert.deepEqual(s.fehler,[]);
+ });
+ fall('Wurf trifft während des Klicks ein: Weggezogen gilt nicht, Rückgängig nimmt keinen neuen Dart weg',async t=>{
+  const {a,s,punkte}=await start(t,match());await a.board(['T20']);await punkte(441,501);
+  await druecken(s,a,'[data-action="wk:0"]',['T20','S5'],2,150);assert.equal(await s.js("document.querySelector('#korrektur').open"),false);
+  await druecken(s,a,'[data-action="undo"]',['T20','S5','S1'],3);await punkte(435,501);assert.equal((await s.db()).active.actions.filter(x=>x.type==='dart').length,3);assert.deepEqual(s.fehler,[]);
+ });
  const messen=(p,vorher)=>"(async()=>{location.hash="+JSON.stringify(p)+";for(let i=0;i<3;i++)await new Promise(r=>requestAnimationFrame(r));"+vorher+"const l=[];if(document.documentElement.scrollWidth>innerWidth)l.push('Seite '+document.documentElement.scrollWidth+' statt '+innerWidth);for(const e of document.querySelectorAll('#app button,#app a.btn,#topinfo button,header button')){const r=e.getBoundingClientRect();if(!r.width||!e.checkVisibility())continue;const c=getComputedStyle(e);if(e.scrollWidth>e.clientWidth+1&&c.overflowX!=='visible'&&c.display!=='inline')l.push('Text abgeschnitten: '+e.innerText.slice(0,40));let q=e.parentElement,rollt=false;while(q&&q!==document.body){if(['auto','scroll'].includes(getComputedStyle(q).overflowX))rollt=true;q=q.parentElement;}if(!rollt&&(r.right>innerWidth+1||r.left<-1))l.push('Knopf außerhalb: '+e.innerText.slice(0,40));}return {l,leer:document.querySelector('#app').innerText.trim().length<20};})()";
  await Promise.all(teile);
 });

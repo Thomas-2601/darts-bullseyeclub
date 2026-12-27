@@ -34,7 +34,7 @@ import * as PT from './praxistest.mjs';
 import * as SC from './sparring-center.mjs';
 import * as TC from './tactical-checkout.mjs';
 import * as CV from './checkout-view.mjs';
-import {createRepeatGuard} from './input-guard.mjs';
+import {createRepeatGuard,createPressMemory} from './input-guard.mjs';
 import * as SV from './swiss-view.mjs';
 import * as CPR from './cpu-profile.mjs';
 // 0.27.1 AP03: Fehlwurftraining auf Basis der Checkout-Engine.
@@ -42,7 +42,7 @@ import * as CD from '../modules/src/checkout-drill.mjs';
 // 0.27.1 AP04: Gruppenturnier-Oberfläche auf Basis der Engine.
 import * as CS from '../engine/src/engine/competition-store.js';
 import * as CPRO from '../engine/src/engine/checkout-pro.js';
-const repeatBlocked=createRepeatGuard();
+const repeatBlocked=createRepeatGuard(),druck=createPressMemory();
 import {recoverySuggestion} from './recovery-route.mjs';
 import * as LC from './local-camera-client.mjs';
 import * as WM from './wm-data.mjs';
@@ -2750,8 +2750,8 @@ const feldWahl=e=>{const f=e.target.closest?.('.ib[data-action],.tk-p[data-actio
 document.addEventListener('click',feldWahl);document.addEventListener('keydown',feldWahl);
 document.addEventListener('click',e=>{const s=e.target?.closest?.('a.skip');if(s&&s.className==='skip'&&typeof e.preventDefault==='function'){e.preventDefault();const m=document.getElementById('main');m?.focus();m?.scrollIntoView?.();}});
 document.addEventListener('click',e=>{const svg=e.target.closest?.('#bullpad');if(!svg||!db.active||db.active.kind!=='match')return;const x=db.active,m=S.replay(x),why=E.bullOffDue(m)?'leg':startBullOpen(x,m)?'start':'';if(!why)return;const humans=m.players.map((p,i)=>p.bot==null?i:-1).filter(i=>i>=0),who=humans.find(i=>!bullPad.pos[i]);if(who===undefined)return;const r=svg.getBoundingClientRect(),px=((e.clientX-r.left)/r.width*320-160)*BULL_R/160,py=((e.clientY-r.top)/r.height*320-160)*BULL_R/160;if(Math.hypot(px,py)>BULL_R*1.02){notice('Außerhalb der Fläche. Tippe näher an die Mitte.');return;}bullPad.pos[who]={x:px,y:py};m.players.forEach((p,i)=>{if(p.bot!=null&&!bullPad.pos[i]&&humans.every(h=>bullPad.pos[h]))bullPad.pos[i]=bullSample(p.bot);});notice('');render();});
-document.addEventListener('pointerdown',e=>{const b=e.target.closest?.('button[data-hold]');if(!b||!e.isTrusted)return;clearHolds();holdDone=false;b.classList.add('holding');holdTimer=setTimeout(()=>{holdTimer=null;holdDone=true;clearHolds();run(()=>doAction(b.dataset.action+'-direct'));},HOLD_MS);});
-document.addEventListener('pointerup',()=>{if(holdTimer)clearHolds();});
+document.addEventListener('pointerdown',e=>{druck.druecken(e);const b=e.target.closest?.('button[data-hold]');if(!b||!e.isTrusted)return;clearHolds();holdDone=false;b.classList.add('holding');holdTimer=setTimeout(()=>{holdTimer=null;holdDone=true;clearHolds();run(()=>doAction(b.dataset.action+'-direct'));},HOLD_MS);});
+document.addEventListener('pointerup',e=>{if(holdTimer)clearHolds();const b=druck.ersatz(e);if(b&&!repeatBlocked(b.dataset.action??'nav',{x:e.clientX,y:e.clientY,t:e.timeStamp}))run(()=>b.dataset.nav?go(b.dataset.nav):doAction(b.dataset.action));});
 document.addEventListener('pointercancel',()=>{if(holdTimer)clearHolds();});
 document.addEventListener('click',e=>{const sv=e.target.closest?.('svg.tl-svg');if(!sv||tl.pick==null)return;const r=sv.getBoundingClientRect(),x=(e.clientX-r.left)*410/r.width-205,y=(e.clientY-r.top)*410/r.height-205;tl.fix[tl.pick]={kind:'point',x,y:-y};tl.pick=null;render();});
 document.addEventListener('click',e=>{if(e.target.id==='dartboard'){const r=e.target.getBoundingClientRect(),hit=boardHit((e.clientX-r.left)*SIZE/r.width-SIZE/2,(e.clientY-r.top)*SIZE/r.height-SIZE/2);if(hit&&!(e.isTrusted&&repeatBlocked('hit:'+hit,{x:e.clientX,y:e.clientY,t:e.timeStamp})))run(()=>doAction('hit:'+hit));return;}const b=e.target.closest('button[data-action],button[data-nav]');if(!b)return;if(b.dataset.hold&&holdDone){holdDone=false;return;}if(!b.dataset.nav&&e.isTrusted&&repeatBlocked(b.dataset.action,{x:e.clientX,y:e.clientY,t:e.timeStamp}))return;run(()=>b.dataset.nav?go(b.dataset.nav):doAction(b.dataset.action));});

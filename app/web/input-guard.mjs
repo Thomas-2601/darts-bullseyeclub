@@ -15,3 +15,22 @@ export function createRepeatGuard(windowMs = DUPLICATE_WINDOW_MS) {
     return false;
   };
 }
+
+// Trifft zwischen Drücken und Loslassen ein Wurf ein, zeichnet die App neu und der gedrückte Knopf ist weg. Der Browser meldet dann gar keinen Klick, nur das Loslassen.
+// Gibt den neu gezeichneten Knopf mit gleicher Aufgabe und gleicher Aufschrift zurück. Rückgängig und Würfe von Hand sind ausgenommen: Sie könnten nach dem neuen Wurf einen anderen Dart treffen.
+const NICHT_NACHHOLEN = /undo|^hit:/, WEG_PX = 12;
+export function createPressMemory(root = () => document) {
+  let gemerkt = null;
+  return {
+    druecken(e) {
+      const b = e.target.closest?.('button[data-action],button[data-nav]');
+      gemerkt = b && e.isTrusted && !b.dataset.hold && !NICHT_NACHHOLEN.test(b.dataset.action ?? '') && b.closest('#app') ? {b, x: e.clientX, y: e.clientY} : null;
+    },
+    ersatz(e) {
+      const g = gemerkt; gemerkt = null;
+      if (!g || !e.isTrusted || g.b.isConnected || Math.hypot(e.clientX - g.x, e.clientY - g.y) > WEG_PX) return null;
+      const gleich = [...root().querySelectorAll('#app button')].filter(n => n.dataset.action === g.b.dataset.action && n.dataset.nav === g.b.dataset.nav && n.textContent === g.b.textContent);
+      return gleich.length === 1 && !gleich[0].disabled && !gleich[0].dataset.hold ? gleich[0] : null;
+    }
+  };
+}

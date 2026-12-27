@@ -20,6 +20,7 @@
 - Neue Übung „20 gegen 19“ und der Vergleich, welches Ziel dir die meisten Punkte bringt.
 - Der Plan verteilt dein Training zuerst auf 60 % Scoring, 25 % Doppel und 15 % Checkout und passt das nach deinen Ergebnissen an. Du kannst die Anteile selbst festlegen.
 - Nach einem Neustart von Autodarts werden noch steckende Darts nicht mehr doppelt eingetragen.
+- Ein Klick geht nicht mehr verloren, wenn im selben Augenblick ein Wurf eintrifft.
 - Autodarts: Der Hinweis auf eine schlechte Kalibrierung erscheint nicht mehr, nur weil Darts beim Zielen auf Doppel außen landen.
 - Handbuch mit einer Übersicht aller Seiten am Ende.
 
