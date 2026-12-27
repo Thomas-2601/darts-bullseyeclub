@@ -7,6 +7,7 @@ import { createRng, validateRng, nextRandom, rngFunction } from './rng.js';
 import { assertKeys, isInt, isPlainObject, canon, firstDiff } from './validate.js';
 import { assignFormsV2 } from './bot2.js';
 import { assignFormsV3 } from './bot3.js';
+import { assignForms4 } from './bot4.js';
 import { maxTargetFor, maxTargetForStyle, allowsUncalibratedV3 } from './strength-calibration.js';
 import { validStrengthConfig } from './strength.js';
 
@@ -113,7 +114,7 @@ export function createMatch(o = {}) {
   if (!RULES.includes(start)) throw new RangeError(`ungültige In-Regel: ${start}`);
   if (!RULES.includes(end)) throw new RangeError(`ungültige Out-Regel: ${end}`);
   const botVersion = o.botVersion ?? 1;
-  if (botVersion !== 1 && botVersion !== 2 && botVersion !== 3) throw new RangeError('botVersion muss 1, 2 oder 3 sein');
+  if (![1, 2, 3, 4].includes(botVersion)) throw new RangeError('botVersion muss 1, 2, 3 oder 4 sein');
   // Opt-in kontinuierliche Zielstärke (strength.js). Nur mit Version 1; sonst keine stille Änderung.
   const strength = o.strength === undefined || o.strength === null ? null : validStrengthConfig(o.strength);
   if (strength && botVersion !== 1) throw new RangeError('strength ist nur mit botVersion 1 erlaubt');
@@ -196,6 +197,11 @@ export function createMatch(o = {}) {
     history: o.keepHistory === false ? null : [],
   };
   if (strength) m.config.strength = strength;
+  if (botVersion === 4) {
+    // Version 4: räumliches Wurfmodell, Stil je Computer, Tagesform aus dem Zufallszustand des Matches.
+    m.config.botVersion = 4;
+    rng.state = assignForms4(m.players, rng, players.map((q) => q.type)).state;
+  }
   if (botVersion === 3) {
     // Version 3: Persönlichkeit je Computer (Feld type), Tagesform aus dem Zufallszustand des Matches.
     m.config.botVersion = 3;

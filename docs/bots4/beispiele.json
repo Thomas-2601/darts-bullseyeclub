@@ -1,0 +1,227 @@
+{
+ "kennung": "raum-1-9348846e",
+ "beispiele": [
+  {
+   "text": "Kürzestes Leg: 9 Darts (Stufe 10 gegen 10)",
+   "options": {
+    "mode": 501,
+    "start": "straight",
+    "end": "double",
+    "legs": {
+     "type": "firstTo",
+     "n": 1
+    },
+    "sets": {
+     "type": "firstTo",
+     "n": 1
+    },
+    "starter": {
+     "policy": "fixed",
+     "first": 0
+    },
+    "botVersion": 4,
+    "players": [
+     {
+      "name": "Computer A",
+      "bot": 10,
+      "type": "consistent"
+     },
+     {
+      "name": "Computer B",
+      "bot": 10,
+      "type": "streaky"
+     }
+    ],
+    "seed": 1922578110,
+    "keepHistory": false
+   },
+   "engineVersion": "2.0.0-bots4-raum-1",
+   "botZuege": 5
+  },
+  {
+   "text": "Längste Partie: 281 Darts zusammen (Stufe 1 gegen 1)",
+   "options": {
+    "mode": 501,
+    "start": "straight",
+    "end": "double",
+    "legs": {
+     "type": "firstTo",
+     "n": 1
+    },
+    "sets": {
+     "type": "firstTo",
+     "n": 1
+    },
+    "starter": {
+     "policy": "fixed",
+     "first": 1
+    },
+    "botVersion": 4,
+    "players": [
+     {
+      "name": "Computer A",
+      "bot": 1,
+      "type": "doubles"
+     },
+     {
+      "name": "Computer B",
+      "bot": 1,
+      "type": "streaky"
+     }
+    ],
+    "seed": 317749548,
+    "keepHistory": false
+   },
+   "engineVersion": "2.0.0-bots4-raum-1",
+   "botZuege": 134
+  },
+  {
+   "text": "Höchstes Checkout: 170 (Stufe 7 gegen 6)",
+   "options": {
+    "mode": 501,
+    "start": "straight",
+    "end": "double",
+    "legs": {
+     "type": "firstTo",
+     "n": 1
+    },
+    "sets": {
+     "type": "firstTo",
+     "n": 1
+    },
+    "starter": {
+     "policy": "fixed",
+     "first": 1
+    },
+    "botVersion": 4,
+    "players": [
+     {
+      "name": "Computer A",
+      "bot": 7,
+      "type": "scorer"
+     },
+     {
+      "name": "Computer B",
+      "bot": 6,
+      "type": "doubles"
+     }
+    ],
+    "seed": 2976588576,
+    "keepHistory": false
+   },
+   "engineVersion": "2.0.0-bots4-raum-1",
+   "botZuege": 12
+  },
+  {
+   "text": "Klarster Sieg: Gegner bleibt bei 381 (Stufe 10 gegen 10)",
+   "options": {
+    "mode": 501,
+    "start": "straight",
+    "end": "double",
+    "legs": {
+     "type": "firstTo",
+     "n": 1
+    },
+    "sets": {
+     "type": "firstTo",
+     "n": 1
+    },
+    "starter": {
+     "policy": "fixed",
+     "first": 0
+    },
+    "botVersion": 4,
+    "players": [
+     {
+      "name": "Computer A",
+      "bot": 10,
+      "type": "consistent"
+     },
+     {
+      "name": "Computer B",
+      "bot": 10,
+      "type": "streaky"
+     }
+    ],
+    "seed": 1922578110,
+    "keepHistory": false
+   },
+   "engineVersion": "2.0.0-bots4-raum-1",
+   "botZuege": 5
+  },
+  {
+   "text": "Größte Wende: 307 Punkte aufgeholt (Stufe 5 gegen 5)",
+   "options": {
+    "mode": 501,
+    "start": "straight",
+    "end": "double",
+    "legs": {
+     "type": "firstTo",
+     "n": 1
+    },
+    "sets": {
+     "type": "firstTo",
+     "n": 1
+    },
+    "starter": {
+     "policy": "fixed",
+     "first": 0
+    },
+    "botVersion": 4,
+    "players": [
+     {
+      "name": "Computer A",
+      "bot": 5,
+      "type": "doubles"
+     },
+     {
+      "name": "Computer B",
+      "bot": 5,
+      "type": "consistent"
+     }
+    ],
+    "seed": 2810735919,
+    "keepHistory": false
+   },
+   "engineVersion": "2.0.0-bots4-raum-1",
+   "botZuege": 16
+  },
+  {
+   "text": "Meiste vergebene Matchdarts des Verlierers: 98 (Stufe 1 gegen 1)",
+   "options": {
+    "mode": 501,
+    "start": "straight",
+    "end": "double",
+    "legs": {
+     "type": "firstTo",
+     "n": 1
+    },
+    "sets": {
+     "type": "firstTo",
+     "n": 1
+    },
+    "starter": {
+     "policy": "fixed",
+     "first": 1
+    },
+    "botVersion": 4,
+    "players": [
+     {
+      "name": "Computer A",
+      "bot": 1,
+      "type": "balanced"
+     },
+     {
+      "name": "Computer B",
+      "bot": 1,
+      "type": "consistent"
+     }
+    ],
+    "seed": 2873384112,
+    "keepHistory": false
+   },
+   "engineVersion": "2.0.0-bots4-raum-1",
+   "botZuege": 122
+  }
+ ]
+}

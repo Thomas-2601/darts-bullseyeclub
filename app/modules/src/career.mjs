@@ -3,6 +3,7 @@ import {adaptEngineMatch} from './engine-adapter.mjs';
 export const DIVISIONS=Object.freeze(['Rookie League','Hobby League','Club League','Elite League','Masters League']);
 export const CAREER_DIVISIONS=Object.freeze(['Rookie League','Hobby League','Club League','Regional League','National League','Elite Division','Professional Division','Masters Division','Championship Division']);
 export const divisionNames=season=>season?.ladderVersion===2?CAREER_DIVISIONS:DIVISIONS;
+const STILE=['balanced','scorer','doubles','consistent','streaky'];
 const names=['Mika Falk','Jan Sturm','Robin West','Alex Nord','Chris Stein','Sam Berger','Luca Brandt'];
 const hash=(seed,text)=>{let x=(2166136261^seed)>>>0;for(const c of text)x=Math.imul(x^c.charCodeAt(0),16777619)>>>0;return x;};
 const validId=x=>typeof x==='string'&&x.length>0&&x.length<=200;
@@ -26,11 +27,12 @@ function roundRobin(id,players,seed,doubleRound){
   if(doubleRound)rounds.push(...rounds.slice().map((f,i)=>fixture(id+':return:'+i,f.round+n-1,f.away,f.home,seed)));
   return rounds;
 }
-export function createSeason({careerId,playerId,playerName,division=1,seasonNo=1,seed=1,doubleRound=false,legsToWin=3,ladderVersion=1,mode=501,setsToWin=1}={}){
+export function createSeason({careerId,playerId,playerName,division=1,seasonNo=1,seed=1,doubleRound=false,legsToWin=3,ladderVersion=1,mode=501,setsToWin=1,botVersion}={}){
+  if(botVersion!==undefined&&botVersion!==4)throw new RangeError('Invalid career bot version');
   if(![101,170,201,301,501,701,901].includes(mode)||!Number.isInteger(setsToWin)||setsToWin<1||setsToWin>7)throw new RangeError('Invalid career options');
   if(!validId(careerId)||!validId(playerId)||playerId.startsWith('career-bot-')||typeof playerName!=='string'||!playerName.trim()||playerName.length>80||!validSeed(seed)||!Number.isInteger(division)||division<1||![1,2].includes(ladderVersion)||division>(ladderVersion===2?9:5)||!Number.isInteger(seasonNo)||seasonNo<1||!Number.isInteger(legsToWin)||legsToWin<1||legsToWin>5||typeof doubleRound!=='boolean')throw new RangeError('Invalid career options');
   const id=careerId+':season:'+seasonNo,players=roster({id:playerId,name:playerName},division,seed,seasonNo,careerId,ladderVersion);
-  return {schemaVersion:1,type:'league',id,careerId,playerId,division,seasonNo,seed,doubleRound,legsToWin,players,fixtures:roundRobin(id,players,seed,doubleRound),...(ladderVersion===2?{ladderVersion}: {}),...(mode!==501?{mode}:{}),...(setsToWin!==1?{setsToWin}:{})};
+  return {schemaVersion:1,type:'league',id,careerId,playerId,division,seasonNo,seed,doubleRound,legsToWin,players,fixtures:roundRobin(id,players,seed,doubleRound),...(ladderVersion===2?{ladderVersion}: {}),...(mode!==501?{mode}:{}),...(setsToWin!==1?{setsToWin}:{}),...(botVersion?{botVersion}:{})};
 }
 export function standings(season){
   if(season.type!=='league')throw new TypeError('Expected league');
@@ -55,7 +57,9 @@ export function fixtureOptions(c,id){
   if(f.round!==currentRound(c))throw new Error('Finish current round first');
   const ps=[f.home,f.away].map(id=>c.players.find(p=>p.id===id));
   if(ps.some(p=>!p))throw new Error('Missing fixture player');
-  return {mode:c.mode??501,start:'straight',end:'double',players:ps.map(p=>({name:p.name,bot:p.bot})),legs:{type:'firstTo',n:c.legsToWin},sets:{type:'firstTo',n:c.setsToWin??1},starter:{policy:'alternate',first:0},seed:f.seed};
+  // Ab Version 4 hat jeder Ligagegner einen festen Spielstil. Ältere Wettbewerbe bleiben bei ihrem Computergegner.
+  const neu=c.botVersion===4,stil=p=>neu&&p.bot!=null?{type:STILE[hash(0,p.id)%STILE.length]}:{};
+  return {...(neu&&ps.some(p=>p.bot!=null)?{botVersion:4}:{}),mode:c.mode??501,start:'straight',end:'double',players:ps.map(p=>({name:p.name,bot:p.bot,...stil(p)})),legs:{type:'firstTo',n:c.legsToWin},sets:{type:'firstTo',n:c.setsToWin??1},starter:{policy:'alternate',first:0},seed:f.seed};
 }
 export function createFixtureMatch(c,id,engine){
   return engine.createMatch(fixtureOptions(c,id));
@@ -63,7 +67,7 @@ export function createFixtureMatch(c,id,engine){
 function validatedRecord(c,f,r,endedAt){
   requireDate(endedAt);
   const opts=fixtureOptions(c,f.id);
-  if(!r?.finished||r.winner!==0&&r.winner!==1||r.config?.mode!==(c.mode??501)||r.config.start!=='straight'||r.config.end!=='double'||r.config.legs?.type!=='firstTo'||r.config.legs.n!==c.legsToWin||r.config.sets?.type!=='firstTo'||r.config.sets.n!==(c.setsToWin??1)||r.config.starter?.policy!=='alternate'||r.config.starter.first!==0||r.players?.length!==2||r.players.some((p,i)=>p.name!==opts.players[i].name||p.bot!==opts.players[i].bot))throw new Error('Wrong or unfinished match');
+  if(!r?.finished||r.winner!==0&&r.winner!==1||r.config?.mode!==(c.mode??501)||r.config.start!=='straight'||r.config.end!=='double'||r.config.legs?.type!=='firstTo'||r.config.legs.n!==c.legsToWin||r.config.sets?.type!=='firstTo'||r.config.sets.n!==(c.setsToWin??1)||r.config.starter?.policy!=='alternate'||r.config.starter.first!==0||r.players?.length!==2||r.players.some((p,i)=>p.name!==opts.players[i].name||p.bot!==opts.players[i].bot||opts.players[i].type!==undefined&&p.type!==opts.players[i].type)||r.config.botVersion!==opts.botVersion)throw new Error('Wrong or unfinished match');
   const stats=adaptEngineMatch(r,{matchId:f.id,date:endedAt,playerIds:[f.home,f.away]});
   const legScores=[0,0];for(const leg of r.legResults)legScores[leg.winner]++;
   const multiSet=(c.setsToWin??1)>1,scores=multiSet?r.players.map(p=>p.setsWon):legScores,need=multiSet?c.setsToWin:c.legsToWin;
@@ -99,16 +103,16 @@ export function seasonSummary(season){
   const movement=!complete?'pending':human.rank<=2&&season.division<divisionNames(season).length?'promoted':human.rank>=7&&season.division>1?'relegated':'stay';
   return {seasonNo:season.seasonNo,division:season.division,complete,rank:human.rank,movement,nextDivision:season.division+(movement==='promoted'?1:movement==='relegated'?-1:0),table};
 }
-export function nextSeason(season){
+export function nextSeason(season,{botVersion=season.botVersion}={}){
   const summary=seasonSummary(season);if(!summary.complete)throw new Error('Season not finished');
   const p=season.players.find(x=>x.id===season.playerId);
-  return createSeason({careerId:season.careerId,playerId:p.id,playerName:p.name,division:summary.nextDivision,seasonNo:season.seasonNo+1,seed:hash(season.seed,'next'),doubleRound:season.doubleRound,legsToWin:season.legsToWin,ladderVersion:season.ladderVersion??1,mode:season.mode??501,setsToWin:season.setsToWin??1});
+  return createSeason({careerId:season.careerId,playerId:p.id,playerName:p.name,division:summary.nextDivision,seasonNo:season.seasonNo+1,seed:hash(season.seed,'next'),doubleRound:season.doubleRound,legsToWin:season.legsToWin,ladderVersion:season.ladderVersion??1,mode:season.mode??501,setsToWin:season.setsToWin??1,botVersion});
 }
 export function createCup({season,cupId='cup',legsToWin=3}={}){
   if(!validId(cupId)||!Number.isInteger(legsToWin)||legsToWin<1||legsToWin>5||season?.players?.length!==8)throw new RangeError('Invalid cup');
   const id=season.id+':'+cupId,seed=hash(season.seed,id),players=structuredClone(season.players).sort((a,b)=>hash(seed,a.id)-hash(seed,b.id)||a.id.localeCompare(b.id));
   const fixtures=Array.from({length:4},(_,i)=>fixture(id+':r1:m'+(i+1),1,players[i*2].id,players[i*2+1].id,seed));
-  return {schemaVersion:1,type:'cup',id,seed,playerId:season.playerId,legsToWin,players,fixtures,champion:null,...(season.mode&&season.mode!==501?{mode:season.mode}:{}),...(season.setsToWin>1?{setsToWin:season.setsToWin}:{})};
+  return {schemaVersion:1,type:'cup',id,seed,playerId:season.playerId,legsToWin,players,fixtures,champion:null,...(season.mode&&season.mode!==501?{mode:season.mode}:{}),...(season.setsToWin>1?{setsToWin:season.setsToWin}:{}),...(season.botVersion?{botVersion:season.botVersion}:{})};
 }
 function advanceCup(c){
   const r=Math.max(...c.fixtures.map(f=>f.round)),round=c.fixtures.filter(f=>f.round===r);

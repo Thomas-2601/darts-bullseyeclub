@@ -9,14 +9,15 @@
 import { validateRng } from '../rng.js';
 import { isInt, isPlainObject, assertKeys } from '../validate.js';
 import { fork, restore } from './history.js';
-import { assignForms, botSpec, botThrow } from './bot-profile.js';
+import { formen, botSpec, botThrow } from './bot-profile.js';
+import { wirfModus4, waehleRunden } from '../bot4.js';
 
 export const ROUND_GAMES = Object.freeze(['countup', 'highscore', 'halveit', 'shanghai']);
 export const ROUNDS_FORMAT = 1;
 const MAX_PLAYERS = 8;
 const ROUNDS = Object.freeze({ countup: 8, highscore: 20, halveit: 7, shanghai: 20 });
 const HALVE_TARGETS = Object.freeze([15, 16, 17, 18, 19, 20, 25]);
-const TOP = ['format', 'game', 'rounds', 'players', 'round', 'turn', 'visitDarts', 'finished', 'winner', 'rng', 'initRng', 'seed', 'history', 'log'];
+const TOP = ['format', 'game', 'rounds', 'players', 'round', 'turn', 'visitDarts', 'finished', 'winner', 'rng', 'initRng', 'seed', 'history', 'log', 'botModell'];
 
 function targetFor(game, round) {
   if (game === 'halveit') return HALVE_TARGETS[round];
@@ -30,7 +31,7 @@ function valueOf(num, mult) {
   return num * mult;
 }
 
-export function createRounds({ game, players, seed = 1 } = {}) {
+export function createRounds({ game, players, seed = 1, botModell = null } = {}) {
   if (!ROUND_GAMES.includes(game)) throw new RangeError(`unbekanntes Spiel: ${game}`);
   if (!Array.isArray(players) || players.length < 1 || players.length > MAX_PLAYERS) throw new RangeError('Spieleranzahl 1–8');
   if (!isInt(seed, 0, 2 ** 32 - 1)) throw new RangeError('seed: 0–2^32-1');
@@ -40,12 +41,12 @@ export function createRounds({ game, players, seed = 1 } = {}) {
     const { bot, type } = botSpec(p);
     return { name, bot, type, form: 1, score: 0, visit: { hit: false, flags: [false, false, false] } };
   });
-  const { rng, initRng } = assignForms(ps, seed);
+  const { rng, initRng } = formen(ps, seed, botModell);
   return {
     format: ROUNDS_FORMAT, game, rounds: ROUNDS[game], players: ps, round: 0, turn: 0, visitDarts: 0,
     finished: false, winner: null,
     rng: { algo: rng.algo, state: rng.state }, initRng,
-    seed, history: [], log: [],
+    seed, history: [], log: [], ...(botModell ? { botModell } : {}),
   };
 }
 
@@ -74,7 +75,7 @@ export function throwRounds(s, input) {
     if (target === null) aim = { num: 20, mult: 3 };
     else if (next.game === 'shanghai') aim = { num: target, mult: p.visit.flags.findIndex(f => !f) + 1 || 1 };
     else aim = { num: target, mult: target === 25 ? 2 : 3 };
-    const res = botThrow({ algo: next.rng.algo, state: next.rng.state }, p, aim);
+    const res = next.botModell === 4 ? wirfModus4(next, p, waehleRunden(next, next.turn, target)) : botThrow({ algo: next.rng.algo, state: next.rng.state }, p, aim);
     next.rng = res.rng;
     if (res.dart.num !== 0) { num = res.dart.num; mult = res.dart.mult; }
   }
@@ -127,9 +128,9 @@ export function exportRounds(s) { return structuredClone(s); }
 export function importRounds(data) {
   if (!isPlainObject(data)) throw new TypeError('Punktespiel-Speicherstand: Objekt erwartet');
   if (data.format !== ROUNDS_FORMAT) throw new RangeError(`Format ${data.format} wird nicht unterstützt`);
-  assertKeys(data, TOP, 'Punktespiel-Speicherstand', TOP.filter(k => k !== 'history' && k !== 'seed'));
+  assertKeys(data, TOP, 'Punktespiel-Speicherstand', TOP.filter(k => k !== 'history' && k !== 'seed' && k !== 'botModell'));
   if (!Array.isArray(data.log)) throw new TypeError('Protokoll: Liste erwartet');
-  let st = createRounds({ game: data.game, players: data.players.map(p => ({ name: p.name, bot: p.bot, type: p.type })), seed: data.seed ?? 1 });
+  let st = createRounds({ game: data.game, players: data.players.map(p => ({ name: p.name, bot: p.bot, type: p.type })), seed: data.seed ?? 1, botModell: data.botModell });
   for (const e of data.log) {
     if (!isPlainObject(e)) throw new TypeError('Protokoll: Eintrag ungültig');
     if (st.finished) throw new Error('Speicherstand nicht verifiziert: Eintrag nach Spielende');

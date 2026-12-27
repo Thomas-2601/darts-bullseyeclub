@@ -7,11 +7,12 @@ const date='2026-12-21T12:00:00Z',profile='p',opts={playerId:profile,asOf:date};
 function match(id,day='2026-12-20',n=30,points=15,extra={}){
  return {id,date:day+'T10:00:00Z',playerIds:[profile],record:{finished:true,config:{mode:501,start:'straight',end:'double'},players:[{name:'P',bot:null}],log:Array.from({length:n},()=>({player:0,creditedPoints:points})),...extra}};
 }
-test('reference is complete from 2,000 simulated legs',()=>{
+// V2: Referenz stammt aus tools/bots4.mjs (5.000 Legs je Stil, Stufe und Seed) statt aus 20 Legs mit dem alten Computergegner
+test('reference is complete from 500,000 simulated legs',()=>{
  assert.equal(REFERENCE_ROWS.length,100);
- assert.equal(REFERENCE_ROWS.reduce((n,r)=>n+r.completed,0),2000);
+ assert.equal(REFERENCE_ROWS.reduce((n,r)=>n+r.completed,0),500000);
  assert.equal(REFERENCE_ROWS.reduce((n,r)=>n+r.aborted,0),0);
- for(const type of BOT_TYPES){const refs=referenceLevels(type);assert.equal(refs.length,10);assert.ok(refs.every(x=>x.legs===40&&Number.isFinite(x.average))); }
+ for(const type of BOT_TYPES){const refs=referenceLevels(type);assert.equal(refs.length,10);assert.ok(refs.every(x=>x.legs===10000&&Number.isFinite(x.average))); }
 });
 test('cold start labels estimate and challenges',()=>{
  const r=sparringCenter([], {...opts,estimate:45});
@@ -41,11 +42,12 @@ test('select closest simulated level for chosen style, report gaps',()=>{
  }
  assert.ok(sparringCenter([],{...opts,estimate:150}).recommendations.every(x=>x.outside));
 });
-test('head-to-head only exact v2 type and level; no win prediction',()=>{
+test('head-to-head only exact v4 type and level; no win prediction',()=>{
  const r=sparringCenter([],opts),level=r.recommendations[0].selected.level;
- const m=match('a');m.playerIds.push('bot:'+level);m.record.players.push({name:'Bot',bot:level,type:'balanced'});m.record.config.botVersion=2;m.record.winner=0;m.record.log.push(...Array.from({length:15},()=>({player:1,creditedPoints:12})));
+ const m=match('a');m.playerIds.push('bot:'+level);m.record.players.push({name:'Bot',bot:level,type:'balanced'});m.record.config.botVersion=4;m.record.winner=0;m.record.log.push(...Array.from({length:15},()=>({player:1,creditedPoints:12})));
  const x=sparringCenter([m],opts).recommendations[0];assert.deepEqual(x.history,{matches:1,wins:1,playerAverage:45,botAverage:36});
  assert.equal(sparringCenter([m],{...opts,type:'doubles'}).recommendations[0].history.matches,0);
+ m.record.config.botVersion=2;assert.equal(sparringCenter([m],opts).recommendations[0].history.matches,0,'Duelle gegen das alte Computermodell zählen hier nicht mit');
 });
 test('invalid inputs rejected',()=>{
  assert.throws(()=>sparringCenter([],{...opts,type:'bad'}));assert.throws(()=>sparringCenter([],{...opts,estimate:0}));

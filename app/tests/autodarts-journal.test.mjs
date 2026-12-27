@@ -73,6 +73,8 @@ test('A03 Push während eines langsamen Abrufs: ein Wurf, danach genau ein Nacha
   const src=createAutodartsSource({interval:1e9,fetcher:()=>new Promise(r=>{const l=listen[Math.min(n++,2)];const ok=()=>r({ok:true,json:async()=>({throws:l})});if(n===2)frei=ok;else ok();})});
   await src.pollOnce();
   const p=src.pollOnce();src.pollOnce('push1');src.pollOnce('push2');src.pollOnce();frei();await p;
+  // Früher feste 20 ms: Unter Last lief der Timer vor dem Nachabruf (setImmediate) ab. Jetzt auf den Nachabruf warten, danach darf kein vierter kommen.
+  for(let i=0;i<200&&n<3;i++)await new Promise(r=>setTimeout(r,5));
   await new Promise(r=>setTimeout(r,20));
   assert.equal(n,3);assert.equal(src.since(0).length,1);
 });

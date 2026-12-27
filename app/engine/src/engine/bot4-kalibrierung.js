@@ -1,0 +1,3 @@
+// Seitliche Grundstreuung in mm je Stil und Stufe 1–10. Erzeugt mit: node tools/bots4.mjs kalibrieren
+// Eine neue Abstimmung braucht eine neue Kennung und eine neue botVersion, sonst passen gespeicherte Partien nicht mehr.
+export const KALIBRIERUNG = {"kennung":"raum-1","seed":12345,"streuung":{"balanced":[44.12,29.04,20.56,16.08,12.99,10.75,8.84,7.3,5.95,4.89],"scorer":[39.15,27.02,19.89,16,13.09,10.91,8.94,7.35,6.01,4.97],"doubles":[49.38,31.51,21.21,16.19,12.92,10.67,8.79,7.25,5.92,4.87],"consistent":[44.52,29.35,20.67,16.22,13.16,10.91,8.95,7.37,5.99,4.91],"streaky":[43.36,28.82,20.23,15.9,12.75,10.58,8.69,7.14,5.81,4.78]}};

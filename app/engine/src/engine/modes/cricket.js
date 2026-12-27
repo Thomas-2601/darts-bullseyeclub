@@ -13,17 +13,18 @@
 import { validateRng } from '../rng.js';
 import { isInt, isPlainObject, assertKeys } from '../validate.js';
 import { fork, restore } from './history.js';
-import { assignForms, botSpec, botThrow } from './bot-profile.js';
+import { formen, botSpec, botThrow } from './bot-profile.js';
+import { wirfModus4, waehleCricket } from '../bot4.js';
 
 export const CRICKET_VARIANTS = Object.freeze(['standard', 'cutthroat', 'noscore', 'tactics']);
 export const CRICKET_TARGETS = Object.freeze([15, 16, 17, 18, 19, 20, 25]);
 export const CRICKET_FORMAT = 1;
 const MAX_PLAYERS = 8;
-const TOP = ['format', 'game', 'variant', 'players', 'turn', 'visitDarts', 'finished', 'winner', 'rng', 'initRng', 'seed', 'history', 'log'];
+const TOP = ['format', 'game', 'variant', 'players', 'turn', 'visitDarts', 'finished', 'winner', 'rng', 'initRng', 'seed', 'history', 'log', 'botModell'];
 
 function value(t) { return t === 25 ? 25 : t; }
 
-export function createCricket({ variant = 'standard', players, seed = 1 } = {}) {
+export function createCricket({ variant = 'standard', players, seed = 1, botModell = null } = {}) {
   if (!CRICKET_VARIANTS.includes(variant)) throw new RangeError(`unbekannte Variante: ${variant}`);
   if (!Array.isArray(players) || players.length < 1 || players.length > MAX_PLAYERS) throw new RangeError('Spieleranzahl 1–8');
   if (!isInt(seed, 0, 2 ** 32 - 1)) throw new RangeError('seed: 0–2^32-1');
@@ -34,12 +35,12 @@ export function createCricket({ variant = 'standard', players, seed = 1 } = {}) 
     const marks = Object.fromEntries(CRICKET_TARGETS.map(t => [t, 0]));
     return { name, bot, type, form: 1, marks, score: 0 };
   });
-  const { rng, initRng } = assignForms(ps, seed);
+  const { rng, initRng } = formen(ps, seed, botModell);
   return {
     format: CRICKET_FORMAT, game: 'cricket', variant, players: ps, turn: 0, visitDarts: 0,
     finished: false, winner: null,
     rng: { algo: rng.algo, state: rng.state }, initRng,
-    seed, history: [], log: [],
+    seed, history: [], log: [], ...(botModell ? { botModell } : {}),
   };
 }
 
@@ -124,8 +125,8 @@ export function throwCricket(s, input) {
       num = input.num; mult = input.mult;
     }
   } else {
-    const pick = chooseCricketAim(next, next.turn);
-    const res = botThrow({ algo: next.rng.algo, state: next.rng.state }, p, { num: pick.num, mult: pick.mult });
+    const neu = next.botModell === 4, pick = neu ? waehleCricket(next, next.turn) : chooseCricketAim(next, next.turn);
+    const res = neu ? wirfModus4(next, p, pick) : botThrow({ algo: next.rng.algo, state: next.rng.state }, p, { num: pick.num, mult: pick.mult });
     next.rng = res.rng;
     num = res.dart.num; mult = res.dart.mult;
   }
@@ -156,9 +157,9 @@ export function exportCricket(s) { return structuredClone(s); }
 export function importCricket(data) {
   if (!isPlainObject(data)) throw new TypeError('Cricket-Speicherstand: Objekt erwartet');
   if (data.format !== CRICKET_FORMAT) throw new RangeError(`Cricket-Format ${data.format} wird nicht unterstützt`);
-  assertKeys(data, TOP, 'Cricket-Speicherstand', TOP.filter(k => k !== 'history' && k !== 'seed'));
+  assertKeys(data, TOP, 'Cricket-Speicherstand', TOP.filter(k => k !== 'history' && k !== 'seed' && k !== 'botModell'));
   if (!Array.isArray(data.log)) throw new TypeError('Cricket-Protokoll: Liste erwartet');
-  let st = createCricket({ variant: data.variant, seed: data.seed ?? 1, players: data.players.map(p => ({ name: p.name, bot: p.bot, type: p.type })) });
+  let st = createCricket({ variant: data.variant, botModell: data.botModell, seed: data.seed ?? 1, players: data.players.map(p => ({ name: p.name, bot: p.bot, type: p.type })) });
   for (const e of data.log) {
     if (!isPlainObject(e)) throw new TypeError('Cricket-Protokoll: Eintrag ungültig');
     if (st.finished) throw new Error('Speicherstand nicht verifiziert: Eintrag nach Spielende');

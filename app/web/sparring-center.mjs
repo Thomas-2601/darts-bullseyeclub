@@ -24,7 +24,7 @@ export function profileRows(matches,{playerId,asOf,timeZone='Europe/Berlin'}){
   if(r.log.some(d=>!d||!Number.isInteger(d.player)||d.player<0||d.player>=r.players.length||!validDart(d)))continue;
   const darts=r.log.filter(d=>d.player===i);if(!darts.length)continue;
   const other=r.players[1-i],opponentDarts=r.log.filter(d=>d.player===1-i);
-  const duel=r.players.length===2&&r.config.botVersion===2&&Number.isInteger(other?.bot)&&other.bot>=1&&other.bot<=10&&BOT_TYPES.includes(other.type)&&m.playerIds[1-i]?.startsWith('bot:')&&[0,1].includes(r.winner)&&opponentDarts.length;
+  const duel=r.players.length===2&&r.config.botVersion===4&&Number.isInteger(other?.bot)&&other.bot>=1&&other.bot<=10&&BOT_TYPES.includes(other.type)&&m.playerIds[1-i]?.startsWith('bot:')&&[0,1].includes(r.winner)&&opponentDarts.length;
   rows.push({id:m.id,day,date:m.date,darts:darts.length,points:sum(darts,d=>d.creditedPoints),duel:duel?{level:other.bot,type:other.type,won:r.winner===i,darts:opponentDarts.length,points:sum(opponentDarts,d=>d.creditedPoints)}:null});seen.add(m.id);
  }
  return rows;
@@ -45,7 +45,7 @@ export function sparringCenter(matches,{playerId,asOf,timeZone='Europe/Berlin',t
   const sample=rows.filter(r=>r.duel?.type===type&&r.duel.level===selected.level),wins=sample.filter(r=>r.duel.won).length;
   return {challenge,target,selected,delta:selected.average-target,outside:target<Math.min(...refs.map(r=>r.average))||target>Math.max(...refs.map(r=>r.average)),history:{matches:sample.length,wins,playerAverage:avg(sum(sample,r=>r.points),sum(sample,r=>r.darts)),botAverage:avg(sum(sample,r=>r.duel.points),sum(sample,r=>r.duel.darts))}};
  });
- return {playerId,asOf,timeZone,source,base,estimate,type,recent,long,recommendations,note:'Referenz: je Stil und Stufe 40 simulierte Solo-501-Legs (2 Seeds). Keine Prognose der Siegchance im Duell. Die Stufe bleibt im Match fest; feine Zielstärke steht separat im 501-Testmodus zur Verfügung.'};
+ return {playerId,asOf,timeZone,source,base,estimate,type,recent,long,recommendations,note:'Referenz: je Stil und Stufe 10.000 simulierte Solo-501-Legs (2 Seeds). Keine Prognose der Siegchance im Duell. Die Stufe bleibt im Match fest; feine Zielstärke steht separat im 501-Testmodus zur Verfügung.'};
 }
 export function sparringChoice(report,challenge){
  if(!known(CHALLENGES,challenge))throw Error('Unbekanntes Sparringziel');

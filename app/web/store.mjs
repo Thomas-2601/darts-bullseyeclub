@@ -11,19 +11,21 @@ export const BOT2_ENGINE_VERSION='0.10.0';
 export const STRENGTH_ENGINE_VERSION='0.14.0-strength-v2';
 // 0.15.0: Stärke v3 mit CPU-Stil. Eigene Kennung, damit v2-Matches unverändert bleiben.
 export const STRENGTH_ENGINE_VERSION_V3='0.15.0-cpu-pro';
-export const supportsReplayVersion=v=>[ENGINE_VERSION,BOT2_ENGINE_VERSION,STRENGTH_ENGINE_VERSION,STRENGTH_ENGINE_VERSION_V3].includes(v);
+// V2: räumliches Wurfmodell für alle neuen Partien mit Computer. Ältere Partien behalten ihre Kennung und ihre Engine.
+export const BOT4_ENGINE_VERSION='2.0.0-bots4-raum-1';
+export const supportsReplayVersion=v=>[ENGINE_VERSION,BOT2_ENGINE_VERSION,BOT4_ENGINE_VERSION,STRENGTH_ENGINE_VERSION,STRENGTH_ENGINE_VERSION_V3].includes(v);
 function releasedTag(o){
- if(o?.botVersion!=null&&![1,2].includes(o.botVersion))throw Error('Diese Computer-Version ist noch nicht für die App freigegeben.');
+ if(o?.botVersion!=null&&![1,2,4].includes(o.botVersion))throw Error('Diese Computer-Version ist noch nicht für die App freigegeben.');
  if(Array.isArray(o?.players)&&o.players.some(p=>p?.strength!=null))throw Error('Zielstärke je Spieler ist noch nicht freigegeben.');
  if(o?.strength!=null){
   const c=o.strength;
   // Freigegeben: kalibriertes 501-Sparring Straight-In / Double-Out, Mensch gegen CPU.
-  if(o.botVersion===2||o.mode!==501||o.start!=='straight'||o.end!=='double'||!Array.isArray(o.players)||o.players.length!==2||o.players[0]?.bot!=null||!Number.isInteger(o.players[1]?.bot))throw Error('Zielstärke nur im kalibrierten 501-Sparring freigegeben.');
+  if((o.botVersion??1)!==1||o.mode!==501||o.start!=='straight'||o.end!=='double'||!Array.isArray(o.players)||o.players.length!==2||o.players[0]?.bot!=null||!Number.isInteger(o.players[1]?.bot))throw Error('Zielstärke nur im kalibrierten 501-Sparring freigegeben.');
   if(c.version===2)return STRENGTH_ENGINE_VERSION;
   if(c.version===3){if(!STYLES.includes(c.style))throw Error('Computerstil unbekannt.');return STRENGTH_ENGINE_VERSION_V3;}
   throw Error('Zielstärke-Version nicht freigegeben.');
  }
- return o?.botVersion===2?BOT2_ENGINE_VERSION:ENGINE_VERSION;
+ return o?.botVersion===4?BOT4_ENGINE_VERSION:o?.botVersion===2?BOT2_ENGINE_VERSION:ENGINE_VERSION;
 }
 export const fresh=()=>({version:1,profile:{id:'local-player',name:'Spieler'},friends:[],trainingSessionsV1:[],academyAnswersV1:[],matches:[],competitions:[],active:null});
 export const id=()=>crypto.randomUUID?.()??Array.from(crypto.getRandomValues(new Uint32Array(4)),x=>x.toString(16)).join('-');

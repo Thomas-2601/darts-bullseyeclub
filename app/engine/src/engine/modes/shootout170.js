@@ -10,7 +10,8 @@
 import { dart, MISS, label } from '../board.js';
 import { tacticalAim } from '../tactics.js';
 import { isInt, isPlainObject } from '../validate.js';
-import { botSpec, botThrow, assignForms } from './bot-profile.js';
+import { botSpec, botThrow, formen } from './bot-profile.js';
+import { wirfModus4, waehleShootout } from '../bot4.js';
 
 export const SHOOTOUT_FORMAT = 'shootout-170';
 export const SHOOTOUT_START = 170;
@@ -18,7 +19,7 @@ export const SHOOTOUT_ATTEMPTS = 10;
 export const SHOOTOUT_SLOTS = Object.freeze([3, 6, 9]);
 const MAX_PLAYERS = 8;
 
-export function createShootout({ players, slots = 9, seed = 1 } = {}) {
+export function createShootout({ players, slots = 9, seed = 1, botModell = null } = {}) {
   if (!Array.isArray(players) || players.length < 1 || players.length > MAX_PLAYERS) throw new RangeError('Spieleranzahl 1–8');
   if (!SHOOTOUT_SLOTS.includes(slots)) throw new RangeError('Slots: 3, 6 oder 9');
   if (!isInt(seed, 0, 2 ** 32 - 1)) throw new RangeError('seed: 0–2^32-1');
@@ -30,11 +31,11 @@ export function createShootout({ players, slots = 9, seed = 1 } = {}) {
   });
   const names = new Set(ps.map((p) => p.name));
   if (names.size !== ps.length) throw new RangeError('Namen müssen eindeutig sein');
-  const { rng, initRng } = assignForms(ps, seed);
+  const { rng, initRng } = formen(ps, seed, botModell);
   return {
     format: SHOOTOUT_FORMAT, config: { start: SHOOTOUT_START, end: 'double', attempts: SHOOTOUT_ATTEMPTS, slots },
     players: ps, turn: 0, visitDarts: 0, finished: false, winners: null,
-    rng: { algo: rng.algo, state: rng.state }, initRng, seed, log: [],
+    rng: { algo: rng.algo, state: rng.state }, initRng, seed, log: [], ...(botModell ? { botModell } : {}),
   };
 }
 
@@ -73,7 +74,7 @@ export function throwShootout(s, input) {
     if (!isPlainObject(input) || !isInt(input.num, 0, 25) || !isInt(input.mult, 0, 3)) throw new RangeError('Dart ungültig');
     d = input.num === 0 ? MISS : dart(input.num, input.mult);
   } else {
-    const res = botThrow({ algo: next.rng.algo, state: next.rng.state }, p, botAim(p, slots - p.attemptDarts));
+    const res = next.botModell === 4 ? wirfModus4(next, p, waehleShootout(p, slots - p.attemptDarts, 3 - next.visitDarts)) : botThrow({ algo: next.rng.algo, state: next.rng.state }, p, botAim(p, slots - p.attemptDarts));
     d = res.dart;
     next.rng = res.rng;
   }
@@ -164,7 +165,7 @@ export function importShootout(data) {
   const slots = data.config?.slots;
   const fresh = createShootout({
     players: data.players.map((p) => ({ name: p.name, bot: p.bot, type: p.type ?? undefined })),
-    slots, seed: data.seed,
+    slots, seed: data.seed, botModell: data.botModell,
   });
   if (JSON.stringify(fresh.initRng) !== JSON.stringify(data.initRng)) throw new Error('Speicherstand nicht verifiziert: Startzustand');
   let st = fresh;

@@ -15,3 +15,6 @@ pwa/*.zip
 .sl.json
 geraete-bericht.txt
 *.log
+
+# Teilserien der Computersimulation (Bericht und CSV liegen in docs/bots4)
+app/out/bots4/

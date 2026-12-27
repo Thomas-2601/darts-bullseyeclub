@@ -12,6 +12,7 @@ import {
 import { levelParams, chooseAim, throwAt, paramsForVisit } from './bot.js';
 import { validStrengthConfig, levelFromConfig } from './strength.js';
 import { chooseAimV2, throwV2 } from './bot2.js';
+import { dart4 } from './bot4.js';
 import { chooseAimV3, throwV3, botContextV3, checkPersona, actorPlayer } from './bot3.js';
 import { checkType } from './modes/bot-profile.js';
 
@@ -55,8 +56,8 @@ export function checkSchema(data) {
     validStrengthConfig(data.config.strength);
     if (data.config.botVersion !== undefined && data.config.botVersion !== 1) throw new RangeError('config.strength nur mit botVersion 1 oder fehlend');
   }
-  if (data.config.botVersion !== undefined && data.config.botVersion !== 2 && data.config.botVersion !== 3) throw new RangeError('config.botVersion nur 2, 3 oder fehlend');
-  const v2 = data.config.botVersion === 2 || data.config.botVersion === 3;
+  if (data.config.botVersion !== undefined && ![2, 3, 4].includes(data.config.botVersion)) throw new RangeError('config.botVersion nur 2, 3, 4 oder fehlend');
+  const v2 = [2, 3, 4].includes(data.config.botVersion);
   if (!X01_MODES.includes(data.config.mode)) throw new RangeError('config.mode');
   if (!RULES.includes(data.config.start) || !RULES.includes(data.config.end)) throw new RangeError('config: In-/Out-Regel');
   winsNeeded(data.config.legs);
@@ -225,6 +226,14 @@ function replay(data, opts = {}) {
       if (res.dart.num !== rec.hit.num || res.dart.mult !== rec.hit.mult) throw new RangeError(`Dart ${rec.seq}: Wurf nicht reproduzierbar`);
       r.rng = res.rng;
       throwDart(r, res.dart, aim, { rngBefore: rec.rngBefore });
+    } else if (p.bot !== null && r.config.botVersion === 4) {
+      if (rec.rngBefore === null || !rec.aim) throw new RangeError(`Dart ${rec.seq}: Computerdart ohne Zufallszustand oder Ziel`);
+      r.rng.state = rec.rngBefore;
+      const w = dart4(r, p);
+      if (w.aim.num !== rec.aim.num || w.aim.mult !== rec.aim.mult) throw new RangeError(`Dart ${rec.seq}: Ziel nicht reproduzierbar`);
+      if (w.dart.num !== rec.hit.num || w.dart.mult !== rec.hit.mult) throw new RangeError(`Dart ${rec.seq}: Wurf nicht reproduzierbar`);
+      r.rng = w.rng;
+      throwDart(r, w.dart, w.aim, { rngBefore: rec.rngBefore });
     } else if (p.bot !== null && r.config.botVersion === 3) {
       if (rec.rngBefore === null || !rec.aim) throw new RangeError(`Dart ${rec.seq}: Computerdart ohne Zufallszustand oder Ziel`);
       r.rng.state = rec.rngBefore;

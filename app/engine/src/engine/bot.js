@@ -6,6 +6,7 @@ import { throwDart, currentPlayer } from './x01.js';
 import { rngFunction } from './rng.js';
 import { playBotVisitV2 } from './bot2.js';
 import { playBotVisitV3 } from './bot3.js';
+import { playBotVisitV4 } from './bot4.js';
 import { levelFromConfig, formValue, STRENGTH_VERSION_V3 } from './strength.js';
 import { applyStyle, validStyle } from './styles.js';
 
@@ -145,6 +146,7 @@ export function playBotVisit(m, rng = rngFunction(m.rng), limit = null) {
   // Version 2 (config.botVersion === 2) nutzt bot2.js; Version 1 ist unverändert unten.
   if (m.config.botVersion === 2) return playBotVisitV2(m, { throwDart, currentPlayer }, limit);
   if (m.config.botVersion === 3) return playBotVisitV3(m, { throwDart, currentPlayer }, limit);
+  if (m.config.botVersion === 4) return playBotVisitV4(m, { throwDart, currentPlayer }, limit);
   const p = currentPlayer(m);
   if (!p.bot) throw new Error('Am Zug ist kein Computer.');
   // Opt-in: kontinuierliche Zielstärke leitet die Stufe je Aufnahme aus Ziel, Seed und Aufnahmenummer ab.

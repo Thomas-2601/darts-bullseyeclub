@@ -20,7 +20,7 @@ test('bot v3 does not acquire an incorrect legacy replay tag',()=>{
  assert.throws(()=>S.replay({...a,options:{...a.options,botVersion:3}}),/Computer-Version/);
 });
 test('released bot versions preserve host replay tags',()=>{
- for(const [botVersion, tag] of [[undefined,'0.2.2'],[1,'0.2.2'],[2,'0.10.0']]){
+ for(const [botVersion, tag] of [[undefined,'0.2.2'],[1,'0.2.2'],[2,'0.10.0'],[4,S.BOT4_ENGINE_VERSION]]){
   const a=S.newMatch({...options,botVersion},ids);
   assert.equal(a.engineVersion,tag);assert.doesNotThrow(()=>S.replay(a));
  }

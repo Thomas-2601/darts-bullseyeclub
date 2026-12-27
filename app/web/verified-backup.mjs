@@ -67,7 +67,7 @@ export function verifyCupArchive(c,records,cache=new Map()){
   if(!check){check=verifyArchivedMatch(item);cache.set(item.id,check);}
   if(!check.supported)throw Error('Turnierpartie nicht reproduzierbar');
   const expected=C.cupFixture(replay,link.matchId);
-  if(!eq(item.playerIds,expected.playerIds)||!eq(item.record.config,{mode:expected.options.mode,start:expected.options.start,end:expected.options.end,legs:expected.options.legs,sets:expected.options.sets,starter:expected.options.starter,...(expected.options.botVersion===2?{botVersion:2}:{})})||!eq(item.record.players.map(p=>({name:p.name,bot:p.bot,...(p.bot!=null&&expected.options.botVersion===2?{type:p.type}:{})})),expected.options.players))throw Error('Turnierpartie passt nicht zum Spielplan');
+  if(!eq(item.playerIds,expected.playerIds)||!eq(item.record.config,{mode:expected.options.mode,start:expected.options.start,end:expected.options.end,legs:expected.options.legs,sets:expected.options.sets,starter:expected.options.starter,...(expected.options.botVersion?{botVersion:expected.options.botVersion}:{})})||!eq(item.record.players.map(p=>({name:p.name,bot:p.bot,...(p.bot!=null&&expected.options.botVersion?{type:p.type}:{})})),expected.options.players))throw Error('Turnierpartie passt nicht zum Spielplan');
   // Use normalized fixture options in the cup adapter; the record was independently replayed.
   replay=C.recordCupMatch(replay,link.matchId,{id:item.id,playerIds:item.playerIds,options:expected.options},check.match);
  }
@@ -99,7 +99,7 @@ export function verifyCompetition(c,seasons=new Map()){
   let plan;
   try{
    const human=(c.players||[]).find(p=>p.id===c.playerId);
-   plan=CM.createSeason({careerId:c.careerId,playerId:c.playerId,playerName:human?.name,division:c.division,seasonNo:c.seasonNo,seed:c.seed,doubleRound:c.doubleRound,legsToWin:c.legsToWin,ladderVersion:c.ladderVersion??1,mode:c.mode??501,setsToWin:c.setsToWin??1});
+   plan=CM.createSeason({careerId:c.careerId,playerId:c.playerId,playerName:human?.name,division:c.division,seasonNo:c.seasonNo,seed:c.seed,doubleRound:c.doubleRound,legsToWin:c.legsToWin,ladderVersion:c.ladderVersion??1,mode:c.mode??501,setsToWin:c.setsToWin??1,botVersion:c.botVersion});
   }catch(e){throw Error('Liga-Parameter ungültig: '+c.id);}
   if(!Array.isArray(c.fixtures)||!sameSchedule(plan,c))throw Error('Spielplan stimmt nicht mit den Saison-Parametern überein: '+c.id);
  }

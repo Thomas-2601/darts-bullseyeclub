@@ -2,7 +2,9 @@ import * as E from '../engine/src/engine/index.js';
 import * as Old from '../engine-compat/src/engine/index.js';
 import * as Shoot from '../engine/src/engine/modes/shootout170.js';
 import {field} from '../modules/src/darts.mjs';
-export const MODE_VERSION='0.3.0-variant-bots';
+// V2: neue Partien nutzen das räumliche Wurfmodell und eine eigene Zielwahl je Spiel. Ältere behalten ihre Kennung.
+export const MODE_VERSION='2.0.0-bots4-raum-1';
+export const VARIANT_BOTS_VERSION='0.3.0-variant-bots';
 export const SHOOTOUT_VERSION='0.8.0-shootout';
 export const LEGACY_MODE_VERSION='0.3.0-interim';
 export const GAMES=Object.freeze({
@@ -22,10 +24,11 @@ export const GAMES=Object.freeze({
 });
 const apiFor=a=>{const e=a.engineVersion===LEGACY_MODE_VERSION?Old:E;return {atc:[e.createAtc,e.throwAtc,e.playBotAtcVisit],cricket:[e.createCricket,e.throwCricket,e.playBotCricketVisit],killer:[e.createKiller,e.throwKiller,e.playBotKillerVisit],rounds:[e.createRounds,e.throwRounds,e.playBotRoundsVisit]};};
 function create(a){
- const g=GAMES[a.game];if(!Object.hasOwn(GAMES,a.game)||!(a.game==='shootout170'?a.engineVersion===SHOOTOUT_VERSION:[MODE_VERSION,LEGACY_MODE_VERSION].includes(a.engineVersion))||a.kind!=='mode')throw Error('Unbekannter Modus oder Engine-Version');
+ const g=GAMES[a.game];if(!Object.hasOwn(GAMES,a.game)||!(a.game==='shootout170'?[MODE_VERSION,SHOOTOUT_VERSION]:[MODE_VERSION,VARIANT_BOTS_VERSION,LEGACY_MODE_VERSION]).includes(a.engineVersion)||a.kind!=='mode')throw Error('Unbekannter Modus oder Engine-Version');
  if(!Array.isArray(a.players)||!Array.isArray(a.playerIds)||a.players.length!==a.playerIds.length||new Set(a.playerIds).size!==a.playerIds.length)throw Error('Ungültige Spielerliste');
- if(g[1]==='shootout')return Shoot.createShootout({players:a.players,slots:a.slots,seed:a.seed});
- return apiFor(a)[g[1]][0]({players:a.players,seed:a.seed,...(g[1]==='rounds'?{game:g[2]}:g[2]?{variant:g[2]}:{})});
+ const modell=a.engineVersion===MODE_VERSION&&a.players.some(p=>p?.bot!=null)?{botModell:4}:{};
+ if(g[1]==='shootout')return Shoot.createShootout({players:a.players,slots:a.slots,seed:a.seed,...modell});
+ return apiFor(a)[g[1]][0]({players:a.players,seed:a.seed,...modell,...(g[1]==='rounds'?{game:g[2]}:g[2]?{variant:g[2]}:{})});
 }
 function apply(a,s,action){
  if(s.finished)throw Error('Spiel beendet');
@@ -47,8 +50,10 @@ export function replayMode(a,schritt=null){
  let s=create(a);a.actions.forEach((x,i)=>{s=apply(a,s,x);schritt?.(x,i,s);});return s;
 }
 export function newMode({id,game,players,playerIds,seed,slots=9}){
- const a={kind:'mode',id,game,players,playerIds,seed,engineVersion:game==='shootout170'?SHOOTOUT_VERSION:MODE_VERSION,...(game==='shootout170'?{slots}:{}),actions:[]};replayMode(a);return a;
+ const a={kind:'mode',id,game,players,playerIds,seed,engineVersion:MODE_VERSION,...(game==='shootout170'?{slots}:{}),actions:[]};replayMode(a);return a;
 }
+/** Spielt Computerzüge ohne erneutes Abspielen von vorn. Gleiche Regeln wie replayMode, für lange Simulationen. */
+export function modeLaeufer(a){let s=replayMode(a);return {stand:()=>s,bot:()=>s=apply(a,s,{type:'bot'})};}
 export function modeAction(a,x){const s=replayMode(a);apply(a,s,x);return {...a,actions:[...a.actions,x]};}
 export function undoMode(a){
  const actions=a.actions.slice();while(actions.at(-1)?.type==='bot')actions.pop();actions.pop();const n={...a,actions};replayMode(n);return n;

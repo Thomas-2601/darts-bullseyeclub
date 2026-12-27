@@ -8,13 +8,14 @@ import { validateRng } from '../rng.js';
 import { MISS, dart } from '../board.js';
 import { assertKeys, isInt, isPlainObject } from '../validate.js';
 import { fork, restore } from './history.js';
-import { assignForms, botSpec, botThrow } from './bot-profile.js';
+import { formen, botSpec, botThrow } from './bot-profile.js';
+import { wirfModus4, waehleAtc } from '../bot4.js';
 
 export const ATC_VARIANTS = Object.freeze(['standard', 'double', 'triple']);
 export const ATC_FORMAT = 1;
 export const ATC_TARGETS = Object.freeze([...Array.from({ length: 20 }, (_, i) => i + 1), 25]);
 const MAX_PLAYERS = 8;
-const ATC_TOP = ['format', 'variant', 'players', 'turn', 'visitDarts', 'finished', 'winner', 'rng', 'initRng', 'seed', 'history', 'log'];
+const ATC_TOP = ['format', 'variant', 'players', 'turn', 'visitDarts', 'finished', 'winner', 'rng', 'initRng', 'seed', 'history', 'log', 'botModell'];
 
 function targetDart(variant, num) {
   if (num === 25) return dart(25, 2); // Bull (50)
@@ -39,7 +40,7 @@ function validDart(d) {
   if (d.num !== 25 && d.num > 20) throw new RangeError('Dart: ungültiges Feld');
 }
 
-export function createAtc({ variant = 'standard', players, seed = 1 } = {}) {
+export function createAtc({ variant = 'standard', players, seed = 1, botModell = null } = {}) {
   if (!ATC_VARIANTS.includes(variant)) throw new RangeError(`unbekannte Variante: ${variant}`);
   if (!Array.isArray(players) || players.length < 1 || players.length > MAX_PLAYERS) throw new RangeError('Spieleranzahl 1–8');
   if (!isInt(seed, 0, 2 ** 32 - 1)) throw new RangeError('seed: 0–2^32-1');
@@ -49,11 +50,11 @@ export function createAtc({ variant = 'standard', players, seed = 1 } = {}) {
     const { bot, type } = botSpec(p);
     return { name, bot, type, form: 1, targetIdx: 0, darts: 0 };
   });
-  const { rng, initRng } = assignForms(ps, seed);
+  const { rng, initRng } = formen(ps, seed, botModell);
   return {
     format: ATC_FORMAT, variant, players: ps, turn: 0, visitDarts: 0,
     finished: false, winner: null, rng: { algo: rng.algo, state: rng.state }, initRng,
-    seed, history: [], log: [],
+    seed, history: [], log: [], ...(botModell ? { botModell } : {}),
   };
 }
 
@@ -74,7 +75,7 @@ export function throwAtc(s, input) {
     validDart(input);
     d = input.num === 0 ? MISS : dart(input.num, input.mult);
   } else {
-    const res = botThrow({ algo: next.rng.algo, state: next.rng.state }, p, target);
+    const res = next.botModell === 4 ? wirfModus4(next, p, waehleAtc(next, p, tnum)) : botThrow({ algo: next.rng.algo, state: next.rng.state }, p, target);
     d = res.dart;
     next.rng = res.rng;
   }
@@ -116,8 +117,8 @@ export function exportAtc(s) {
 export function importAtc(data) {
   if (!isPlainObject(data)) throw new TypeError('ATC-Speicherstand: Objekt erwartet');
   if (data.format !== ATC_FORMAT) throw new RangeError(`ATC-Format ${data.format} wird nicht unterstützt`);
-  assertKeys(data, ATC_TOP, 'ATC-Speicherstand', ATC_TOP.filter(k => k !== 'history' && k !== 'seed'));
-  const fresh = createAtc({ variant: data.variant, seed: data.seed ?? 1, players: data.players.map(p => ({ name: p.name, bot: p.bot, type: p.type ?? null })) });
+  assertKeys(data, ATC_TOP, 'ATC-Speicherstand', ATC_TOP.filter(k => k !== 'history' && k !== 'seed' && k !== 'botModell'));
+  const fresh = createAtc({ variant: data.variant, botModell: data.botModell, seed: data.seed ?? 1, players: data.players.map(p => ({ name: p.name, bot: p.bot, type: p.type ?? null })) });
   // Gespeicherte Dartfolge wird erneut ausgeführt und mit dem Stand verglichen.
   let st = { ...fresh, initRng: fresh.initRng };
   for (const e of data.log) {

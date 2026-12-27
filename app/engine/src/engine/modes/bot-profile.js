@@ -14,6 +14,7 @@
 import { createRng, nextRandom, validateRng } from '../rng.js';
 import { BOARD, MISS, dart } from '../board.js';
 import { isInt } from '../validate.js';
+import { assignForms4 } from '../bot4.js';
 
 export const PLAYER_TYPES = Object.freeze(['balanced', 'scorer', 'doubles', 'consistent', 'streaky']);
 export const MULT_FACTOR = Object.freeze({ 1: 1, 2: 0.6, 3: 0.5 });
@@ -66,6 +67,14 @@ export function assignForms(ps, seed) {
     cur = d.rng;
   }
   return { rng: cur, initRng };
+}
+
+// Wie assignForms, aber mit den Tagesformen des gewählten Wurfmodells (4 = räumlich, sonst bisheriges Modell).
+export function formen(ps, seed, botModell = null) {
+  if (botModell == null) return assignForms(ps, seed);
+  if (botModell !== 4) throw new RangeError(`unbekanntes Wurfmodell: ${botModell}`);
+  const o = createRng(seed), initRng = { algo: o.algo, state: o.state };
+  return { rng: assignForms4(ps, o), initRng };
 }
 
 // Spieler-Eingabe prüfen: Typ optional, Stufe nur bei Computer.

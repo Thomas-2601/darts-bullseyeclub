@@ -6,7 +6,7 @@ export function botHistory(matches,playerId,asOf){
  const seen=new Set(),rows=[];
  for(const item of matches){
   const r=item.record,when=Date.parse(item.date);
-  if(!Number.isFinite(when)||when>limit||seen.has(item.id)||!r?.finished||r.config?.mode!==501||r.config.start!=='straight'||r.config.end!=='double'||r.config.botVersion!==2||r.players?.length!==2||item.playerIds?.length!==2)continue;
+  if(!Number.isFinite(when)||when>limit||seen.has(item.id)||!r?.finished||r.config?.mode!==501||r.config.start!=='straight'||r.config.end!=='double'||![2,4].includes(r.config.botVersion)||r.players?.length!==2||item.playerIds?.length!==2)continue;
   const i=item.playerIds.indexOf(playerId),p=r.players[i],bot=r.players[1-i];
   if(i<0||p?.bot!=null||!Number.isInteger(bot?.bot)||!item.playerIds[1-i]?.startsWith('bot:'))continue;
   const darts=r.log.filter(x=>x.player===i),visits=r.visits.filter(x=>x.player===i).length;
@@ -23,5 +23,5 @@ export function botRecommendation(matches,playerId,asOf,current=3){
 export function freeMatchBotOptions(players,type='balanced'){
  if(!BOT_TYPES.includes(type))throw Error('Unbekannter Computer-Spielstil');
  if(!players.some(p=>p.bot!=null))return {players};
- return {botVersion:2,players:players.map(p=>p.bot==null?p:{...p,type})};
+ return {botVersion:4,players:players.map(p=>p.bot==null?p:{...p,type})};
 }
