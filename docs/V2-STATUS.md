@@ -1,6 +1,8 @@
 # BullseyeClub 2.0: Status
 
-Stand 27.12.2026. Zweig `v2-entwicklung`, Basis `main` bei `7ced560` (Programm 1.18.11). Nur lokal: kein Push, kein Merge, kein Release, kein Tag.
+Stand 27.12.2026. Zweig `v2-entwicklung`, enthält `main` bei `d528b4d` (Programm 1.18.12, veröffentlicht am 27.12.2026). 2.0 liegt nur lokal: kein Push, kein Merge nach main, kein Release, kein Tag.
+
+**Schon mit 1.18.12 ausgeliefert:** Partienlager ohne Obergrenze, keine Bremse für verdeckte Fenster, schnellere Statistik, Vollsicherung bis 64 MB. Alles andere aus 2.0 wartet auf den Praxistest.
 
 **Testversion:** `D:\Darts\BullseyeClub Testversion\BullseyeClub Testversion.exe`, Start per Doppelklick, eigene Daten, eigene Ports, keine Updates. Neu bauen: `npm run release:testversion`.
 
@@ -55,11 +57,11 @@ Gelaufen am 27.12.2026 auf Commit `fec89ee`, einmal in `npm run release:testvers
 - Nichts wurde mit echten Würfen geprüft. Die Laufzeit (Median 135 ms) stammt aus der Simulation.
 - Die Ursache früherer echter Abbrüche von Autodarts ist nicht belegt. Die Diagnose zeichnet sie jetzt auf.
 - Teamspiele bleiben ohne Computer, wie bisher.
-- 1.18.11 liest Vollsicherungen nur bis 8 MB. Wer mit 2.0 sehr viele Partien sammelt, kann sie dort nicht mehr vollständig einlesen.
+- 1.18.11 liest Vollsicherungen nur bis 8 MB und zeigt nach einem Rückweg von 1.18.12 oder 2.0 nur die nicht ausgelagerten Partien (Test: 32 von 136). Mit 1.18.12 sind sie wieder da. Wer mit 2.0 sehr viele Partien sammelt, kann sie dort nicht mehr vollständig einlesen.
 - Eine Vollsicherung enthält höchstens die neuesten 60.000 Würfe. Das ganze Archiv gibt es als eigene Datei.
 - 1.18.11 kann Partien gegen die neuen Computer nicht wiedergeben.
 - Auf einem 4K-Bildschirm ohne Windows-Skalierung ist die Standardansicht klein. Dafür gibt es die TV-Ansicht.
-- Der Installer von 2.0 ist gebaut und in der Probefassung installiert, aber nie über die echte App in „Programme“. `SHA256SUMS.txt` gehört noch zu 1.18.11 und wird beim Release neu geschrieben.
+- Der Installer von 2.0 ist gebaut und in der Probefassung installiert, aber nie über die echte App in „Programme“. `SHA256SUMS.txt` gehört noch zu 1.18.12 und wird beim Release neu geschrieben.
 
 ## Nächster konkreter Arbeitsschritt
 

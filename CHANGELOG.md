@@ -1,9 +1,6 @@
 # 2.0 – in Entwicklung, nicht veröffentlicht
 - Autodarts: Würfe gehen bei kurzen Ausfällen nicht mehr verloren. Ist etwas unklar, fragt die App nach, statt zu raten. Die Frage übersteht auch einen Neustart.
 - Wurfarchiv ohne Obergrenze im großen Speicher des Programms, als Datei sicherbar.
-- Würfe kommen auch dann sofort an, wenn das Fenster von Autodarts oder vom Zuschauerfenster verdeckt ist. Bisher konnte das eine Sekunde dauern, nach fünf Minuten sogar bis zu einer Minute.
-- Beliebig viele Partien: Bisher war der Speicher nach rund 140 Partien 501 voll. Ältere Partien liegen jetzt im großen Speicher des Programms, in der App ändert sich nichts. Vollsicherungen dürfen entsprechend größer sein.
-- Statistik, Startseite und Leistungscenter öffnen sich bei vielen Partien deutlich schneller.
 - Menü mit fünf aufklappbaren Bereichen, Startseite mit eigenem Schnellzugriff.
 - Training: Trefferquote, Streuung und Trend getrennt je Übung. Der Trainingsplan passt sich nach jeder Einheit an und nennt den Grund und den nächsten Vergleichstest.
 - Spielansichten Standard, Fokus, TV und Analyse für alle Spiele, dazu ein Zuschauerfenster für den zweiten Bildschirm.
@@ -14,6 +11,12 @@
 - Der Stand vor Version 2.0 wird beim ersten Start unverändert abgelegt und lässt sich als Sicherung speichern.
 - Trefferbild zeigt gespeicherte Würfe auch dann sofort, wenn die App direkt auf dieser Seite startet.
 - Handbuch mit einer Übersicht aller Seiten am Ende.
+
+# 1.18.12 – 27.12.2026
+- Beliebig viele Partien: Bisher war der Speicher nach rund 140 Partien 501 voll, danach wurde nichts mehr gespeichert. Ältere Partien liegen jetzt in einem größeren Speicher. In der App ändert sich nichts.
+- Würfe kommen auch dann sofort an, wenn ein anderes Fenster vor BullseyeClub liegt, zum Beispiel Autodarts.
+- Statistik und Startseite öffnen sich bei vielen Partien deutlich schneller.
+- Vollsicherungen dürfen jetzt bis zu 64 MB groß sein. Ältere Versionen lesen nur bis 8 MB.
 
 # 1.18.11 – 26.12.2026
 - Handbuch ist eine eigene Seite unter Hilfe, mit Bildern und Knopf unten rechts. Die Texte beschreiben Autodarts als Standard.
