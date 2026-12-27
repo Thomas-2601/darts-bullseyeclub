@@ -102,16 +102,26 @@ function rohStand(p,a,bis){
  let letzte=null;for(const r of l){if(r.hits?.length){if(r.hits.length>=(letzte?.length??0))letzte=r.hits;}else if(letzte&&r.at>at.at(-1))break;}
  return letzte?.slice(0,a.darts.length)??null;
 }
+// Unterschiede ohne Rücksicht auf die Reihenfolge: Nach einem Abpraller weiß niemand mehr sicher, welcher Dart der zweite war.
+function unterschiede(h,w){
+ const rest=[...w],a=[];for(const x of h){const i=rest.indexOf(x);if(i<0)a.push(x);else rest.splice(i,1);}
+ return a.slice(0,rest.length).map((x,i)=>({gewertet:x,wirklich:rest[i]}));
+}
+// Hat Autodarts dieses Feld während der Aufnahme überhaupt gemeldet? Das gilt auch, wenn ein Ausfall den genauen Vergleich verhindert.
+function gemeldet(p,a,bis){
+ const at=a.darts.map(d=>d.id&&p.wuerfe[d.id]?.at).filter(Boolean).sort()[0];if(!at)return new Set();
+ const vor=p.roh.filter(r=>r.at<=at&&r.hits).at(-1);return new Set([vor,...p.roh.filter(r=>r.at>at&&(!bis||r.at<bis))].flatMap(r=>r?.hits??[]));
+}
 /** Auswertung. „nurBullseye“ sind Fehler, bei denen Autodarts richtig lag. */
 export function ergebnis(p,active,{sicherung=null}={}){
  const l=aufnahmen(active),z={darts:0,bestaetigt:0,fehlend:0,doppelt:0,falscherSpieler:0,feldAutodarts:0,feldNurBullseye:0,feldUnklar:0,vonHand:0,klaerungen:p.ereignisse.filter(e=>e.typ==='klaerung').length,abweichungAutomatisch:0,ungewertet:0,doppeltGebucht:0},liste=[],ids=new Set();
  l.forEach((a,i)=>{
-  const h=hits(a),r=antwortVon(p,a),w=r?.wahr??null,naechste=l.slice(i+1).flatMap(x=>x.darts).find(d=>d.id&&p.wuerfe[d.id]),roh=rohStand(p,a,naechste?p.wuerfe[naechste.id].at:null);
+  const h=hits(a),r=antwortVon(p,a),w=r?.wahr??null,naechste=l.slice(i+1).flatMap(x=>x.darts).find(d=>d.id&&p.wuerfe[d.id]),bis=naechste?p.wuerfe[naechste.id].at:null,roh=rohStand(p,a,bis);
   z.darts+=h.length;z.vonHand+=a.darts.filter(d=>!d.id).length;for(const d of a.darts)if(d.id){if(ids.has(d.id))z.doppeltGebucht++;ids.add(d.id);}
   const auto=!roh||gleich(roh,h);if(!auto)z.abweichungAutomatisch++;
   if(w){
    z.bestaetigt+=w.length;z.fehlend+=Math.max(0,w.length-h.length);z.doppelt+=Math.max(0,h.length-w.length);if(r.spielerFalsch)z.falscherSpieler++;
-   for(let j=0;j<Math.min(w.length,h.length);j++)if(w[j]!==h[j])z[!roh?'feldUnklar':roh[j]===w[j]?'feldNurBullseye':'feldAutodarts']++;
+   const m=gemeldet(p,a,bis);for(const u of unterschiede(h,w))z[m.has(u.gewertet)?'feldAutodarts':m.has(u.wirklich)?'feldNurBullseye':'feldUnklar']++;
   }
   liste.push({spieler:a.spieler,gewertet:h,wirklich:w,autodarts:roh,automatischGleich:roh?auto:null,...(r?.spielerFalsch?{spielerFalsch:true}:{}),ids:a.darts.map(d=>d.id),fertig:a.fertig});
  });

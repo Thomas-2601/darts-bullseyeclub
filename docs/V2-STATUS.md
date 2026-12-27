@@ -65,6 +65,7 @@ Gelaufen am 27.12.2026 auf Commit `fec89ee`, einmal in `npm run release:testvers
 
 ## Nächster konkreter Arbeitsschritt
 
+- **Update und Rückweg:** 1.18.12 → 2.0.0 → 1.18.12 am 27.12.2026 auf `59c9477` geprobt (`npm run release:probe`, 3:49 min), mit Testdaten: 9 Partien, 30 Einheiten und 180 Würfe blieben erhalten.
 - **Offener Test:** Praxistest am Board, geführtes Spiel in der Testversion (`V2-ABNAHME.md`).
 - **Letzter geprüfter Code:** `fec89ee`, danach nur Unterlagen und Mindestzahlen der Tests.
 - **Uncommittete Änderungen:** keine.

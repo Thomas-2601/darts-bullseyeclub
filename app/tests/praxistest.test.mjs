@@ -54,6 +54,12 @@ test('Fehler werden der richtigen Seite zugeordnet und eine Korrektur stellt die
  const ohne={...x.db.active,actions:x.db.active.actions.slice(0,-1)};assert.equal(PT.ergebnis(x.p,ohne).zahlen.ungewertet,1);
  q=PT.antworte(x.p,x.db.active,l[0].key,{wahr:['S20','S20',PT.KEIN],spielerFalsch:true});r=PT.ergebnis(q,x.db.active);assert.equal(r.zahlen.doppelt,1);assert.equal(r.zahlen.falscherSpieler,1);
 });
+test('Abpraller in anderer Reihenfolge und Fehlerkennung rund um einen Neustart sind keine Fehler von BullseyeClub',async()=>{
+ const x=stand();await bisNeustart(x);let l=PT.aufnahmen(x.db.active);
+ x.p=PT.antworte(x.p,x.db.active,l[1].key,{wahr:['S1','S5','MISS']});let z=PT.ergebnis(x.p,x.db.active).zahlen;assert.deepEqual([z.feldAutodarts,z.feldNurBullseye,z.feldUnklar],[0,0,0]);
+ await x.wirf('S3','S2');x.neu();await x.takt(['S3','S2']);await x.takt(['S3','S2','S7']);l=PT.aufnahmen(x.db.active);
+ x.p=PT.antworte(x.p,x.db.active,l.at(-1).key,{wahr:['S3','S15','S7']});z=PT.ergebnis(x.p,x.db.active).zahlen;assert.deepEqual([z.feldAutodarts,z.feldNurBullseye,z.feldUnklar],[1,0,0]);
+});
 test('Übersprungene Schritte und zu wenige Darts ergeben nie „bestanden“',async()=>{
  const x=stand();await bisNeustart(x);for(const [k] of PT.ZIELE)x.p=PT.ueberspringe(x.p,k);
  assert.equal(PT.naechster(x.p,x.db.active).id,'rest');assert.equal(PT.ergebnis(x.p,x.db.active,{sicherung:{ok:true}}).urteil,'unvollständig');
