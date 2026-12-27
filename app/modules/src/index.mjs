@@ -81,3 +81,5 @@ export * from './training-evidence.mjs';
 export * from './training-plan-dynamik.mjs';
 export * from './trefferbild-auftrag.mjs';
 export * from './analyse.mjs';
+export * from './aussenwurf.mjs';
+export * from './trefferkarte.mjs';

@@ -790,3 +790,25 @@ body[data-page="play"] main>header{margin-bottom:14px}
 @media(min-width:2200px){.vb,.vb-fuss,.vb-laeuft{zoom:1.35;max-width:1560px}}
 @media(max-width:1000px){.vb{grid-template-columns:minmax(0,1fr)}.vb-start{position:static}.vb-spiele{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}}
 @media(max-width:480px){.vb-felder,.vb-felder.sechs,.vb-arten{grid-template-columns:repeat(2,minmax(0,1fr))}.vb-segment.gross button{flex-basis:100%}}
+/* Trefferkarte */
+.tk-ansichten{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.tk-ansichten button.on,.tk-steuer button.on,.tk-play button.on{border-color:var(--accent);color:var(--accent)}
+.form.tk-filter{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px 14px;align-items:end;max-width:none}.tk-mehr{margin:8px 0 14px}.tk-mehr[open]>summary{margin-bottom:10px}
+.tk-haupt{display:grid;grid-template-columns:minmax(0,3fr) minmax(280px,2fr);gap:28px;align-items:start}.tk-haupt.einspaltig{grid-template-columns:minmax(0,1fr)}.tk-links,.tk-rechts{min-width:0}
+@media(max-width:900px){.tk-haupt{grid-template-columns:minmax(0,1fr)}}
+.tk-svg{display:block;width:100%;max-width:min(100%,78vh);margin:0 auto;border-radius:14px;background:var(--surface-deep)}
+.tk-aussen{fill:var(--surface-deep)}.tk-d{fill:color-mix(in srgb,var(--panel) 55%,var(--surface-deep))}.tk-h{fill:var(--panel2)}.tk-r{fill:color-mix(in srgb,var(--text) 16%,var(--panel2))}.tk-d,.tk-h,.tk-r{stroke:var(--line);stroke-width:.6}
+.tk-zahl{fill:var(--muted);font-size:calc(14px*var(--e,1));font-weight:650;pointer-events:none}.tk-zahl.an{fill:var(--text)}
+.tk-ziel{fill:none;stroke:var(--text);stroke-width:calc(1.8px*var(--e,1));pointer-events:none}
+.tk-p{stroke:var(--surface-deep);stroke-width:calc(.8px*var(--e,1));cursor:pointer}.tk-p.ok,.tk-legende .ok{fill:var(--accent);background:var(--accent)}.tk-p.neben,.tk-legende .neben{fill:var(--series-2);background:var(--series-2)}.tk-p.frei,.tk-legende .frei{fill:var(--text);background:var(--text)}
+.tk-p{opacity:.85}.tk-p.neu,.tk-p.an{stroke:var(--text);stroke-width:calc(1.8px*var(--e,1));opacity:1}.tk-legende .neu{background:transparent;border:2px solid var(--text)}
+.tk-nr{fill:var(--text);font-weight:650;pointer-events:none}.tk-mitte{stroke:var(--text);stroke-width:calc(2.4px*var(--e,1));pointer-events:none;fill:none}.tk-kreis{fill:none;stroke:var(--text);stroke-dasharray:4 3;stroke-width:calc(1.4px*var(--e,1));pointer-events:none}.tk-weg{stroke:var(--text);stroke-width:calc(1.4px*var(--e,1))}.tk-fern{fill:var(--series-2);stroke:var(--text);stroke-width:.8}.tk-netz{fill:none;stroke:var(--line);stroke-width:.4}
+.tk-keil{fill:color-mix(in srgb,var(--series-2) var(--w),var(--surface-deep))}
+.tk-heat rect{opacity:.88}.tk-svg .h1,.tk-legende .h1{fill:color-mix(in srgb,var(--accent) 22%,var(--surface-deep));background:color-mix(in srgb,var(--accent) 22%,var(--surface-deep))}.tk-svg .h2{fill:color-mix(in srgb,var(--accent) 42%,var(--surface-deep))}.tk-svg .h3,.tk-legende .h3{fill:color-mix(in srgb,var(--accent) 62%,var(--surface-deep));background:color-mix(in srgb,var(--accent) 62%,var(--surface-deep))}.tk-svg .h4{fill:color-mix(in srgb,var(--accent) 82%,var(--surface-deep))}.tk-svg .h5,.tk-legende .h5{fill:color-mix(in srgb,var(--accent) 70%,var(--text));background:color-mix(in srgb,var(--accent) 70%,var(--text))}
+.tk-legende{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;margin:10px 0 4px}.tk-legende i{display:inline-block;width:13px;height:13px;border-radius:50%;margin-right:7px;vertical-align:-1px}
+.tk-hinweis{text-align:center;color:var(--muted);margin:4px 0 12px}.tk-steuer{justify-content:center;align-items:end}.tk-play{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin-top:12px}.tk-play input{accent-color:var(--accent);flex:1 1 160px;min-width:120px}.tk-play span{font-variant-numeric:tabular-nums}
+.tk-werte{width:100%;font-variant-numeric:tabular-nums}.tk-werte th{font-weight:500;text-align:left;color:var(--muted);vertical-align:top}.tk-werte td{text-align:right}.tk-werte td b{font-size:21px}.tk-werte td small{display:block;color:var(--muted)}
+.tk-sektoren{display:flex;flex-wrap:wrap;gap:8px}.tk-sektoren span{border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-variant-numeric:tabular-nums}.tk-wahl{border:1px solid var(--accent);border-radius:12px;padding:4px 16px 12px;margin-bottom:16px}
+.tk-paar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}@media(max-width:900px){.tk-paar{grid-template-columns:1fr}}
+.tk:fullscreen{overflow:auto;background:var(--bg);padding:24px}.tk:fullscreen .tk-svg{max-width:min(100%,82vh)}
+.gv-fern{fill:var(--bad);stroke:var(--text);stroke-width:1}
+.einheit-karte .ad-board{max-width:460px}.tk-voll{margin:10px 0}.tk-export{position:fixed;left:-3000px;top:0;width:1200px}.tk-export .tk-svg{width:1200px;max-width:none}

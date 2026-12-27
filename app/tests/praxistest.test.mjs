@@ -8,9 +8,10 @@ import * as PT from '../web/praxistest.mjs';
 import {createAutodartsSource} from '../tools/autodarts-source.mjs';
 import {servicesHandler} from '../tools/desktop-services.mjs';
 const spieler=['Spieler 1','Spieler 2'].map(name=>({name,bot:null}));
+const ORT={M20:{x:3,y:190},M5:{x:-60,y:178},M1:{x:60,y:178}};
 function stand(){
  let t=Date.parse('2026-12-27T18:00:00Z'),liste=[],weg=false,quelle;
- const neu=()=>quelle=createAutodartsSource({uhr:()=>t,fetcher:async()=>{if(weg)throw Error('weg');return {ok:true,json:async()=>({connected:true,status:'Throw',throws:liste.map(n=>({segment:{name:n==='MISS'?'Outside':n}}))})};}});neu();
+ const neu=()=>quelle=createAutodartsSource({uhr:()=>t,fetcher:async()=>{if(weg)throw Error('weg');return {ok:true,json:async()=>({connected:true,status:'Throw',throws:liste.map(n=>({segment:{name:n==='MISS'?'Outside':n},...(ORT[n]?{coords:ORT[n]}:{})}))})};}});neu();
  const x={db:S.fresh(),p:null,neu,trenne(){weg=true;},verbinde(){weg=false;},get quelle(){return quelle;},
   async takt(l=liste){liste=l;t+=1000;await quelle.pollOnce();const st=quelle.status(),g=W.eingang(x.db),vor=x.db,feed={status:st,events:quelle.journal(g.epoch===st.epoch?g.nr:0)};
    let n=W.empfange(x.db,feed,{jetzt:t});const v=W.eingang(n).warte.length?W.verarbeite(n,{modus:'spiel'}):{db:n,meldungen:[]};x.db=v.db;
@@ -34,13 +35,15 @@ test('Ganzer Test: alle Schritte, 50 bestätigte Darts, Ergebnis bestanden',asyn
  for(let i=0;i<12&&!x.p.ziele.gewonnen;i++){const r=W.lage(x.db.active).rest;await x.zug(...(r<=20?['S'+r]:r<=40?['S20','S'+(r-20)]:['S20','S20','S1']));}
  assert.ok(x.p.ziele.gewonnen,'gewonnen');assert.equal(PT.naechster(x.p,x.db.active).id,'korrektur');
  await x.takt(['S2']);await x.takt(['S3']);await x.takt(['S2']);await x.takt(['S2','S1']);await x.takt(['S2','S1','S1']);x.ja();await x.takt([]);assert.ok(x.p.ziele.korrektur);
+ assert.equal(PT.naechster(x.p,x.db.active).id,'aussen');await x.zug('M20','M5','M1');assert.deepEqual(x.p.ziele.aussen,{ok:true});
  assert.equal(PT.naechster(x.p,x.db.active).id,'neustart');
  await x.wirf('S1','S2');x.neu();await x.takt(['S1','S2']);await x.takt(['S1','S2']);assert.deepEqual(x.p.ziele.neustart,{ok:true});await x.takt(['S1','S2','S3']);x.ja();await x.takt([]);
  assert.equal(PT.naechster(x.p,x.db.active).id,'ausfall');
  await x.wirf('S4');x.trenne();await x.takt();assert.match(PT.naechster(x.p,x.db.active).text,/ist weg/);x.verbinde();await x.takt(['S4']);assert.ok(!x.p.ziele.ausfall);
  await x.takt(['S4','S1']);await x.takt(['S4','S1','S2']);x.ja();await x.takt([]);assert.ok(x.p.ziele.ausfall,'ausfall');
  for(let i=0;i<30&&PT.naechster(x.p,x.db.active).id!=='fertig';i++)await x.zug('S1','S2','S3');
- const r=PT.ergebnis(x.p,x.db.active,{sicherung:{ok:true}});assert.equal(r.urteil,'bestanden',JSON.stringify([r.zahlen,r.schritte]));assert.ok(r.zahlen.bestaetigt>=50);assert.equal(r.zahlen.abweichungAutomatisch,0);
+ const zeilen=W.archivAnwenden([],W.eingang(x.db).archiv),r=PT.ergebnis(x.p,x.db.active,{sicherung:{ok:true},archiv:zeilen});assert.equal(r.urteil,'bestanden',JSON.stringify([r.zahlen,r.schritte]));
+ assert.deepEqual(r.aussen.filter(a=>a.position).map(a=>[a.anzeige,a.vonAutodarts,a.ausPosition,a.quelle,a.gespeichert,a.bestaetigt]),[['M20',20,20,'autodarts',true,true],['M5',5,5,'autodarts',true,true],['M1',1,1,'autodarts',true,true]]);assert.equal(r.zahlen.aussenOhneSektor,1,'Fehlwurf ohne Angabe bleibt ohne Sektor');assert.ok(r.zahlen.bestaetigt>=50);assert.equal(r.zahlen.abweichungAutomatisch,0);
 });
 test('Fehler werden der richtigen Seite zugeordnet und eine Korrektur stellt die Frage neu',async()=>{
  const x=stand();await bisNeustart(x);const l=PT.aufnahmen(x.db.active);
@@ -74,4 +77,9 @@ test('Ergebnisdatei: nur in der Testversion, nur mit gültigem Namen, nie halb',
   assert.equal((await ruf(false,{id:'20261227-180000',inhalt:{a:1}}))[0],403);assert.equal((await ruf(true,{id:'../x',inhalt:{a:1}}))[0],400);assert.ok(!fs.existsSync(path.join(dir,'praxistest')));
   const [c,j]=await ruf(true,{id:'20261227-180000',inhalt:{a:1}});assert.equal(c,200);assert.deepEqual(JSON.parse(fs.readFileSync(j.datei,'utf8')),{a:1});assert.deepEqual(fs.readdirSync(path.join(dir,'praxistest')),['praxistest-20261227-180000.json']);
  }finally{fs.rmSync(dir,{recursive:true,force:true});}
+});
+test('Falsche M-Zahl und ein verlorener Sektor fallen im Ergebnis auf',async()=>{
+ const x=stand();await bisNeustart(x);await x.wirf('M20','M5','M1');const a=PT.offene(x.p,x.db.active)[0];x.p=PT.antworte(x.p,x.db.active,a.key,{sektorFalsch:true});
+ let r=PT.ergebnis(x.p,x.db.active);assert.equal(r.zahlen.sektorFalsch,1);assert.equal(r.zahlen.fehlend,0);assert.equal(r.urteil,'auffällig');assert.equal(r.aussen.at(-1).bestaetigt,false);
+ const zeilen=W.archivAnwenden([],W.eingang(x.db).archiv).map(({sektor,...z})=>z);r=PT.ergebnis(x.p,x.db.active,{archiv:zeilen});assert.equal(r.zahlen.sektorNichtGespeichert,3);
 });

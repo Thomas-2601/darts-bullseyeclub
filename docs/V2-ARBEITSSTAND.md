@@ -17,7 +17,15 @@ Auftragstext: `D:\Darts\Uebergabe\BullseyeClub-2.0_2026-12-27\01-URSPRUENGLICHER
 | 3 Verlässliche Statistik | AUTOMATISCH GEPRÜFT |
 | 4 Spielvorbereitung | AUTOMATISCH GEPRÜFT |
 | 5 Trainingscoach aus dem Trefferbild | AUTOMATISCH GEPRÜFT |
-| Gesamtprüfung, Benutzerwege, Bilder, Leistung | OFFEN |
+| Benutzerwege in der echten Oberfläche | AUTOMATISCH GEPRÜFT |
+| 6 Außenwürfe vollständig | AUTOMATISCH GEPRÜFT, MANUELLE HARDWAREPRÜFUNG OFFEN |
+| 7 Trefferkarte und räumliche Analyse | AUTOMATISCH GEPRÜFT |
+| 8 Highscoring | OFFEN |
+| 9 Doppeltraining | OFFEN |
+| 10 Verlorene Darts im 501 | OFFEN |
+| 11 Lernender Trainingsplan | OFFEN |
+| 12 Leistungsdashboard | OFFEN |
+| Gesamtprüfung, Bilder, Leistung | OFFEN |
 | Handbuch, Testversion, Selbstkontrolle, Prüfpaket | OFFEN |
 
 ## Paket 1
@@ -95,6 +103,23 @@ Neu: `app/modules/src/trefferbild-auftrag.mjs` (reine Rechnung), Anbindung in `a
 - Der Prüfstand `Stand` liegt jetzt in `app/tests/wurf-stand.mjs`, damit beide Testdateien ihn nutzen. Kein bestehender Fall wurde geändert.
 - Das simulierte Board der Oberflächenprüfung meldet zu jedem Feld eine Position, wie das echte.
 
+## Paket 6
+
+Vorher ging der Außensektor verloren: Aus „M20“ mit eigenem Außenbereich wurde nur MISS, der reine Name „M20“ galt als unlesbar. Weitere bestätigte Fehler: Stellen weiter als das Doppelte des Boardradius landeten nahe am Bull. Darts nach einem Überwerfen führten dazu, dass eine ganze Partie in der Statistik ihre Positionen verlor. Trefferkarte und Bildexport schnitten Darts ab 205 mm ab. Die Karte im Training zeigte 30 Punkte, nannte aber alle.
+
+- `app/modules/src/aussenwurf.mjs`: Sektor von Autodarts, sonst aus der Position. Bei Widerspruch gibt es keinen Sektor, der Dart zählt trotzdem. Toleranz an der Sektorgrenze 5 mm.
+- Quelle, Wurfeingang und Archiv führen `sektor`, `abpraller` und `nr` (Nummer des Darts in der Einheit). Alte Zeilen ohne diese Felder bleiben lesbar.
+- Im Spiel steht M20 statt MISS, sobald der Sektor bekannt ist. Übung und Trefferkarte zeigen die Vollständigkeit.
+- Praxistest: neuer Schritt „Drei Außenwürfe mit Sektor“. Die Ergebnisdatei nennt je Außenwurf Meldung, Position, abgeleiteten Sektor, Anzeige und ob er gespeichert ist.
+- Offen: Wie Autodarts Desktop einen Außenwurf benennt, ist am echten Board noch nicht belegt. Belegt ist nur, dass 15 echte Fehlwürfe alle eine Position hatten.
+
+## Paket 7
+
+- `app/modules/src/trefferkarte.mjs` rechnet, `app/web/trefferkarte-ansicht.mjs` zeichnet. Seite „Trefferbild“ mit sieben Ansichten.
+- Alle Zahlen gelten für dieselbe Auswahl wie das Bild. Gezeichnet werden höchstens 1.500 Punkte, der Export enthält jeden.
+- Künstlicher Spieler für Tests, Bilder und Prüfpaket: `app/tests/kuenstlich.mjs`.
+- Prüfungen: `modules/tests/trefferkarte.test.mjs`, `tests/aussenwurf.test.mjs`, `desktop/test/ui/karte.test.mjs`.
+
 ## Nächster Schritt
 
-Paket 5.
+Paket 8.

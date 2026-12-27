@@ -127,8 +127,10 @@ export function empfange(db,{status,events=[]}={},{jetzt=Date.now(),erster=false
 // Übernehmen gestrichen. Doppelt ausgeführt ergeben sie dasselbe.
 const auftrag=(g,...x)=>({...g,archiv:[...g.archiv,...x]});
 function zeile(ev,l,art,opt,extra={}){
- const pos=ev.pos?(opt.position?opt.position(ev.pos):{x:ev.pos.x,y:ev.pos.y}):null;
- return {op:'neu',row:{id:ev.id,t:ev.at,hit:ev.hit,pos,spieler:l?.spielerId??null,art,...(l?{sitzung:l.id,spiel:l.spiel,...(l.leg?{leg:l.leg}:{})}:{}),aufnahme:ev.aufnahme??null,dart:ev.dart??null,...(l?.rest!=null?{rest:l.rest}:{}),...(l?.ziel?{ziel:l.ziel}:{}),...(opt.kalibrierung?{kal:opt.kalibrierung}:{}),quelle:'autodarts',rev:0,...extra}};
+ const gemessen=ev.pos?(opt.position?opt.position(ev.pos):{x:ev.pos.x,y:ev.pos.y}):null;
+ // Ein Fehlwurf mitten im Board oder ein Treffer weit daneben ist kein Messwert (etwa ein Abpraller). Die Stelle bleibt nur als Notiz.
+ const pos=gemessen&&!M.stelleUnbrauchbar(ev.hit,gemessen)?gemessen:null;
+ return {op:'neu',row:{id:ev.id,t:ev.at,hit:ev.hit,...(ev.hit==='MISS'&&M.gueltigerSektor(ev.sektor)?{sektor:ev.sektor}:{}),pos,...(gemessen&&!pos?{posUnklar:gemessen}:{}),...(ev.abpraller?{abpraller:true}:{}),spieler:l?.spielerId??null,art,...(l?{sitzung:l.id,spiel:l.spiel,...(l.leg?{leg:l.leg}:{})}:{}),aufnahme:ev.aufnahme??null,dart:ev.dart??null,...(l?.rest!=null?{rest:l.rest}:{}),...(l?.ziel?{ziel:l.ziel}:{}),...(opt.kalibrierung?{kal:opt.kalibrierung}:{}),quelle:'autodarts',rev:0,...extra}};
 }
 const frei=(g,ev,art,opt)=>auftrag(erledige(g,ev.id),zeile(ev,null,art,opt));
 export function archivAnwenden(rows,auftraege){
@@ -136,7 +138,9 @@ export function archivAnwenden(rows,auftraege){
  for(const x of auftraege){
   if(x.op==='neu'){if(!m.has(x.row.id))m.set(x.row.id,x.row);continue;}
   const r=m.get(x.ref);if(!r)continue;
-  if(x.op==='korrektur'&&r.hit!==x.hit)m.set(x.ref,{...r,hit:x.hit,pos:x.pos!==undefined?x.pos:stellePasst(r.pos,x.hit)?r.pos:null,urspruenglich:r.urspruenglich??r.hit,rev:(r.rev??0)+1});
+  // Nach einer Berichtigung gilt nur ein Sektor, der zum neuen Feld gemeldet wurde. Der alte beschreibt einen anderen Wurf.
+  if(x.op==='korrektur'&&r.hit!==x.hit){const {sektor:_,...ohne}=r;m.set(x.ref,{...ohne,hit:x.hit,...(x.hit==='MISS'&&M.gueltigerSektor(x.sektor)?{sektor:x.sektor}:{}),pos:x.pos!==undefined?(x.pos&&!M.stelleUnbrauchbar(x.hit,x.pos)?x.pos:null):stellePasst(r.pos,x.hit)?r.pos:null,urspruenglich:r.urspruenglich??r.hit,rev:(r.rev??0)+1});}
+  if(x.op==='sektor'&&r.hit==='MISS'&&r.sektor!==x.sektor&&M.gueltigerSektor(x.sektor))m.set(x.ref,{...r,sektor:x.sektor,rev:(r.rev??0)+1});
   if(x.op==='zurueck'&&!r.zurueck)m.set(x.ref,{...r,zurueck:true,rev:(r.rev??0)+1});
  }
  return [...m.values()];
@@ -245,7 +249,7 @@ function schritt(db,ev,opt,meldungen,bull){
   if(!ev.ref)return weiter(db,g);
   const l=a?lage(a):null,i=l?stelle(a,g,l,ev.ref):-1,b=(g.brett??[]).find(x=>x.ref===ev.ref);
   if(b&&ev.typ==='korrektur')g=merkeBrett(g,ev.ref,{hit:ev.hit,pos:ev.pos??b.pos},ev.at);
-  const op=ev.typ==='korrektur'?{op:'korrektur',ref:ev.ref,hit:ev.hit,...(ev.pos?{pos:opt.position?opt.position(ev.pos):ev.pos}:{})}:{op:'zurueck',ref:ev.ref};
+  const op=ev.typ==='korrektur'?{op:'korrektur',ref:ev.ref,hit:ev.hit,...(ev.sektor?{sektor:ev.sektor}:{}),...(ev.pos?{pos:opt.position?opt.position(ev.pos):ev.pos}:{})}:{op:'zurueck',ref:ev.ref};
   if(i<0)return weiter(db,auftrag(g,op)); // freier Wurf oder schon zurückgenommen: nur das Archiv betrifft es
   if(ev.typ==='entfernt')return neuerFall(db,g,ev,'entfernt',l);
   let neu=null;try{neu=ersetze(a,l.eintraege[i].aktion,ev.hit);}catch{}
@@ -255,6 +259,7 @@ function schritt(db,ev,opt,meldungen,bull){
   const mitOp=mit(db,auftrag(g,op)),d=neuePosition(angleichen(mitOp,{...mitOp,active:neu}),op);
   return weiter(d,eingang(d));
  }
+ if(ev.typ==='sektor')return weiter(db,ev.ref?auftrag(g,{op:'sektor',ref:ev.ref,sektor:ev.sektor}):g);
  if(ev.typ==='ausfall'){if(!ruht)meldungen.push({art:'ausfall',dauerMs:ev.dauerMs});return weiter(db,g);}
  if(ruht)return weiter(db,{...g,zug:null});
  const l=lage(a);
@@ -302,7 +307,7 @@ function verknuepfe(db,g,l,zug,liste,ev,opt){
  const darts=amBoard(g,l,zug,liste);let r={db,g};
  darts.forEach((e,i)=>{const d=liste[i],ref=refDart(g,l,e);
   if(ref)r.g=merkeBrett(merkeAlias(r.g,d.id,ref),ref,d,ev.at);
-  else if(d.id&&!e.bot)r=koppeln(r.db,r.g,r.db.active,l,e,{id:d.id,at:ev.at,hit:d.hit,pos:d.pos,epoch:ev.epoch,aufnahme:ev.aufnahme,dart:e.nr},opt);});
+  else if(d.id&&!e.bot)r=koppeln(r.db,r.g,r.db.active,l,e,{id:d.id,at:ev.at,hit:d.hit,sektor:d.sektor,pos:d.pos,epoch:ev.epoch,aufnahme:ev.aufnahme,dart:e.nr},opt);});
  return {db:r.db,g:l.art==='training'?r.g:{...r.g,zug:{sitzung:l.id,epoch:ev.epoch,aufnahme:ev.aufnahme,start:zug[0].zug}}};
 }
 function uebungNachLuecke(db,g,ev,l,liste,opt,neustart){
@@ -342,8 +347,8 @@ function koppeln(db,g,a,l,e,ev,opt){
  let active=ersetze(a,e.aktion,e.hit,ev.id);const training=l.art==='training';
  const wer=training?{...l,ziel:lage({...a,session:{...a.session,events:a.session.events.slice(0,e.aktion)}}).ziel}:{...l,spielerId:e.spielerId,leg:e.leg??l.leg,rest:null};
  // Zählt der Eintrag von Hand, passt die gemeldete Position nicht zum Feld. Dann lieber keine Position als eine falsche.
- const gewertet={...ev,hit:e.hit,...(e.hit!==ev.hit?{pos:null}:{})};
- let n=auftrag(merkeBrett(erledige(g,ev.id),ev.id,ev),zeile(gewertet,wer,l.art,opt));
+ const gewertet={...ev,hit:e.hit,...(e.hit!==ev.hit?{pos:null,sektor:null}:{})};
+ let n=auftrag(merkeBrett(erledige(g,ev.id),ev.id,ev),zeile(gewertet,wer,l.art,opt,{nr:training?e.aktion+1:l.eintraege.findIndex(x=>x.aktion===e.aktion)+1}));
  if(training)n={...n,training:{sitzung:l.id,refs:refsMit(n,l,e.aktion,ev.id)}};
  else{
   n={...n,zug:{sitzung:l.id,epoch:ev.epoch,aufnahme:ev.aufnahme,start:e.zug}};
@@ -383,7 +388,7 @@ function gebucht(db,g,a,l,ev,opt,meldungen,extra={}){
  try{active=buche(a,ev.hit,ev.id,l.art==='match'?opt.ziel??null:null);}
  catch(e){return neuerFall(db,g,ev,'nicht-buchbar',l,{fehler:String(e.message).slice(0,200)});}
  const wer=opt.ziel&&l.art==='match'?{...l,ziel:opt.ziel}:l;
- let n=auftrag(merkeBrett(erledige(g,ev.id),ev.id,ev),zeile(ev,wer,l.art,opt,extra));
+ let n=auftrag(merkeBrett(erledige(g,ev.id),ev.id,ev),zeile(ev,wer,l.art,opt,{nr:l.eintraege.length+1,...extra}));
  if(l.art==='training')n={...n,training:{sitzung:l.id,refs:refsMit(n,l,a.session.events.length,ev.id)}};
  else n={...n,zug:{sitzung:l.id,epoch:ev.epoch,aufnahme:ev.aufnahme,start:l.zug}};
  if(!ev.nachgeholt&&n.ausfall?.offen===false)n={...n,ausfall:null};
@@ -426,8 +431,8 @@ function wege(db,f,daten={},opt={}){
  const bookListe=(d,hits)=>{let x=d;hits.forEach((h,i)=>{
   let y=lage(x.active);while(y.bot&&!y.fertig){x={...x,active:x.active.kind==='mode'?V.modeAction(x.active,{type:'bot'}):S.matchAction(x.active,{type:'bot'})};y=lage(x.active);}
   if(y.fertig)throw Error('Das Spiel ist dann schon beendet.');
-  const id=h.id??f.id+':'+i,e={id,at:f.at,hit:h.hit,pos:h.pos,aufnahme:f.aufnahme,dart:y.art==='training'?(f.jetzt?.indexOf(h)??i)+1:y.darts+1};
-  let n=auftrag(merkeBrett(eingang(x),id,h,f.at),zeile(e,y,y.art,opt,{geklaert:true})),active=buche(x.active,h.hit,id);const pos=n.archiv.at(-1).row.pos;
+  const id=h.id??f.id+':'+i,e={id,at:f.at,hit:h.hit,sektor:h.sektor,pos:h.pos,aufnahme:f.aufnahme,dart:y.art==='training'?(f.jetzt?.indexOf(h)??i)+1:y.darts+1};
+  let n=auftrag(merkeBrett(eingang(x),id,h,f.at),zeile(e,y,y.art,opt,{geklaert:true,nr:y.eintraege.length+1})),active=buche(x.active,h.hit,id);const pos=n.archiv.at(-1).row.pos;
   if(y.art==='match'&&pos)active=mitPosition(active,y.eintraege.length+1,id,h.hit,pos);
   if(y.art==='training')n={...n,training:{sitzung:l.id,refs:refsMit(n,l,y.darts,id)}};
   x=mit({...x,active},n);});return x;};

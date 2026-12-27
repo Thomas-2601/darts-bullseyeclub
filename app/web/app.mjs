@@ -7,6 +7,7 @@ import {navIcon} from './icons.mjs';
 import {coachAnsicht,aufgabeText} from './coach-ansicht.mjs';
 import {spielModell,spielHtml,ansichtSchluessel} from './spiel-ansicht.mjs';
 import {berichtAnsicht} from './bericht-ansicht.mjs';
+import {trefferkarteAnsicht,TK_START} from './trefferkarte-ansicht.mjs';
 import {CHANGELOG} from './changelog-data.mjs';
 import * as E from '../engine/src/engine/index.js';
 import * as M from '../modules/src/index.mjs';
@@ -430,12 +431,12 @@ function matchBoardCard(){
  return card('Trefferkarte aller Spiele','<div class="ad-board zoomable">'+(pos.length?gvBoardSvg(pos,[],{cls:'ad-svg'}):'')+'<small class="muted">'+(pos.length?pos.length+' Darts mit Position':'Positionen fehlen bei diesen Darts')+' · insgesamt '+n+' Darts</small></div><p>'+top+'</p>');
 }
 // Trefferkarte vergrößern, als Bild speichern oder kopieren
-async function svgPng(svg){
- for(const el of [svg,...svg.querySelectorAll('*')]){const c=getComputedStyle(el);el.setAttribute('style','fill:'+c.fill+';stroke:'+c.stroke+';stroke-width:'+c.strokeWidth+';opacity:'+c.opacity);}
+async function svgPng(svg,zeilen=[]){
+ for(const el of [svg,...svg.querySelectorAll('*')]){const c=getComputedStyle(el);el.setAttribute('style','fill:'+c.fill+';stroke:'+c.stroke+';stroke-width:'+c.strokeWidth+';stroke-dasharray:'+c.strokeDasharray+';opacity:'+c.opacity+';font:'+c.font+';text-anchor:'+c.textAnchor);}
  svg.setAttribute('xmlns','http://www.w3.org/2000/svg');svg.setAttribute('width','1200');svg.setAttribute('height','1200');
  const xml=new XMLSerializer().serializeToString(svg);
  const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml);await img.decode();
- const cv=document.createElement('canvas');cv.width=1200;cv.height=1200;const x=cv.getContext('2d');x.fillStyle='#101410';x.fillRect(0,0,1200,1200);x.drawImage(img,0,0,1200,1200);
+ const kopf=zeilen.length?110:0,cv=document.createElement('canvas');cv.width=1200;cv.height=1200+kopf;const x=cv.getContext('2d');x.fillStyle='#101410';x.fillRect(0,0,1200,1200+kopf);zeilen.forEach((z,i)=>{x.fillStyle='#eef3e8';x.font=(i?'24px ':'bold 34px ')+'system-ui';x.fillText(z,30,46+i*40,1140);});x.drawImage(img,0,kopf,1200,1200);
  svg.setAttribute('width','100%');svg.removeAttribute('height');
  return new Promise(res=>cv.toBlob(res,'image/png'));
 }
@@ -704,12 +705,20 @@ function bullApply(a,m,winner,why){
 }
 // ---- Laufendes Spiel: Spielstand aus spiel-ansicht.mjs, daneben Eingabe oder Auswertung ----
 const BA=berichtAnsicht({esc,btn,card,CH});
+const TK=trefferkarteAnsicht({esc,btn,card,CH,choices});
 let berichtLeg=null,berichtSchritt=null;
 const berichtNeu=()=>{berichtLeg=null;berichtSchritt=null;};
 // Gespeicherte Partie zum Matchbericht: freies Spiel oder Partie aus Liga und Pokal
 const gespeichert=id=>db.matches.find(x=>x.id===id)?.record??db.competitions.flatMap(c=>c.fixtures??[]).find(f=>f.id===id&&f.result)?.result.record;
 const ansichtVon=a=>ZUSCHAUER?'tv':profilWert('ansicht',{})[ansichtSchluessel(a)]??(pref('tvView',false)&&a.kind==='match'?'tv':'standard');
-function spielTeile(a,{titel=null}={}){const o=spielModell(a,{titel,name:db.profile.name}),ansicht=ansichtVon(a);return {a,o,ansicht,stand:spielHtml(o,{esc,ansicht,umschalter:!ZUSCHAUER,schreibgeschuetzt:ZUSCHAUER})};}
+// Außenwurf mit bekanntem Sektor heißt im Spiel M20 statt MISS. akt: Aktion oder Wurf der laufenden Einheit.
+function aussenFeld(a){
+ let m=null;return akt=>{
+  m??=new Map(einheitZeilen(a.kind==='training'?a.session.id:a.id).filter(r=>r.hit==='MISS'&&!r.zurueck).map(r=>[a.kind==='training'?r.nr:r.id,r]));
+  let k=akt+1;if(a.kind!=='training'){try{k=JSON.parse(a.actions?.[akt]?.cameraEvent??'null')?.[1];}catch{k=null;}}
+  const r=m.get(k),f=r?M.feldMitSektor(r):null;return f==='MISS'?null:f;};
+}
+function spielTeile(a,{titel=null}={}){const o={...spielModell(a,{titel,name:db.profile.name}),aussen:aussenFeld(a)},ansicht=ansichtVon(a);return {a,o,ansicht,stand:spielHtml(o,{esc,ansicht,umschalter:!ZUSCHAUER,schreibgeschuetzt:ZUSCHAUER})};}
 const eingabeArt=()=>adOn?'ad':pref('camDetect',true)&&labBase()?'cam':'manual';
 const eingabeWahl=()=>{const m=eingabeArt();return '<div class="mode-switch" role="group" aria-label="Eingabeart"><small class="muted">Eingabe</small><div class="mode-seg">'+[['ad','Autodarts','mode-ad'],['cam','Eigene Kamera','mode-cam'],['manual','Manuelle Eingabe','mode-manual']].map(([k,t,a])=>'<button data-action="'+a+'" class="'+(k===m?'on':'')+'" aria-pressed="'+(k===m)+'">'+t+'</button>').join('')+'</div></div>';};
 /** neben: Eingabe und Details (Standard). fokus: nur das Nötigste. analyse: Auswertung. unten: unter dem Spielstand. */
@@ -762,6 +771,36 @@ function modeView(a){
  const ein=bot?card('Computer','<p>Computer wirft automatisch …</p>'+btn('bot','Computer jetzt werfen')):card('Eingabe',manualOr(keypad()));
  return seite(t,{unten:regel,neben:ein+wurfBoard()+verlauf()+fixPanel(a),analyse:verlauf()+wurfBoard()});
 }
+// ---- Trefferkarte ----
+let tk={...TK_START,filter:{...TK_START.filter}},tkCache=null,tkTimer=null;
+const karteLaufend=()=>{const x=db.active;if(x?.kind==='match'&&S.replay(x).log.length)return {partien:[{id:x.id,date:S.now(),playerIds:x.playerIds,record:E.toRecord(S.replay(x)),positions:x.positions??[]}]};if(x?.kind==='training'&&x.session.events.length)return {training:[{...x.session,endedAt:S.now()}]};return {};};
+// Alle Würfe eines Spielers einschließlich der laufenden Einheit. Die laufende zählt nur hier, nicht in den Statistiken.
+function karteDaten(){
+ const leute=[db.profile,...db.friends],wer=leute.some(p=>p.id===tk.spieler)?tk.spieler:db.profile.id,rev=coachWuerfe(),key=[db.matches,db.trainingSessionsV1,db.active,wer,rev?.length,rev?.at(-1),tk.tage,tk.quelle,heuteTag()];
+ if(!tkCache||tkCache.key.some((x,i)=>x!==key[i])){const l=karteLaufend();tkCache={key,alle:M.wurfliste({partien:[...db.matches,...(l.partien??[])],training:[...(db.trainingSessionsV1??[]),...(l.training??[])],wuerfe:rev},{playerId:wer,asOf:S.now(),tage:+tk.tage||null,quelle:tk.quelle}).wuerfe};}
+ const wechsel=wer===db.profile.id?dartWechsel():[],namen=new Map((db.equipmentSetups??[]).map(e=>[e.id,e.name])),alle=tkCache.alle,auswahl=M.filtereWuerfe(alle,tk.filter,{wechsel}),x=tk.filter.einheit&&alle.find(w=>w.partie===tk.filter.einheit);
+ return {leute,wer,alle,auswahl,setups:[...new Set(wechsel.map(w=>w.id))].map(i=>[i,namen.get(i)??'Setup']),einheit:x?x.t.slice(8,10)+'.'+x.t.slice(5,7)+'., '+(x.quelle==='match'?'Match '+x.modus:M.MODES[x.modus]):''};
+}
+const tkStopp=()=>{clearInterval(tkTimer);tkTimer=null;tk.laeuft=false;};
+function tkAbspielen(){
+ if(tk.laeuft){tkStopp();return render();}
+ const n=karteDaten().auswahl.length;if(!n)return;tk.laeuft=true;tk.schritt=tk.schritt==null||tk.schritt>=n?1:tk.schritt;
+ tkTimer=setInterval(()=>{const l=page==='camera'?karteDaten().auswahl.length:0;if(!l||tk.schritt>=l){tkStopp();if(l)render();return;}tk.schritt++;render();},Math.max(120,Math.min(700,20000/n)));render();
+}
+// Der Export zeigt immer jeden Punkt der Auswahl, unabhängig vom Ausschnitt auf dem Bildschirm.
+async function tkBild(){
+ const d=karteDaten(),name=d.leute.find(p=>p.id===d.wer)?.name??'',b=TK.exportBild(d.auswahl,tk,tk.filter.ziel,name),h=document.createElement('div');h.className='tk-export';h.innerHTML=b.svg;document.body.appendChild(h);
+ try{const png=await svgPng(h.firstChild,b.zeilen),a=document.createElement('a');a.href=URL.createObjectURL(png);a.download='trefferkarte-'+heuteTag()+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);notice('Bild gespeichert: '+b.anzahl+' von '+b.orte+' Positionen.');}finally{h.remove();}
+}
+function oeffneKarte(f={},x={}){tkStopp();tk={...tk,schritt:null,wahl:null,...x,filter:{...TK_START.filter,...f}};go('camera');}
+// Archiv samt noch nicht geschriebener Aufträge, einschließlich zurückgenommener Würfe
+const einheitZeilen=id=>W.archivAnwenden(archiv?.rows()??[],W.eingang(db).archiv).filter(r=>r.sitzung===id);
+const einheitWuerfe=s=>M.wurfliste({training:[{...s,endedAt:s.endedAt??S.now()}],wuerfe:einheitZeilen(s.id).filter(r=>!r.zurueck)},{playerId:s.playerId,asOf:S.now()}).wuerfe;
+// Trefferkarte und Vollständigkeit einer Übung: alle Darts der Einheit, auch nach einem Neustart der App
+function einheitKarte(s,{gross=false}={}){
+ const l=einheitWuerfe(s),orte=l.filter(w=>w.pos),ziel=typeof s.config.target==='string'?s.config.target:null,b=TK.bild(l,{st:{...TK_START,zoom:'auto',nummern:orte.length<=12},ziel,k:M.kartenKennzahlen(l),art:'karte'}),v=M.vollstaendigkeit({darts:s.events,zeilen:einheitZeilen(s.id),dargestellt:b.gezeigt});
+ return (orte.length?'<div class="ad-board'+(gross?' big':'')+' zoomable" title="Anklicken zum Vergrößern">'+b.svg+'<small class="muted">'+b.gezeigt+' von '+l.length+' Darts sichtbar'+(b.fern?', '+b.fern+' weiter draußen':'')+(l.length-orte.length?', '+(l.length-orte.length)+' ohne Position':'')+'</small></div>':'')+TK.vollstaendig(v);
+}
 // ---- Analysezentrum ----
 let an={tage:30,quelle:'alle',modus:'alle',ziel:null,dart:0,spieler:null};
 let anCache=null;
@@ -782,7 +821,7 @@ function analyseZentrum(){
  const vert=Object.entries(z.verteilung).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([f,n])=>'<div class="row between"><span>'+(f==='MISS'?'Fehlwurf':esc(f))+'</span><b>'+n+' · '+Math.round(100*n/z.n)+' %</b></div>').join('');
  const text=an.ziel?(z.n?'<p><b>'+z.treffer+' von '+z.n+'</b> bestätigten Zielversuchen auf '+esc(an.ziel)+' getroffen ('+Math.round(100*z.treffer/z.n)+' %). Fehlversuche sind eingerechnet.</p>':'<p>Kein bestätigter Zielversuch auf '+esc(an.ziel)+' in dieser Auswahl.</p>')+(z.chancen.length?'<p class="muted">'+(z.chancen.length===1?'Eine Finishchance':z.chancen.length+' Finishchancen')+' ohne bekanntes Ziel, zählen nicht zur Quote.</p>':'')+(z.ohneZiel?'<p class="muted">'+z.ohneZiel+' Feldtreffer in '+esc(an.ziel)+' ohne bekanntes Ziel'+(z.chancen.some(w=>w.feld===an.ziel)?', auch aus Finishchancen':'')+'. Sie zählen nicht als Zielversuch.</p>':''):'<p>Alle '+z.n+' Würfe. Tippe ein Feld an, um nur Würfe auf dieses Ziel zu sehen.</p>';
  const brett='<div class="an-board" id="analyse-board"><div>'+BA.board({ziel:an.ziel,punkte:z.mitPosition,zaehlung:zaehl})+'<small class="muted">'+(z.mitPosition.length?z.mitPosition.length+' von '+z.n+' Würfen mit Position':'Keine Positionen in dieser Auswahl, nur Feldzählung')+'</small></div><div><h3>'+(an.ziel?'Ziel '+esc(an.ziel):'Trefferbild')+'</h3>'+text+vert+'</div></div>';
- const artName={versuch:'Zielversuch',chance:'Finishchance',treffer:'Feldtreffer'},alleZeilen=an.ziel?d.wuerfe.filter(w=>(!an.dart||w.dart===an.dart)&&M.grundlage(w,an.ziel)):z.wuerfe,proben=alleZeilen.slice(-60).reverse(),liste='<details'+(an.offen&&an.ziel?' open':'')+'><summary>Zugrunde liegende Würfe ('+alleZeilen.length+')</summary><div class="scroll"><table class="mini"><tr><th>Tag</th><th>Quelle</th><th>Dart</th><th>Ziel</th><th>Getroffen</th><th>Rest</th>'+(an.ziel?'<th>Zählt als</th>':'')+'</tr>'+proben.map(w=>'<tr><td>'+esc(w.t.slice(0,10))+'</td><td>'+(w.quelle==='match'?esc(w.modus):esc(M.MODES[w.modus]))+'</td><td>'+w.dart+'</td><td>'+esc(w.ziel??'–')+'</td><td>'+(w.feld==='MISS'?'Fehl':esc(w.feld))+'</td><td>'+(w.rest??'–')+'</td>'+(an.ziel?'<td>'+artName[M.grundlage(w,an.ziel)]+(M.grundlage(w,an.ziel)==='chance'&&w.feld===an.ziel?', Feldtreffer':'')+'</td>':'')+'</tr>').join('')+'</table></div>'+(alleZeilen.length>60?'<small class="muted">Die letzten 60.</small>':'')+'</details>';
+ const artName={versuch:'Zielversuch',chance:'Finishchance',treffer:'Feldtreffer'},alleZeilen=an.ziel?d.wuerfe.filter(w=>(!an.dart||w.dart===an.dart)&&M.grundlage(w,an.ziel)):z.wuerfe,proben=alleZeilen.slice(-60).reverse(),liste='<details'+(an.offen&&an.ziel?' open':'')+'><summary>Zugrunde liegende Würfe ('+alleZeilen.length+')</summary><div class="scroll"><table class="mini"><tr><th>Tag</th><th>Quelle</th><th>Dart</th><th>Ziel</th><th>Getroffen</th><th>Rest</th>'+(an.ziel?'<th>Zählt als</th>':'')+'</tr>'+proben.map(w=>'<tr><td>'+esc(w.t.slice(0,10))+'</td><td>'+(w.quelle==='match'?esc(w.modus):esc(M.MODES[w.modus]))+'</td><td>'+w.dart+'</td><td>'+esc(w.ziel??'–')+'</td><td>'+(w.feld==='MISS'?w.sektor?'M'+w.sektor:'Fehl':esc(w.feld))+'</td><td>'+(w.rest??'–')+'</td>'+(an.ziel?'<td>'+artName[M.grundlage(w,an.ziel)]+(M.grundlage(w,an.ziel)==='chance'&&w.feld===an.ziel?', Feldtreffer':'')+'</td>':'')+'</tr>').join('')+'</table></div>'+(alleZeilen.length>60?'<small class="muted">Die letzten 60.</small>':'')+'</details>';
  return card('Analyse',filter+kopf+(leg.length>1?'<h3>Average je Leg</h3>'+CH.lineChart({h:220,max:Math.max(60,20*Math.ceil(Math.max(...leg.map(x=>x.w))/20)),labels:leg.map(x=>x.t.slice(8,10)+'.'+x.t.slice(5,7)+'.'),series:[{name:'Average',color:'var(--accent)',points:leg.map((x,i)=>({x:i,y:x.w,tip:x.t.slice(0,10)+': '+BA.n1(x.w)+' in '+x.d+' Darts'+(x.won?', gewonnen':'')}))}]}):'')+brett+(an.ziel&&an.quelle==='alle'&&an.modus==='alle'?BA.gegen(M.uebungGegenMatch(d.wuerfe,an.ziel,an.dart)):'')+liste+klassen+'<h3>Doppel</h3>'+BA.matrix(mat,an.ziel)+(k.darts?BA.situationen(M.situationen(d.legs)):''),'breit')+BA.abend(M.abendBericht(db.matches,{asOf:S.now()}))+eloKarte();
 }
 function eloKarte(){const l=M.eloListe(db.matches);return l.length<2?'':card('Elo unter Freunden','<table><tr><th>#</th><th>Spieler</th><th>Wert</th><th>Duelle</th><th>Siege</th></tr>'+l.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(x.name)+'</td><td><b>'+Math.round(x.wert)+'</b></td><td>'+x.spiele+'</td><td>'+x.siege+'</td></tr>').join('')+'</table><p class="muted">Nur beendete X01-Duelle zwischen zwei Menschen. Start 1500, höchstens 24 Punkte je Duell. Nach Korrekturen neu gerechnet.</p>');}
@@ -911,7 +950,7 @@ function abschlussKarte(){
  if(!letzteEinheit)return '';const s=(db.trainingSessionsV1??[]).find(x=>x.id===letzteEinheit.id&&x.playerId===db.profile.id);if(!s)return '';
  const mass=M.uebungsMass(s,M.evaluate(s));if(!mass.nenner)return '';
  const ohne=new Set(M.einwerfenIds(eigenePlaene())),frueher=(db.trainingSessionsV1??[]).filter(x=>x.playerId===db.profile.id&&x.id!==s.id&&!ohne.has(x.id)&&Date.parse(x.endedAt)<Date.parse(s.endedAt)&&Date.parse(x.endedAt)>=Date.parse(s.endedAt)-28*864e5).map(x=>M.uebungsMass(x,M.evaluate(x))).filter(x=>x.key===mass.key&&x.nenner),n=frueher.reduce((a,x)=>a+x.nenner,0),st=planStand();
- return CA.abschluss({session:s,mass,vorher:n?(mass.einheit==='%'?100:1)*frueher.reduce((a,x)=>a+x.zaehler,0)/n:null,kennzahl:coachDaten().uebungen.find(u=>u.key===mass.key),naechste:st&&!st.program.pause?st.naechste:null,planGrund:letzteEinheit.planGrund,auftrag:auftragErgebnis(s,mass),heute:heuteTag()});
+ return CA.abschluss({session:s,mass,vorher:n?(mass.einheit==='%'?100:1)*frueher.reduce((a,x)=>a+x.zaehler,0)/n:null,kennzahl:coachDaten().uebungen.find(u=>u.key===mass.key),naechste:st&&!st.program.pause?st.naechste:null,planGrund:letzteEinheit.planGrund,auftrag:auftragErgebnis(s,mass),karte:einheitKarte(s)+btn('tk-einheit:'+s.id,'Trefferbild auswerten','quiet'),heute:heuteTag()});
 }
 // Was die gerade beendete Einheit für den Auftrag bedeutet: Messwerte dieser einen Einheit, Stand seit dem Start, neuer oder beendeter Auftrag.
 function auftragErgebnis(s,mass){
@@ -1211,8 +1250,7 @@ function trainingTail(a,s,r){
  if(r.done)return card('Training beendet',`<p>${r.darts} Darts · Score ${r.score}</p><div class="row">${btn('finish-training','Training speichern','primary')}${btn('undo','Korrigieren')}</div>`)+trainingStatsCard(s);
  const korr=card('Korrigieren','<div class="row">'+btn('undo','Letzten Wurf korrigieren','primary')+'</div><small class="muted">Nur bis zum nächsten Dart möglich.</small>');
  if(adOn){
-  const pos=adTrail.filter(e=>e.pos);
-  const board=pos.length?'<div class="ad-board big zoomable" title="Anklicken zum Vergrößern">'+gvBoardSvg(pos.slice(-30).map(e=>({token:e.hit,pos:e.pos})),[],{cls:'ad-svg'})+'<small class="muted">'+pos.length+' Würfe mit Position aus dieser Übung</small></div>':'<p class="muted">Warte auf den ersten Wurf mit Position.</p>';
+  const board=s.events.length?einheitKarte(s,{gross:true}):'<p class="muted">Warte auf den ersten Wurf mit Position.</p>';
   const ansicht=card('Autodarts wird verwendet','<p><b>Die Würfe kommen automatisch von Autodarts.</b> Eingeben musst du nur zum Korrigieren.</p>'+board+adLogHtml(adTrail.slice(-12).reverse()));
   const manuell=card('Manuelle Eingabe','<details><summary>Manuell eingeben öffnen</summary>'+keypad()+'</details>');
   return ansicht+trainingStatsCard(s)+korr+manuell;
@@ -1498,7 +1536,9 @@ function gvHits(a,m){
 }
 function gvBoardSvg(hits,older=[],opt={}){
  const P=(r,d)=>[r*Math.sin(d*Math.PI/180),-r*Math.cos(d*Math.PI/180)],f=n=>n.toFixed(1);
- let s='<svg class="gv-svg'+(opt.cls?' '+opt.cls:'')+'" viewBox="-205 -205 410 440" role="img" aria-label="Dartscheibe mit den erkannten Treffern"><circle r="200" class="gv-bg"/>';
+ // Der Rahmen wächst mit, damit kein Außenwurf abgeschnitten wird. Sehr weite Darts stehen als Punkt am Rand.
+ const a=M.ausschnitt([...hits.filter(h=>h.pos).map(h=>h.pos),...older]),H=a.halb;
+ let s='<svg class="gv-svg'+(opt.cls?' '+opt.cls:'')+'" viewBox="'+[-H,-H,2*H,2*H+30].map(f).join(' ')+'" role="img" aria-label="Dartscheibe mit den erkannten Treffern"><circle r="200" class="gv-bg"/>';
  for(let i=0;i<20;i++){
   const a0=i*18-9,a1=a0+18,light=i%2;
   for(const [r1,r2,c] of [[15.9,99,light?'l':'d'],[99,107,light?'g':'r'],[107,162,light?'l':'d'],[162,170,light?'g':'r']]){
@@ -1508,13 +1548,14 @@ function gvBoardSvg(hits,older=[],opt={}){
   const [tx,ty]=P(186,i*18);s+='<text class="gv-num" x="'+f(tx)+'" y="'+f(ty)+'">'+GV_ORDER[i]+'</text>';
  }
  s+='<circle r="15.9" class="gv-g"/><circle r="6.35" class="gv-r"/>';
- s+='<text class="gv-miss" x="0" y="222">MISS (Fehlwurf)</text>';
+ s+='<text class="gv-miss" x="0" y="'+f(H+17)+'">'+(a.fern.length?a.fern.length+(a.fern.length===1?' Dart':' Darts')+' weiter draußen':'MISS (Fehlwurf)')+'</text>';
  if(opt.target){const c=gvCenter(opt.target);if(c)s+='<circle class="tl-target" cx="'+f(c.x)+'" cy="'+f(c.y)+'" r="'+(opt.target==='DB'?11:14)+'"/>';}
  (opt.fixes||[]).forEach(o=>{s+='<circle class="tl-fix" cx="'+f(o.x)+'" cy="'+f(-o.y)+'" r="4"/>';});
  older.forEach(o=>{s+='<circle class="gv-old" cx="'+f(o.x)+'" cy="'+f(-o.y)+'" r="2.4"/>';});
+ const fern=new Set(a.fern.map(x=>hits.filter(h=>h.pos)[x.i]));for(const x of a.fern)s+='<circle class="gv-fern" cx="'+f(x.x)+'" cy="'+f(-x.y)+'" r="4"/>';
  hits.forEach((h,i)=>{
-  const same=hits.slice(0,i).filter(o=>o.token===h.token&&!o.pos).length,c=h.pos?null:gvCenter(h.token);
-  const p=h.pos?{x:h.pos.x,y:-h.pos.y}:c?{x:c.x+same*12,y:c.y+same*5}:{x:-150+i*20,y:190};
+  if(fern.has(h))return;const same=hits.slice(0,i).filter(o=>o.token===h.token&&!o.pos).length,c=h.pos?null:gvCenter(h.token);
+  const p=h.pos?{x:h.pos.x,y:-h.pos.y}:c?{x:c.x+same*12,y:c.y+same*5}:{x:-150+i*20,y:H-14};
   s+='<g class="gv-dart'+(h.pos?' real':'')+'"><circle cx="'+f(p.x)+'" cy="'+f(p.y)+'" r="3.6"/><text x="'+f(p.x+8)+'" y="'+f(p.y-6)+'">'+(i+1)+'</text></g>';
  });
  return s+'</svg>';
@@ -1686,14 +1727,14 @@ function praxisDran(offen){
  if(offen)return '<p class="pt-dran">Noch nicht ziehen. Erst die Frage beantworten.</p>';
  return '<p class="pt-dran">'+(l.bot?'Der Computer wirft. Zieh deine Darts und warte kurz.':esc(l.name)+' wirft Dart '+(l.darts+1)+' · Rest '+l.rest)+'</p>';
 }
-const ptFeld=h=>h==='MISS'?'daneben':h;
+const ptFeld=h=>h==='MISS'?'daneben':h,ptDart=d=>{const s=d.id&&d.hit==='MISS'?PT.sektor(pt,d.id)?.sektor:null;return klFeld(s?'M'+s:d.hit);};
 function praxisHtml(){
  if(!praxisLaeuft()||page!=='active')return '';
  const n=PT.naechster(pt,db.active),o=PT.offene(pt,db.active),a=o[0],zahl=Math.min(PT.SOLL,PT.bestaetigt(pt,db.active));
  if(ptEdit&&ptEdit.key!==a?.key)ptEdit=null;
  const haken='<ul class="pt-ziele">'+PT.ZIELE.map(([k,t])=>{const z=pt.ziele[k];return '<li class="'+(z?z.ok?'ok':z.uebersprungen?'weg':'bad':n.id===k?'jetzt':'')+'"><span aria-hidden="true">'+(z?z.ok?'✓':z.uebersprungen?'–':'!':'○')+'</span> '+esc(t)+(z?.uebersprungen?' (übersprungen)':z&&!z.ok?' (Fehler: '+esc(z.text||'')+')':'')+'</li>';}).join('')+'</ul>';
  let frage='';
- if(a&&!ptEdit)frage='<div class="pt-frage"><p><b>Spieler '+a.spieler+': '+a.darts.map(d=>klFeld(d.hit)).join(' ')+'</b></p><p>Steckten die Darts wirklich so?</p><div class="row">'+btn('praxis:ja','Ja, stimmt','primary')+btn('praxis:nein','Nein')+'</div>'+(o.length>1?'<small>Danach '+(o.length===2?'wartet noch eine Aufnahme':'warten noch '+(o.length-1)+' Aufnahmen')+'.</small>':'')+'</div>';
+ if(a&&!ptEdit)frage='<div class="pt-frage"><p><b>Spieler '+a.spieler+': '+a.darts.map(ptDart).join(' ')+'</b></p><p>Steckten die Darts wirklich so?</p><div class="row">'+btn('praxis:ja','Ja, stimmt','primary')+btn('praxis:nein','Nein')+(a.darts.some(d=>d.id&&PT.sektor(pt,d.id)?.sektor)?btn('praxis:sektor','Nur die M-Zahl ist falsch','quiet'):'')+'</div>'+(o.length>1?'<small>Danach '+(o.length===2?'wartet noch eine Aufnahme':'warten noch '+(o.length-1)+' Aufnahmen')+'.</small>':'')+'</div>';
  if(a&&ptEdit)frage='<div class="pt-frage"><p><b>Was steckte wirklich?</b> BullseyeClub hat gezählt: Spieler '+a.spieler+', '+a.darts.map(d=>klFeld(d.hit)).join(' ')+'</p><div class="row">'+[0,1,2].map(i=>'<label>Dart '+(i+1)+'<select id="pt-feld-'+i+'" data-pt="'+i+'">'+[PT.KEIN,...FIX_FIELDS].map(f=>'<option value="'+f+'"'+(f===ptEdit.wahr[i]?' selected':'')+'>'+(f===PT.KEIN?'nicht geworfen':f==='MISS'?'daneben oder abgeprallt':f)+'</option>').join('')+'</select></label>').join('')+'</div><label class="pt-haken"><input type="checkbox" id="pt-spieler"'+(ptEdit.spieler?' checked':'')+'> Die Darts gehörten zum anderen Spieler</label><div class="row">'+btn('praxis:so','So war es wirklich','primary')+btn('praxis:zurueck','Zurück')+'</div></div>';
  return '<section class="praxis" aria-labelledby="pt-titel"><div class="row between"><h2 id="pt-titel">'+esc(n.titel)+'</h2><b>'+zahl+' von '+PT.SOLL+' Darts bestätigt</b></div>'+praxisDran(a)+'<p>'+(a?'':/^1\. /.test(n.text)?'</p><ol>'+n.text.split(/\s*\d\. /).filter(Boolean).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol><p>':esc(n.text))+(ptMeldung?' <b>'+esc(ptMeldung)+'</b>':'')+'</p>'+frage+haken+'<div class="row">'+(n.id==='ausfall'&&pt.weg&&!pt.weg.zurueck?btn('ad-app-start','Autodarts starten','primary'):'')+(PT.ZIELE.some(([k])=>k===n.id)?btn('praxis:weiter:'+n.id,'Diesen Schritt überspringen','quiet'):'')+btn('praxis:ende','Test beenden','quiet')+'</div></section>';
 }
@@ -1702,7 +1743,7 @@ function praxisZeigen(){
  const fokus=document.activeElement?.id;ptHtml=h;el.innerHTML=h;if(fokus?.startsWith?.('pt-'))document.getElementById?.(fokus)?.focus?.();
 }
 async function praxisInhalt(sicherung){
- return {schema:PT.SCHEMA,...PT.ergebnis(pt,db.active,{sicherung}),test:{id:pt.id,start:pt.at,ende:pt.ende,version:pt.version,boardVorStart:pt.board},rohdaten:{antworten:pt.antworten,wuerfe:pt.wuerfe,autodarts:pt.roh,ereignisse:pt.ereignisse,spiel:db.active},laufzeit:adZeit.bericht(),fehlerpaket:await fehlerPaket()};
+ return {schema:PT.SCHEMA,...PT.ergebnis(pt,db.active,{sicherung,archiv:einheitZeilen(db.active.id)}),test:{id:pt.id,start:pt.at,ende:pt.ende,version:pt.version,boardVorStart:pt.board},rohdaten:{antworten:pt.antworten,wuerfe:pt.wuerfe,autodarts:pt.roh,ereignisse:pt.ereignisse,spiel:db.active},laufzeit:adZeit.bericht(),fehlerpaket:await fehlerPaket()};
 }
 async function praxisDatei(schluss){
  let sicherung=null;
@@ -1738,6 +1779,7 @@ function praxisAktion(v){
  if(k==='ende'){if(!confirm('Test beenden und die Datei mit dem bisherigen Ergebnis schreiben?'))return;return praxisEnde(true);}
  if(k==='weiter')praxisMerke(PT.ueberspringe(pt,x));
  if(k==='ja'&&a)praxisMerke(PT.antworte(pt,db.active,a.key));
+ if(k==='sektor'&&a)praxisMerke(PT.antworte(pt,db.active,a.key,{sektorFalsch:true}));
  if(k==='nein'&&a)ptEdit={key:a.key,wahr:[0,1,2].map(i=>a.darts[i]?.hit??PT.KEIN),spieler:false};
  if(k==='zurueck')ptEdit=null;
  if(k==='so'&&a&&ptEdit){praxisMerke(PT.antworte(pt,db.active,a.key,{wahr:ptEdit.wahr,spielerFalsch:ptEdit.spieler}));ptEdit=null;}
@@ -2094,7 +2136,7 @@ function cameraState(){
 }
 // Trefferbild: eine Seite auf Basis der Autodarts-Würfe
 function camera(){
- return header('Trefferbild','Alle Würfe aus Autodarts: Anzahl, Verlauf und Trefferbild.')+adWurfCard()+
+ return header('Trefferbild','Wo deine Darts landen, auch neben der Scheibe.')+TK.karte(tk,karteDaten())+'<details class="mehr-start section breit"><summary>Würfe je Tag</summary><div class="mehr-raster">'+adWurfCard()+'</div></details>'+
   card('Messdaten (Performance Lab)','<p class="muted">Eigene Messdaten importierst und vergleichst du im Performance Lab.</p><div class="row wrap">'+nav('lab','Messdaten importieren')+nav('lablong','Wochenvergleich')+'</div>');
 }
 function labSelection(){
@@ -2562,6 +2604,16 @@ function doAction(a){
  if(k==='vorgemerkt-start'){const d=db.vorgemerkt?.[db.profile.id];if(!d)throw Error('Keine Übung vorgemerkt');active();const {[db.profile.id]:_,...rest}=db.vorgemerkt;startTraining(d.mode,d.options);commit({...db,vorgemerkt:rest});return render();}
  if(k==='vorgemerkt-weg'){const {[db.profile.id]:_,...rest}=db.vorgemerkt??{};commit({...db,vorgemerkt:rest});return render();}
  if(k==='an-ziel'){an.ziel=an.ziel===v?null:v;an.offen=true;render();document.querySelector('#analyse-board')?.scrollIntoView?.({block:'nearest'});return;}
+ if(k==='tk-ansicht'){tk.ansicht=v;tk.wahl=null;render();document.querySelector('[data-action="tk-ansicht:'+v+'"]')?.focus?.();return;}
+ if(k==='tk-weg'){tkStopp();tk={...tk,filter:{...TK_START.filter},quelle:'alle',tage:30,spieler:null,schritt:null,wahl:null,mehr:false};return render();}
+ if(k==='tk-nummern'){tk.nummern=!tk.nummern;return render();}
+ if(k==='tk-wurf'){tk.wahl=!v||tk.wahl===v?null:v;return render();}
+ if(k==='tk-schritt'){tkStopp();const n=karteDaten().auswahl.length;tk.schritt=v==='alle'?null:Math.max(1,Math.min(n,+v));return render();}
+ if(k==='tk-play')return tkAbspielen();
+ if(k==='tk-einheit'){tk.filter={...tk.filter,einheit:v||null};tk.schritt=null;return page==='camera'?render():oeffneKarte({einheit:v},{tage:0,quelle:'alle',ansicht:'karte'});}
+ if(k==='tk-ziel')return oeffneKarte({ziel:v||null});
+ if(k==='tk-gross'){const el=document.querySelector('.tk');if(document.fullscreenElement)document.exitFullscreen?.();else el?.requestFullscreen?.();return;}
+ if(k==='tk-bild')return void tkBild();
  if(k==='an-weg'){an={tage:30,quelle:'alle',modus:'alle',ziel:null,dart:0,spieler:null};return render();}
  if(k==='speech'){speechOn=!speechOn;setPref('speech',speechOn);speak('Sprachansagen sind an');return render();}
  if(k==='welcome-done'){setPref('welcomed',true);return render();}
@@ -2657,7 +2709,7 @@ document.addEventListener('toggle',e=>{const k=e.target.dataset?.merken;if(k)set
 document.addEventListener('click',e=>{if(document.body?.classList?.contains('menue-offen')&&!e.target.closest?.('#nav,.nav-toggle')){document.body.classList.remove('menue-offen');topInfo();}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body?.classList?.contains('menue-offen')){document.body.classList.remove('menue-offen');topInfo();document.querySelector('.nav-toggle')?.focus?.();}});
 // Felder der interaktiven Dartscheibe sind keine Buttons: Klick, Enter und Leertaste wählen das Ziel.
-const feldWahl=e=>{const f=e.target.closest?.('.ib[data-action]');if(!f||e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();run(()=>doAction(f.dataset.action));};
+const feldWahl=e=>{const f=e.target.closest?.('.ib[data-action],.tk-p[data-action]');if(!f||e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();run(()=>doAction(f.dataset.action));};
 document.addEventListener('click',feldWahl);document.addEventListener('keydown',feldWahl);
 document.addEventListener('click',e=>{const s=e.target?.closest?.('a.skip');if(s&&s.className==='skip'&&typeof e.preventDefault==='function'){e.preventDefault();const m=document.getElementById('main');m?.focus();m?.scrollIntoView?.();}});
 document.addEventListener('click',e=>{const svg=e.target.closest?.('#bullpad');if(!svg||!db.active||db.active.kind!=='match')return;const x=db.active,m=S.replay(x),why=E.bullOffDue(m)?'leg':startBullOpen(x,m)?'start':'';if(!why)return;const humans=m.players.map((p,i)=>p.bot==null?i:-1).filter(i=>i>=0),who=humans.find(i=>!bullPad.pos[i]);if(who===undefined)return;const r=svg.getBoundingClientRect(),px=((e.clientX-r.left)/r.width*320-160)*BULL_R/160,py=((e.clientY-r.top)/r.height*320-160)*BULL_R/160;if(Math.hypot(px,py)>BULL_R*1.02){notice('Außerhalb der Fläche. Tippe näher an die Mitte.');return;}bullPad.pos[who]={x:px,y:py};m.players.forEach((p,i)=>{if(p.bot!=null&&!bullPad.pos[i]&&humans.every(h=>bullPad.pos[h]))bullPad.pos[i]=bullSample(p.bot);});notice('');render();});
@@ -2670,6 +2722,7 @@ document.addEventListener('input',e=>{if(e.target.id==='vb-neu')vbNeu=e.target.v
 document.addEventListener('change',e=>{
  if(e.target.id==='bericht-leg'){berichtLeg=+e.target.value;berichtSchritt=null;return render();}
  if(e.target.dataset?.vb){const k=e.target.dataset.vb,v=e.target.value;run(()=>{if(k==='estimate'){if(!(+v>=10&&+v<=150))throw Error('Bitte einen Average zwischen 10 und 150 eingeben.');commit({...db,sparringEstimate:+v});return vbSetze(vbStand(),'[data-vb="estimate"]');}vbSetze(VB.aendere(vbStand(),k,v,db),'[data-vb="'+k+'"]');});return;}
+ if(e.target.dataset?.tk){const k=e.target.dataset.tk,v=e.target.value;if(k!=='zoom'){tkStopp();tk.schritt=null;tk.wahl=null;}if(k==='schritt')tk.schritt=+v;else if(k==='zoom'||k==='tage'||k==='spieler'||k==='quelle'||k==='a'||k==='b')tk[k]=v;else tk.filter={...tk.filter,[k]:k==='dart'?+v:v||null};tk.mehr=!!document.querySelector('.tk-mehr')?.open;render();document.querySelector('[data-tk="'+k+'"]')?.focus?.();return;}
  if(e.target.dataset?.an){const k=e.target.dataset.an,v=e.target.value;an[k]=k==='tage'||k==='dart'?+v:k==='ziel'?(v||null):v;return render();}
  if(ptEdit&&e.target.dataset?.pt){ptEdit.wahr[+e.target.dataset.pt]=e.target.value;return praxisZeigen();}
  if(ptEdit&&e.target.id==='pt-spieler'){ptEdit.spieler=e.target.checked;return praxisZeigen();}

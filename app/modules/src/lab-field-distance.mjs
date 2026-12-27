@@ -8,9 +8,14 @@ const point=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&Math.abs(p.x)<=500
 const mean=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
 const pct=(n,d)=>d?100*n/d:null;
 const bands={S:[[15.9,99],[107,162]],T:[[99,107]],D:[[162,170]],SB:[[6.35,15.9]],DB:[[0,6.35]]};
+/** Abstand in mm zum nächsten Punkt des gültigen Zielfelds, y nach oben. Im Feld 0. Ohne Obergrenze, auch für weite Außenwürfe. */
+export const abstandZumFeld=(pos,ziel)=>abstand({x:pos.x,y:-pos.y},field(ziel));
 // Minimum Euclidean distance to the closure of an ideal scoring region, not to a wire.
 export function distanceToField(position,target){
  const f=field(target);if(f.field==='MISS'||!point(position))throw Error('Ungültiger Zielbereich oder Punkt');
+ return abstand(position,f);
+}
+function abstand(position,f){
  const r=Math.hypot(position.x,position.y);
  if(f.segment===25){const [lo,hi]=bands[f.field][0];return Math.abs(r-clamp(r,lo,hi));}
  const axis=order.indexOf(f.segment)*Math.PI/10,delta=wrap(Math.atan2(position.x,-position.y)-axis);

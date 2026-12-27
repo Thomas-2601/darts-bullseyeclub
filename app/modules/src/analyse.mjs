@@ -3,6 +3,7 @@
 import {canFinish,outAllowed} from './darts.mjs';
 import {calendarDay,shiftDay} from './player-history.mjs';
 import {evaluate} from './training.mjs';
+import {aussenwurf} from './aussenwurf.mjs';
 const r1=(a,b)=>b?a/b:null,summe=(l,f)=>l.reduce((n,x)=>n+f(x),0);
 export const KLASSEN=[['0–59',0,59],['60–99',60,99],['100–139',100,139],['140–179',140,179],['180',180,180]];
 export const feldVon=h=>{const l=typeof h==='string'?h:h?.label;return !l||l==='Fehl'?'MISS':l==='25'?'SB':l==='50'||l==='Bull'?'DB':l;};
@@ -61,18 +62,28 @@ export function uebungsZiele(s){
 /** Flache Wurfliste mit einheitlichen Filtern. partien: [{id,date,playerIds,record}], wuerfe: Archivzeilen (für Positionen). */
 export function wurfliste({partien=[],training=[],wuerfe=[]},{playerId,asOf,timeZone='Europe/Berlin',tage=null,quelle='alle',modus='alle'}){
  const heute=calendarDay(asOf,timeZone),ab=tage?shiftDay(heute,-(tage-1)):null,passt=t=>{const d=calendarDay(t,timeZone);return d<=heute&&(!ab||d>=ab);},pos=new Map(),out=[],legs=[];
- for(const w of wuerfe){if(w.zurueck||!w.pos||w.sitzung==null||w.spieler!==playerId)continue;const k=w.sitzung;(pos.get(k)??pos.set(k,[]).get(k)).push(w);}
+ // Nach Ende der Aufnahme gemeldete Darts gehören zu keinem gewerteten Dart. Früher brachten sie die ganze Zuordnung durcheinander.
+ for(const w of wuerfe){if(w.zurueck||w.sitzung==null||w.spieler!==playerId||w.art==='nach-zugende')continue;const k=w.sitzung;(pos.get(k)??pos.set(k,[]).get(k)).push(w);}
  // Zuordnung Archivposition → Dart nur, wenn die Feldfolge der Sitzung übereinstimmt
- const mitPos=(id,felder)=>{const l=(pos.get(id)??[]),erg=felder.map(()=>null);let j=0;for(let i=0;i<felder.length&&j<l.length;i++){if(feldVon(l[j].hit)===felder[i])erg[i]=l[j++].pos;}return j===l.length?erg:felder.map(()=>null);};
+ // Neuere Zeilen kennen ihre Nummer in der Einheit (nr) oder stehen mit n in den Positionen der Partie. Das Feld muss trotzdem passen.
+ const zuordnen=(id,felder,nummern=null,positions=[])=>{
+  const l=pos.get(id)??[],erg=felder.map(()=>null);if(!l.length)return erg;
+  const ausPartie=new Map(positions.map(p=>[p.ref,p.n])),platz=nummern?new Map(nummern.map((n,i)=>[n,i])):null,ohne=[];
+  for(const w of l){const n=ausPartie.get(w.id)??w.nr,i=n==null?null:platz?platz.get(n):n-1;if(i==null){ohne.push(w);continue;}if(i<felder.length&&!erg[i]&&felder[i]===feldVon(w.hit))erg[i]=w;}
+  const alt=ohne.filter(w=>w.pos);if(alt.length){const frei=erg.slice();let j=0;for(let i=0;i<felder.length&&j<alt.length;i++)if(!frei[i]&&feldVon(alt[j].hit)===felder[i])frei[i]=alt[j++];if(j===alt.length)return frei;}
+  return erg;
+ };
+ const messung=w=>{const a=w?aussenwurf(w):null;return {pos:w?.pos??null,...(w?{id:w.id,um:w.t}:{}),...(w?.kal?{kal:w.kal}:{}),...(w?.urspruenglich!==undefined?{korrigiert:true}:{}),...(a?{sektor:a.sektor,sektorQuelle:a.quelle}:{})};};
  if(quelle!=='training')for(const p of partien){
   const i=p.playerIds.indexOf(playerId);if(i<0||p.record.players[i].bot!=null||!passt(p.date)||modus!=='alle'&&String(p.record.config.mode)!==String(modus))continue;
-  const z=zerlege(p.record),eigene=z.flatMap((l,li)=>l.aufnahmen.filter(v=>v.spieler===i).map(v=>({l,li,v}))),felder=eigene.flatMap(({v})=>v.darts.map(d=>d.feld)),ps=mitPos(p.id,felder);let n=0;
+  const z=zerlege(p.record),eigene=z.flatMap((l,li)=>l.aufnahmen.filter(v=>v.spieler===i).map(v=>({l,li,v}))),felder=eigene.flatMap(({v})=>v.darts.map(d=>d.feld));let nr=0,n=0;const nummern=[];for(const l of z)for(const v of l.aufnahmen)for(const _ of v.darts){nr++;if(v.spieler===i)nummern.push(nr);}
+  const ps=zuordnen(p.id,felder,nummern,p.positions);
   for(const l of z)legs.push({...l,ich:i,regel:p.record.config.end,partie:p.id,date:p.date,mode:p.record.config.mode});
-  for(const {li,v} of eigene)v.darts.forEach((d,k)=>out.push({t:p.date,quelle:'match',modus:p.record.config.mode,partie:p.id,leg:li+1,aufnahme:v.visit,dart:k+1,feld:d.feld,ziel:d.ziel,rest:d.rest,regel:p.record.config.end,treffer:d.ziel?d.ziel===d.feld:null,checkout:v.checkout&&k===v.darts.length-1,bust:v.bust,pos:ps[n++]}));
+  for(const {li,v} of eigene)v.darts.forEach((d,k)=>out.push({t:p.date,quelle:'match',modus:p.record.config.mode,partie:p.id,leg:li+1,aufnahme:v.visit,dart:k+1,nr:n+1,feld:d.feld,ziel:d.ziel,rest:d.rest,regel:p.record.config.end,treffer:d.ziel?d.ziel===d.feld:null,checkout:v.checkout&&k===v.darts.length-1,bust:v.bust,punkte:v.punkte,...messung(ps[n++])}));
  }
  if(quelle!=='match'&&modus==='alle')for(const s of training){
-  if(s.playerId!==playerId||!s.endedAt||!passt(s.endedAt))continue;const z=uebungsZiele(s),felder=s.events.map(e=>feldVon(e.hit)),ps=mitPos(s.id,felder);
-  felder.forEach((f,i)=>out.push({t:s.endedAt,quelle:'training',modus:s.mode,partie:s.id,leg:null,aufnahme:Math.floor(i/3)+1,dart:i%3+1,feld:f,ziel:z[i],rest:null,treffer:z[i]?z[i]===f:null,checkout:false,bust:false,pos:ps[i]}));
+  if(s.playerId!==playerId||!s.endedAt||!passt(s.endedAt))continue;const z=uebungsZiele(s),felder=s.events.map(e=>feldVon(e.hit)),ps=zuordnen(s.id,felder);
+  felder.forEach((f,i)=>out.push({t:s.endedAt,quelle:'training',modus:s.mode,partie:s.id,leg:null,aufnahme:Math.floor(i/3)+1,dart:i%3+1,nr:i+1,feld:f,ziel:z[i],rest:null,treffer:z[i]?z[i]===f:null,checkout:false,bust:false,...messung(ps[i])}));
  }
  return {wuerfe:out,legs,ab,heute};
 }

@@ -1,5 +1,5 @@
 // Darstellung für Matchbericht und Analysezentrum. Zahlen kommen aus modules/src/analyse.mjs.
-import {KLASSEN,targetCenterMm} from '../modules/src/index.mjs';
+import {KLASSEN,targetCenterMm,ausschnitt} from '../modules/src/index.mjs';
 const n1=n=>n==null?'–':(Math.round(n*10)/10).toLocaleString('de-DE',{minimumFractionDigits:1}),pz=(e,c)=>c?e+' von '+c+' ('+Math.round(100*e/c)+' %)':'–';
 const ORD=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
 export function berichtAnsicht({esc,btn,card,CH}){
@@ -21,14 +21,16 @@ export function berichtAnsicht({esc,btn,card,CH}){
  function board({ziel,punkte,zaehlung}){
   const f=n=>n.toFixed(1),P=(r,g)=>[r*Math.sin(g*Math.PI/180),-r*Math.cos(g*Math.PI/180)],max=Math.max(1,...Object.values(zaehlung)),dicht=x=>zaehlung[x]?Math.round(12+60*Math.sqrt(zaehlung[x]/max)):0;
   const teil=(x,d,klasse)=>'<path d="'+d+'" class="ib '+klasse+(x===ziel?' an':'')+'" style="--d:'+dicht(x)+'%" data-action="an-ziel:'+x+'"'+(klasse==='s2'?'':' tabindex="0" role="button" aria-pressed="'+(x===ziel)+'" aria-label="'+x+', '+(zaehlung[x]??0)+' Treffer"')+'><title>'+x+': '+(zaehlung[x]??0)+' Treffer</title></path>';
-  let s='<svg class="ib-board" viewBox="-205 -205 410 410" aria-label="Dartscheibe, Feld als Ziel wählen">';
+  const gezeigt=punkte.slice(-1500),a=ausschnitt(gezeigt.map(p=>p.pos)); // Rahmen wächst mit, damit kein Außenwurf abgeschnitten wird
+  let s='<svg class="ib-board" viewBox="'+[-a.halb,-a.halb,2*a.halb,2*a.halb].map(f).join(' ')+'" aria-label="Dartscheibe, Feld als Ziel wählen">';
   ORD.forEach((z,i)=>{const a=i*18-9,b=a+18,ring=(r1,r2)=>{const [x0,y0]=P(r2,a),[x1,y1]=P(r2,b),[x2,y2]=P(r1,b),[x3,y3]=P(r1,a);return 'M'+f(x0)+' '+f(y0)+'A'+r2+' '+r2+' 0 0 1 '+f(x1)+' '+f(y1)+'L'+f(x2)+' '+f(y2)+'A'+r1+' '+r1+' 0 0 0 '+f(x3)+' '+f(y3)+'Z';},h=i%2?'hell':'dunkel';
    s+=teil('S'+z,ring(15.9,99),h)+teil('S'+z,ring(107,162),h+' s2').replace('ib '+h+' s2','ib '+h)+teil('T'+z,ring(99,107),'ringf')+teil('D'+z,ring(162,170),'ringf');const [tx,ty]=P(186,i*18);s+='<text x="'+f(tx)+'" y="'+f(ty+6)+'" text-anchor="middle">'+z+'</text>';});
   const kreis=(x,r)=>'<circle r="'+r+'" class="ib ringf'+(x===ziel?' an':'')+'" style="--d:'+dicht(x)+'%" data-action="an-ziel:'+x+'" tabindex="0" role="button" aria-pressed="'+(x===ziel)+'" aria-label="'+(x==='DB'?'Bull 50':'Bull 25')+', '+(zaehlung[x]??0)+' Treffer"><title>'+x+': '+(zaehlung[x]??0)+' Treffer</title></circle>';
   s+=kreis('SB',15.9)+kreis('DB',6.35);
   const c=ziel?targetCenterMm(ziel):null;if(c)s+='<circle class="ib-ziel" cx="'+f(c.x)+'" cy="'+f(-c.y)+'" r="13"/>';
-  for(const p of punkte.slice(-400))s+='<circle class="ib-punkt'+(ziel?(p.feld===ziel?' ok':' daneben'):'')+'" cx="'+f(p.pos.x)+'" cy="'+f(-p.pos.y)+'" r="3"/>';
+  for(const p of gezeigt)s+='<circle class="ib-punkt'+(ziel?(p.feld===ziel?' ok':' daneben'):'')+'" cx="'+f(p.pos.x)+'" cy="'+f(-p.pos.y)+'" r="3"/>';
   if(ziel&&punkte.length>=5){const med=k=>{const l=punkte.map(p=>p.pos[k]).sort((a,b)=>a-b);return (l[(l.length-1)>>1]+l[l.length>>1])/2;};s+='<path class="ib-mitte" d="M'+f(med('x')-9)+' '+f(-med('y'))+'h18M'+f(med('x'))+' '+f(-med('y')-9)+'v18"/>';}
+  for(const x of a.fern)s+='<circle class="gv-fern" cx="'+f(x.x)+'" cy="'+f(-x.y)+'" r="4"><title>Weiter draußen als der Ausschnitt</title></circle>';
   return s+'</svg>';
  }
  function matrix(zeilen,ziel){

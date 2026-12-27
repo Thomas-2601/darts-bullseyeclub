@@ -21,6 +21,8 @@ export function startAutodartsApp(source,{env=process.env,exists=existsSync,laun
 
 const HIT=/^[SDT](?:[1-9]|1\d|20)$/;
 const MISS_WORDS=new Set(['MISS','OUT','OUTSIDE','M','NONE','0','S0','D0','T0']);
+// Außenfelder: M20, MISS20, OUT20, OUTSIDE20. Der Wurf zählt null Punkte, der Sektor bleibt erhalten.
+const AUSSEN=/^(?:M|MISS|OUT|OUTSIDE)([1-9]|1\d|20)$/;
 const BED={single:'S',singleinner:'S',singleouter:'S',inner:'S',outer:'S',sgl:'S',double:'D',dbl:'D',triple:'T',tripple:'T',trp:'T'};
 
 const textOnly=v=>typeof v==='string'&&/[A-Za-z]/.test(v)?v:null;
@@ -31,9 +33,22 @@ function token(v){
   if(HIT.test(s))return s;
   if(s==='SB'||s==='25'||s==='S25'||s==='SINGLEBULL'||s==='OUTERBULL')return 'SB';
   if(s==='DB'||s==='BULL'||s==='D25'||s==='DBULL'||s==='DOUBLEBULL'||s==='BULLSEYE'||s==='INNERBULL'||s==='BULLSEYE50')return 'DB';
-  if(MISS_WORDS.has(s))return 'MISS';
+  if(MISS_WORDS.has(s)||AUSSEN.test(s))return 'MISS';
   if(/^(?:[1-9]|1\d|20)$/.test(s))return 'S'+s;
   return null;
+}
+
+const bereich=(t,seg)=>String(seg.bed??t.bed??seg.ring??t.ring??seg.zone??t.zone??seg.area??t.area??seg.type??t.type??'').toLowerCase().replace(/[\s_-]/g,'');
+const istAussen=(t,seg)=>['outside','out','miss'].includes(bereich(t,seg));
+// Außensektor, wenn Autodarts ihn ausdrücklich nennt (Name M20 oder Bereich Outside mit Zahl). Sonst null, nichts wird geraten.
+export function aussenSektor(t){
+  if(normalizeThrow(t)!=='MISS')return null;
+  const o=t&&typeof t==='object',seg=o?(t.segment&&typeof t.segment==='object'?t.segment:t):null;
+  const namen=o?[seg.name,t.segmentName,seg.segmentName,t.field,t.hit,t.value,t.name,seg.field,seg.label,typeof t.segment==='string'?t.segment:null,textOnly(t.sector),t.label]:[t];
+  for(const v of namen){if(typeof v!=='string')continue;const m=AUSSEN.exec(v.trim().toUpperCase().replace(/[\s_-]/g,''));if(m)return Number(m[1]);}
+  if(!o)return null;
+  const n=Number(seg.number??seg.num??seg.segmentNumber??seg.sector??t.number??t.segmentNumber??t.num??t.sector),mult=seg.multiplier??seg.mult??t.multiplier??t.mult;
+  return Number.isInteger(n)&&n>=1&&n<=20&&(istAussen(t,seg)||mult!=null&&Number(mult)===0)?n:null;
 }
 
 // Wandelt einen Wurf aus Autodarts in unser Feldformat (S20, T19, D16, SB, DB, MISS). Unbekannt: null.
@@ -42,28 +57,30 @@ export function normalizeThrow(t){
   if(typeof t==='string'||typeof t==='number')return token(t);
   if(typeof t!=='object')return null;
   const seg=t.segment&&typeof t.segment==='object'?t.segment:t;
+  if(istAussen(t,seg))return 'MISS'; // Der Bereich geht vor dem Namen: S20 im Bereich Outside ist kein Treffer.
   for(const v of [seg.name,t.segmentName,seg.segmentName,t.field,t.hit,t.value,t.name,seg.field,seg.label,typeof t.segment==='string'?t.segment:null,textOnly(t.sector),textOnly(seg.sector),t.label,t.target]){const h=token(v);if(h)return h;}
   const num=Number(seg.number??seg.num??seg.segmentNumber??seg.sector??t.number??t.segmentNumber??t.num??t.sector);
-  const bed=String(seg.bed??t.bed??seg.ring??t.ring??seg.zone??t.zone??seg.area??t.area??seg.type??t.type??'').toLowerCase().replace(/[\s_-]/g,'');
+  const bed=bereich(t,seg);
   let mult=Number(seg.multiplier??seg.mult??t.multiplier??t.mult);
   if(!Number.isInteger(mult)&&BED[bed]){mult={S:1,D:2,T:3}[BED[bed]];}
-  if(bed==='outside'||bed==='out'||bed==='miss')return 'MISS';
-  if(num===0)return 'MISS';
+  if(num===0||Number.isInteger(num)&&num>=1&&num<=20&&mult===0)return 'MISS';
   if(num===25){return mult===2||bed==='bullseye'||bed==='doublebull'?'DB':'SB';}
   if(Number.isInteger(num)&&num>=1&&num<=20&&[1,2,3].includes(mult))return 'SDT'[mult-1]+num;
   return null;
 }
 
 // Position des Darts, falls Autodarts sie mitliefert. Ergebnis in Millimetern, Mitte = Bull, x nach rechts, y nach oben (Annahme).
-// Kleine Werte (alle unter 2) gelten als normiert auf den Boardradius (170 mm).
+// Kleine Werte (alle bis 2) gelten als normiert auf den Boardradius (170 mm). coordsX/coordsY sind es immer. Ein Fehlwurf liegt nie
+// wenige Millimeter neben dem Bull: Auch Werte über 2 sind dann normiert (weit neben dem Board), sonst stünde er in der Mitte.
 export function extractPos(t){
   if(!t||typeof t!=='object')return null;
   let c=[t.coords,t.coordinates,t.position,t.pos,t.point,t.location,t.segment?.coords,t.segment?.coordinates].find(v=>v&&typeof v==='object')??t;
   if(Array.isArray(c))c={x:c[0],y:c[1]};
-  if(c===t&&Number.isFinite(Number(t.coordsX))&&Number.isFinite(Number(t.coordsY)))c={x:t.coordsX,y:t.coordsY}; // Autodarts Desktop: coordsX/coordsY, normiert auf den Boardradius, y nach oben
+  if(c===t&&Number.isFinite(Number(t.coordsX))&&Number.isFinite(Number(t.coordsY)))c={x:t.coordsX,y:t.coordsY,fest:t.coordsX!=null&&Math.max(Math.abs(t.coordsX),Math.abs(t.coordsY))<=8}; // Autodarts Desktop: coordsX/coordsY, normiert auf den Boardradius, y nach oben
+  if(c.x==null||c.y==null||c.x===''||c.y==='')return null;
   const x=Number(c.x),y=Number(c.y);
   if(!Number.isFinite(x)||!Number.isFinite(y))return null;
-  const norm=Math.max(Math.abs(x),Math.abs(y))<=2;
+  const gross=Math.max(Math.abs(x),Math.abs(y)),norm=gross<=2||c.fest===true||gross<=8&&normalizeThrow(t)==='MISS';
   const k=norm?170:1;
   return {x:Math.round(x*k*10)/10,y:Math.round(y*k*10)/10,unit:norm?'norm':'mm'};
 }
@@ -123,10 +140,10 @@ export function createAutodartsSource({fetcher=globalThis.fetch,base='http://127
   const epoch=randomUUID().slice(0,8);
   let throwsPath=null,seq=0,nr=0,vor=null,timer=null,journal=[],unknown=0,lastUnknown='',reachable=false,state='',error='',busy=false,polls=0,lauf=0;
   let aufnahme=0,basis=null,erfolgAt=null,luecke=false,fehlerInFolge=0,ausfaelle=0,klaerungen=0;
-  const diag={paths:new Map(),samples:[],sampleKeys:new Set(),withThrows:0,topKeys:new Set(),lastScalars:{},firstAt:null};
+  const diag={paths:new Map(),samples:[],sampleKeys:new Set(),aussen:[],aussenKeys:new Set(),withThrows:0,topKeys:new Set(),lastScalars:{},firstAt:null};
   // Vergleich nach erkanntem Feld, nicht nach dem ganzen Objekt: Zeit, Konfidenz oder nachgerechnete Koordinaten dürfen keinen Wurf doppelt buchen.
   const sig=t=>normalizeThrow(t)??JSON.stringify(t);
-  const kurz=x=>({hit:x.hit,...(x.pos?{pos:x.pos}:{}),...(x.id?{id:x.id}:{})});
+  const kurz=x=>({hit:x.hit,...(x.sektor?{sektor:x.sektor}:{}),...(x.pos?{pos:x.pos}:{}),...(x.id?{id:x.id}:{})});
   const zeit=()=>new Date(uhr()).toISOString();
   // Rohstände für den Praxistest: was Autodarts gemeldet hat, vor jeder Deutung. Nur Änderungen.
   let roh=[],rohNr=0,rohAlt='';
@@ -138,7 +155,7 @@ export function createAutodartsSource({fetcher=globalThis.fetch,base='http://127
     if(!x.hit){unknown++;lastUnknown=x.sig.slice(0,300);melde({typ:'unlesbar',dart});return;}
     seq++;x.id=epoch+':'+seq;
     const t=x.roh,adZeit=t&&typeof t==='object'?(t.createdAt??t.timestamp??t.updatedAt??t.time??null):null;
-    melde({typ:'wurf',seq,id:x.id,hit:x.hit,...(x.pos?{pos:x.pos}:{}),dart,...(ctx.nachgeholt?{nachgeholt:true}:{}),pollStart:ctx.beginn,pushVor:ctx.push,adZeit:adZeit==null?null:String(adZeit)});
+    melde({typ:'wurf',seq,id:x.id,hit:x.hit,...(x.sektor?{sektor:x.sektor}:{}),...(x.pos?{pos:x.pos}:{}),...(t?.bouncer===true?{abpraller:true}:{}),dart,...(ctx.nachgeholt?{nachgeholt:true}:{}),pollStart:ctx.beginn,pushVor:ctx.push,adZeit:adZeit==null?null:String(adZeit)});
   }
   // Reicht der neue Stand nach einem Ausfall belegt an den alten heran?
   function belegt(jetzt,dauer){
@@ -175,7 +192,9 @@ export function createAutodartsSource({fetcher=globalThis.fetch,base='http://127
     }
     const n=Math.min(vor.length,jetzt.length),anders=[];
     for(let i=0;i<n;i++)if(vor[i].sig!==jetzt[i].sig)anders.push(i);
-    for(let i=0;i<n;i++)if(!anders.includes(i))jetzt[i].id=vor[i].id;
+    for(let i=0;i<n;i++)if(!anders.includes(i)){jetzt[i].id=vor[i].id;
+      // Anderer Außensektor beim selben Dart: gleiche Wertung, nur die Auswertung ändert sich.
+      if(jetzt[i].sektor&&jetzt[i].sektor!==vor[i].sektor&&vor[i].id&&jetzt.length>=vor.length&&!anders.length&&selberDart(vor[i],jetzt[i])!==false)melde({typ:'sektor',ref:vor[i].id,sektor:jetzt[i].sektor,dart:i+1});}
     if(!jetzt.length){if(vor.length)melde({typ:'entnahme',darts:vor.length});vor=jetzt;return;}
     if(!vor.length){aufnahme++;jetzt.forEach((x,i)=>wurf(x,i+1,ctx));vor=jetzt;return;}
     if(!anders.length){
@@ -190,7 +209,7 @@ export function createAutodartsSource({fetcher=globalThis.fetch,base='http://127
     for(const i of anders){
       if(!jetzt[i].hit){unknown++;lastUnknown=jetzt[i].sig.slice(0,300);jetzt[i]={...vor[i]};continue;}
       jetzt[i].id=vor[i].id;
-      melde({typ:'korrektur',ref:vor[i].id??null,von:vor[i].hit,hit:jetzt[i].hit,...(jetzt[i].pos?{pos:jetzt[i].pos}:{}),dart:i+1});
+      melde({typ:'korrektur',ref:vor[i].id??null,von:vor[i].hit,hit:jetzt[i].hit,...(jetzt[i].sektor?{sektor:jetzt[i].sektor}:{}),...(jetzt[i].pos?{pos:jetzt[i].pos}:{}),dart:i+1});
     }
     for(let i=vor.length;i<jetzt.length;i++)wurf(jetzt[i],i+1,ctx);
     vor=jetzt;
@@ -211,8 +230,9 @@ export function createAutodartsSource({fetcher=globalThis.fetch,base='http://127
       state=String(d.status??d.event??'');
       const found=findThrows(d);if(found.path)throwsPath=found.path;const list=found.list??[];
       if(list.length){diag.withThrows++;for(const t of list.slice(0,3)){const r=redactThrow(t),k=JSON.stringify(r);if(!diag.sampleKeys.has(k)&&diag.samples.length<8){diag.sampleKeys.add(k);diag.samples.push(r);}}}
+      for(const t of list)if(normalizeThrow(t)==='MISS'){const r=redactThrow(t),k=JSON.stringify(r);if(!diag.aussenKeys.has(k)&&diag.aussen.length<40){diag.aussenKeys.add(k);diag.aussen.push({roh:r,sektor:aussenSektor(t),pos:extractPos(t)});}} // eigene Liste, damit Außenwürfe nicht hinter den ersten Treffern verschwinden
       merkeRoh(list.map(t=>normalizeThrow(t)??'?'),state.slice(0,30));
-      abgleich(list.map(t=>({sig:sig(t),hit:normalizeThrow(t),pos:extractPos(t),kid:kennung(t),roh:t})),{beginn,push:push||null});
+      abgleich(list.map(t=>({sig:sig(t),hit:normalizeThrow(t),sektor:aussenSektor(t),pos:extractPos(t),kid:kennung(t),roh:t})),{beginn,push:push||null});
       erfolgAt=uhr();
     }catch(e){if(mein===lauf){reachable=false;fehlerInFolge++;error=e.name==='TimeoutError'?'Keine Antwort':String(e.message??e).slice(0,120);if(vor!==null){luecke=true;merkeRoh(null,'');}}}
     finally{busy=false;if(again!==null){const p=again;again=null;setImmediate(()=>pollOnce(p||null));}}
@@ -236,7 +256,7 @@ export function createAutodartsSource({fetcher=globalThis.fetch,base='http://127
     stop(){clearInterval(timer);timer=null;lauf++;closeWs();},
     rohstaende(after){return roh.filter(e=>e.nr>after);},
     status(){return {board:roh.at(-1)?.hits??null,reachable,state,error,seq,nr,aelteste:journal[0]?.nr??nr+1,basis,unknown,lastUnknown,epoch,polls,throwsPath,push:wsOpen,pushMsgs:wsMsgs,pushLast:wsLast,pushAbbrueche:wsAbbrueche,ausfaelle,fehlerInFolge,letzterErfolg:erfolgAt==null?null:new Date(erfolgAt).toISOString(),klaerung:klaerungen};},
-    diagnose(){return {schema:'bullseyeclub.autodarts-diagnose.v1',createdAt:new Date().toISOString(),base,reachable,error,polls,ausfaelle,pushAbbrueche:wsAbbrueche,klaerungen,pollsWithThrows:diag.withThrows,firstSeen:diag.firstAt,hasThrowsKey:!!throwsPath,throwsPath,topLevelKeys:[...diag.topKeys].sort(),lastScalarValues:diag.lastScalars,recognizedThrows:seq,unrecognizedThrows:unknown,lastUnrecognized:lastUnknown?redactThrow((()=>{try{return JSON.parse(lastUnknown);}catch{return '(abgeschnitten)';}})()):null,throwSamples:diag.samples,structure:[...diag.paths].sort(([a],[b])=>a.localeCompare(b)).map(([k,n])=>k+' ×'+n),hinweis:'Enthält nur Struktur und Wurfdaten. Namen, IDs, Schlüssel und Tokens werden entfernt.'};},
+    diagnose(){return {schema:'bullseyeclub.autodarts-diagnose.v1',createdAt:new Date().toISOString(),base,reachable,error,polls,ausfaelle,pushAbbrueche:wsAbbrueche,klaerungen,pollsWithThrows:diag.withThrows,firstSeen:diag.firstAt,hasThrowsKey:!!throwsPath,throwsPath,topLevelKeys:[...diag.topKeys].sort(),lastScalarValues:diag.lastScalars,recognizedThrows:seq,unrecognizedThrows:unknown,lastUnrecognized:lastUnknown?redactThrow((()=>{try{return JSON.parse(lastUnknown);}catch{return '(abgeschnitten)';}})()):null,throwSamples:diag.samples,aussenwuerfe:diag.aussen,structure:[...diag.paths].sort(([a],[b])=>a.localeCompare(b)).map(([k,n])=>k+' ×'+n),hinweis:'Enthält nur Struktur und Wurfdaten. Namen, IDs, Schlüssel und Tokens werden entfernt.'};},
     // Nur Würfe, fortlaufend nach seq (Anzeige und ältere Aufrufer).
     since(after){return wuerfe().filter(e=>e.seq>after);},
     // Alles in Reihenfolge, fortlaufend nach nr: wurf, korrektur, entfernt, entnahme, klaerung, ausfall, unlesbar.
