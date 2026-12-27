@@ -7,6 +7,7 @@ const definitions={
  '180-hunt':['180 Challenge','scoring','Nur echte 180er zählen. Jede Aufnahme hat drei Darts.','180er'],
  'ton-hunt':['100+ Challenge','scoring','Eine Aufnahme zählt, wenn sie die Schwelle erreicht: 100 Punkte zählen mit, 99 nicht (Schwelle 100 = 100 und mehr).','Erfolge'],
  'scoring-ladder':['Scoring-Leiter','scoring','Je Erfolg steigt die Zielmarke, je Misserfolg sinkt sie.','Erfolge'],
+ 'scoring-duel':['20 gegen 19','scoring','Wechsle zwischen zwei Zahlen, je Aufnahme oder je Dart. Alle Punkte zählen. So entsteht ein fairer Vergleich am selben Tag.','Punkte'],
  'score-race':['Punktejagd','scoring','Erreiche das Punkteziel innerhalb des Dartlimits. Überwerfen ist erlaubt.','Punkte'],
  'single-clock':['Single Around the Clock','precision','Nur exakte Singles 1 bis 20 in Reihenfolge; optional 25.','Felder'],
  'bull-practice':['Bull-Präzision','precision','Triff das konfigurierte Bull-Feld. Treffer auf das andere Bull sind kein Zieltreffer.','Treffer'],
@@ -35,6 +36,7 @@ export function advancedConfig(m,o={}){
  case '180-hunt':return {rounds:rounds(o,20)};
  case 'ton-hunt':return {rounds:rounds(o,20),threshold:b(o.threshold??100,1,180,'threshold')};
  case 'scoring-ladder':return {rounds:rounds(o,15),start:b(o.start??60,20,180,'start'),step:b(o.step??20,1,100,'step')};
+ case 'scoring-duel':{const wechsel=o.wechsel??'aufnahme',ring=o.ring??'triple',a=b(o.a??20,1,20,'a'),z=b(o.b??19,1,20,'b');if(!['aufnahme','dart'].includes(wechsel)||!['triple','sektor'].includes(ring)||a===z)throw new RangeError('Wechsel');return {rounds:rounds(o,20),wechsel,ring,a,b:z};}
  case 'score-race':return {limit:goal(o,30),goalPoints:b(o.goalPoints??500,1,60000,'goalPoints')};
  case 'single-clock':return {limit:goal(o,100),includeBull:o.includeBull!==false};
  case 'bull-practice':return {limit:goal(o,30),target:targetBull(o)};
@@ -69,6 +71,7 @@ export function evaluateAdvanced(session,c,rng){
  if(queue.length)s.target=queue[0];
  if(scoreRound)s.targetScore=m==='180-hunt'?180:m==='ton-hunt'?c.threshold:threshold;
  if(m==='score-race')s.goalPoints=c.goalPoints;
+ const duell=m==='scoring-duel'?i=>{const z=(c.wechsel==='dart'?i:Math.floor(i/3))%2?c.b:c.a;return c.ring==='triple'?'T'+z:z;}:null;if(duell)s.target=duell(0);
  for(const ev of session.events){
   if(s.done)throw new RangeError('Event after completion');
   const d=field(ev.hit),target=s.target;
@@ -95,6 +98,10 @@ export function evaluateAdvanced(session,c,rng){
       if(m==='scoring-ladder'){threshold=Math.max(20,Math.min(180,threshold+(win?c.step:-c.step)));s.targetScore=threshold;}
       close();if(s.round>=c.rounds)end('complete');
     }
+  }else if(duell){
+    const hit=typeof target==='number'?d.segment===target:d.field===target,t=s.targets[String(target)]??={attempts:0,hits:0};t.attempts++;t.hits+=Number(hit);s.hits+=Number(hit);
+    s.score+=d.points;if(s.roundDarts===3){s.history.push({round:s.round+1,score:s.roundScore});close();}
+    if(s.round>=c.rounds)end('complete');else s.target=duell(s.darts);
   }else if(m==='score-race'){
     s.score+=d.points;if(s.roundDarts===3)close();
     if(s.score>=c.goalPoints)end('goal');

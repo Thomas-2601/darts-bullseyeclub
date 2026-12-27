@@ -812,3 +812,13 @@ body[data-page="play"] main>header{margin-bottom:14px}
 .tk:fullscreen{overflow:auto;background:var(--bg);padding:24px}.tk:fullscreen .tk-svg{max-width:min(100%,82vh)}
 .gv-fern{fill:var(--bad);stroke:var(--text);stroke-width:1}
 .einheit-karte .ad-board{max-width:460px}.tk-voll{margin:10px 0}.tk-export{position:fixed;left:-3000px;top:0;width:1200px}.tk-export .tk-svg{width:1200px;max-width:none}
+/* Leistungsansicht */
+.ls-tabs{margin-bottom:14px}.ls-tabs button{min-height:40px;padding:4px 12px;font-weight:550}.ls-kopf{align-items:end;gap:18px}.ls-kopf label{max-width:240px}.ls-kopf p{margin:0 0 10px}
+.ls-raster{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:26px 30px}.ls-raster.klein{margin-bottom:18px}
+.ls-kachel{display:flex;flex-direction:column;gap:3px;min-width:0}.ls-kachel>span{color:var(--muted)}.ls-kachel>b{font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums}.ls-kachel small{color:var(--muted)}.ls-kachel button{margin-top:6px;min-height:38px;padding:4px 14px}
+.ls-gross{font-size:20px;font-weight:650;max-width:62ch}.ls-tab th[scope=row]{text-align:left;font-weight:500;font-size:14px;color:var(--text)}.ls-tab td{font-variant-numeric:tabular-nums}.ls-tab small{color:var(--muted)}.ls-tab button{min-height:36px;padding:2px 12px}
+.ls-liste{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:8px}.ls-liste .gut b{color:var(--accent)}.ls-liste .schlecht b{color:var(--series-2)}
+.ls-verbessert{color:var(--accent)}.ls-verschlechtert{color:var(--series-2)}.ls-unklar,.ls-beschreibend,.ls-offen{font-weight:500}
+.ls-formen{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}.ls-formen button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;height:auto;padding:12px 16px}.ls-formen small{color:var(--muted);font-weight:400}
+.ls-anteil{display:flex;width:100%;height:46px;border-radius:12px;overflow:hidden;gap:2px;margin-bottom:10px}.ls-anteil span{white-space:nowrap;display:flex;align-items:center;justify-content:center;color:var(--on-accent);min-width:0}.ls-anteil .scoring,.ls-anteil-leg .scoring{background:var(--accent)}.ls-anteil .doppel,.ls-anteil-leg .doppel{background:var(--series-2)}.ls-anteil .checkout,.ls-anteil-leg .checkout{background:var(--series-3)}.ls-anteil-leg{display:flex;flex-wrap:wrap;gap:6px 20px;margin-bottom:12px}.ls-anteil-leg i{display:inline-block;width:13px;height:13px;border-radius:4px;margin-right:7px;vertical-align:-1px}
+.ls-inline{max-width:240px;margin-top:14px}.ls-basis{margin-top:12px}

@@ -20,11 +20,11 @@ Auftragstext: `D:\Darts\Uebergabe\BullseyeClub-2.0_2026-12-27\01-URSPRUENGLICHER
 | Benutzerwege in der echten Oberfläche | AUTOMATISCH GEPRÜFT |
 | 6 Außenwürfe vollständig | AUTOMATISCH GEPRÜFT, MANUELLE HARDWAREPRÜFUNG OFFEN |
 | 7 Trefferkarte und räumliche Analyse | AUTOMATISCH GEPRÜFT |
-| 8 Highscoring | OFFEN |
-| 9 Doppeltraining | OFFEN |
-| 10 Verlorene Darts im 501 | OFFEN |
-| 11 Lernender Trainingsplan | OFFEN |
-| 12 Leistungsdashboard | OFFEN |
+| 8 Highscoring | AUTOMATISCH GEPRÜFT |
+| 9 Doppeltraining | AUTOMATISCH GEPRÜFT |
+| 10 Verlorene Darts im 501 | AUTOMATISCH GEPRÜFT |
+| 11 Lernender Trainingsplan | AUTOMATISCH GEPRÜFT |
+| 12 Leistungsdashboard | AUTOMATISCH GEPRÜFT |
 | Gesamtprüfung, Bilder, Leistung | OFFEN |
 | Handbuch, Testversion, Selbstkontrolle, Prüfpaket | OFFEN |
 
@@ -120,6 +120,20 @@ Vorher ging der Außensektor verloren: Aus „M20“ mit eigenem Außenbereich w
 - Künstlicher Spieler für Tests, Bilder und Prüfpaket: `app/tests/kuenstlich.mjs`.
 - Prüfungen: `modules/tests/trefferkarte.test.mjs`, `tests/aussenwurf.test.mjs`, `desktop/test/ui/karte.test.mjs`.
 
+## Pakete 8 bis 12
+
+Vorhanden und weiterverwendet: High Score, 100 Darts auf 20 und 19, Zielfeld-Training, Konstanz, Mindestpunkte, Trainingsprogramm mit automatischer Anpassung, Finish-Zählung, Trefferkarte. Acht der zehn gewünschten Übungsformen gab es schon. Neu ist nur „20 gegen 19“ mit Wechsel je Aufnahme oder je Dart.
+
+- **Scoring** (`scoring.mjs`): Kennzahlen je Aufnahme, getrennt nach Match vor dem Finishbereich und freien Übungen. Quoten auf eine Zahl nur mit bekanntem Ziel. Der Zielvergleich braucht je Ziel 5 Einheiten und 90 Darts aus 56 Tagen mit demselben Dart-Setup, 3 Punkte Abstand und eine Zufallsprüfung über ganze Einheiten. Sonst schlägt die App einen weiteren Test vor.
+- **Doppel** (`doppel-analyse.mjs`): Jeder Versuch steht in genau einer Klasse. Links und rechts gelten so, wie man vor der Scheibe steht. Der Abstand in Millimetern ändert die Trefferquote nie.
+- **Spielphasen** (`spielphasen.mjs`): nur 501 mit Double-Out. Der Finishbereich folgt den echten Checkoutwegen, 169, 168, 166, 165, 163, 162 und 159 gehören nicht dazu. Eine nicht erreichte Phase bekommt keinen Wert.
+- **Trainingsanteile** (`gewichtung.mjs`): Start 60/25/15 für das Profil, das beim ersten Start aktiv ist. Weitere Profile legen eigene Anteile fest oder trainieren wie bisher. Verschiebung höchstens 5 Punkte je 14 Tage, nur bei belegter Änderung, höchstens 20 Punkte vom Startwert, jeder Bereich mindestens 10 %. Geprüft wird nach jeder Einheit und jedem Match. Angeheftete, laufende und erledigte Aufgaben bleiben.
+- **Entwicklung** (`entwicklung.mjs`): zehn feste Fragen, gleich lange Zeiträume, mindestens fünf Einheiten je Zeitraum. Dazu Übertrag vom Training ins Match und welche Übungen mit Verbesserungen einhergingen. Nie als Ursache formuliert.
+- **Leistungscenter** (`leistung-ansicht.mjs`, `leistung-daten.mjs`): kein neuer Menüpunkt. Zehn Bereiche, sechs Zeiträume. Die bisherigen Inhalte der Seite stehen darunter im aufklappbaren Teil.
+- **Speicher:** neue Felder `trainingsgewichte` und `scoringziel` je Profil. Alte Stände ohne diese Felder bleiben gültig, die Vollsicherung prüft beide.
+- Prüfungen: `modules/tests/leistung.test.mjs`, `tests/leistung-daten.test.mjs`, `tests/gesamt-uebereinstimmung.test.mjs`, `desktop/test/ui/leistung.test.mjs`.
+- Offen: Alle Zahlen stammen von einem künstlichen Spieler. Ob die Schwellen zu echten Trainingsdaten passen, zeigt erst der Alltag.
+
 ## Nächster Schritt
 
-Paket 8.
+Gesamtprüfung über alle Pakete.

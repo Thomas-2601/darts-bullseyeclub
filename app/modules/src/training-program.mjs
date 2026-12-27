@@ -8,7 +8,7 @@ const testBlocks=[
  {mode:'segment',options:{target:'D20',limit:30},goal:'doubles'},
  {mode:'segment',options:{target:'D16',limit:30},goal:'doubles'}
 ];
-export function createProgram(data,{programId,playerId,asOf,timeZone='Europe/Berlin',weeks=4,days=[1,3,5],minutes=20,goal='auto',dynamisch=false,wunschdoppel=null,ziele={},wuerfe=[],programme=[]}={}){
+export function createProgram(data,{programId,playerId,asOf,timeZone='Europe/Berlin',weeks=4,days=[1,3,5],minutes=20,goal='auto',dynamisch=false,wunschdoppel=null,ziele={},wuerfe=[],programme=[],gewichte=null}={}){
  id(programId);id(playerId);
  if(![4,8,12].includes(weeks)||![15,20,30,45,60].includes(minutes)||!Array.isArray(days)||days.length<2||new Set(days).size!==days.length||days.some(d=>!Number.isInteger(d)||d<1||d>7))throw Error('Ungültiger Trainingsplan');
  const start=calendarDay(asOf,timeZone),dates=[];
@@ -29,7 +29,7 @@ export function createProgram(data,{programId,playerId,asOf,timeZone='Europe/Ber
  const programm={schemaVersion:1,id:programId,playerId,createdAt:new Date(asOf).toISOString(),timeZone,start,until:shiftDay(start,weeks*7-1),weeks,minutes,goal:development.goal,days:[...days],sessions,links:{},notice:'Plan auf Basis der Daten zum Start. Termine sind Vorschläge; spätere Durchführung erlaubt. Keine automatische Anhebung der Schwierigkeit.'};
  if(!dynamisch)return programm;
  const p={...programm,dynamisch:true,goal,wunschGoal:goal,...(wunschdoppel?{wunschdoppel}:{}),notice:'Der Plan passt offene Termine nach jeder abgeschlossenen Einheit an. Eingangs- und Abschlusstest bleiben gleich.'};
- const {revision,replanHistory,...neu}=aktualisierePlan(p,{training:data.training??[],wuerfe,programme:[...programme,p]},{playerId,asOf,ziele}).program;
+ const {revision,replanHistory,...neu}=aktualisierePlan(p,{training:data.training??[],wuerfe,programme:[...programme,p]},{playerId,asOf,ziele,gewichte}).program;
  return neu;
 }
 export function programBlock(p,blockId){

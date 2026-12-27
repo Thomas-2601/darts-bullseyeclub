@@ -8,6 +8,8 @@ import {coachAnsicht,aufgabeText} from './coach-ansicht.mjs';
 import {spielModell,spielHtml,ansichtSchluessel} from './spiel-ansicht.mjs';
 import {berichtAnsicht} from './bericht-ansicht.mjs';
 import {trefferkarteAnsicht,TK_START} from './trefferkarte-ansicht.mjs';
+import {leistungAnsicht,LEISTUNG_TABS} from './leistung-ansicht.mjs';
+import {leistungDaten,uebungStart} from './leistung-daten.mjs';
 import {CHANGELOG} from './changelog-data.mjs';
 import * as E from '../engine/src/engine/index.js';
 import * as M from '../modules/src/index.mjs';
@@ -705,7 +707,7 @@ function bullApply(a,m,winner,why){
 }
 // ---- Laufendes Spiel: Spielstand aus spiel-ansicht.mjs, daneben Eingabe oder Auswertung ----
 const BA=berichtAnsicht({esc,btn,card,CH});
-const TK=trefferkarteAnsicht({esc,btn,card,CH,choices});
+const TK=trefferkarteAnsicht({esc,btn,card,CH,choices}),LS=leistungAnsicht({esc,btn,nav,card,CH,BA,choices});
 let berichtLeg=null,berichtSchritt=null;
 const berichtNeu=()=>{berichtLeg=null;berichtSchritt=null;};
 // Gespeicherte Partie zum Matchbericht: freies Spiel oder Partie aus Liga und Pokal
@@ -800,6 +802,33 @@ const einheitWuerfe=s=>M.wurfliste({training:[{...s,endedAt:s.endedAt??S.now()}]
 function einheitKarte(s,{gross=false}={}){
  const l=einheitWuerfe(s),orte=l.filter(w=>w.pos),ziel=typeof s.config.target==='string'?s.config.target:null,b=TK.bild(l,{st:{...TK_START,zoom:'auto',nummern:orte.length<=12},ziel,k:M.kartenKennzahlen(l),art:'karte'}),v=M.vollstaendigkeit({darts:s.events,zeilen:einheitZeilen(s.id),dargestellt:b.gezeigt});
  return (orte.length?'<div class="ad-board'+(gross?' big':'')+' zoomable" title="Anklicken zum Vergrößern">'+b.svg+'<small class="muted">'+b.gezeigt+' von '+l.length+' Darts sichtbar'+(b.fern?', '+b.fern+' weiter draußen':'')+(l.length-orte.length?', '+(l.length-orte.length)+' ohne Position':'')+'</small></div>':'')+TK.vollstaendig(v);
+}
+// ---- Leistungsansicht ----
+let ls={tab:'ueberblick',zeit:'30',doppel:'D20'},lsAlles=null,lsCache=null;
+const scoringZiel=(d=db)=>{const z=d.scoringziel?.[d.profile.id];return M.SCORINGZIELE.includes(z)?z:'T20';};
+// Startgewichtung gilt für das Profil, mit dem die App zuerst trainiert. Weitere Profile legen eigene Anteile fest oder trainieren ohne.
+const gewichtung=(d=db)=>d.trainingsgewichte===undefined?M.neueGewichtung({at:S.now()}):d.trainingsgewichte[d.profile.id]??null;
+function bestand(d=db){const w=coachWuerfe(d),key=[d.matches,d.trainingSessionsV1,w,d.profile.id,heuteTag()];if(!lsAlles?.key.every((x,i)=>x===key[i]))lsAlles={key,l:M.wurfliste({partien:d.matches,training:d.trainingSessionsV1??[],wuerfe:w},{playerId:d.profile.id,asOf:S.now()})};return lsAlles.l;}
+function letzteListe(){const x=karteLaufend(),p=(db.matches??[]).filter(m=>m.playerIds.includes(db.profile.id)).at(-1),s=(db.trainingSessionsV1??[]).filter(s=>s.playerId===db.profile.id&&s.endedAt).at(-1),q=x.partien||x.training?x:p&&(!s||Date.parse(p.date)>Date.parse(s.endedAt))?{partien:[p]}:s?{training:[s]}:{};return M.wurfliste({...q,wuerfe:coachWuerfe()},{playerId:db.profile.id,asOf:S.now()});}
+// Sticht keine einzelne Übung heraus, gilt der größte Trainingsanteil.
+function anteilSchwerpunkt(k){const g=gewichtung();if(!g||!k.uebungen.length)return null;const [b,n]=Object.entries(g.aktuell).sort((a,b)=>b[1]-a[1])[0];return {titel:M.GEWICHT_NAMEN[b],text:'Im Moment sticht keine einzelne Schwäche heraus. '+M.GEWICHT_NAMEN[b]+' hat mit '+n+' % deinen größten Trainingsanteil.'};}
+const phasenZiele=(d=db)=>{const g=M.normalizeGoals(d.performanceGoals??M.DEFAULT_GOALS);return {average:g.average,checkout:g.checkout};};
+function leistung(){
+ const st=planStand(),k=coachDaten(),key=[bestand(),ls.zeit,ls.doppel,db.active,db.trainingsgewichte,db.scoringziel,db.performanceGoals,db.trainingPrograms,db.dartwechsel,db.equipmentSetups,db.trainingsauftraege,k];
+ if(!lsCache?.key.every((x,i)=>x===key[i])){
+  const a=offenerAuftrag(),emp=st?.program.schwerpunkt??M.empfehlungen(k)[0]??M.messaufgaben(k)[0]??null,n=st&&!st.program.pause?st.naechste:null,z=n?{titel:M.MODES[n.mode]+(n.options?.target?' · '+n.options.target:''),text:n.reason??'',knopf:btn('plan-start:'+n.id,n.heute?'Jetzt starten':'Schon jetzt starten','primary')}:null,m=!z&&!st?M.messaufgaben(k)[0]??M.empfehlungen(k)[0]:null;
+  lsCache={key,d:leistungDaten({alles:bestand(),letzte:ls.zeit==='einheit'?letzteListe():null,zeit:ls.zeit,doppel:ls.doppel,ziel:scoringZiel(),asOf:S.now(),programm:aktuellerPlan(),programme:eigenePlaene(),training:db.trainingSessionsV1??[],playerId:db.profile.id,k,setups:dartWechsel(),setupNamen:new Map((db.equipmentSetups??[]).map(e=>[e.id,e.name])),ziele:phasenZiele(),gewichtung:gewichtung(),
+   schwerpunkt:a?{titel:a.titel??emp?.titel??'Persönlicher Auftrag',text:emp?.text??''}:emp??anteilSchwerpunkt(k),naechste:z??(m?{titel:m.titel,text:m.text,knopf:nav('training','Zum Training','primary')}:null)})};
+ }
+ return LS.seite(ls,lsCache.d);
+}
+// Nach jeder Einheit und jedem Match: Rechtfertigen die Belege andere Anteile? Matches zählen über die Spielphasen mit.
+function gewichteFortschreiben(next){
+ try{
+  const g=gewichtung(next);if(!g)return next;const neu=next.trainingsgewichte===undefined?{...next,trainingsgewichte:{[next.profile.id]:g}}:next,asOf=S.now(),l=bestand(next),ab=M.shiftDay(M.calendarDay(asOf),-55),legs=M.phasenLegs(l.legs).filter(x=>M.calendarDay(x.date)>=ab);
+  const k=M.uebungsKennzahlen({training:next.trainingSessionsV1??[],wuerfe:coachWuerfe(next)},{playerId:next.profile.id,asOf,ohne:M.einwerfenIds(eigenePlaene(next)),setups:dartWechsel(next)}),r=M.passeGewichteAn(g,k,{asOf,phasen:M.phasenEmpfehlung(legs,{ziele:phasenZiele(next)})});
+  return r.geaendert?{...neu,trainingsgewichte:{...neu.trainingsgewichte,[next.profile.id]:r.gewichtung}}:neu;
+ }catch(e){dlog('gewichte',{fehler:String(e.message).slice(0,160)});return next;}
 }
 // ---- Analysezentrum ----
 let an={tage:30,quelle:'alle',modus:'alle',ziel:null,dart:0,spieler:null};
@@ -911,10 +940,11 @@ function coachDaten(wochen=4){
 }
 // Läuft bei jedem Speichern mit: neue Trainingsergebnisse und geänderte Ziele wirken sofort auf offene Termine.
 function plaeneAnpassen(vorher,next){
- if(['trainingSessionsV1','uebungsziele','dartwechsel'].every(k=>next[k]===vorher[k]))return next;
- next=auftraegeFortschreiben(next);if(!next.trainingPrograms?.some(p=>p.dynamisch))return next;
+ if(['trainingSessionsV1','uebungsziele','dartwechsel','matches','trainingsgewichte'].every(k=>next[k]===vorher[k]))return next;
+ if(next.trainingSessionsV1!==vorher.trainingSessionsV1||next.matches!==vorher.matches)next=gewichteFortschreiben(next);
+ if(next.trainingSessionsV1!==vorher.trainingSessionsV1||next.uebungsziele!==vorher.uebungsziele||next.dartwechsel!==vorher.dartwechsel)next=auftraegeFortschreiben(next);if(!next.trainingPrograms?.some(p=>p.dynamisch))return next;
  const eigene=eigenePlaene(next),pl=next.active?.programLink;
- try{return {...next,trainingPrograms:next.trainingPrograms.map(p=>p.dynamisch&&p.playerId===next.profile.id?M.aktualisierePlan(p,{training:next.trainingSessionsV1??[],wuerfe:coachWuerfe(next),programme:eigene},{playerId:p.playerId,asOf:S.now(),ziele:uebungsZiele(next),setups:dartWechsel(next),auftrag:offenerAuftrag(next),activeBlockId:pl?.programId===p.id?pl.blockId:null}).program:p)};}
+ try{return {...next,trainingPrograms:next.trainingPrograms.map(p=>p.dynamisch&&p.playerId===next.profile.id?M.aktualisierePlan(p,{training:next.trainingSessionsV1??[],wuerfe:coachWuerfe(next),programme:eigene},{playerId:p.playerId,asOf:S.now(),ziele:uebungsZiele(next),setups:dartWechsel(next),auftrag:offenerAuftrag(next),gewichte:gewichtung(next)?.aktuell??null,activeBlockId:pl?.programId===p.id?pl.blockId:null}).program:p)};}
  catch(e){dlog('plan-anpassung',{fehler:String(e.message).slice(0,160)});return next;}
 }
 // Persönliche Aufträge aus dem Trefferbild (Rechnung in modules/src/trefferbild-auftrag.mjs)
@@ -960,7 +990,7 @@ function auftragErgebnis(s,mass){
 }
 const TAUSCH=()=>[...coachDaten().uebungen.map(u=>['k:'+u.key,u.titel]),...Object.keys(M.MODES).filter(m=>!['checkout-streak','checkout-sudden'].includes(m)).map(m=>['m:'+m,M.MODES[m]])];
 function planUebung(v){const [art,x]=[v.slice(0,1),v.slice(2)];if(art==='k'){const u=coachDaten().uebungen.find(u=>u.key===x);if(!u)throw Error('Übung nicht gefunden');return u.start;}return {mode:x,options:{...M.createSession(x,{id:'x',playerId:db.profile.id,startedAt:S.now()}).config}};}
-const planRechnen=p=>M.aktualisierePlan(p,{training:db.trainingSessionsV1??[],wuerfe:coachWuerfe(),programme:eigenePlaene().map(x=>x.id===p.id?p:x)},{playerId:p.playerId,asOf:S.now(),ziele:uebungsZiele(),setups:dartWechsel(),auftrag:offenerAuftrag(),erzwinge:true,activeBlockId:db.active?.programLink?.blockId??null}).program;
+const planRechnen=p=>M.aktualisierePlan(p,{training:db.trainingSessionsV1??[],wuerfe:coachWuerfe(),programme:eigenePlaene().map(x=>x.id===p.id?p:x)},{playerId:p.playerId,asOf:S.now(),ziele:uebungsZiele(),setups:dartWechsel(),auftrag:offenerAuftrag(),gewichte:gewichtung()?.aktuell??null,erzwinge:true,activeBlockId:db.active?.programLink?.blockId??null}).program;
 function planAendern(id,fn){const p=eigenePlaene().find(p=>p.id===id);if(!p)throw Error('Programm fehlt');const neu=fn(p);commit({...db,trainingPrograms:db.trainingPrograms.map(x=>x===p?neu:x)});return neu;}
 const planMitBlock=id=>{const p=eigenePlaene().find(p=>p.sessions.some(s=>s.blocks.some(b=>b.id===id)));if(!p)throw Error('Übung nicht mehr im Plan. Bitte den aktuellen Plan ansehen.');return p;};
 function training(){
@@ -973,11 +1003,12 @@ function openPlanStep(mode){
  }
  return null;
 }
+const TRAINING_WAHL={wechsel:{name:'Ziel wechselt',werte:[['aufnahme','mit jeder Aufnahme'],['dart','mit jedem Dart']]},ring:{name:'Ziel',werte:[['triple','Triple'],['sektor','Ganze Zahl']]}};
 function configTraining(mode){
  const step=openPlanStep(mode);
  const stepNote=step?'<div class="notice">Passt zu deinem Trainingsplan (Termin '+esc(step.day)+'). <button data-action="plan-step:'+esc(step.program.id)+'|'+esc(step.block.id)+'">Als Plan-Schritt starten</button></div>':'';
  const s=M.createSession(mode,{id:'preview',playerId:db.profile.id,startedAt:S.now()});
- const fixed=['finish-170','finish-40','finish-32','pressure-9'].includes(mode);const options=Object.entries(s.config).filter(([k])=>!fixed||!['min','max'].includes(k)).map(([k,v])=>typeof v==='boolean'?`<label>${esc(k)}<select name="${k}"><option value="true" ${v?'selected':''}>Ja</option><option value="false" ${!v?'selected':''}>Nein</option></select></label>`:`<label>${esc(({limit:'Dartlimit',rounds:'Aufnahmen',target:'Ziel (z. B. D20)',min:'Rest von',max:'Rest bis',start:'Startrest',darts:'Darts je Aufgabe',attempts:'Aufgaben',pool:'Zielgruppe',targetScore:'Zielpunkte',tolerance:'Toleranz',threshold:'Mindestpunkte',step:'Zielschritt',goalPoints:'Punkteziel',hitsPerTarget:'Treffer je Ziel',segment:'Segment',streakGoal:'Serienziel',includeBull:'Bull einschließen'})[k]??k)}<input name="${k}" value="${esc(v)}"></label>`).join('');
+ const fixed=['finish-170','finish-40','finish-32','pressure-9'].includes(mode);const options=Object.entries(s.config).filter(([k])=>!fixed||!['min','max'].includes(k)).map(([k,v])=>TRAINING_WAHL[k]?`<label>${esc(TRAINING_WAHL[k].name)}<select name="${k}">${choices(TRAINING_WAHL[k].werte,v)}</select></label>`:typeof v==='boolean'?`<label>${esc(k)}<select name="${k}"><option value="true" ${v?'selected':''}>Ja</option><option value="false" ${!v?'selected':''}>Nein</option></select></label>`:`<label>${esc(({limit:'Dartlimit',rounds:'Aufnahmen',target:'Ziel (z. B. D20)',min:'Rest von',max:'Rest bis',start:'Startrest',darts:'Darts je Aufgabe',attempts:'Aufgaben',pool:'Zielgruppe',targetScore:'Zielpunkte',tolerance:'Toleranz',threshold:'Mindestpunkte',step:'Zielschritt',goalPoints:'Punkteziel',hitsPerTarget:'Treffer je Ziel',segment:'Segment',streakGoal:'Serienziel',includeBull:'Bull einschließen',a:'Erste Zahl',b:'Zweite Zahl'})[k]??k)}<input name="${k}" value="${esc(v)}"></label>`).join('');
  $('#training-config').innerHTML=stepNote+card(M.MODES[mode],`${M.ADVANCED_INFO[mode]?'<p>'+esc(M.ADVANCED_INFO[mode].rules)+'</p>':''}<form id="training-form" data-mode="${mode}"><div class="form">${options}</div><button class="primary full" type="submit">Training starten</button></form>`);$('#training-config').scrollIntoView({block:'center'});
 }
 function startTraining(mode,options={},link=null){active();adTrail=[];updateActive({kind:'training',...(link?{programLink:link}:{}),session:M.createSession(mode,{id:S.id(),playerId:db.profile.id,seed:S.seed(),startedAt:S.now(),options})});mult='S';go('active');}
@@ -2037,13 +2068,13 @@ function level(){
  const delta=(x,d=1)=>x==null?'–':(x>0?'+':'')+fmt(x,d);
  const rows=r.goals.map(x=>'<div class="row between spacer"><div><b>'+esc(labels[x.key])+'</b><br><small>'+esc(state[x.state])+' · '+x.sample+' '+(x.key==='average'?'Darts':x.key==='checkout'?'Versuche':'Einheiten')+'</small></div><b>'+fmt(x.actual,x.key==='trainingDarts'?0:1)+' / '+x.target+'</b></div>'+(x.actual==null?'':bar(x.actual,x.target))+'<small>Änderung zum vorherigen Zeitraum: '+delta(x.delta,x.key==='trainingDarts'?0:1)+(x.key==='checkout'?' Prozentpunkte':'')+'</small>').join('');
  const camera=M.cameraProgress(db.cameraRecords??[],{...opts(),days:levelDays});
- return header('Dein Leistungscenter','Vergleiche gleich lange Zeiträume und verfolge deine eigenen Ziele.')+
+ return header('Dein Leistungscenter','Wo du stehst, was sich ändert und was als Nächstes dran ist.')+leistung()+'<details class="mehr-start section breit"><summary>Persönliche Ziele, Formcheck und weitere Auswertungen</summary><div class="mehr-raster">'+
  card('Zeitraum',`<label>Auswertung<select id="level-days">${choices([[7,'7 Tage'],[30,'30 Tage'],[90,'90 Tage']],levelDays)}</select></label><p class="muted">${c.fromDay} – ${c.toDay} · Vergleich: ${p.fromDay} – ${p.toDay}</p>`)+
  formCoachPanel(true)+nav('development','Entwicklungsplan öffnen','primary')+card('Persönliche Ziele',rows+`<details class="spacer"><summary>Ziele bearbeiten (für gewählten Zeitraum)</summary><form id="goal-form"><div class="form"><label>Average<input name="average" type="number" min="1" max="180" required value="${goals.average}"></label><label>Checkout (%)<input name="checkout" type="number" min="1" max="100" required value="${goals.checkout}"></label><label>Trainingsdarts<input name="trainingDarts" type="number" min="1" max="100000" required value="${goals.trainingDarts}"></label></div><button class="primary">Ziele speichern</button></form></details><p class="muted">Average-Ziel ab 5 Legs und 90 Darts; Checkout ab 20 bekannten Abschlussversuchen. Trainingsziel für den gewählten Zeitraum.</p>`)+
  card('501 · Straight-In / Double-Out',`<div class="grid two">${metric('Legs',c.legs)}${metric('First 9',fmt(c.first9),c.first9Legs+' Legs')}${metric('Median Leg-Average',fmt(c.legMedian),c.scorableLegs+' Legs')}${metric('Streuung voller Aufnahmen',fmt(c.fullVisitSD),c.fullVisits+' Aufnahmen')}${metric('Doppel-Zielquote',pct(c.doublePct),c.doubleAttempts+' Versuche')}${metric('Checkout-Abdeckung',pct(c.checkoutCoverage))}</div><p class="muted">Unbekannte oder andere In-Regeln werden ausgeschlossen. ${r.excludedUnknownInRule} ohne In-Regel; ${r.excludedOtherInRule} andere In-Regel (gesamter Bestand bis heute).</p>`)+
  card('Training',`<p>${c.trainingDarts} Darts · ${c.trainingSessions} Einheiten · ${c.trainingDays} aktive Tage</p><p class="muted">Vorperiode: ${p.trainingDarts} Darts · ${p.trainingSessions} Einheiten</p>`)+
  longTrainingPanel()+card('Kamera-Fortschritt',camera.length?'<div class="scroll"><table><tr><th>Board / Ziel</th><th>Darts aktuell / vorher</th><th>Treffer Δ</th><th>Abstand Δ</th></tr>'+camera.map(x=>'<tr><td>'+esc(x.group.boardId+' / '+x.group.calibrationId+' · '+x.target)+'</td><td>'+x.current.count+' / '+x.previous.count+'</td><td>'+delta(x.hitDelta)+' pp</td><td>'+delta(x.errorDeltaMm)+' mm</td></tr>').join('')+'</table></div><p class="muted">Vergleich nur bei gleicher Kalibrierung und Ziel; mindestens 10 je Zeitraum. Abstand zusätzlich bei identischen expliziten Zielkoordinaten.</p>':'<p class="muted">Noch keine echten Kamera-Daten mit bekannten Zielen für den Vergleich.</p>')+
- nav('camera','Trefferbild öffnen')+careerPortfolio();
+ nav('camera','Trefferbild öffnen')+careerPortfolio()+'</div></details>';
 }
 
 const goalLabels={average:'3-Dart-Average',checkout:'Checkout-Dart-Quote (%)',trainingDarts:'Trainingsdarts',rank:'Abschlussplatz (höchstens)',wins:'Siege'};
@@ -2604,6 +2635,10 @@ function doAction(a){
  if(k==='vorgemerkt-start'){const d=db.vorgemerkt?.[db.profile.id];if(!d)throw Error('Keine Übung vorgemerkt');active();const {[db.profile.id]:_,...rest}=db.vorgemerkt;startTraining(d.mode,d.options);commit({...db,vorgemerkt:rest});return render();}
  if(k==='vorgemerkt-weg'){const {[db.profile.id]:_,...rest}=db.vorgemerkt??{};commit({...db,vorgemerkt:rest});return render();}
  if(k==='an-ziel'){an.ziel=an.ziel===v?null:v;an.offen=true;render();document.querySelector('#analyse-board')?.scrollIntoView?.({block:'nearest'});return;}
+ if(k==='ls-tab'||k==='ls-doppel'){if(k==='ls-tab'){if(!LEISTUNG_TABS.some(x=>x[0]===v))throw Error('Bereich');ls.tab=v;}else{ls.doppel=M.field(v).field;ls.tab='doppel';}if(page!=='level')return go('level');render();document.querySelector('[data-action="'+(k==='ls-tab'?'ls-tab:'+v:'ls-doppel:'+v)+'"]')?.focus?.();return;}
+ if(k==='ls-uebung'){const a=M.aufnahmenAus(bestand().wuerfe),f=M.scoringKennzahlen(a.filter(M.freieAufnahme).slice(-60));const [mode,o]=uebungStart(v,f.genug?f:M.scoringKennzahlen(a.filter(M.scoringPhase).slice(-60)));return startTraining(mode,o);}
+ if(k==='ls-ziel'){if(!M.SCORINGZIELE.includes(v))throw Error('Scoringziel');commit({...db,scoringziel:{...(db.scoringziel??{}),[db.profile.id]:v}});notice(M.scoringZielText(v)+' ist jetzt dein Scoringziel.');return render();}
+ if(k==='ls-gewicht-start'){commit({...db,trainingsgewichte:{...(db.trainingsgewichte??{}),[db.profile.id]:M.neueGewichtung({at:S.now()})}});return render();}
  if(k==='tk-ansicht'){tk.ansicht=v;tk.wahl=null;render();document.querySelector('[data-action="tk-ansicht:'+v+'"]')?.focus?.();return;}
  if(k==='tk-weg'){tkStopp();tk={...tk,filter:{...TK_START.filter},quelle:'alle',tage:30,spieler:null,schritt:null,wahl:null,mehr:false};return render();}
  if(k==='tk-nummern'){tk.nummern=!tk.nummern;return render();}
@@ -2723,6 +2758,7 @@ document.addEventListener('change',e=>{
  if(e.target.id==='bericht-leg'){berichtLeg=+e.target.value;berichtSchritt=null;return render();}
  if(e.target.dataset?.vb){const k=e.target.dataset.vb,v=e.target.value;run(()=>{if(k==='estimate'){if(!(+v>=10&&+v<=150))throw Error('Bitte einen Average zwischen 10 und 150 eingeben.');commit({...db,sparringEstimate:+v});return vbSetze(vbStand(),'[data-vb="estimate"]');}vbSetze(VB.aendere(vbStand(),k,v,db),'[data-vb="'+k+'"]');});return;}
  if(e.target.dataset?.tk){const k=e.target.dataset.tk,v=e.target.value;if(k!=='zoom'){tkStopp();tk.schritt=null;tk.wahl=null;}if(k==='schritt')tk.schritt=+v;else if(k==='zoom'||k==='tage'||k==='spieler'||k==='quelle'||k==='a'||k==='b')tk[k]=v;else tk.filter={...tk.filter,[k]:k==='dart'?+v:v||null};tk.mehr=!!document.querySelector('.tk-mehr')?.open;render();document.querySelector('[data-tk="'+k+'"]')?.focus?.();return;}
+ if(e.target.dataset?.ls){const k=e.target.dataset.ls,v=e.target.value;if(k==='ziel')return run(()=>doAction('ls-ziel:'+v));ls[k]=v;render();document.querySelector('[data-ls="'+k+'"]')?.focus?.();return;}
  if(e.target.dataset?.an){const k=e.target.dataset.an,v=e.target.value;an[k]=k==='tage'||k==='dart'?+v:k==='ziel'?(v||null):v;return render();}
  if(ptEdit&&e.target.dataset?.pt){ptEdit.wahr[+e.target.dataset.pt]=e.target.value;return praxisZeigen();}
  if(ptEdit&&e.target.id==='pt-spieler'){ptEdit.spieler=e.target.checked;return praxisZeigen();}
@@ -2752,13 +2788,14 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,submi
 
  if(f.id==='team-form'){active();const ids=[db.profile.id,v.partner,v.opponentA,v.opponentB];const names=ids.map(id=>[db.profile,...db.friends].find(p=>p.id===id)?.name);if(names.some(n=>!n)||new Set(ids).size!==4)throw Error('Bitte vier verschiedene Spieler auswählen');names.forEach((n,i)=>{names[i]=S.spielName(n);});const teams=[{name:'Team 1',players:names.slice(0,2)},{name:'Team 2',players:names.slice(2)}];updateActive(T.newTeam({id:S.id(),teams,playerIds:ids,options:{mode:+v.mode,start:'straight',end:'double',legs:{type:'firstTo',n:+v.legs},sets:{type:'firstTo',n:1},seed:S.seed()}}));mult='S';go('active');}
  if(f.id==='mode-form'){active();const players=[{name:db.profile.name,bot:null}],ids=[db.profile.id];for(const opponent of [v.opponent,v.opponent2,v.opponent3]){if(opponent?.startsWith('bot:')){const n=+opponent.slice(4);players.push({name:E.LEVELS.find(l=>l.id===n).name+' #'+(players.length),bot:n,type:v.botType||'balanced'});ids.push('bot:'+n+':'+players.length);}else if(opponent?.startsWith('friend:')){const fr=db.friends.find(x=>x.id===opponent.slice(7));if(!fr)throw Error('Freund fehlt');players.push({name:fr.name,bot:null});ids.push(fr.id);}}updateActive(V.newMode({id:S.id(),game:v.game,players,playerIds:ids,seed:S.seed(),slots:+(v.slots||9)}));mult='S';go('active');}
+ if(f.id==='gewicht-form'){commit({...db,trainingsgewichte:{...(db.trainingsgewichte??{}),[db.profile.id]:M.setzeGewichte(gewichtung(),{scoring:+v.scoring,doppel:+v.doppel,checkout:+v.checkout},{at:S.now(),fest:!!v.fest})}});notice('Anteile gespeichert.');return render();}
  if(f.id==='training-form'){const options=Object.fromEntries(Object.entries(v).map(([k,x])=>[k,x==='true'?true:x==='false'?false:/^\d+$/.test(x)?+x:x]));startTraining(f.dataset.mode,options);}
  if(f.id==='route-form')answer(v.route.trim().toUpperCase().split(/[ ,;→]+/));
  if(f.id==='career-form'){active();const c={...M.createSeason({careerId:S.id(),playerId:db.profile.id,playerName:db.profile.name,division:+v.division,seed:S.seed(),doubleRound:v.double==='1',legsToWin:+v.legs,mode:+v.mode||501,setsToWin:+v.sets||1,ladderVersion:2,botVersion:4}),plannedStartDay:M.calendarDay(S.now())};commit({...db,competitions:[...db.competitions,c]});careerId=c.id;render();}
  if(f.id==='exam-form'){const list=db.checkoutExams??[],old=list.filter(e=>e.playerId===db.profile.id).at(-1);if(old&&!M.checkoutExamState(old).done)throw Error('Prüfung zuerst abschließen');const x=M.createCheckoutExam({examId:S.id(),playerId:db.profile.id,seed:S.seed(),startedAt:S.now(),level:v.level});commit({...db,checkoutExams:[...list,x]});render();return;}
  if(f.id==='exam-answer'){const list=db.checkoutExams??[],current=list.filter(e=>e.playerId===db.profile.id).at(-1);if(!current)throw Error('Keine Prüfung');const x=M.answerCheckoutExam(current,v.route.trim().toUpperCase().split(/[ ,;→]+/));commit({...db,checkoutExams:list.map(e=>e.id===x.id?x:e)});render();return;}
  if(f.id==='uebungsziel-form'){const n=v.ziel===''?null:Number(v.ziel);if(n!==null&&!(n>=1&&n<=180))throw Error('Ziel zwischen 1 und 180 angeben');const id=db.profile.id,z={...uebungsZiele()};if(n===null)delete z[f.dataset.key];else z[f.dataset.key]=n;commit({...db,uebungsziele:{...(db.uebungsziele??{}),[id]:z}});notice(n===null?'Ziel entfernt.':'Ziel gespeichert.');return render();}
- if(f.id==='program-form'){if((db.trainingPrograms??[]).length>=50)throw Error('Maximal 50 Programme lokal');const p=M.createProgram(data(),{...opts(),programId:S.id(),weeks:+v.weeks,minutes:+v.minutes,days:v.days.split(',').map(Number),goal:v.goal,dynamisch:v.dynamisch==='ja',wunschdoppel:v.wunschdoppel||null,ziele:uebungsZiele(),wuerfe:archiv?.gueltig()??[],programme:eigenePlaene()});commit({...db,trainingPrograms:[...(db.trainingPrograms??[]),p]});programId=p.id;render();return;}
+ if(f.id==='program-form'){if((db.trainingPrograms??[]).length>=50)throw Error('Maximal 50 Programme lokal');const p=M.createProgram(data(),{...opts(),programId:S.id(),weeks:+v.weeks,minutes:+v.minutes,days:v.days.split(',').map(Number),goal:v.goal,dynamisch:v.dynamisch==='ja',wunschdoppel:v.wunschdoppel||null,ziele:uebungsZiele(),wuerfe:archiv?.gueltig()??[],programme:eigenePlaene(),gewichte:gewichtung()?.aktuell??null});commit({...db,trainingPrograms:[...(db.trainingPrograms??[]),p]});programId=p.id;render();return;}
  if(f.id==='cup-form'){active();const humans=[db.profile,...db.friends].filter(p=>v['p:'+p.id]==='1'),guests=String(v.guests??'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map((n,gi)=>({id:'guest:'+S.id().slice(0,8)+gi,name:n.slice(0,40)})),bots=E.LEVELS.flatMap(l=>{const n=Math.max(0,Math.min(16,Math.floor(Number(v['bots:'+l.id])||0)));return Array.from({length:n},(_,q)=>({id:'cup-bot:'+l.id+':'+(q+1),name:botName(l,q+1,n),bot:l.id}));}),players=[...humans,...guests,...bots];if(players.length<4)throw Error('Mindestens 4 Teilnehmer nötig (aktuell '+players.length+').');if(players.length>64)throw Error('Höchstens 64 Teilnehmer.');const c=C.createCup({id:S.id(),name:v.name,players,...(players.some(p=>p.bot!=null)?{botVersion:4}:{}),seed:S.seed(),randomDraw:v.draw==='random',gfReset:v.reset==='yes',legs:+v.legs,createdAt:S.now()});if((db.doubleCups??[]).length>=50)throw Error('Maximal 50 lokale Turniere');commit({...db,doubleCups:[...(db.doubleCups??[]),c]});cupId=c.id;return render();}
  if(f.id==='trial-form'){const t=M.createEquipmentTrial({id:S.id(),playerId:db.profile.id,setupA:v.setupA,setupB:v.setupB,target:v.target,dartsPerBlock:+v.count,first:v.first,startedAt:S.now()},db.equipmentSetups??[]);commit({...db,equipmentTrials:M.addEquipmentTrial(db.equipmentTrials??[],t)});render();return;}
  if(f.id==='trial-link-form'){commit({...db,equipmentTrials:M.linkEquipmentTrial(db.equipmentTrials??[],f.dataset.id,v.session,db.labHistory??[],opts())});render();return;}

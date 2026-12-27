@@ -52,11 +52,18 @@ export function matchBericht(record){
  }
  return {spieler:record.players.map((p,i)=>({name:p.name,bot:p.bot!=null,...k[i]})),legs,entscheidend,sieger:record.winner??null,start};
 }
-const zielCache=new WeakMap();
+const zielCache=new WeakMap(),rohCache=new WeakMap();
+/** Ziel je Dart, wie es die Übung vorgibt: Feld ('T20'), ganze Zahl (20) oder null. Endet vor dem Wurf fest, nie aus dem Treffer geraten. */
+export function rohZiele(s){
+ if(rohCache.has(s))return rohCache.get(s);const fest=s.mode==='segment'||/^100-/.test(s.mode)?s.config.target:null;
+ const l=fest!=null?s.events.map(()=>fest):s.events.map((_,i)=>{const r=evaluate({...s,endedAt:undefined,events:s.events.slice(0,i)});return r.rest!=null?null:r.target??null;});
+ rohCache.set(s,l);return l;
+}
+const zielZahl=z=>typeof z==='number'&&z>=1&&z<=20?z:/^[ST]([1-9]|1\d|20)$/.test(z??'')?+z.slice(1):null;
 /** Vor dem Wurf festgelegtes Zielfeld je Dart einer Übung. Zahlen ohne Ring bleiben null. */
 export function uebungsZiele(s){
- if(zielCache.has(s))return zielCache.get(s);const fest=s.mode==='segment'&&typeof s.config.target==='string'?s.config.target:null;
- let l;if(fest)l=s.events.map(()=>fest);else l=s.events.map((_,i)=>{const r=evaluate({...s,endedAt:undefined,events:s.events.slice(0,i)}),t=r.rest!=null?null:r.target;return typeof t==='string'&&/^([SDT]([1-9]|1\d|20)|SB|DB)$/.test(t)?t:null;});
+ if(zielCache.has(s))return zielCache.get(s);
+ const l=rohZiele(s).map(t=>typeof t==='string'&&/^([SDT]([1-9]|1\d|20)|SB|DB)$/.test(t)?t:null);
  zielCache.set(s,l);return l;
 }
 /** Flache Wurfliste mit einheitlichen Filtern. partien: [{id,date,playerIds,record}], wuerfe: Archivzeilen (für Positionen). */
@@ -79,11 +86,11 @@ export function wurfliste({partien=[],training=[],wuerfe=[]},{playerId,asOf,time
   const z=zerlege(p.record),eigene=z.flatMap((l,li)=>l.aufnahmen.filter(v=>v.spieler===i).map(v=>({l,li,v}))),felder=eigene.flatMap(({v})=>v.darts.map(d=>d.feld));let nr=0,n=0;const nummern=[];for(const l of z)for(const v of l.aufnahmen)for(const _ of v.darts){nr++;if(v.spieler===i)nummern.push(nr);}
   const ps=zuordnen(p.id,felder,nummern,p.positions);
   for(const l of z)legs.push({...l,ich:i,regel:p.record.config.end,partie:p.id,date:p.date,mode:p.record.config.mode});
-  for(const {li,v} of eigene)v.darts.forEach((d,k)=>out.push({t:p.date,quelle:'match',modus:p.record.config.mode,partie:p.id,leg:li+1,aufnahme:v.visit,dart:k+1,nr:n+1,feld:d.feld,ziel:d.ziel,rest:d.rest,regel:p.record.config.end,treffer:d.ziel?d.ziel===d.feld:null,checkout:v.checkout&&k===v.darts.length-1,bust:v.bust,punkte:v.punkte,...messung(ps[n++])}));
+  for(const {li,v} of eigene)v.darts.forEach((d,k)=>out.push({t:p.date,quelle:'match',modus:p.record.config.mode,partie:p.id,leg:li+1,aufnahme:v.visit,dart:k+1,nr:n+1,feld:d.feld,ziel:d.ziel,...(zielZahl(d.ziel)?{zahl:zielZahl(d.ziel),zielText:d.ziel}:{}),rest:d.rest,regel:p.record.config.end,treffer:d.ziel?d.ziel===d.feld:null,checkout:v.checkout&&k===v.darts.length-1,bust:v.bust,punkte:v.punkte,...messung(ps[n++])}));
  }
  if(quelle!=='match'&&modus==='alle')for(const s of training){
-  if(s.playerId!==playerId||!s.endedAt||!passt(s.endedAt))continue;const z=uebungsZiele(s),felder=s.events.map(e=>feldVon(e.hit)),ps=zuordnen(s.id,felder);
-  felder.forEach((f,i)=>out.push({t:s.endedAt,quelle:'training',modus:s.mode,partie:s.id,leg:null,aufnahme:Math.floor(i/3)+1,dart:i%3+1,nr:i+1,feld:f,ziel:z[i],rest:null,treffer:z[i]?z[i]===f:null,checkout:false,bust:false,...messung(ps[i])}));
+  if(s.playerId!==playerId||!s.endedAt||!passt(s.endedAt))continue;const z=uebungsZiele(s),roh=rohZiele(s),felder=s.events.map(e=>feldVon(e.hit)),ps=zuordnen(s.id,felder);
+  felder.forEach((f,i)=>out.push({t:s.endedAt,quelle:'training',modus:s.mode,partie:s.id,leg:null,aufnahme:Math.floor(i/3)+1,dart:i%3+1,nr:i+1,feld:f,ziel:z[i],...(zielZahl(roh[i])?{zahl:zielZahl(roh[i]),zielText:String(roh[i])}:{}),rest:null,treffer:z[i]?z[i]===f:null,checkout:false,bust:false,...messung(ps[i])}));
  }
  return {wuerfe:out,legs,ab,heute};
 }

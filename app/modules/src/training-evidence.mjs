@@ -29,7 +29,7 @@ export const MASS_BESCHREIBUNG=Object.freeze(Object.fromEntries(Object.keys(MODE
  m==='ton-hunt'?{zaehler:'Aufnahmen ab der Schwelle (100 zählt, 99 nicht)',nenner:'abgeschlossene Aufnahmen',ausschluss:'abgebrochene Übungen'}:
  RUNDEN.has(m)?{zaehler:'erfolgreiche Aufnahmen nach Übungsregel',nenner:'abgeschlossene Aufnahmen',ausschluss:'abgebrochene Übungen'}:
  CHECKOUT.has(m)?{zaehler:'erfolgreiche Durchgänge (Rest ausgemacht)',nenner:'Durchgänge im Dartbudget, nicht einzelne Doppelversuche',ausschluss:'abgebrochene Übungen'}:
- PUNKTE.has(m)?{zaehler:'erzielte Punkte × 3',nenner:'geworfene Darts',ausschluss:'abgebrochene Übungen'}:
+ PUNKTE.has(m)||m==='scoring-duel'?{zaehler:'erzielte Punkte × 3',nenner:'geworfene Darts',ausschluss:'abgebrochene Übungen'}:
  {zaehler:'Treffer auf das jeweils geforderte Feld',nenner:'geworfene Darts',ausschluss:'abgebrochene Übungen'}])));
 
 /** Messwert einer abgeschlossenen Einheit. key fasst nur gleichartige Aufgaben zusammen. */
@@ -47,6 +47,7 @@ export function uebungsMass(session,result){
    start:eigen?{mode:m,options:{...c}}:{mode:'checkout-random',options:{min:k.min,max:k.max,darts:k.darts,attempts:10}}};
  }
  if(PUNKTE.has(m))return {key:m==='score-race'?'punkte|score-race':'punkte|aufnahme',titel:m==='score-race'?MODES[m]:'Punkte je Aufnahme',kategorie:'scoring',ziel:null,einheit:'Punkte',zaehler:3*r.score,nenner:r.darts,start:{mode:m==='score-race'?m:'high-score',options:m==='score-race'?{...c}:{rounds:10}}};
+ if(m==='scoring-duel')return {key:'wechsel|'+c.wechsel+'|'+c.ring+'|'+c.a+'-'+c.b,titel:c.a+' gegen '+c.b+(c.wechsel==='dart'?', Wechsel je Dart':''),kategorie:'scoring',ziel:null,einheit:'Punkte',zaehler:3*r.score,nenner:r.darts,wechselnd:true,start:{mode:m,options:{...c}}};
  const {limit,rounds,...k}=c,s=Object.values(r.targets);
  return {key:m+'|'+Object.values(k).join('|'),titel:MODES[m],kategorie:'praezision',ziel:null,einheit:'%',zaehler:s.reduce((a,t)=>a+t.hits,0),nenner:s.reduce((a,t)=>a+t.attempts,0),wechselnd:true,start:{mode:m,options:{...c}}};
 }
@@ -69,11 +70,12 @@ export function streuung(punkte,ziel){
 /** Einheiten je Kalendertag zusammengefasst. */
 export const tageAus=l=>{const m=new Map();for(const e of l){const t=m.get(e.day)??{day:e.day,ids:[],punkte:[],zaehler:0,nenner:0};t.ids.push(e.id);for(const p of e.punkte)t.punkte.push({x:p.x,y:p.y});t.zaehler+=e.zaehler;t.nenner+=e.nenner;m.set(e.day,t);}return [...m.values()].sort((a,b)=>a.day.localeCompare(b.day));};
 // Differenz aktuell minus vorher: ganze Einheiten mit Zurücklegen ziehen, damit Würfe derselben Einheit zusammenbleiben.
-function bootstrap(a,b,wert,R){
+export function bootstrap(a,b,wert,R){
  const rnd=zufall(R.startwert),zieh=l=>Array.from({length:l.length},()=>l[Math.floor(rnd()*l.length)]),d=[];
  for(let i=0;i<R.ziehungen;i++){const x=wert(zieh(a)),y=wert(zieh(b));if(x!=null&&y!=null)d.push(x-y);}
  if(d.length<R.ziehungen*.9)return null;
- d.sort((x,y)=>x-y);return {von:d[Math.floor(.025*(d.length-1))],bis:d[Math.ceil(.975*(d.length-1))]};
+ const q=(R.alpha??.05)/2;
+ d.sort((x,y)=>x-y);return {von:d[Math.floor(q*(d.length-1))],bis:d[Math.ceil((1-q)*(d.length-1))]};
 }
 /** Dart-Setup zum Zeitpunkt t. wechsel: [{at,id}] aufsteigend. Vor der ersten Angabe gilt das erste Setup, weil kein Wechsel bekannt ist. */
 export function setupAm(wechsel,t){const l=[...(wechsel??[])].sort((a,b)=>Date.parse(a.at)-Date.parse(b.at));return (l.filter(w=>Date.parse(w.at)<=Date.parse(t)).at(-1)??l[0])?.id??null;}

@@ -83,3 +83,8 @@ export * from './trefferbild-auftrag.mjs';
 export * from './analyse.mjs';
 export * from './aussenwurf.mjs';
 export * from './trefferkarte.mjs';
+export * from './scoring.mjs';
+export * from './doppel-analyse.mjs';
+export * from './spielphasen.mjs';
+export * from './gewichtung.mjs';
+export * from './entwicklung.mjs';

@@ -1,5 +1,7 @@
 // Trainingsplan, der sich nach jeder abgeschlossenen Einheit anpasst. Reine Funktionen: Plan rein, Plan raus.
 // Unangetastet bleiben erledigte und laufende Aufgaben, angeheftete oder getauschte Aufgaben, Eingangs- und Abschlusstest.
+import {verteileTag} from './gewichtung.mjs';
+import {DOPPEL_FOKUS} from './doppel-analyse.mjs';
 import {calendarDay,shiftDay,configKey} from './player-history.mjs';
 import {createSession} from './training.mjs';
 import {trainingLadders} from './progression-ladder.mjs';
@@ -62,9 +64,29 @@ export function bestimme(k,{goal='auto',wunschdoppel=null,bisher=null,index=0,au
  if(kat==='doppel'||!kat&&wunschdoppel){const t=wunschdoppel??'D20';return {art:'wunsch',key:'feld|'+t,titel:t,kategorie:'doppel',uebung:{mode:'segment',options:{target:t,limit:30}},text:(wunschdoppel?'Dein Wunschdoppel ':'Dein gewählter Schwerpunkt: ')+t+'. Keine belegte Schwäche.'};}
  const g=kat??['scoring','doppel','checkout'][index%3];return {art:'ausgewogen',kategorie:g,...GRUNDUEBUNG[g],text:'Keine belegte Schwäche. '+GRUNDUEBUNG[g].titel+' hält das Niveau und misst weiter.'};
 }
+const ZIEL_GOAL={scoring:'scoring',doppel:'doubles',checkout:'checkout'};
+/** Trainingstag nach persönlicher Gewichtung: Jeder Block bekommt den Bereich mit dem größten Rückstand auf seinen Anteil.
+ *  Innerhalb eines Bereichs gelten dieselben Regeln wie sonst (belegte Schwäche, Messung, Grundübung). Die Kontrolle bleibt immer gleich. */
+function planTagGewichtet(k,o){
+ const {minuten,dartsProMinute=6,index=0,wunschdoppel=null,bisher=null,nutzeVariante=false,leiter=null,playerId,asOf,nachtest=null,auftrag=null,gewichte}=o,teile=AUFTEILUNG[minuten];
+ const fokus=(kat,i=index)=>{let f=bestimme(k,{goal:ZIEL_GOAL[kat],wunschdoppel,bisher:bisher?.kategorie===kat?bisher:null,index:i,auftrag});
+  if(kat==='doppel'&&!wunschdoppel&&f.art==='wunsch'){const t=DOPPEL_FOKUS[i%DOPPEL_FOKUS.length];f={...f,key:'feld|'+t,titel:t,uebung:{mode:'segment',options:{target:t,limit:30}},text:t+' ist eines deiner Schwerpunktdoppel. Keine belegte Schwäche.'};}return f;};
+ const haupt=[...['scoring','doppel','checkout']].sort((a,b)=>gewichte[b]-gewichte[a])[0],f=auftrag?bestimme(k,{auftrag,wunschdoppel,bisher}):fokus(haupt,0),stufe=id=>leiter?.tracks.find(x=>x.id===id)?.stage,scoring=stufe('scoring')??{mode:'ton-hunt',options:{threshold:30,rounds:10},label:'30+ Punkte je Aufnahme'},rest=stufe('checkout')??{mode:'checkout-random',options:{min:40,max:40,darts:3,attempts:10},label:'Rest 40'},{tag}=verteileTag(gewichte,teile,index,f.kategorie);
+ const schwer=kat=>{const x=auftrag&&f.kategorie===kat&&f.stabil?f:fokus(kat),v=nutzeVariante&&x.key===f.key?variante(x.key,x.uebung):null;return {uebung:v??x.uebung,schluessel:x.key,grund:x.text+(v?' Zwei Wochen ohne klare Änderung, deshalb dieselbe Sache mit einer anderen Aufgabe.':''),...(v?{variante:true}:{})};};
+ const neben={
+  scoring:[()=>({uebung:{mode:'scoring-duel',options:{rounds:20,wechsel:'aufnahme',ring:'triple',a:20,b:19}},grund:'20 und 19 im Wechsel: zeigt am selben Tag, wo du mehr Punkte machst.'}),()=>({uebung:scoring,grund:'Trainingsleiter Scoring: '+scoring.label+'.'}),()=>({uebung:{mode:'segment',options:{target:'T20',limit:30}},schluessel:'feld|T20',grund:'Gezielt auf die T20. Jeder Fehlversuch zeigt, wohin deine Darts gehen.'})],
+  doppel:[()=>{const x=fokus('doppel',index+1);return {uebung:x.uebung,schluessel:x.key,grund:x.text};},()=>{const t=zahlVon(fokus('doppel').key)||20;return {uebung:{mode:'checkout-random',options:{min:2*t,max:Math.min(100,Math.max(2*t+8,4*t)),darts:3,attempts:10}},grund:'Reste, bei denen D'+t+' im Match vorkommt, mit festem Dartbudget.'};}],
+  checkout:[()=>({uebung:rest,grund:'Trainingsleiter Checkout: '+rest.label+'.'}),()=>({uebung:{mode:'checkout-121',options:{attempts:5}},grund:'Hohe Reste vorbereiten und ausmachen, neun Darts je Versuch.'})]};
+ const blocks=teile.map(([zweck,min],j)=>{
+  const kat=zweck==='kontrolle'?f.kategorie:tag[zweck],w=zweck==='einwerfen'?{uebung:{mode:'segment',options:{target:20,limit:30}},grund:'Locker auf die 20. Zählt nicht für deine Quoten.'}:zweck==='kontrolle'?{uebung:mitUmfang(f.uebung,KONTROLL_DARTS),schluessel:f.key,fix:true,grund:'Gleicher kurzer Test wie beim letzten Mal. Allein belegt er noch keine Verbesserung.'}:zweck==='haupt'?schwer(kat):neben[kat][(index+j)%neben[kat].length]();
+  const u=w.fix?w.uebung:mitUmfang(w.uebung,min*dartsProMinute),config=pruef(u,{playerId,asOf});
+  return {mode:u.mode,options:u.options,config,goal:zweck,zweck,estimatedMinutes:min,reason:w.grund,...(zweck==='einwerfen'?{}:{kategorie:kat}),...(w.schluessel?{schluessel:w.schluessel}:{}),...(w.variante?{variante:true}:{})};});
+ return {schwerpunkt:{key:f.key,titel:f.titel,art:f.art,kategorie:f.kategorie,text:f.text,...(f.rechnung?{rechnung:f.rechnung}:{}),...(nachtest?{nachtest}:{})},blocks};
+}
 /** Aufgaben für einen Trainingstag. leiterStufen: zuletzt geplante Stufen, höchstens eine Stufe Unterschied je Entscheidung. */
-export function planTag(k,{minuten,dartsProMinute=6,index=0,goal='auto',wunschdoppel=null,bisher=null,nutzeVariante=false,leiter=null,playerId,asOf,nachtest=null,auftrag=null}){
+export function planTag(k,{minuten,dartsProMinute=6,index=0,goal='auto',wunschdoppel=null,bisher=null,nutzeVariante=false,leiter=null,playerId,asOf,nachtest=null,auftrag=null,gewichte=null}){
  const teile=AUFTEILUNG[minuten];if(!teile)throw new RangeError('Trainingsdauer');
+ if(gewichte&&goal==='auto')return planTagGewichtet(k,{minuten,dartsProMinute,index,wunschdoppel,bisher,nutzeVariante,leiter,playerId,asOf,nachtest,auftrag,gewichte});
  const f=bestimme(k,{goal,wunschdoppel,bisher,index,auftrag}),t=zahlVon(f.key),andere=nutzeVariante?variante(f.key,f.uebung):null;
  const stufe=id=>leiter?.tracks.find(x=>x.id===id)?.stage,scoring=stufe('scoring')??{mode:'ton-hunt',options:{threshold:30,rounds:10},label:'30+ Punkte je Aufnahme'},rest=stufe('checkout')??{mode:'checkout-random',options:{min:40,max:40,darts:3,attempts:10},label:'Rest 40'};
  const stark=k.uebungen.filter(u=>u.genug&&u.kategorie!==f.kategorie&&!u.luecke&&u.einheit==='%'&&!u.wechselnd).sort((a,b)=>Number(b.trend.status==='verbessert')-Number(a.trend.status==='verbessert')||b.aktuell.wert-a.aktuell.wert)[0];
@@ -83,25 +105,25 @@ const fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCo
 /** Fingerabdruck der Datenbasis. Gleiche Ergebnisse ergeben denselben Wert, egal wie oft sie gelesen werden. */
 export const datenbasis=(training,{playerId,ziele={},goal='auto',wunschdoppel=null})=>{const l=training.filter(s=>s.playerId===playerId&&s.endedAt).map(s=>[s.id,s.mode,s.endedAt,s.events.map(e=>e.hit).join(',')]).sort((a,b)=>a[0].localeCompare(b[0]));return l.length+'-'+fnv(JSON.stringify([l,Object.entries(ziele).sort(),goal,wunschdoppel]));};
 /** Neue Belege einarbeiten. Gibt immer {program, geaendert, grund, tage} zurück. */
-export function aktualisierePlan(program,{training=[],wuerfe=[],programme=[program]},{playerId,asOf,activeBlockId=null,ziele={},erzwinge=false,auftrag=null,setups=[]}={}){
+export function aktualisierePlan(program,{training=[],wuerfe=[],programme=[program]},{playerId,asOf,activeBlockId=null,ziele={},erzwinge=false,auftrag=null,setups=[],gewichte=null}={}){
  const nichts=(grund,p=program)=>({program:p,geaendert:false,grund,tage:[]});
  if(program.playerId!==playerId)throw Error('Ungültiger Programmbezug');
  if(!program.dynamisch)return nichts('Automatische Anpassung ist aus.');
  if(program.pause)return nichts('Der Plan ist pausiert.');
- const goal=program.wunschGoal??'auto',wunschdoppel=program.wunschdoppel??null,basis=datenbasis(training,{playerId,ziele,goal,wunschdoppel})+(auftrag?'-'+auftrag.id:'');
+ const goal=program.wunschGoal??'auto',wunschdoppel=program.wunschdoppel??null,basis=datenbasis(training,{playerId,ziele,goal,wunschdoppel})+(auftrag?'-'+auftrag.id:'')+(gewichte?'-g'+[gewichte.scoring,gewichte.doppel,gewichte.checkout].join('/'):'');
  if(basis===program.basis&&!erzwinge)return nichts('Keine neuen Ergebnisse.');
  const timeZone=program.timeZone,heute=calendarDay(asOf,timeZone),opt={playerId,asOf,timeZone};
  const k=uebungsKennzahlen({training,wuerfe},{...opt,ziele,ohne:einwerfenIds(programme),setups}),t=tempo(training,opt),leiter=trainingLadders(training,opt),alt=program.schwerpunkt??null;
  const offen=s=>s.phase==='development'&&s.day>=heute&&s.blocks.every(b=>!program.links[b.id]&&b.id!==activeBlockId);
- const probe=planTag(k,{minuten:program.minutes,dartsProMinute:t.dartsProMinute,goal,wunschdoppel,bisher:alt,leiter,auftrag,...opt}).schwerpunkt;
+ const probe=planTag(k,{minuten:program.minutes,dartsProMinute:t.dartsProMinute,goal,wunschdoppel,bisher:alt,leiter,auftrag,gewichte,...opt}).schwerpunkt;
  const gleich=alt?.key===probe.key&&alt?.art===probe.art,seit=gleich?alt.seit:heute,u=k.uebungen.find(x=>x.key===probe.key),tageSeit=Math.round((Date.parse(heute)-Date.parse(gleich?alt.varianteSeit??alt.seit:heute))/864e5);
  const wirkung=uebungsWirkung(programme,training,{playerId}).filter(w=>w.schluessel===probe.key&&w.n>=3),besser=wirkung.length===2?[...wirkung].sort((a,b)=>b.mittel-a.mittel)[0].art==='variante':null;
  const mitAuftrag=auftrag?.key===probe.key,wechsel=!mitAuftrag&&probe.art==='schwerpunkt'&&gleich&&tageSeit>=VARIATION_TAGE&&u?.trend.status!=='verbessert',nutzeVariante=mitAuftrag?!!auftrag.variante:besser??(wechsel?!alt.variante:gleich&&!!alt.variante);
- const schwerpunkt={key:probe.key,titel:probe.titel,art:probe.art,text:probe.text,...(probe.rechnung?{rechnung:probe.rechnung}:{}),seit,...(nutzeVariante?{variante:true}:{}),...(wechsel||alt?.varianteSeit&&gleich?{varianteSeit:wechsel?heute:alt.varianteSeit}:{})};
+ const schwerpunkt={key:probe.key,titel:probe.titel,art:probe.art,text:probe.text,...(gewichte&&probe.kategorie?{kategorie:probe.kategorie}:{}),...(probe.rechnung?{rechnung:probe.rechnung}:{}),seit,...(nutzeVariante?{variante:true}:{}),...(wechsel||alt?.varianteSeit&&gleich?{varianteSeit:wechsel?heute:alt.varianteSeit}:{})};
  const revision=(program.revision??0)+1,tage=[],termine=program.sessions.map(s=>s.day);let index=0;
  const sessions=program.sessions.map(s=>{
   const i=s.phase==='development'?index++:0;if(!offen(s))return s;
-  const neu=planTag(k,{minuten:program.minutes,dartsProMinute:t.dartsProMinute,index:i,goal,wunschdoppel,bisher:schwerpunkt,nutzeVariante,leiter,auftrag,...opt,nachtest:termine.find(d=>d>s.day)??null}).blocks;
+  const neu=planTag(k,{minuten:program.minutes,dartsProMinute:t.dartsProMinute,index:i,goal,wunschdoppel,bisher:schwerpunkt,nutzeVariante,leiter,auftrag,gewichte,...opt,nachtest:termine.find(d=>d>s.day)??null}).blocks;
   const belegt=new Set(s.blocks.filter(b=>b.fest).map(b=>b.zweck??b.goal));
   const frei=neu.filter(b=>!belegt.has(b.zweck)),raw=neu.map(b=>s.blocks.find(x=>x.fest&&(x.zweck??x.goal)===b.zweck)??frei.find(x=>x===b)).concat(s.blocks.filter(x=>x.fest&&!neu.some(b=>b.zweck===(x.zweck??x.goal))));
   const kurz=l=>JSON.stringify(l.map(b=>[configKey(b.mode,b.config),b.zweck??null]));
