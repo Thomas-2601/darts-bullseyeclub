@@ -1,3 +1,9 @@
+# 1.18.12 – 27.12.2026
+- Beliebig viele Partien: Bisher war der Speicher nach rund 140 Partien 501 voll, danach wurde nichts mehr gespeichert. Ältere Partien liegen jetzt in einem größeren Speicher. In der App ändert sich nichts.
+- Würfe kommen auch dann sofort an, wenn ein anderes Fenster vor BullseyeClub liegt, zum Beispiel Autodarts.
+- Statistik und Startseite öffnen sich bei vielen Partien deutlich schneller.
+- Vollsicherungen dürfen jetzt bis zu 64 MB groß sein. Ältere Versionen lesen nur bis 8 MB.
+
 # 1.18.11 – 26.12.2026
 - Handbuch ist eine eigene Seite unter Hilfe, mit Bildern und Knopf unten rechts. Die Texte beschreiben Autodarts als Standard.
 - Trefferbild und Messungen sind zusammengelegt: Die Seite zeigt die Autodarts-Würfe mit Anzahl, Zeitraum und Dartscheibe. Der Performance-Lab-Import ist über einen Knopf erreichbar.
