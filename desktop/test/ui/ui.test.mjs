@@ -9,14 +9,15 @@ let B;before(async()=>{B=await browser();});after(async()=>{await B?.zu();});
 const mensch=name=>({name,bot:null});
 export const match=(o={},ids=['ich','v'],players=[mensch('Anna'),mensch('Ben')])=>S.newMatch({mode:501,start:'straight',end:'double',legs:{type:'firstTo',n:1},sets:{type:'firstTo',n:1},starter:{policy:'fixed',first:0},players,seed:7,...o},ids);
 const stand=(active,x={})=>({...S.fresh(),profile:{id:'ich',name:'Anna'},friends:[{id:'v',name:'Ben'}],active,...x});
-async function start(t,active,{extra={},hash='active',ls={}}={}){
- const a=await app(),k=await B.kontext(),s=await k.seite();
+async function start(t,active,{extra={},hash='active',ls={},fenster={}}={}){
+ const a=await app(),k=await B.kontext(),s=await k.seite(undefined,fenster);
  t.after(async()=>{await s.zu().catch(()=>{});await a.zu();});
  await s.ruf('Page.navigate',{url:a.url+'style.css'});await s.warte("location.pathname.endsWith('style.css')&&document.readyState==='complete'");
  await s.js(`(()=>{localStorage.clear();localStorage.setItem(${JSON.stringify(S.KEY)},${JSON.stringify(JSON.stringify(stand(active,extra)))});localStorage.setItem('bullseyeclub.welcomed','1');for(const [k,v] of Object.entries(${JSON.stringify(ls)}))localStorage.setItem(k,v);})()`);
  await s.lade(a.url+'#'+hash);await s.warte("document.querySelector('#topinfo').innerText.includes('Verbunden')",'Autodarts verbunden');
  return {a,s,k,rest:()=>s.js("[...document.querySelectorAll('.scoreboard .big')].map(e=>+e.innerText)"),punkte:(...r)=>s.warte(`JSON.stringify([...document.querySelectorAll('.scoreboard .big')].map(e=>+e.innerText))===${JSON.stringify(JSON.stringify(r))}`,'Stand '+r)};
 }
+const x01=(namen,o={})=>match(o,['ich','v','c','d'].slice(0,namen.length),namen.map(mensch));
 const nebeneinander={concurrency:6};
 test('Oberfläche',nebeneinander,async t=>{
  const teile=[];const fall=(name,fn)=>teile.push(t.test(name,{timeout:45000},fn));
@@ -95,7 +96,10 @@ test('Oberfläche',nebeneinander,async t=>{
  });
  fall('Laufzeit vom Abruf bis zur Anzeige: Messung an 60 simulierten Würfen',async t=>{
   const {a,s}=await start(t,{kind:'training',session:M.createSession('segment',{id:'t2',playerId:'ich',startedAt:'2026-12-27T10:00:00Z',options:{target:'T20',limit:90}})});
-  for(let i=0;i<20;i++){for(let d=1;d<=3;d++){a.setze(Array.from({length:d},()=>'T20'));await pause(170+(i*37+d*53)%140);}a.setze([]);await pause(200);}
+  const gelesen=async n=>{for(let i=0;i<200;i++){if((await a.holt('/api/autodarts-feed/status')).seq===n)return;await pause(25);}throw Error('Quelle hat nicht '+n+' Würfe gelesen');};
+  for(let i=0;i<20;i++){for(let d=1;d<=3;d++){a.setze(Array.from({length:d},()=>'T20'));await pause(170+(i*37+d*53)%140);}
+   // Der dritte Dart steckt am echten Board bis zur Entnahme. Vorher wurde er hier teils nach 170 ms gezogen: Unter Last las die Quelle ihn dann nie.
+   await gelesen(3*(i+1));a.setze([]);await pause(200);}
   await s.warte("JSON.parse(localStorage.getItem('darts-tracker-next-v1')).active.session.events.length===60",'60 Würfe',12000);await pause(200);
   const b=await s.js("window.__bullseyeMessung()");t.diagnostic(JSON.stringify(b.abschnitte.map(x=>[x.key,x.n,x.fehlend,x.median,x.p95,x.max])));
   const g=b.abschnitte.at(-1);assert.equal(g.n,60);assert.ok(g.p95<1000,'p95 '+g.p95);
@@ -145,6 +149,50 @@ test('Oberfläche',nebeneinander,async t=>{
   const vor=(await s.db()).trainingPrograms;await s.neuLaden();assert.deepEqual((await s.db()).trainingPrograms,vor);
   await s.klick('[data-action="plan-pause:pl"]');await s.warte("document.querySelector('#app').innerText.includes('Pausiert seit')");await s.klick('[data-action="plan-weiter:pl"]');await s.warte("!document.querySelector('#app').innerText.includes('Pausiert seit')");
   assert.deepEqual(s.fehler,[]);
+ });
+ fall('X01-Ansicht: 42 Rest zeigt S10 → D16, nach S6 D18, Bust, Undo, Finish mit Dart eins, Auswahl je Modus',async t=>{
+  const {a,s,punkte}=await start(t,x01(['Anna','Ben'],{mode:101}));
+  const weg=()=>s.js("document.querySelector('.sp-weg .route')?.innerText.replace(/\\s+/g,' ')"),wer=()=>s.text('.sp-wer');
+  await a.board(['T9']);await punkte(74,101);await a.board(['T9','S16']);await punkte(58,101);await a.board(['T9','S16','S16']);await punkte(42,101);assert.match(await wer(),/Ben am Wurf/);assert.equal(await s.js("document.querySelector('.sp-spieler.active .sp-name').innerText.includes('Ben')"),true);
+  await a.board([],'Takeout');await a.board(['T20']);await a.board(['T20','T20']);await punkte(42,101);await s.warte("document.querySelector('.sp-hinweis').innerText.includes('BUST')",'Bust deutlich');assert.match(await wer(),/Anna am Wurf/);assert.match(await s.text('.sp-hinweis'),/Ben: T20 · T20/);
+  await a.board([],'Takeout');await a.board(['MISS']);await s.warte("document.querySelector('.sp-wer').innerText.includes('Noch 2 Darts')");assert.equal(await weg(),'S10 → D16');
+  await a.board(['MISS','S6']);await punkte(36,101);assert.equal(await weg(),'D18');assert.match(await wer(),/Noch 1 Dart/);
+  await a.board(['MISS','S6','MISS']);await s.warte("document.querySelector('.sp-wer').innerText.includes('Ben')");await a.board([],'Takeout');
+  await a.board(['MISS','MISS','MISS']);await s.warte("document.querySelector('.sp-wer').innerText.includes('Anna')");await a.board([],'Takeout');
+  for(const v of ['fokus','tv','analyse','standard']){await s.klick('[data-action="ansicht:'+v+'"]');await s.warte("document.body.dataset.ansicht==='"+v+"'");assert.equal(await s.js("document.querySelectorAll('.scoreboard').length"),1,'kein doppelter Spielstand');assert.equal(await s.js("getComputedStyle(document.querySelector('aside')).display==='none'"),v==='fokus'||v==='tv');}
+  await s.klick('[data-action="ansicht:fokus"]');await s.neuLaden();assert.equal(await s.js("document.body.dataset.ansicht"),'fokus');
+  await a.board(['D18']);await s.warte("document.querySelector('#app').innerText.includes('Match beendet')",'Finish mit Dart eins');const n=(await s.db()).active.actions.length;assert.equal(n,3+2+3+3+1);
+  await s.aktion('undo');await punkte(36,101);assert.equal(await s.js("document.querySelector('.bericht')"),null);
+  await s.js("(()=>{const b=document.createElement('button');b.dataset.action='hit:D18';document.body.append(b);b.click();b.remove();})()");await s.warte("document.querySelector('.bericht')");const b=await s.text('#app');for(const w of ['Restverlauf','Vergleich','Revanche','Spieler wechseln','Entscheidend'])assert.ok(b.includes(w),w);
+  await s.klick('[data-action^="vormerken:"]');await s.warte("document.querySelector('#app').innerText.includes('Vorgemerkt')");
+  await s.klick('[data-action="revanche"]');await s.warte("document.querySelector('.sp-wer')?.innerText.includes('Ben')",'Revanche: der andere beginnt');
+  const db=await s.db();assert.equal(db.matches.length,1);assert.equal(db.active.actions.length,0);assert.ok(db.vorgemerkt.ich);assert.deepEqual(s.fehler,[]);
+ });
+ fall('Zuschauerfenster: zeigt jeden Wurf, bucht nichts, hat keine Knöpfe',async t=>{
+  const {a,s,k,punkte}=await start(t,x01(['Anna','Ben']));
+  const z=await k.seite();await z.lade(a.url+'?zuschauer');await z.warte("document.querySelector('.sp-nurlesen')",'Zuschaueransicht');
+  await a.board(['T20']);await punkte(441,501);await z.warte("document.querySelector('.scoreboard .big').innerText==='441'",'Wurf erscheint');
+  assert.equal(await z.js("document.querySelectorAll('#app button').length"),0);assert.equal(await z.js("getComputedStyle(document.querySelector('aside')).display"),'none');
+  await z.js("(()=>{const b=document.createElement('button');b.dataset.action='hit:T20';document.body.append(b);b.click();b.remove();})()");await pause(500);
+  const db=await s.db();assert.equal(db.active.actions.length,1,'nur ein Dart, ein Empfänger');await punkte(441,501);assert.deepEqual(z.fehler,[]);
+ });
+ fall('Alle Spielarten: Ansicht zeigt Ziel und Stand, vier lange Namen passen bei 1366×768 ohne Scrollen',async t=>{
+  const lang=['Maximilian Oberhuber-Lindenthal','Anna','Friederike von Hohenstaufen','Ben'],W={'atc-double':'D1',killer:'Killer',countup:'Runde 1 / 8',highscore:'Runde 1 / 20',halveit:'Ohne Treffer wird halbiert',shanghai:'gewinnt sofort',shootout170:'Versuch 1/10','cricket-noscore':'geschlossen','cricket-cutthroat':'Strafpunkte','cricket-tactics':'schließende Dart','cricket-standard':'Offen','atc-standard':'Bull','atc-triple':'T1'};
+  const {s}=await start(t,null,{fenster:{breite:1366,hoehe:768}});
+  for(const [g,wort] of [...Object.entries(W),['x01','Checkout']]){
+   const akt=g==='x01'?x01(lang):V.newMode({id:'m-'+g,game:g,players:lang.map(name=>({name,bot:null})),playerIds:['ich','b','c','d'],seed:3});
+   await s.js("(()=>{const d=JSON.parse(localStorage.getItem('darts-tracker-next-v1'));d.active="+JSON.stringify(akt)+";localStorage.setItem('darts-tracker-next-v1',JSON.stringify(d));})()");await s.neuLaden();
+   assert.ok((await s.text('.spiel')).includes(wort),g+': '+wort);assert.equal(await s.js("document.querySelectorAll('.sp-spieler.active').length"),1,g);
+   assert.equal(await s.js("(()=>{const r=document.querySelector('.sp-wurf').getBoundingClientRect(),z=[...document.querySelectorAll('.scoreboard .big')].every(e=>e.scrollWidth<=e.clientWidth+1);return r.bottom<=innerHeight&&r.top>=0&&z&&document.documentElement.scrollWidth<=innerWidth;})()"),true,g+' passt nicht: '+await s.js("document.querySelector('.sp-wurf').getBoundingClientRect().bottom"));
+  }
+  assert.deepEqual(s.fehler,[]);
+ });
+ fall('Analyse: Klick auf D16 zeigt auch Fehlversuche, Filter, Tastatur, leere Auswahl',async t=>{
+  const jetzt=Date.now(),training=[3,2].map((d,n)=>M.completeSession({...M.createSession('segment',{id:'a'+n,playerId:'ich',startedAt:new Date(jetzt-d*864e5).toISOString(),options:{target:'D16',limit:10}}),events:Array.from({length:10},(_,i)=>({hit:i<2?'D16':i<7?'S16':'MISS'}))},new Date(jetzt-d*864e5+3e5).toISOString()));
+  const {s}=await start(t,null,{hash:'stats',extra:{trainingSessionsV1:training}});
+  await s.js("document.querySelector('.ib[data-action=\"an-ziel:D16\"]').dispatchEvent(new MouseEvent('click',{bubbles:true}))");await s.warte("document.querySelector('.an-board').innerText.includes('4 von 20')",'D16 mit Fehlversuchen');assert.match(await s.text('.an-board'),/Fehlwurf\s*6/);
+  await s.js("(()=>{const e=document.querySelector('.ib[data-action=\"an-ziel:D8\"]');e.focus();e.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));})()");await s.warte("document.querySelector('.an-board').innerText.includes('Kein belegter Versuch auf D8')");
+  await s.js("(()=>{const e=document.querySelector('[data-an=quelle]');e.value='match';e.dispatchEvent(new Event('change',{bubbles:true}));})()");await s.warte("document.querySelector('#app').innerText.includes('Keine Würfe in dieser Auswahl')");await s.klick('[data-action="an-weg"]');await s.warte("document.querySelector('.an-board')");assert.deepEqual(s.fehler,[]);
  });
  await Promise.all(teile);
 });

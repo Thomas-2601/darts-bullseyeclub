@@ -25,6 +25,11 @@ test('Vollsicherung mit offener Klärung: in leerem Profil identisch wiederherge
  const a=W.fallAnsicht(neu);assert.deepEqual([a.spieler,a.rest,a.fehlende],['Anna',436,1]);
  const r=W.entscheide(neu,{id:a.id,marke:a.marke,option:'uebernehmen'});assert.equal(r.ok,true);assert.equal(W.lage(r.db.active).name,'Ben');
 });
+test('Übungsziele und vorgemerkte Übung überstehen Voll- und verschlüsselte Sicherung unverändert',async()=>{
+ const db={...offenerFall(),uebungsziele:{ich:{'segment:D16':{ziel:25,bis:'2027-01-31'}}},vorgemerkt:{ich:{mode:'segment',options:{target:'D16',limit:30},grund:'Matchbericht'}}},text=JSON.stringify(await F.makeSnapshot(db));
+ const offen=await CB.decryptBackup(JSON.stringify(await CB.encryptBackup(text,'richtig-lang-1')),'richtig-lang-1');
+ for(const roh of [text,typeof offen==='string'?offen:JSON.stringify(offen)]){const neu=F.restoreSnapshot(S.fresh(),await F.inspectSnapshot(roh));assert.deepEqual(neu.uebungsziele,db.uebungsziele);assert.deepEqual(neu.vorgemerkt,db.vorgemerkt);}
+});
 test('Beschädigt, falsches Passwort, belegtes Ziel, kaputter Eingang: nichts wird übernommen',async()=>{
  const db=offenerFall(),snap=await F.makeSnapshot(db),text=JSON.stringify(snap);
  await assert.rejects(F.inspectSnapshot(text.replace('T20','T19')),/Prüfsumme|beschädigt/i);await assert.rejects(F.inspectSnapshot(text.slice(0,-40)));

@@ -4,10 +4,10 @@ const nice=(max)=>{if(max<=0)return 1;const p=10**Math.floor(Math.log10(max)),n=
 const fmt=n=>(Math.round(n*10)/10).toString().replace('.',',');
 
 // Liniendiagramm. series: [{name,color,points:[{x:0..n-1 Index,y,tip}]}], labels: Beschriftung je Index.
-export function lineChart({series,labels=[],unit='',w=720,h=260}){
+export function lineChart({series,labels=[],unit='',w=720,h=260,max:fest=null}){
   const pad={l:44,r:14,t:14,b:30},iw=w-pad.l-pad.r,ih=h-pad.t-pad.b;
   const all=series.flatMap(s=>s.points.map(p=>p.y));if(!all.length)return empty();
-  const max=nice(Math.max(...all)*1.05),n=Math.max(1,...series.map(s=>s.points.length),labels.length);
+  const max=fest??nice(Math.max(...all)*1.05),n=Math.max(1,...series.map(s=>s.points.length),labels.length);
   const X=i=>pad.l+(n<=1?iw/2:i*iw/(n-1)),Y=v=>pad.t+ih-(v/max)*ih;
   let g='';for(let k=0;k<=4;k++){const v=max*k/4,y=Y(v);g+=`<line x1="${pad.l}" x2="${w-pad.r}" y1="${y}" y2="${y}" class="ch-grid"/><text x="${pad.l-6}" y="${y+4}" class="ch-axis" text-anchor="end">${fmt(v)}</text>`;}
   const step=Math.ceil(n/8);let xl='';for(let i=0;i<n;i+=step)if(labels[i]!==undefined)xl+=`<text x="${X(i)}" y="${h-8}" class="ch-axis" text-anchor="middle">${esc(labels[i])}</text>`;

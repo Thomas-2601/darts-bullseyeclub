@@ -79,3 +79,4 @@ export * from './lab-longitudinal.mjs';
 export * from './training-evidence.mjs';
 
 export * from './training-plan-dynamik.mjs';
+export * from './analyse.mjs';

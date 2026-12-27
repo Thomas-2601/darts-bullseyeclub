@@ -170,12 +170,7 @@ nav button.selected{animation:bc-pop .32s cubic-bezier(.2,.8,.2,1)}
 .keypad-extra button{min-height:60px}
 .keypad-extra .miss b{color:var(--bad)}
 .kbd-hint{display:none}
-.match-layout{display:block}
 @media(min-width:1000px){
- .match-layout{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:22px;align-items:start}
- .ml-left{position:sticky;top:12px}
- .ml-left .scoreboard{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
- .ml-left .scoreboard .big{font-size:clamp(56px,6vw,104px)}
  .keypad{gap:9px}
  .keypad button{min-height:68px}
  .keypad button b{font-size:26px}
@@ -408,48 +403,11 @@ body[data-page="kamera"] main #app>section.card>*{max-width:none;width:100%}
 .gv-r{fill:var(--gv-r)}
 .gv-num{fill:var(--gv-num);font-size:12px}
 
-/* Matchkopf: Average, Checkout-Quote und letzte Aufnahme immer oben */
-.match-strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,1.6fr);gap:10px;margin:0 0 12px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
-.match-strip .strip-p{display:flex;flex-direction:column;gap:2px;min-width:0}
-.match-strip small{color:var(--muted);font-size:12px}
-.match-strip .strip-avg{font-size:20px;font-weight:700;color:var(--accent)}
-.match-strip .strip-co{font-size:14px;color:var(--text)}
-.match-strip .strip-last{display:flex;flex-direction:column;gap:2px;min-width:0}
-.match-strip .strip-last span{font-size:14px;overflow-wrap:anywhere}
-@media(max-width:800px){.match-strip{grid-template-columns:1fr 1fr}.match-strip .strip-last{grid-column:1/-1}}
 /* Spielansicht ohne Autodarts: kleiner */
 .gv-panel.gv-small .frame-slot.gv{max-width:300px;max-height:300px}
 .gv-panel.gv-small .gv-svg{max-width:260px}
-/* Kamerabetrieb: Eingabe schmaler und kompakter */
-@media(min-width:801px){
- .match-layout.cam-on{grid-template-columns:minmax(320px,1fr) minmax(300px,360px)}
- .match-layout.cam-on .ml-right canvas{max-width:300px;margin:0 auto}
- .match-layout.cam-on .ml-right .card{padding:10px 12px}
-}
 
-/* Modus-Anzeige und Ausblendung je nach Eingabeart */
-.match-strip .mode-badge{grid-column:1/-1;justify-self:start;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid var(--accent);color:var(--accent)}
-.match-strip .mode-badge.mode-manual{border-color:var(--line);color:var(--muted)}
-.match-strip .mode-badge.mode-cam{border-color:var(--series-3);color:var(--series-3)}
-@media(min-width:801px){
- .match-strip{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.6fr)}
- .match-strip .mode-badge{grid-column:1/-1}
-}
-/* Autodarts läuft: Handeingabe eingeklappt (öffnet sich bei Ausfall), keine Kamera-Anzeige */
-/* Eigene Kamera: Autodarts nur als kleine Zeile, Live-Test nur mit Kamera */
-.match-layout:not(.ad-on) .mode-ad{max-height:64px;overflow:hidden}
-.match-layout:not(.cam-on) .mode-cam{display:none}
-.match-layout.ad-on .mode-cam{display:none}
 
-/* Eingabe-Spalte: nie breiter als ihre Spalte, Zahlenfeld passt sich an */
-.match-layout .ml-right{min-width:0;max-width:100%;overflow:hidden}
-.match-layout .ml-right .keypad{grid-template-columns:repeat(5,minmax(0,1fr))}
-.match-layout .ml-right .keypad button{min-width:0;padding-left:4px;padding-right:4px}
-.match-layout.cam-on .ml-right .keypad button{min-height:40px}
-.match-layout .ml-right .mult{grid-template-columns:repeat(3,minmax(0,1fr))}
-/* Eingabe in der schmalen Spalte: Board oben, Tasten darunter (nicht nebeneinander) */
-.match-layout .ml-right .entry{grid-template-columns:minmax(0,1fr)}
-.match-layout.cam-on .ml-right .entry-board #dartboard{width:min(100%,240px)}
 
 /* Moduswahl oben im Match */
 .mode-switch{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -457,30 +415,11 @@ body[data-page="kamera"] main #app>section.card>*{max-width:none;width:100%}
 .mode-seg button{border:0;border-radius:0;background:transparent;padding:6px 12px;font-size:13px;color:var(--muted)}
 .mode-seg button+button{border-left:1px solid var(--line)}
 .mode-seg button.on{background:var(--accent);color:var(--on-accent)}
-.match-strip{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
-.match-strip .strip-last{grid-column:1/-1}
-.match-strip .strip-p small,.match-strip .strip-last small{overflow-wrap:anywhere}
 
 .ad-board{display:grid;justify-items:center;gap:4px;margin:8px 0}
 .ad-board .ad-svg{width:min(100%,220px);height:auto}
 .ad-board .ad-svg{width:min(100%,380px)}
 
-/* TV-Spielstand: mittig, groß, alle Daten */
-.tv-board{text-align:center;padding:14px 16px}
-.tv-title{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
-.tv-grid{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px}
-.tv-player{padding:12px;border-radius:14px;border:1px solid var(--line);transition:box-shadow .3s}
-.tv-player.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
-.tv-name{font-size:18px;font-weight:700}
-.tv-rem{font-size:clamp(56px,8vw,110px);font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums}
-.tv-player.on .tv-rem{color:var(--accent)}
-.tv-stats{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;font-size:14px;color:var(--muted)}
-.tv-stats span{white-space:nowrap}
-.tv-last{margin-top:6px;font-size:14px}
-.tv-vs{font-size:22px;font-weight:800;color:var(--muted)}
-@media(max-width:800px){.tv-grid{grid-template-columns:1fr}.tv-vs{display:none}}
-/* Die TV-Ansicht ersetzt die einzelnen Spielerkarten */
-.ml-left:has(.tv-board) .scoreboard{display:none}
 
 /* Trefferkarte vergrößert */
 .zoomable{cursor:zoom-in}
@@ -519,10 +458,7 @@ button.ad-chip{font:inherit}
 .nav-toggle{border:1px solid var(--line);background:transparent;color:var(--text);border-radius:8px;padding:2px 9px;font-size:16px;cursor:pointer}
 @media(min-width:801px){body.nav-hidden aside{display:none}}
 
-/* Spielansicht: Spalten nie breiter als der Bereich */
-.ml-left,.ml-right{min-width:0;max-width:100%}
 
-@media (max-width:1000px){.match-layout,.match-layout.cam-on,.match-layout.ad-on{grid-template-columns:minmax(0,1fr)}}
 
 /* Seitenleiste: kompaktere Einträge */
 @media(min-width:801px){nav .nav-group button{min-height:34px;padding:6px 12px;font-size:13.5px}nav .nav-group{margin-bottom:8px}}
@@ -649,3 +585,117 @@ nav button.nav-heading[aria-expanded="true"] .nav-pfeil{transform:rotate(90deg)}
 .card.breit>*{justify-self:stretch}.card.breit>.aufgaben,.card.breit>.plan-tag,.card.breit>.uebungen,.card.breit>.warum,.card.breit>.drei{width:100%;max-width:none}
 .card.breit>button{justify-self:start}
 @media(max-width:560px){.aufgabe{grid-template-columns:48px minmax(0,1fr)}.aufgabe>.row{grid-column:1/-1}.grund{margin-left:0}.kz b{font-size:17px}}
+
+/* V2 Etappe 4: Spielstand in vier Ansichten */
+body[data-page="active"] main #app{font-variant-numeric:tabular-nums}
+.spiel{display:grid;gap:14px;min-width:0}
+.sp-links,.sp-rechts{min-width:0;display:grid;gap:12px;align-content:start}
+.sp-links>.card,.sp-rechts>.card,.sp-stand>.card,.spiel .scoreboard .card,.spiel .scoreboard{margin:0}
+.sp-kopf{display:flex;align-items:center;gap:4px 16px;margin-bottom:12px}.sp-kopf>div:first-child{min-width:0;flex:1}
+.sp-kopf h1{font-size:24px;margin:0;letter-spacing:-.4px}.sp-kopf p{margin:0;font-size:15px}
+.ansicht-wahl{display:flex;margin-left:auto;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.ansicht-wahl button{border:0;border-radius:0;background:transparent;min-height:44px;padding:8px 14px;color:var(--muted);font-weight:650}
+.ansicht-wahl button[aria-pressed="true"]{background:var(--accent-soft);color:var(--text)}
+.ansicht-wahl button:focus-visible{outline-offset:-3px}
+.sp-stand{display:grid;gap:12px;min-width:0}
+.spiel .scoreboard{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.spiel .scoreboard[data-n="1"]{grid-template-columns:minmax(0,1fr)}
+.sp-spieler{container-type:inline-size;padding:14px 16px;border:2px solid var(--line);min-width:0}
+.sp-spieler.active{border-color:var(--accent);background:var(--accent-soft)}
+.sp-spieler.aus{opacity:.5}
+.sp-name{display:flex;gap:8px;align-items:baseline;font-size:18px;min-width:0}
+.sp-name b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sp-zeiger{color:var(--accent);min-width:14px;font-size:14px}
+.spiel .scoreboard .sp-spieler .big{font-size:clamp(46px,34cqw,132px);line-height:1;margin:6px 0 4px;white-space:nowrap}
+.sp-spieler small,.sp-spieler .score-meta{font-size:14px;color:var(--muted)}
+.sp-spieler .score-meta{min-height:1.4em;margin-top:2px}
+.sp-spieler .leben{color:var(--accent);letter-spacing:4px;font-size:18px}
+.sp-wurf{padding:14px 16px}
+.sp-wer{display:flex;justify-content:space-between;gap:12px;font-size:18px}.sp-wer span{color:var(--muted);white-space:nowrap}
+.sp-wurf .chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}
+.sp-wurf .chips span{display:grid;place-items:center;min-height:54px;font-size:24px;font-weight:700;padding:4px;min-width:0}
+.sp-wurf .chips span.weg{opacity:.35}
+.sp-werte{display:flex;gap:36px;align-items:flex-start;min-height:58px}.sp-werte small{color:var(--muted);display:block}.sp-werte .metric,.sp-werte .route{font-size:28px;line-height:1.25;margin:0}
+.sp-weg .route{font-size:28px;font-weight:700;color:var(--accent);margin:0;line-height:1.25}.sp-weg .route i{color:var(--muted);font-style:normal;font-weight:400}
+.route.klein{font-size:18px;margin:4px 0}
+.sp-hinweis{margin:8px 0 0;min-height:1.5em;color:var(--muted);font-size:15px}
+.bust{color:var(--bad)}
+.sp-marken{padding:4px 16px 8px}
+.sp-marken table{width:100%;table-layout:fixed}.sp-marken th,.sp-marken td{padding:3px 8px;text-align:center;font-size:19px}
+.sp-marken thead th{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sp-marken td span{display:inline-block;min-width:1.4em;font-weight:700}
+.sp-marken td.m0{color:var(--line)}.sp-marken td.m3{color:var(--accent)}.sp-marken td.an{background:var(--accent-soft)}
+.sp-marken tr.tot{opacity:.4}
+.sp-training{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 36px;align-items:center}
+.sp-training .big{font-size:clamp(52px,8vw,104px);line-height:1}.sp-training>.bar{grid-column:1/-1}
+.notfall>summary,.sp-rechts details.card>summary{padding:4px 0;min-height:32px}
+.sp-fuss{margin-top:16px}
+.spiel .mode-seg{flex-wrap:wrap}
+@media(min-width:1000px){
+ .spiel{grid-template-columns:minmax(0,3fr) minmax(320px,2fr);gap:20px;align-items:start}
+ .spiel:not(:has(.sp-rechts)){grid-template-columns:minmax(0,1fr)}
+ .spiel.v-standard .sp-links{position:sticky;top:12px}
+ .spiel .scoreboard[data-n="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .sp-rechts .keypad{grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}.sp-rechts .keypad button{min-height:52px;min-width:0;padding:4px}.sp-rechts .keypad button b{font-size:21px}
+ .sp-rechts .entry{grid-template-columns:minmax(0,1fr)}
+ .sp-rechts .quick3-row{grid-template-columns:repeat(3,1fr)}
+}
+/* Niedrige Fenster: der ganze Spielstand bleibt ohne Scrollen sichtbar */
+@media(min-width:801px) and (max-height:900px){
+ .spiel:is(.v-standard,.v-analyse) .scoreboard:is([data-n="3"],[data-n="4"]){grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+ .spiel .scoreboard:is([data-n="3"],[data-n="4"]) .sp-spieler{padding:10px}.spiel:is(.v-standard,.v-analyse) .scoreboard:is([data-n="3"],[data-n="4"]) .big{font-size:clamp(38px,38cqw,90px)}
+ .scoreboard:is([data-n="3"],[data-n="4"]) .sp-name{font-size:15px;gap:4px}.scoreboard:is([data-n="3"],[data-n="4"]) small{font-size:13px}
+ .spiel:has(.sp-marken) .scoreboard .sp-spieler .big{font-size:36px;margin:2px 0}.spiel:has(.sp-marken) .scoreboard .score-meta:empty,.scoreboard .leben+.score-meta:empty{display:none}
+ .spiel:is(.v-standard,.v-analyse) .sp-marken :is(th,td){font-size:16px;padding:1px 6px;line-height:1.35}
+ .sp-stand,.sp-links{gap:8px}.sp-wurf{padding:10px 14px}.sp-wurf .chips span{min-height:44px}.sp-wurf .chips{margin:6px 0}.sp-werte{min-height:48px}.sp-hinweis{margin-top:4px}
+}
+@media(max-width:800px){
+ .sp-kopf{flex-wrap:wrap}.sp-kopf>div:first-child{flex:1 1 100%}
+ body[data-page="active"] .sp-kopf h1{font-size:19px}.ansicht-wahl{margin-left:0;width:100%}.ansicht-wahl button{flex:1;padding:8px 4px}
+ .sp-spieler{padding:10px}.sp-name{font-size:16px}.sp-weg .route{font-size:22px}
+}
+/* Fokus und TV: Spielstand füllt den Schirm, Menü und Formulare sind weg */
+@media(min-width:801px){
+ body:is([data-ansicht="fokus"],[data-ansicht="tv"]) aside{display:none}
+ body:is([data-ansicht="fokus"],[data-ansicht="tv"]) main{max-width:none}
+ body[data-ansicht]:is([data-ansicht="fokus"],[data-ansicht="tv"]){grid-template-columns:minmax(0,1fr)}
+}
+.spiel.v-fokus:not(.fertig),.spiel.v-tv:not(.fertig){grid-template-columns:minmax(0,1fr)}
+.v-fokus .sp-spieler .score-meta{display:none}
+.v-fokus .scoreboard .sp-spieler .big{font-size:clamp(56px,min(36cqw,26vh),230px)}
+.v-fokus .scoreboard[data-n="4"],.v-tv .scoreboard[data-n="4"]{grid-template-columns:repeat(4,minmax(0,1fr))}
+.v-fokus .scoreboard[data-n="3"],.v-tv .scoreboard[data-n="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+body[data-ansicht="tv"] main>header{display:none}
+body[data-ansicht="tv"] main{padding:clamp(12px,1.6vw,40px)}
+.v-tv .sp-kopf h1{font-size:clamp(22px,2vw,48px)}.v-tv .sp-kopf p{font-size:clamp(15px,1.2vw,28px)}
+.v-tv .scoreboard{gap:1.2vw}
+.v-tv .sp-name{font-size:clamp(20px,2vw,52px)}.v-tv .sp-spieler small{font-size:clamp(15px,1.2vw,28px)}.v-tv .score-meta{font-size:clamp(15px,1.2vw,28px)}
+.v-tv .scoreboard .sp-spieler .big{font-size:clamp(64px,min(38cqw,24vh),620px)}
+@media(min-width:1000px){.spiel:is(.v-tv,.v-fokus) .sp-stand:has(.sp-marken){grid-template-columns:minmax(0,3fr) minmax(0,2fr)}.spiel:is(.v-tv,.v-fokus) .sp-stand:has(.sp-marken) .scoreboard{grid-column:1/-1}}
+body[data-ansicht="tv"] .sp-fuss{margin-top:8px}body[data-ansicht="tv"] .notfall{padding:4px 14px}.v-tv .sp-zeiger{font-size:.7em}.v-tv .sp-werte small{font-size:clamp(14px,1.1vw,26px)}
+.v-tv .sp-wer{font-size:clamp(20px,1.8vw,46px)}.v-tv .sp-wurf .chips span{font-size:clamp(26px,3vw,76px);min-height:clamp(56px,9vh,200px)}
+.v-tv .sp-weg .route{font-size:clamp(30px,3.4vw,90px)}.v-tv .sp-werte .metric{font-size:clamp(30px,3vw,80px)}.v-tv .sp-hinweis{font-size:clamp(16px,1.2vw,30px)}
+.v-tv .sp-marken th,.v-tv .sp-marken td{font-size:clamp(18px,min(1.8vw,3.4vh),52px);padding:.15em .3em}
+.v-tv:has(.sp-marken) .scoreboard .big{font-size:clamp(44px,min(22cqw,14vh),220px)}
+body[data-ansicht="tv"] .sp-fuss,body[data-ansicht="tv"] .notfall{opacity:.55}body[data-ansicht="tv"] .sp-fuss:is(:hover,:focus-within),body[data-ansicht="tv"] .notfall:is(:hover,:focus-within,[open]){opacity:1}
+@media(max-width:800px){.v-fokus .scoreboard[data-n],.v-tv .scoreboard[data-n]:not([data-n="1"]){grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Bericht und Analyse */
+.bericht{display:grid;gap:14px;margin-top:14px}
+.vergleich th[scope="row"]{text-align:left;font-weight:500;color:var(--muted)}.vergleich td{font-variant-numeric:tabular-nums}
+.entscheidend{margin:0}.wiedergabe{margin:8px 0}
+.card .analyse-filter{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.analyse-filter label{min-width:120px}.analyse-filter select{width:100%}
+.an-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:18px;margin:16px 0;font-variant-numeric:tabular-nums}
+.an-kpi>div{display:grid;gap:2px}.an-kpi b{font-size:30px;line-height:1.1}.an-kpi small{color:var(--muted)}
+.an-board{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:24px;margin:16px 0;width:100%}
+@media(max-width:800px){.an-board{grid-template-columns:minmax(0,1fr)}}
+.ib-board{width:100%;max-width:560px;display:block;margin:0 auto}
+.ib{cursor:pointer;stroke:var(--line);stroke-width:.8;fill:color-mix(in srgb,var(--accent) var(--d),var(--surface-deep))}
+.ib.hell{fill:color-mix(in srgb,var(--accent) var(--d),var(--panel2))}.ib.ringf{fill:color-mix(in srgb,var(--accent) var(--d),var(--panel))}
+.ib:hover{stroke:var(--text);stroke-width:1.6}.ib.an,.ib:focus-visible{stroke:var(--text);stroke-width:2.4;outline:none}
+.ib-board text{fill:var(--muted);font-size:17px;font-weight:650;pointer-events:none}
+.ib-ziel{fill:none;stroke:var(--text);stroke-dasharray:4 3;stroke-width:1.6;pointer-events:none}
+.ib-punkt{fill:var(--text);opacity:.65;pointer-events:none}.ib-punkt.ok{fill:var(--accent);stroke:var(--bg);opacity:1}.ib-punkt.daneben{fill:var(--series-2);opacity:.85}
+.ib-mitte{stroke:var(--series-2);stroke-width:3;pointer-events:none}
+.matrix tr.leer{opacity:.5}.matrix td{font-variant-numeric:tabular-nums}.matrix button.link{background:none;border:0;padding:4px 6px;min-height:32px;color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.qbar{display:inline-block;width:64px;height:7px;border-radius:4px;margin-right:8px;background:linear-gradient(90deg,var(--accent) var(--q),var(--line) var(--q))}
+@media(min-width:801px) and (max-width:1240px){.spiel.v-standard .sp-kopf,.spiel.v-analyse .sp-kopf{flex-wrap:wrap}.spiel:is(.v-standard,.v-analyse) .sp-kopf>div:first-child{flex:1 1 230px}.spiel:is(.v-standard,.v-analyse) .sp-kopf h1{font-size:18px}}
