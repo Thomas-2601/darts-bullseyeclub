@@ -1,3 +1,6 @@
+# 1.18.13 – 27.12.2026
+- Der Spielstand übersteht jetzt auch einen Absturz oder Stromausfall. Bisher konnten dabei die letzten Würfe fehlen, jetzt gehen höchstens die letzten Sekunden verloren.
+
 # 1.18.12 – 27.12.2026
 - Beliebig viele Partien: Bisher war der Speicher nach rund 140 Partien 501 voll, danach wurde nichts mehr gespeichert. Ältere Partien liegen jetzt in einem größeren Speicher. In der App ändert sich nichts.
 - Würfe kommen auch dann sofort an, wenn ein anderes Fenster vor BullseyeClub liegt, zum Beispiel Autodarts.
