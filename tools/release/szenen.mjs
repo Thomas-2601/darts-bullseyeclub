@@ -34,7 +34,8 @@ export function szenen(){
  const f=(hoehe=768)=>({breite:1366,hoehe}),rolle=sel=>({s})=>s.js(`${sel}?.scrollIntoView({block:'start'})`);
  return [
   {bild:'home',db:{...training,active:einfach()}},
-  {bild:'play',db:basis(),seite:'play',tun:rolle("document.querySelector('#match-form')")},
+  {bild:'play',db:basis(),seite:'play',ls:{'bullseyeclub.vorbereitung.ich':JSON.stringify({spiel:'x01',wer:'freunde',freunde:['v']})}},
+  {bild:'computer',db:basis(),seite:'play',ls:{'bullseyeclub.vorbereitung.ich':JSON.stringify({spiel:'x01',wer:'computer',bots:[{art:'stufe',stufe:5}]})}},
   {bild:'spiel',db:basis({active:bot}),seite:'active'},
   {bild:'tv',db:basis({active:zwei}),seite:'active',ls:ansicht('x01','tv')},
   {bild:'klaerung',db:basis({active:einfach()}),seite:'active',tun:async({s,a,pause})=>{await s.warte("document.querySelector('#topinfo').innerText.includes('Verbunden')");await a.board(['T20']);await pause(400);await a.trenne(700);a.setze(['S5','S20']);a.verbinde();await s.warte("!!document.querySelector('.klaerung')",'Klärung');await pause(700);}},

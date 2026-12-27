@@ -81,7 +81,7 @@ test('Oberfläche',nebeneinander,async t=>{
   const zahl="Number(/(\\d+) von 50/.exec(document.querySelector('#praxis').innerText)?.[1]??50)",ziel=k=>s.warte("JSON.parse(localStorage.getItem('bullseyeclub.praxistest')).ziele."+k+"?.ok===true",'Schritt '+k);
   const frage=()=>s.warte("!!document.querySelector('[data-action=\"praxis:ja\"]')||location.hash==='#praxistest'",'Frage');
   const dran=()=>s.warte("import('./wurf-eingang.mjs').then(m=>{const x=JSON.parse(localStorage.getItem('darts-tracker-next-v1')).active;return !x||!m.lage(x).bot;})",'Mensch ist dran');
-  const zug=async l=>{await dran();await a.board(l);await frage();const v=await s.js(zahl);await s.aktion('praxis:ja');await s.warte(zahl+">"+v+"||location.hash==='#praxistest'",'gezählt');await a.board([],'Takeout');};
+  const zug=async l=>{await dran();await a.board(l);await frage();if(await s.js('location.hash')==='#praxistest')return;const v=await s.js(zahl);await s.aktion('praxis:ja');await s.warte(zahl+">"+v+"||location.hash==='#praxistest'",'gezählt');await a.board([],'Takeout');};
   await a.board([],'Takeout');await ziel('steckend');assert.equal(await s.js("JSON.parse(localStorage.getItem('darts-tracker-next-v1')).active.actions.length"),0);
   await zug(['S20','S20','S20']);await ziel('gleich');await zug(['MISS','S1','S5']);await ziel('daneben');
   if(process.env.BILDER){await dran();await a.board(['T20','T19']);await frage();await s.bild(process.env.BILDER+'/2-frage.png');}
@@ -313,6 +313,39 @@ test('Oberfläche',nebeneinander,async t=>{
   await a.board(['T20']);await punkte(441,501);await s.neuLaden();await punkte(441,501);
   assert.equal(await s.js("(async()=>{const [p,r]=await Promise.all([import('./partien-lager.mjs'),import('./release-safety.mjs')]),l=p.partienLager();await l.lade(localStorage.getItem('darts-tracker-next-v1'));return JSON.stringify(r.openLocalSession(localStorage,l).initial.matches);})()"),JSON.stringify(matches));
   assert.deepEqual(s.fehler,[]);
+ });
+ const tasteDruck=async(s,key,n=1,modifiers=0)=>{const c={Tab:9,Enter:13,' ':32,ArrowDown:40,ArrowUp:38}[key];for(let i=0;i<n;i++){await s.ruf('Input.dispatchKeyEvent',{type:'keyDown',key,code:key===' '?'Space':key,windowsVirtualKeyCode:c,modifiers,...(key==='Enter'?{text:'\r'}:key===' '?{text:' '}:{})});await s.ruf('Input.dispatchKeyEvent',{type:'keyUp',key,code:key,windowsVirtualKeyCode:c,modifiers});}};
+ /** Mit Tab bis zu einem Element, das die Bedingung erfüllt. Ohne Maus und ohne focus(). */
+ const tabZu=async(s,bedingung)=>{for(let i=0;i<120;i++){if(await s.js("(e=>!!("+bedingung+"))(document.activeElement)"))return;await tasteDruck(s,'Tab');}throw Error('Mit Tab nicht erreichbar: '+bedingung);};
+ const ganzSichtbar=(s,sel)=>s.js("(()=>{const e=document.querySelector("+JSON.stringify(sel)+"),r=e.getBoundingClientRect();return scrollY===0&&r.top>=0&&r.bottom<=innerHeight&&r.width>0;})()");
+ const vielFreunde=['Ben','Bennet','Benjamin','Cem','Dora','Emil','Maximilian Oberhuber-Lindenthal von und zu Hohenstaufen der Dritte'].map((name,i)=>({id:'v'+(i||''),name}));
+ fall('Vorbereitung bei 1366×768: 501 gegen Freund ohne Scrollen und nur mit der Tastatur',async t=>{
+  const {s}=await start(t,null,{hash:'play',extra:{friends:vielFreunde}}),bild=n=>process.env.BILDER?s.bild(process.env.BILDER+'/vorbereitung-'+n+'.png'):null;
+  await s.warte("document.querySelector('#vb-quelle')?.innerText==='Autodarts, verbunden'");await bild('leer');assert.equal(await s.js("document.querySelector('.vb-los').disabled"),true);assert.ok((await s.text('.vb-fehler')).includes('Freund'));
+  await tabZu(s,"e.id==='vb-suche'");await s.ruf('Input.insertText',{text:'benn'});await s.warte("document.querySelectorAll('.vb-chip').length===1",'Suche');assert.equal(await s.js("document.activeElement.id"),'vb-suche');
+  await tabZu(s,"e.dataset.action==='vb:freund:v1'");await tasteDruck(s,' ');await s.warte("document.querySelector('.vb-start').innerText.includes('Bennet')");assert.equal(await s.js("document.activeElement.dataset.action"),'vb:freund:v1','Fokus bleibt');
+  const text=await s.text('.vb');for(const w of ['Stufe','Average','Spielstil','170 Shootout ·'])assert.ok(!text.includes(w),w+' gehört nicht zum Spiel gegen einen Freund');
+  for(const sel of ['.vb-los','.vb-start','[data-vb=mode]','[data-vb=start]','[data-vb=end]','[data-vb=legs]','[data-vb=sets]','[data-vb=beginnt]'])assert.ok(await ganzSichtbar(s,sel),sel+' ohne Scrollen sichtbar');
+  await tabZu(s,"e.dataset.vb==='mode'");await tasteDruck(s,'ArrowUp');await s.warte("document.querySelector('#vb-titel').innerText==='301'");await tabZu(s,"e.dataset.vb==='beginnt'");await tasteDruck(s,'ArrowDown');await s.warte("document.querySelector('#match-form [name=first]').value==='1'");await bild('freund');
+  await tabZu(s,"e.classList.contains('vb-los')");await tasteDruck(s,'Enter');await s.warte("location.hash==='#active'");
+  const x=(await s.db()).active;assert.equal(x.options.mode,301);assert.equal(x.options.starter.first,1);assert.deepEqual(x.playerIds,['ich','v1']);assert.deepEqual(s.fehler,[]);
+ });
+ fall('Vorbereitung: Computer, Sparring, Hinweise, andere Spiele, laufende Einheit bleibt',async t=>{
+  const {s}=await start(t,null,{hash:'play',extra:{friends:vielFreunde}}),bild=n=>process.env.BILDER?s.bild(process.env.BILDER+'/vorbereitung-'+n+'.png'):null,hat=(sel,w)=>s.warte("document.querySelector("+JSON.stringify(sel)+")?.innerText.includes("+JSON.stringify(w)+")",w+' in '+sel),setze=(k,v)=>s.js("(()=>{const e=document.querySelector('[data-vb="+k+"]');e.value="+JSON.stringify(v)+";e.dispatchEvent(new Event('change',{bubbles:true}));})()");
+  await s.warte("!!document.querySelector('.vb')");await s.aktion('vb:wer:computer');await hat('.vb-gegner','Stufe');await bild('computer');assert.ok(await ganzSichtbar(s,'.vb-los'));
+  await s.aktion('vb:art:spar-hard');await hat('.vb-grund','Einstiegsschätzung');await hat('.vb-start','Stärker');await bild('sparring');
+  await setze('mode','301');await hat('.vb-fehler','nur bei 501');assert.equal(await s.js("document.querySelector('.vb-los').disabled"),true);await bild('unpassend');
+  await s.aktion('vb:art:stufe');await s.warte("!document.querySelector('.vb-los').disabled");await s.aktion('vb:stufe0:7');await hat('.vb-gegner','Stufe 7');await bild('stufe');
+  await s.aktion('vb:misch');await s.aktion('vb:freund:v');await hat('.vb-start','Ben');await hat('.vb-start','Stufe 7');await bild('gemischt');
+  await s.aktion('vb:familie:atc');await hat('.vb-los','Around the Clock');assert.ok(!(await s.text('.vb')).includes('Darts je Versuch'));await bild('atc');await s.aktion('vb:familie:shootout170');await hat('.vb','Darts je Versuch');await bild('shootout');
+  await s.aktion('vb:familie:team');await hat('.vb','Dein Partner');await bild('doppel');await s.aktion('vb:familie:killer');await s.aktion('vb:wer:allein');await hat('.vb-fehler','mindestens zwei');await bild('killer');
+  await s.aktion('vb:familie:x01');await hat('#vb-titel','301');await s.klick('.vb-los');await s.warte("location.hash==='#active'");const vorher=(await s.db()).active.id;
+  await s.js("location.hash='play'");await hat('.vb-laeuft','Es läuft noch eine Einheit');await bild('laeuft');await s.aktion('vb:familie:countup');await s.klick('.vb-los');await s.warte("document.body.innerText.includes('Fortsetzen')");assert.equal((await s.db()).active.id,vorher);await pause(200);await bild('konflikt');
+  assert.deepEqual(s.fehler,[]);
+ });
+ fall('Vorbereitung in vier Größen',async t=>{
+  if(!process.env.BILDER)return;const {s}=await start(t,null,{hash:'play',extra:{friends:vielFreunde.slice(0,3)},ls:{'bullseyeclub.vorbereitung.ich':JSON.stringify({spiel:'x01',wer:'computer',bots:[{art:'stufe',stufe:5}]})}});
+  for(const [b,h] of [[1920,1080],[2560,1440],[3840,2160],[800,900],[390,844]]){await s.groesse(b,h);await pause(200);await s.bild(process.env.BILDER+'/vorbereitung-'+b+'.png');}
  });
  fall('Alle Seiten in fünf Größen: kein Querscrollen, kein abgeschnittener Knopf',async t=>{
   const {s}=await start(t,x01(['Maximilian Oberhuber-Lindenthal','Ben']),{hash:'home'}),seiten=await s.js("import('./navigation.mjs').then(m=>[...new Set(['active',...m.groups.flatMap(g=>g[1])])])");assert.ok(seiten.length>=25);

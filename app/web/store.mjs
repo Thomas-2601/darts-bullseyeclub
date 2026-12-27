@@ -54,7 +54,10 @@ export function duplicateIds(d){
  return {count,examples};
 }
 export function save(storage,d){storage.setItem(KEY,JSON.stringify(d));return d;}
+/** Profile dürfen 80 Zeichen lange Namen haben, die Engine 40. Im Spiel wird gekürzt statt abgebrochen. */
+export const spielName=n=>typeof n==='string'&&n.length>40?n.slice(0,39)+'…':n;
 export function newMatch(options,playerIds,fixture=null){
+ if(Array.isArray(options.players))options={...options,players:options.players.map(p=>({...p,name:spielName(p.name)}))};
  if(new Set(playerIds).size!==playerIds.length)throw Error('Spieler müssen unterschiedlich sein.');
  if(!Number.isInteger(options.seed)||options.seed<0||options.seed>4294967295)throw Error('Gültiger Match-Seed fehlt.');
  const a={kind:'match',engineVersion:releasedTag(options),id:id(),options:{...options,keepHistory:false},playerIds,fixture,actions:[]};

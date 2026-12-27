@@ -15,8 +15,8 @@ Auftragstext: `D:\Darts\Uebergabe\BullseyeClub-2.0_2026-12-27\01-URSPRUENGLICHER
 | 1 Wurfzuordnung nach Ausfällen | AUTOMATISCH GEPRÜFT, MANUELLE HARDWAREPRÜFUNG OFFEN |
 | 2 Direkte Wurfkorrektur | AUTOMATISCH GEPRÜFT, MANUELLE HARDWAREPRÜFUNG OFFEN |
 | 3 Verlässliche Statistik | AUTOMATISCH GEPRÜFT |
-| 4 Spielvorbereitung | OFFEN |
-| 5 Trainingscoach aus dem Trefferbild | OFFEN |
+| 4 Spielvorbereitung | AUTOMATISCH GEPRÜFT |
+| 5 Trainingscoach aus dem Trefferbild | IN BEARBEITUNG |
 | Gesamtprüfung, Benutzerwege, Bilder, Leistung | OFFEN |
 | Handbuch, Testversion, Selbstkontrolle, Prüfpaket | OFFEN |
 
@@ -55,6 +55,16 @@ Geänderte Berechnungsgrundlagen gegenüber 1.18.13:
 
 Folge: Wer im Match nie ein Ziel erfasst hat, sieht dort „Keine bestätigten Zielversuche“ statt einer Quote. Alte Partien bleiben lesbar und liefern Finishchancen und Feldtreffer. Neu im Spiel: „Ich ziele auf D16“ legt das Ziel für den nächsten Dart fest. Zwei Prüfungen, die die alte Regel festschrieben (`miss-analysis`, `alter-bericht-ui`), prüfen jetzt die neue.
 
+## Paket 4
+
+Neu: `app/web/vorbereitung.mjs` (Auswahl, Prüfung, Zusammenfassung, Seite). Die drei Formulare der alten Seite (X01, weitere Spiele, Doppel) standen gleichzeitig da, jedes mit eigenem Startknopf und allen Feldern. Jetzt gibt es eine Auswahl, eine Zusammenfassung und einen Startknopf. Die Startlogik in `app.mjs` und die Feldnamen sind geblieben.
+
+- Die Auswahl liegt je Profil im Speicher der App. Neue Spielvorgaben (`matchDefaults`) ersetzen die Regeln, nicht die Mitspieler.
+- Neu möglich: wer das erste Leg beginnt. Die Anwurfregel für weitere Legs steht unter „Weitere Einstellungen“.
+- Beim Prüfen gefunden und behoben: Profile dürfen 80 Zeichen lange Namen haben, X01 und Doppel brachen ab 41 Zeichen mit einer Fehlermeldung ab. Der Name wird im Spiel jetzt gekürzt.
+- Computer spielen im Doppel weiterhin nicht mit (Abschnitt 24).
+- Prüfungen: `app/tests/vorbereitung.test.mjs` (12), zwei Fälle in der Oberfläche, einer davon nur mit der Tastatur. Der Rundgang `web-ui-smoke` erwartete die Computerfelder auch beim Spiel mit Freunden. Das widerspricht dem Auftrag, er prüft jetzt beides.
+
 ## Praxistest vom 27.12.2026 (echtes Board, Stand 53b4aa2)
 
 75 Darts, 27 Aufnahmen, urteil „auffällig“. Gemeldet waren 2 fehlende Darts.
@@ -72,4 +82,4 @@ Folge: Wer im Match nie ein Ziel erfasst hat, sieht dort „Keine bestätigten Z
 
 ## Nächster Schritt
 
-Paket 4.
+Paket 5.

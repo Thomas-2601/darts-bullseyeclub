@@ -745,3 +745,42 @@ body[data-ansicht="tv"] .sp-fuss,body[data-ansicht="tv"] .notfall{opacity:.55}bo
 .kor-knoepfe button{min-height:54px;font-size:18px}
 .kor-liste td{vertical-align:middle}.kor-liste tr.neu td{border-top:2px solid var(--line)}
 @media(max-width:560px){.kor-zahlen{grid-template-columns:repeat(5,1fr)}.kor-tausch b{font-size:26px}}
+/* Spielvorbereitung: links wählen, rechts sehen und starten */
+.vb{display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,330px);gap:16px;align-items:start}
+.vb-links{display:grid;gap:12px;min-width:0}
+.vb-block{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px;min-width:0}
+.vb-block h2{font-size:17px;margin:0 0 10px}.vb-block h3{font-size:14px;margin:14px 0 8px;color:var(--muted)}
+.vb-spiele{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.vb-spiele button,.vb-arten button,.vb-chip{display:grid;gap:2px;text-align:left;align-content:center;padding:8px 11px;min-width:0}
+.vb-spiele b,.vb-arten b,.vb-chip b{font-size:15px;line-height:1.2;overflow:hidden;text-overflow:ellipsis}
+.vb-spiele small,.vb-arten small,.vb-chip small{font-size:12px;font-weight:500;line-height:1.25}
+.vb .selected small{color:inherit;opacity:.85}
+.vb-segment{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.vb-segment.gross{margin:0 0 12px}.vb-segment.gross button{flex:1;font-size:16px}
+.vb-block .vb-segment.gross:last-child{margin-bottom:0}
+.vb-arten{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.vb-chips{display:flex;flex-wrap:wrap;gap:8px;max-height:190px;overflow:auto;margin-bottom:10px;padding:2px}
+.vb-chip{max-width:230px}.vb-chip b{white-space:nowrap}
+.vb-zeile{display:flex;flex-wrap:wrap;gap:8px;align-items:end}.vb-zeile>input{flex:0 1 190px;padding:10px 12px}.vb-zeile>label{flex:0 1 178px}.vb-zeile>button{padding:12px}.vb-felder+.vb-zeile{margin-top:12px}.vb-chips>input{flex:0 1 190px;padding:10px 12px}
+.vb-stufen{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.vb-stufen button{min-width:44px;padding:8px 6px;text-align:center}.vb-stufen span{margin-left:6px;font-weight:650}
+.vb-bot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.vb-felder{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end}.vb-felder.sechs{grid-template-columns:repeat(6,minmax(0,1fr))}
+.vb-felder select,.vb-felder input{padding:10px}
+.vb-gegner{display:flex;gap:18px;justify-content:space-between;margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--field)}
+.vb-gegner div{display:grid;gap:2px}.vb-gegner b{font-size:16px}.vb-gegner span,.vb-grund{font-size:13px;color:var(--muted)}.vb-grund{margin:8px 0 0}.vb-grund b{color:var(--text)}
+.vb-mehr summary{padding:10px 0 0;font-size:14px}.vb-mehr[open] summary{margin-bottom:8px}
+.vb-start{position:sticky;top:14px;padding:16px 18px;border:1px solid var(--accent-line);border-radius:16px;background:var(--panel);min-width:0}
+.vb-start h2{font-size:32px;letter-spacing:-1px;margin:2px 0 12px;overflow-wrap:anywhere}
+.vb-start dl{margin:0 0 16px;display:grid;gap:9px}.vb-start dl div{display:grid;grid-template-columns:92px minmax(0,1fr);gap:8px}
+.vb-start dt{color:var(--muted);font-size:14px}.vb-start dd{margin:0;font-weight:600;min-width:0}
+.vb-start ol{list-style:none;margin:0;padding:0;display:grid;gap:3px}.vb-start li{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vb-los{min-height:58px;font-size:19px}
+.vb-fehler{border:1px solid var(--bad);border-radius:10px;padding:10px 12px;margin-bottom:12px}.vb-fehler p{margin:0 0 8px}.vb-fehler p:last-child{margin:0}
+.vb-laeuft{border:1px solid var(--accent-line);border-radius:16px;background:var(--panel);margin-bottom:12px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 16px}.vb-laeuft p{margin:0}
+.vb-fuss{margin-top:14px}
+body[data-page="play"] h1{font-size:26px;letter-spacing:-.8px;margin-bottom:10px}
+body[data-page="play"] main>header{margin-bottom:14px}
+@media(max-width:1500px){.vb-spiele small{display:none}.vb-spiele button,.vb-chip{min-height:44px;padding:6px 10px}.vb-spiele b,.vb-arten b{font-size:14px}.vb-arten button{padding:7px 8px}.vb-arten small{font-size:11.5px}}
+@media(max-width:1180px){.vb-felder.sechs{grid-template-columns:repeat(3,minmax(0,1fr))}.vb-arten{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:2200px){.vb,.vb-fuss,.vb-laeuft{zoom:1.35;max-width:1560px}}
+@media(max-width:1000px){.vb{grid-template-columns:minmax(0,1fr)}.vb-start{position:static}.vb-spiele{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}}
+@media(max-width:480px){.vb-felder,.vb-felder.sechs,.vb-arten{grid-template-columns:repeat(2,minmax(0,1fr))}.vb-segment.gross button{flex-basis:100%}}
