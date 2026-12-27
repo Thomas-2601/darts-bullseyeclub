@@ -1,6 +1,6 @@
 # BullseyeClub 2.0: Abnahme
 
-Stand 27.12.2026, Zweig `v2-entwicklung`. **Nicht für den realen Spielabend freigegeben.** Dafür fehlt der Praxistest am Board, siehe unten.
+Stand 27.12.2026, Zweig `v2-entwicklung`. **Am echten Board nicht abgenommen.** Der Praxistest fehlt noch, siehe unten. Thomas hat 2.0.0 am 27.12.2026 trotzdem zur Veröffentlichung freigegeben.
 
 Bedeutung der Ergebnisse: **bestanden** = automatisch geprüft, mit simuliertem Autodarts. **nicht ausgeführt** = Prüfung fehlt. **blockiert** = Prüfung hier nicht möglich. Kein Eintrag „bestanden“ stammt vom echten Board.
 

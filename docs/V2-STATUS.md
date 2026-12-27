@@ -2,7 +2,7 @@
 
 Stand 27.12.2026. Zweig `v2-entwicklung`, nur lokal: kein Push, kein Merge nach main, kein Release, kein Tag. Veröffentlicht ist 1.18.13.
 
-**Kurz:** Die Etappen 0 bis 5 und die zwölf Pakete des Masterauftrags sind umgesetzt und automatisch geprüft. Auf diesem Stand fehlt der Praxistest am echten Board. Deshalb ist nichts für den Spielabend freigegeben, und 2.0.0 bleibt gesperrt.
+**Kurz:** Die Etappen 0 bis 5 und die zwölf Pakete des Masterauftrags sind umgesetzt und automatisch geprüft. Auf diesem Stand fehlt weiterhin ein bestandener Praxistest am echten Board. Thomas hat die Sperre am 27.12.2026 ausdrücklich ohne ihn aufgehoben und 2.0.0 freigegeben. Der Praxistest wird nachgeholt.
 
 **Schon veröffentlicht:** mit 1.18.12 Partienlager ohne Obergrenze, keine Bremse für verdeckte Fenster, schnellere Statistik, Vollsicherung bis 64 MB. Mit 1.18.13: Der Spielstand übersteht Absturz und Stromausfall.
 
@@ -65,4 +65,4 @@ Chromium schreibt den Spielstand von selbst nur etwa einmal je Minute auf die Pl
 
 1. Installierte App schließen, Testversion starten, „Praxistest öffnen“, alle Schritte machen, auch „In Autodarts korrigiert“ und „Drei Außenwürfe mit Sektor“.
 2. Abweichungen führen nach `app/tools/autodarts-source.mjs` und `app/web/wurf-eingang.mjs`.
-3. Danach entscheidet Thomas über die Freigabe.
+3. Abweichungen beheben und als 2.0.1 veröffentlichen, wenn Thomas das freigibt.

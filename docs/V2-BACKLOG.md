@@ -78,7 +78,7 @@ Fehlgeschlagene Punkte gibt es derzeit keine.
 
 | Nr. | Vorhaben | Nutzen | Priorität | Aufwand | Hängt ab von | Betroffene Dateien | Fertig, wenn |
 |---|---|---|---|---|---|---|---|
-| B1 | **Praxistest auf dem neuen Stand** mit „In Autodarts korrigiert“ und drei Außenwürfen | einzige Prüfung mit echten Würfen, Voraussetzung für 2.0 | hoch | ein Abend am Board | Board, Testversion | `app/web/praxistest.mjs` | Ergebnisdatei ohne Abweichung oder jede Abweichung erklärt |
+| B1 | **Praxistest auf dem neuen Stand** mit „In Autodarts korrigiert“ und drei Außenwürfen | einzige Prüfung mit echten Würfen, wird nach 2.0 nachgeholt | hoch | ein Abend am Board | Board, Testversion | `app/web/praxistest.mjs` | Ergebnisdatei ohne Abweichung oder jede Abweichung erklärt |
 | B2 | **Einheitliche Statistikfilter:** Statistik, Trefferbild und Leistungscenter haben je eigene Filter für Zeitraum und Quelle | gleiche Auswahl beim Wechsel der Seite | hoch | mittel | – | `app.mjs`, `leistung-daten.mjs`, `trefferkarte-ansicht.mjs`, `analyse.mjs` | Zeitraum, Spieler und Quelle bleiben beim Seitenwechsel erhalten, Zahlen aller drei Seiten stimmen überein |
 | B3 | **Verbleibende Trainingszeit heute** auf der Startseite. Vorhanden ist nur die Dauer der nächsten Übung | bessere Planung am Abend | mittel | klein | Trainingsprogramm | `app.mjs` (Startseite), `coach-ansicht.mjs` | Startseite nennt die restlichen Minuten aller offenen Übungen des Tages |
 | B4 | **Matchende klarer:** Ergebnis, bester Moment und nächste Aktion ohne Scrollen, auch vom Oche lesbar | schneller zum nächsten Spiel | mittel | klein bis mittel | – | `spiel-ansicht.mjs`, `bericht-ansicht.mjs`, `style.css` | Sieger, Legs, Average und Revanche stehen bei 1366×768 vollständig im Bild |
@@ -93,7 +93,7 @@ Fehlgeschlagene Punkte gibt es derzeit keine.
 - [H] Praxistest dokumentiert bestanden
 - [x] Installationspaket baut und prüft `npm run release`, Update von 1.18.11 mit `npm run release:probe` geprobt (Anleitung: `RELEASE.md`)
 - [x] Versionsnummer und `SHA256SUMS.txt` setzt `npm run release`
-- [ ] Freigabe: erst nach dem Praxistest, siehe `tools/release/sperren.json`
+- [x] Freigabe am 27.12.2026 durch Thomas, ohne bestandenen Praxistest, siehe `tools/release/sperren.json`
 - [x] `npm --prefix app run test:browser` startet jetzt `test:ui`. Die Schritte des alten Skripts stehen dort als „Rundgang“
 - [x] Rückweg zu 1.18.11 ist Teil von `npm run release:probe`
 

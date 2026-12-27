@@ -1,6 +1,6 @@
 # BullseyeClub 2.0: Entwurf der Versionshinweise
 
-Entwurf vom 27.12.2026. Nicht veröffentlicht. Freigabe nur durch Thomas und erst nach bestandenem Praxistest.
+Langfassung vom 27.12.2026. Von Thomas am selben Tag freigegeben, ohne bestandenen Praxistest am Board.
 
 ## Neu
 
