@@ -84,6 +84,10 @@ Alle Zeilen: Autodarts und Handeingabe, Korrektur, Undo, vier Ansichten, Wiederg
 | Halve It | Pflichtfeld oder Halbierung | bleibt beim Pflichtfeld, letzter Dart sicher | `modeMatches` |
 | Shanghai | Zielfeld, Single, Double, Triple | ergänzt zum Shanghai, wenn möglich | `modeMatches` |
 | 170 Shootout | Finish aus 170 | Finish im Dartbudget | `modeMatches` |
+| Gotcha | auf genau 301, Rauswurf bei gleichem Stand | Erwartungswert aus Punkten, Rauswurf und Überwerfen | `modeMatches` |
+| Golf 9 und 18 | wenigste Schläge, bester Dart zählt | geringste erwartete Schlagzahl | `modeMatches` |
+| Baseball | Runs je Inning, Verlängerung | meiste erwartete Runs | `modeMatches` |
+| Bermuda | 13 Ziele, Halbierung | Feldwert gegen Halbierung abgewogen | `modeMatches` |
 | Team X01 | wie X01 | nur Menschen, wie bisher | `teamMatches` |
 | Turniere, Karriere, WM | X01 | Computer 4 bei neuen Wettbewerben, begonnene behalten ihre Fassung | `doubleCups`, `competitions` |
 

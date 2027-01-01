@@ -29,6 +29,27 @@ function x01(a,m,{team=null,entwurf=[],akt=[]}={}){
 const STIL={scorer:'Scorer',doubles:'Doppel-Spezialist',consistent:'Konstant',streaky:'Schwankend'};
 const CV_MAX={double:170,straight:180,master:180};
 const rang=(l,i)=>1+l.filter(x=>x>l[i]).length;
+// Feld, das mit einem Dart genau diese Punktzahl bringt, sonst null.
+const feldFuer=n=>n<1?null:n<=20?'S'+n:n===25?'SB':n===50?'DB':n<=40&&n%2===0?'D'+n/2:n<=60&&n%3===0?'T'+n/3:null;
+const PARTY_ZIEL={D:'Jedes Doppel',T:'Jedes Triple',DB:'DB',25:'Bull'};
+/** Gotcha, Golf, Baseball, Bermuda: Stand, Ziel und was der nächste Dart bewirkt. */
+function party(m,o,wurf,basis){
+ const p=m.players[m.turn],g=m.game,golf=g==='golf9'||g==='golf18',ziel=E.partyZiel(g,m.round),platz=j=>m.players.length>1?' · Platz '+(1+m.players.filter(x=>golf?x.score<m.players[j].score:x.score>m.players[j].score).length):'',bisher=E.partyAufnahme(m),letzter=m.log.at(-1);
+ o.art=g;
+ o.spieler=m.players.map((x,j)=>({...basis(x,j),gross:x.score,klein:(golf?'Schläge':g==='baseball'?'Runs':g==='gotcha'?'noch '+(E.GOTCHA_ZIEL-x.score):'Punkte')+platz(j),...(g==='gotcha'?{balken:x.score/E.GOTCHA_ZIEL}:{})}));
+ const runde=Math.min(m.round+1,m.rounds??Infinity);
+ o.stand=golf?'Loch '+runde+' / '+m.rounds+' · wenigste Schläge gewinnen':g==='baseball'?(m.rounds>9?'Verlängerung · Inning '+runde:'Inning '+runde+' / 9'):g==='bermuda'?'Runde '+runde+' / '+m.rounds:letzter?.raus?letzter.raus.map(i=>m.players[i].name).join(' und ')+' zurück auf 0':'Genau '+E.GOTCHA_ZIEL+' gewinnt';
+ if(m.finished)return;
+ if(g==='gotcha'){
+  const rest=E.GOTCHA_ZIEL-p.score,ende=feldFuer(rest),wurfe=m.players.flatMap((x,j)=>j!==m.turn&&feldFuer(x.score-p.score)?[[x.name,feldFuer(x.score-p.score)]]:[]);
+  wurf.ziel=ende??'noch '+rest;wurf.summe=p.score-p.start;wurf.hinweis=[ende?ende+' gewinnt':'',...wurfe.map(([n,f])=>f+' wirft '+n+' auf 0')].filter(Boolean).slice(0,3).join(' · ')||'Triff genau den Stand eines Gegners, dann fällt er auf 0';
+  return;
+ }
+ wurf.ziel=PARTY_ZIEL[ziel]??ziel;
+ if(golf){wurf.hinweis='Doppel 1 · Triple 2 · Single 4 · daneben 5. Der beste Dart zählt.';wurf.summe=bisher;}
+ else if(g==='baseball'){wurf.hinweis='Single 1 · Doppel 2 · Triple 3 Runs';wurf.summe=bisher??0;}
+ else{wurf.summe=bisher??0;wurf.hinweis=bisher?'Ziel getroffen, keine Halbierung':wurf.uebrig===1?'Letzter Dart: ohne Treffer bleiben '+Math.floor(p.score/2)+' von '+p.score:'Ohne Treffer wird halbiert';}
+}
 function modus(a){
  const [m,akt]=mitAktionen(V.replayMode,a),[titel,fam,variante]=V.GAMES[a.game],i=m.turn,p=m.players[i],log=m.log,cur=m.finished?[]:m.visitDarts?log.slice(-m.visitDarts):[],uebrig=3-m.visitDarts;
  const o={art:fam==='rounds'?a.game:fam,variante,titel,stand:'',fertig:m.finished,spieler:[],wurf:null,zuletzt:null};
@@ -57,7 +78,8 @@ function modus(a){
   o.stand='10 Versuche · '+m.config.slots+' Darts je Versuch · Double-Out';
   o.spieler=m.players.map((x,j)=>({...basis(x,j),gross:x.rem,klein:x.results.filter(r=>r.ok).length+' geschafft · '+x.results.length+'/10 Versuche'}));
   Object.assign(wurf,{hinweis:'Versuch '+Math.min(10,p.attempt+1)+'/10 · noch '+(m.config.slots-p.attemptDarts)+' von '+m.config.slots+' Darts',uebrig:rest,weg:weg(p.rem,rest,'double')});
- }else{
+ }else if(fam==='party')party(m,o,wurf,basis);
+ else{
   const ziel=a.game==='shanghai'?m.round+1:a.game==='halveit'?[15,16,17,18,19,20,25][m.round]:null,punkteListe=m.players.map(x=>x.score);
   o.stand='Runde '+Math.min(m.round+1,m.rounds)+' / '+m.rounds;
   o.spieler=m.players.map((x,j)=>({...basis(x,j),gross:x.score,klein:'Punkte'+(m.players.length>1?' · Platz '+rang(punkteListe,j):'')}));

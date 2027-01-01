@@ -39,6 +39,16 @@ test('Halve It, Shanghai, ATC und Killer nennen das, was der nächste Dart brauc
  a=w(neu('shanghai'),'S1','D1');assert.match(modell(a).wurf.hinweis,/noch T1/);a=w(neu('atc-double'),'S1');assert.equal(modell(a).wurf.ziel,'D1');a=w(a,'D1');assert.equal(modell(a).wurf.ziel,'D2');
  const k=modell(neu('killer',2));assert.match(k.wurf.ziel,/^D\d+$/);assert.match(k.wurf.hinweis,/Erst selbst Killer/);
 });
+test('Partyspiele nennen Ziel, Wertung und was der nächste Dart bewirkt',()=>{
+ const neu=(game,n=2)=>V.newMode({id:'x',game,players:['Anna','Ben','Kim'].slice(0,n).map(mensch),playerIds:IDS.slice(0,n),seed:2}),w=(a,...h)=>h.reduce((x,hit)=>V.modeAction(x,{type:'dart',hit}),a);
+ let a=w(neu('gotcha'),'S20','S18','MISS'),m=modell(a);assert.deepEqual(m.spieler.map(s=>s.gross),[38,0]);assert.equal(m.spieler[0].klein,'noch 263 · Platz 1');assert.match(m.wurf.hinweis,/D19 wirft Anna auf 0/);assert.equal(m.wurf.ziel,'noch 301');
+ m=modell(w(a,'D19'));assert.equal(m.stand,'Anna zurück auf 0');assert.equal(m.spieler[0].gross,0);assert.equal(m.wurf.summe,38);
+ a=w(neu('gotcha'),...Array(5).fill(['T20','MISS','MISS','MISS','MISS','MISS']).flat().slice(0,30));m=modell(a);assert.equal(m.spieler[0].gross,300);assert.equal(m.wurf.ziel,'S1');assert.match(m.wurf.hinweis,/S1 gewinnt/);
+ assert.equal(modell(w(a,'S5')).zuletzt.bust,true);assert.equal(modell(w(a,'S1')).spieler[0].sieger,true);
+ m=modell(neu('golf9'));assert.equal(m.stand,'Loch 1 / 9 · wenigste Schläge gewinnen');assert.equal(m.wurf.ziel,1);assert.equal(m.wurf.summe,null);a=w(neu('golf9'),'S1');assert.equal(modell(a).wurf.summe,4);a=w(a,'D1');m=modell(a);assert.equal(m.wurf.name,'Ben','Doppel beendet das Loch');a=w(a,'MISS','MISS','MISS');m=modell(a);assert.deepEqual(m.spieler.map(s=>s.klein),['Schläge · Platz 1','Schläge · Platz 2']);assert.equal(m.wurf.ziel,2);
+ a=neu('baseball');for(let i=0;i<54;i++)a=w(a,'MISS');m=modell(a);assert.equal(m.stand,'Verlängerung · Inning 10');assert.equal(m.wurf.ziel,10);
+ a=w(neu('bermuda',1),'S12','S12','S12','S13','MISS','MISS','MISS','MISS');m=modell(a);assert.match(m.wurf.hinweis,/bleiben 24 von 49/);a=w(a,'MISS');m=modell(a);assert.equal(m.spieler[0].gross,24);assert.equal(m.wurf.ziel,'Jedes Doppel');
+});
 test('Training: Ziel, Fortschritt und Darts dieser Aufnahme; Ansichtsschlüssel trennt die Spielarten',()=>{
  const s={...M.createSession('segment',{id:'t',playerId:'ich',startedAt:'2026-12-27T10:00:00.000Z',options:{target:'D16',limit:30}}),events:['S16','D16','MISS','D16'].map(hit=>({hit}))},m=modell({kind:'training',session:s});
  assert.equal(m.training.ziel,'D16');assert.equal(m.training.zaehler,'2 von 4');assert.deepEqual([m.wurf.darts,m.wurf.uebrig],[['D16'],2]);

@@ -35,6 +35,13 @@ Alle Regeln sind im Code als Kommentar am Dateianfang festgehalten. Diese Datei 
 - Shanghai: 20 Runden, Ziel = Rundenzahl. Feldwert = Ziel × Multiplikator. Single, Double und Triple des Ziels in einer Aufnahme ergeben Shanghai: sofortiger Sieg.
 - Gleichstand am Ende: kein Gewinner.
 
+## Partyspiele
+- Gotcha (2 bis 8 Spieler): von 0 auf genau 301, jedes Feld darf beenden. Über 301 endet die Aufnahme und zählt nicht. Steht der Werfer nach einem Dart genau auf dem Stand eines Gegners (nicht 0), fällt dieser auf 0. Das gilt für alle Gegner mit diesem Stand und bleibt, auch wenn sich der Werfer danach überwirft.
+- Golf, 9 oder 18 Löcher: Loch = Zahl. Doppel 1 Schlag, Triple 2, Single 4, daneben 5. Der beste Dart der Aufnahme zählt, ein Doppel beendet das Loch. Wenigste Schläge gewinnen.
+- Baseball: Inning = Zahl, neun Innings. Single 1 Run, Doppel 2, Triple 3. Bei Gleichstand an der Spitze folgen 10, 11 und so weiter, höchstens bis 20.
+- Bermuda: 13 Runden mit 12, 13, 14, jedem Doppel, 15, 16, 17, jedem Triple, 18, 19, 20, Bull (beide Ringe 25), Bull 50. Treffer zählen den Feldwert, eine Runde ohne Treffer halbiert die Punkte (abgerundet).
+- Der Computer wählt das Feld mit dem besten Erwartungswert aus seiner Streuung. Bei Gotcha zählt ein Rauswurf so viel wie der halbe Stand des Gegners, das ist eine Setzung und keine berechnete Gewinnchance.
+
 ## 121-Training (Ladder-Regel)
 - Start: Restzahl 121. Eine Runde hat 9 Darts.
 - Erfolg: Die Restzahl fällt mit einem Doppel genau auf 0.
@@ -60,3 +67,4 @@ Alle Regeln sind im Code als Kommentar am Dateianfang festgehalten. Diese Datei 
 5. Cricket: die Wertung „Überschuss“ betrifft nur Ziele, die ein Gegner noch offen hat.
 6. 121-Training: der Bust zählt als Fehlschlag und beendet die Runde sofort. Der Bust ändert die Ladder wie ein Fehlschlag.
 7. Cut-Throat-Bots: die Zielwahl ist eine Heuristik, nicht optimiert.
+8. Golf: Verbreitet ist, dass der letzte geworfene Dart zählt und man vorher aufhören darf. Hier zählt der beste, weil eine automatische Erkennung nicht weiß, ob jemand freiwillig aufhört. Beim Triple nennen Quellen 2 oder 3 Schläge, innere Singles teils 3. Die App unterscheidet innere und äußere Singles nicht.

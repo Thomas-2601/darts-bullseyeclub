@@ -41,7 +41,8 @@ test('Unpassende Regeln stehen vor dem Start da, mit einem Knopf, der sie behebt
  for(const [a] of p.hilfe){const [was,wert]=a.split(/:(.*)/s),n=VB.aendere(sv,was,wert,db);assert.ok(VB.pruefe(n,db).ok,a);}
  sv=kette(sv,db,['mode','501'],['bot+']);assert.match(VB.pruefe(sv,db).text,/nur im Duell/);
  sv=kette(sv,db,['wer','allein'],['familie','killer']);p=VB.pruefe(sv,db);assert.match(p.text,/mindestens zwei/);assert.equal(p.hilfe.length,2);
- sv=VB.aendere(sv,'wer','computer',db);assert.ok(VB.pruefe(sv,db).ok,'außerhalb von X01 gilt die feste Stufe');assert.match(VB.werte(sv,db).opponent,/^bot:/);
+ sv=VB.aendere(sv,'wer','computer',db);assert.ok(VB.pruefe(sv,db).ok,'außerhalb von X01 gilt die feste Stufe');
+ const party=kette(sv,db,['wer','allein'],['familie','party']);assert.equal(party.spiel,'gotcha');assert.match(VB.pruefe(party,db).text,/Gotcha braucht mindestens zwei/);for(const k of Object.keys(VB.PARTY_REGELN)){const n=VB.aendere(party,'spiel',k,db);assert.equal(VB.pruefe(n,db).ok,k!=='gotcha',k);assert.ok(seite(n,db).includes(VB.PARTY_REGELN[k]),k);}assert.match(VB.werte(sv,db).opponent,/^bot:/);
 });
 test('Wechsel zwischen Spielen, Startpunkten und Gegnern behält gültige Eingaben',()=>{
  const db=basis(3);let sv=kette(VB.stand(db),db,['freund','f0'],['freund','f1'],['legs','3'],['mode','301'],['end','master'],['beginnt','2']);

@@ -266,7 +266,7 @@ test('Oberfläche',nebeneinander,async t=>{
   const db=await s.db();assert.equal(db.active.actions.length,1,'nur ein Dart, ein Empfänger');await punkte(441,501);assert.deepEqual(z.fehler,[]);
  });
  fall('Alle Spielarten: Ansicht zeigt Ziel und Stand, vier lange Namen passen bei 1366×768 ohne Scrollen',async t=>{
-  const lang=['Maximilian Oberhuber-Lindenthal','Anna','Friederike von Hohenstaufen','Ben'],W={'atc-double':'D1',killer:'Killer',countup:'Runde 1 / 8',highscore:'Runde 1 / 20',halveit:'Ohne Treffer wird halbiert',shanghai:'gewinnt sofort',shootout170:'Versuch 1/10','cricket-noscore':'geschlossen','cricket-cutthroat':'Strafpunkte','cricket-tactics':'schließende Dart','cricket-standard':'Offen','atc-standard':'Bull','atc-triple':'T1'};
+  const lang=['Maximilian Oberhuber-Lindenthal','Anna','Friederike von Hohenstaufen','Ben'],W={'atc-double':'D1',killer:'Killer',countup:'Runde 1 / 8',highscore:'Runde 1 / 20',halveit:'Ohne Treffer wird halbiert',shanghai:'gewinnt sofort',shootout170:'Versuch 1/10','cricket-noscore':'geschlossen','cricket-cutthroat':'Strafpunkte','cricket-tactics':'schließende Dart','cricket-standard':'Offen','atc-standard':'Bull','atc-triple':'T1',gotcha:'Genau 301 gewinnt',golf9:'Loch 1 / 9',golf18:'Loch 1 / 18',baseball:'Inning 1 / 9',bermuda:'Ohne Treffer wird halbiert'};
   const {s}=await start(t,null,{fenster:{breite:1366,hoehe:768}});
   for(const [g,wort] of [...Object.entries(W),['x01','Checkout']]){
    const akt=g==='x01'?x01(lang):V.newMode({id:'m-'+g,game:g,players:lang.map(name=>({name,bot:null})),playerIds:['ich','b','c','d'],seed:3});

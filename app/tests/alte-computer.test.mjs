@@ -16,7 +16,7 @@ export function pruefsummen(){
   let l=n;while(l>0){try{m=S.replay({...a,actions:Array.from({length:l},()=>({type:'bot'}))});break;}catch{l--;}}
   o['x01/'+(botVersion??1)+'/'+type]=l+':'+m.finished+':'+hash([m.log,m.players]);
  }
- for(const game of Object.keys(V.GAMES))for(const engineVersion of game==='shootout170'?['0.8.0-shootout']:['0.3.0-variant-bots',...(V.LEGACY_MODE_VERSION?[V.LEGACY_MODE_VERSION]:[])]){
+ for(const game of Object.keys(V.GAMES))for(const engineVersion of V.GAMES[game][1]==='party'?[]:game==='shootout170'?['0.8.0-shootout']:['0.3.0-variant-bots',...(V.LEGACY_MODE_VERSION?[V.LEGACY_MODE_VERSION]:[])]){
   const a={...V.newMode({id:'m',game,players:[{name:'A',bot:6,type:'balanced'},{name:'B',bot:8,type:'balanced'}],playerIds:['bot:1','bot:2'],seed:77,slots:9}),engineVersion};
   // Zwölf Computerzüge, bei früherem Spielende so viele wie gültig
   let s=null;for(let n=12;!s;n--)try{s=V.replayMode({...a,actions:Array.from({length:n},()=>({type:'bot'}))});}catch(e){if(n<2)throw e;}

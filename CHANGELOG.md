@@ -1,3 +1,6 @@
+# Unveröffentlicht
+- Neu: Partyspiele Gotcha, Golf mit 9 oder 18 Löchern, Baseball und Bermuda, mit Freunden oder gegen den Computer. Du findest sie unter „Spielen“.
+
 # 2.2.0 – 01.01.2027
 - Nach dem Spiel: Trefferkarte, Heatmap und wie oft du welche Zahl getroffen hast, für jeden Spieler einzeln. Auch in gespeicherten Partien und in der Ansicht „Analyse“ während des Spiels.
 - Vergleich mit deinen früheren Spielen derselben Art: besser, schwächer oder normale Schwankung.

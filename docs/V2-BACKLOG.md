@@ -95,7 +95,7 @@ Nur Ideen und öffentliche Spielregeln, kein fremder Code. HomeDarts steht unter
 - [x] Format von Autodarts 2.1 gegengeprüft: wird gelesen. Ergänzt: nicht zugeordnete Darts ohne Position, Zustand „Stopped“ in beiden Schreibweisen
 - [x] Übungen JDC Challenge (57 Darts, höchstens 3.380 Punkte) und Catch 40 (61 bis 100 auschecken, höchstens 120 Punkte), Ergebnis mit Bestwert in `punkte-uebung.mjs`
 - [x] Count Up und High Score zusammengelegt, Auswertung auch für Doppel und gespeicherte Spiele außer X01
-- [ ] Partyspiele, zum Beispiel Gotcha, Golf, Baseball, Bermuda
+- [x] Partyspiele Gotcha, Golf (9 und 18 Löcher), Baseball und Bermuda, Regeln in `app/engine/docs/GAME-RULES.md`
 - [ ] Ansage mit eigenen Tonaufnahmen, Einlaufmusik je Spieler
 - Bewusst nicht: WLED und Hausautomation, Online-Spiele, alles mit Autodarts-Anmeldung, Kamera-Firmware
 - Offen: Das ioBroker-Projekt meldet, dass die lokale Schnittstelle ab Autodarts 2 keine Würfe mehr liefert. HomeDarts meldet das Gegenteil bis 3.0.2. Auf diesem Rechner nicht geprüft.

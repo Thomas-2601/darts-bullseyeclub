@@ -109,7 +109,7 @@ export function plan(anteil=1){
  return t;
 }
 // Die Kennung hängt am Quelltext des Computergegners: Nach jeder Änderung daran beginnt eine neue Messreihe.
-const QUELLEN=['bot4.js','bot4-kalibrierung.js','bot4-ziel.js','modes/bot-profile.js','modes/cricket.js','modes/killer.js','modes/rounds.js','modes/around-the-clock.js','modes/shootout170.js'];
+const QUELLEN=['bot4.js','bot4-kalibrierung.js','bot4-ziel.js','modes/bot-profile.js','modes/cricket.js','modes/killer.js','modes/rounds.js','modes/around-the-clock.js','modes/shootout170.js','modes/party.js'];
 export const kennung=()=>KALIBRIERUNG.kennung+'-'+createHash('sha256').update(QUELLEN.map(f=>fs.readFileSync(path.join(hier,'../engine/src/engine',f),'utf8').replace(/\r/g,'')).join('\n')).digest('hex').slice(0,8);
 const lade=datei=>fs.existsSync(datei)?fs.readFileSync(datei,'utf8').split('\n').filter(Boolean).flatMap(z=>{try{return [JSON.parse(z)];}catch{return [];}}):[]; // abgeschnittene letzte Zeile zählt nicht
 

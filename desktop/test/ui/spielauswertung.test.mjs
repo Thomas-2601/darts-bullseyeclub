@@ -34,6 +34,20 @@ test('Spiele',{concurrency:2},async t=>{await Promise.all([
   await s.aktion('finish-team');await s.warte("!JSON.parse(localStorage.getItem('darts-tracker-next-v1')).active");await s.js("location.hash='play'");await s.warte("!!document.querySelector('#andere-spiele')");await s.js("document.querySelector('#andere-spiele').open=true");await s.aktion('anderes-spiel:t1');await s.warte("!!document.querySelector('#alter-bericht .ea-paar')",'Auswertung des gespeicherten Doppels');
   assert.equal(await punkte(s),6);await s.aktion('bericht-wer:2');assert.equal(await erste(),'5');await bild(s,'doppel-gespeichert');await s.aktion('anderes-spiel:t1');await s.warte("!document.querySelector('#alter-bericht')");assert.deepEqual(s.fehler,[]);
  }),
+ t.test('Partyspiele: Auswahl, Würfe über das Board, Rauswurf, Korrektur und Speichern',{timeout:60000},async t=>{
+  const {a,s}=await start(B,t,null,{hash:'play'});await s.aktion('vb:familie:party');await hat(s,'Von 0 auf genau 301');await bild(s,'party-auswahl');
+  await s.aktion('vb:spiel:golf9');await hat(s,'Golf · 9 Löcher starten');await hat(s,'Wenigste Schläge gewinnen');
+  await s.aktion('vb:spiel:gotcha');await s.aktion('vb:wer:freunde');await s.js("document.querySelector('.vb-chip[aria-pressed=false]')?.click()");await s.warte("!document.querySelector('.vb-los').disabled",'Gotcha startbar');await s.klick('.vb-los');await hat(s,'Genau 301 gewinnt');
+  const stand=(...l)=>s.warte("[...document.querySelectorAll('.scoreboard .big')].map(e=>e.innerText).join()==="+JSON.stringify(l.join()),'Stand '+l);
+  await wurf(a,'S20','S5','S5');await stand(30,0);await hat(s,'D15 wirft');await wurf(a,'S20','S5','S5');await stand(0,30);await hat(s,'zurück auf 0');await bild(s,'gotcha');
+  await s.klick('.sp-letzte [data-action="wk:5"]');await s.warte("document.querySelector('#korrektur').open");await s.klick('.kor-nah [data-action="kf:S20"]');await s.aktion('kor-ja');await stand(30,45);const db=await s.db();assert.equal(db.active.actions.length,6);assert.deepEqual(s.fehler,[]);
+ }),
+ t.test('Golf: Doppel beendet das Loch, Ergebnis mit Trefferbild, gespeichert',{timeout:60000},async t=>{
+  let g=V.newMode({id:'g1',game:'golf9',players:[mensch('Anna'),mensch('Ben')],playerIds:['ich','v'],seed:5});for(let i=1;i<=8;i++)for(const hit of ['D'+i,'S'+i,'S'+i,'S'+i])g=V.modeAction(g,{type:'dart',hit});
+  const {a,s}=await start(B,t,g);await hat(s,'Loch 9 / 9');if(process.env.BILDER)await new Promise(r=>setTimeout(r,600));await bild(s,'golf');await wurf(a,'S1','S5','S1');await hat(s,'Ben am Wurf');await wurf(a,'S5','S5','S5');await s.warte("!!document.querySelector('[data-action=finish-mode]')",'Golf beendet');await hat(s,'Getroffene Zahlen');await bild(s,'golf-ende');
+  await s.aktion('finish-mode');await s.warte("!JSON.parse(localStorage.getItem('darts-tracker-next-v1')).active");const r=(await s.db()).modeMatches[0];assert.equal(r.winner,0);assert.deepEqual(r.players.map(p=>p.score),[13,37]);
+  await s.js("location.hash='play'");await s.warte("!!document.querySelector('#andere-spiele')");await s.js("document.querySelector('#andere-spiele').open=true");await hat(s,'Golf');await s.aktion('anderes-spiel:g1');await s.warte("!!document.querySelector('#alter-bericht')",'gespeichertes Golf');assert.deepEqual(s.fehler,[]);
+ }),
  t.test('Gespeichertes Cricket: Trefferbild je Person, ohne Positionen ein klarer Hinweis',{timeout:60000},async t=>{
   let c=V.newMode({id:'c2',game:'cricket-standard',players:[mensch('Anna'),mensch('Ben')],playerIds:['ich','v'],seed:5});const zug=(...l)=>{for(const hit of l)c=V.modeAction(c,{type:'dart',hit});};
   for(const n of ['T20','T19','T18','T17','T16','T15']){zug(n,'S20','S20');if(V.replayMode(c).finished)break;zug('S1','S1','MISS');}zug('DB','DB');assert.ok(V.replayMode(c).finished,'erzeugtes Spiel ist beendet');

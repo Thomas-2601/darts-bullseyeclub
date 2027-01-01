@@ -20,15 +20,20 @@ export const GAMES=Object.freeze({
  highscore:['High Score','rounds','highscore'],
  halveit:['Halve It','rounds','halveit'],
  shanghai:['Shanghai','rounds','shanghai'],
- shootout170:['170 Shootout','shootout']
+ shootout170:['170 Shootout','shootout'],
+ gotcha:['Gotcha','party','gotcha'],
+ golf9:['Golf · 9 Löcher','party','golf9'],
+ golf18:['Golf · 18 Löcher','party','golf18'],
+ baseball:['Baseball','party','baseball'],
+ bermuda:['Bermuda','party','bermuda']
 });
-const apiFor=a=>{const e=a.engineVersion===LEGACY_MODE_VERSION?Old:E;return {atc:[e.createAtc,e.throwAtc,e.playBotAtcVisit],cricket:[e.createCricket,e.throwCricket,e.playBotCricketVisit],killer:[e.createKiller,e.throwKiller,e.playBotKillerVisit],rounds:[e.createRounds,e.throwRounds,e.playBotRoundsVisit]};};
+const apiFor=a=>{const e=a.engineVersion===LEGACY_MODE_VERSION?Old:E;return {atc:[e.createAtc,e.throwAtc,e.playBotAtcVisit],cricket:[e.createCricket,e.throwCricket,e.playBotCricketVisit],killer:[e.createKiller,e.throwKiller,e.playBotKillerVisit],rounds:[e.createRounds,e.throwRounds,e.playBotRoundsVisit],party:[E.createParty,E.throwParty,E.playBotPartyVisit]};};
 function create(a){
- const g=GAMES[a.game];if(!Object.hasOwn(GAMES,a.game)||!(a.game==='shootout170'?[MODE_VERSION,SHOOTOUT_VERSION]:[MODE_VERSION,VARIANT_BOTS_VERSION,LEGACY_MODE_VERSION]).includes(a.engineVersion)||a.kind!=='mode')throw Error('Unbekannter Modus oder Engine-Version');
+ const g=GAMES[a.game];if(!Object.hasOwn(GAMES,a.game)||!(a.game==='shootout170'?[MODE_VERSION,SHOOTOUT_VERSION]:GAMES[a.game][1]==='party'?[MODE_VERSION]:[MODE_VERSION,VARIANT_BOTS_VERSION,LEGACY_MODE_VERSION]).includes(a.engineVersion)||a.kind!=='mode')throw Error('Unbekannter Modus oder Engine-Version');
  if(!Array.isArray(a.players)||!Array.isArray(a.playerIds)||a.players.length!==a.playerIds.length||new Set(a.playerIds).size!==a.playerIds.length)throw Error('Ungültige Spielerliste');
  const modell=a.engineVersion===MODE_VERSION&&a.players.some(p=>p?.bot!=null)?{botModell:4}:{};
  if(g[1]==='shootout')return Shoot.createShootout({players:a.players,slots:a.slots,seed:a.seed,...modell});
- return apiFor(a)[g[1]][0]({players:a.players,seed:a.seed,...modell,...(g[1]==='rounds'?{game:g[2]}:g[2]?{variant:g[2]}:{})});
+ return apiFor(a)[g[1]][0]({players:a.players,seed:a.seed,...modell,...(g[1]==='rounds'||g[1]==='party'?{game:g[2]}:g[2]?{variant:g[2]}:{})});
 }
 function apply(a,s,action){
  if(s.finished)throw Error('Spiel beendet');

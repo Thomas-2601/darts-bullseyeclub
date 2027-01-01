@@ -12,8 +12,16 @@ export const FAMILIEN=Object.freeze([
  ['halveit','Halve It','Ziel verfehlt, Punkte halb',[['halveit','Halve It']]],
  ['shanghai','Shanghai','Single, Doppel und Triple',[['shanghai','Shanghai']]],
  ['shootout170','170 Shootout','10 Finishversuche',[['shootout170','170 Shootout']]],
- ['team','Doppel','Zwei gegen zwei',[['team','Doppel']]]
+ ['team','Doppel','Zwei gegen zwei',[['team','Doppel']]],
+ ['party','Partyspiele','Gotcha, Golf und mehr',[['gotcha','Gotcha'],['golf9','Golf, 9 Löcher'],['golf18','Golf, 18 Löcher'],['baseball','Baseball'],['bermuda','Bermuda']]]
 ]);
+const GOLF='Loch 1 ist die 1, Loch 2 die 2 und so weiter. Doppel zählt 1 Schlag, Triple 2, Single 4, daneben 5. Der beste von drei Darts zählt, ein Doppel beendet das Loch. Wenigste Schläge gewinnen.';
+export const PARTY_REGELN=Object.freeze({
+ gotcha:'Von 0 auf genau 301. Triffst du genau den Stand eines Gegners, fällt er auf 0. Mehr als 301: Die Aufnahme zählt nicht.',
+ golf9:GOLF,golf18:GOLF,
+ baseball:'Neun Innings auf die Zahlen 1 bis 9. Single bringt 1 Run, Doppel 2, Triple 3. Bei Gleichstand geht es mit 10, 11 und so weiter weiter.',
+ bermuda:'13 Runden: 12, 13, 14, jedes Doppel, 15, 16, 17, jedes Triple, 18, 19, 20, Bull, Bull 50. Ohne Treffer halbieren sich deine Punkte.'
+});
 const familieVon=spiel=>FAMILIEN.find(f=>f[3].some(v=>v[0]===spiel));
 export const spielTitel=sv=>sv.spiel==='x01'?String(sv.mode):sv.spiel==='team'?'Doppel · '+sv.mode:GAMES[sv.spiel][0];
 export const ARTEN=Object.freeze([
@@ -51,7 +59,7 @@ export function pruefe(sv,db){
  if(sv.spiel==='team'){if(db.friends.length<3)return fehler('Für ein Doppel brauchst du drei Freunde. '+(db.friends.length?'Es '+(3-db.friends.length===1?'fehlt noch einer':'fehlen noch zwei')+'.':'Leg sie unten an.')+' Computer spielen im Doppel nicht mit.');
   return new Set(sv.team).size===3?{ok:true}:fehler('Wähle drei verschiedene Mitspieler.');}
  if(sv.wer==='freunde'&&!sv.freunde.length)return fehler(db.friends.length?'Wähle mindestens einen Freund.':'Noch kein Freund angelegt. Trag unten einen Namen ein.');
- if(sv.spiel==='killer'&&!g.length)return fehler('Killer braucht mindestens zwei Spieler.',['wer:freunde','Mit Freunden'],['wer:computer','Gegen den Computer']);
+ if((sv.spiel==='killer'||sv.spiel==='gotcha')&&!g.length)return fehler(GAMES[sv.spiel][0]+' braucht mindestens zwei Spieler.',['wer:freunde','Mit Freunden'],['wer:computer','Gegen den Computer']);
  const persoenlich=g.find(x=>x.bot&&x.art!=='stufe');
  if(persoenlich&&g.length>1)return fehler('„'+ARTEN.find(a=>a[0]===persoenlich.art)[1]+'“ gibt es nur im Duell zu zweit.',['art:stufe','Feste Stufe nehmen']);
  if(persoenlich&&!standard501(sv))return fehler('„'+ARTEN.find(a=>a[0]===persoenlich.art)[1]+'“ gibt es nur bei 501 mit Straight-In und Double-Out. Dafür liegen Vergleichswerte vor.',['passend','Auf 501 Double-Out stellen'],['art:stufe','Feste Stufe nehmen']);
@@ -90,7 +98,7 @@ export function ansicht(sv,db,ctx){
  const {esc}=ctx,g=gegner(sv,db),p=pruefe(sv,db),fam=familieVon(sv.spiel),ich=db.profile.name,zahl=(n,k=1)=>n==null?'–':n.toFixed(k).replace('.',',');
  const knopf=(akt,an,inhalt,cls='',attr='')=>'<button type="button" data-action="vb:'+esc(akt)+'" class="'+cls+(an?' selected':'')+'" aria-pressed="'+an+'" '+attr+'>'+inhalt+'</button>';
  const wahl=(k,l,o,v,nr='')=>'<label>'+l+'<select data-vb="'+k+nr+'">'+ctx.choices(o,v)+'</select></label>',reihe=n=>Array.from({length:n},(_,i)=>[i+1,i+1]),block=(titel,html,cls='')=>'<section class="vb-block '+cls+'"><h2>'+titel+'</h2>'+html+'</section>';
- const spiele='<div class="vb-spiele" role="group" aria-label="Spiel">'+FAMILIEN.map(f=>knopf('familie:'+f[0],f===fam,'<b>'+(f[0]==='x01'&&f===fam?'X01 · '+sv.mode:f[1])+'</b><small>'+f[2]+'</small>')).join('')+'</div>'+(fam[3].length>1?'<div class="vb-segment" role="group" aria-label="Variante">'+fam[3].map(([k,t])=>knopf('spiel:'+k,k===sv.spiel,t)).join('')+'</div>':'');
+ const spiele='<div class="vb-spiele" role="group" aria-label="Spiel">'+FAMILIEN.map(f=>knopf('familie:'+f[0],f===fam,'<b>'+(f[0]==='x01'&&f===fam?'X01 · '+sv.mode:f[1])+'</b><small>'+f[2]+'</small>')).join('')+'</div>'+(fam[3].length>1?'<div class="vb-segment" role="group" aria-label="Variante">'+fam[3].map(([k,t])=>knopf('spiel:'+k,k===sv.spiel,t)).join('')+'</div>':'')+(PARTY_REGELN[sv.spiel]?'<p class="vb-grund">'+PARTY_REGELN[sv.spiel]+'</p>':'');
  const liste=zuletzt(db),such=(ctx.suche??'').trim().toLocaleLowerCase('de'),gezeigt=liste.filter(f=>!such||sv.freunde.includes(f.id)||f.name.toLocaleLowerCase('de').includes(such)),voll=g.length>=MAX_GEGNER;
  const mix=(t)=>voll&&!sv.misch?'':ctx.btn('vb:misch',t,'quiet');
  const neuFeld='<input id="vb-neu" aria-label="Neuer Freund" maxlength="'+NAME_MAX+'" autocomplete="off" placeholder="Neuer Freund: Name" value="'+esc(ctx.neu??'')+'">'+ctx.btn('vb-anlegen','Anlegen'),neuerFreund='<div class="vb-zeile">'+neuFeld+'</div>';

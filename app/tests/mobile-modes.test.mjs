@@ -8,6 +8,11 @@ for(const game of Object.keys(GAMES))test('new variant replay and undo: '+game,(
  a=modeAction(a,{type:'bot'});assert.ok(replayMode(a).log.length>=4);assert.deepEqual(replayMode(JSON.parse(JSON.stringify(a))),replayMode(a));
  assert.notEqual(replayMode(undoMode(a)).log.length,replayMode(a).log.length);
 });
+test('Partyspiele gibt es nur mit der heutigen Engine-Kennung, Gotcha erst ab zwei Spielern',async()=>{
+ const V=await import('../web/modes.mjs');
+ for(const game of ['gotcha','golf9','golf18','baseball','bermuda'])for(const engineVersion of [V.VARIANT_BOTS_VERSION,V.LEGACY_MODE_VERSION,V.SHOOTOUT_VERSION])assert.throws(()=>replayMode({...make(game,3),engineVersion}),/Engine-Version/);
+ assert.throws(()=>make('gotcha'),/Spieleranzahl/);assert.equal(replayMode(make('golf9')).players.length,1);
+});
 test('solo complete ATC and segregated save',()=>{
  let a=make('atc-standard');for(let i=1;i<=20;i++)a=modeAction(a,{type:'dart',hit:'S'+i});a=modeAction(a,{type:'dart',hit:'DB'});
  const d=finishMode({active:a,matches:[]},'2026-12-20T08:00:00Z');assert.equal(d.modeMatches[0].winner,0);assert.equal(d.matches.length,0);assert.equal(d.active,null);

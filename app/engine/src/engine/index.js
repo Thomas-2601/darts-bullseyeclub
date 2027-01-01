@@ -13,3 +13,4 @@ export * from './modes/killer.js';
 export * from './modes/rounds.js';
 export * from './modes/ladder121.js';
 export * from './modes/bot-profile.js';
+export * from './modes/party.js';

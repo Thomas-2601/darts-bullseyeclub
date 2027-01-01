@@ -1,30 +1,9 @@
 {
- "Engine": {
-  "gesamt": 575,
-  "uebersprungen": 0
- },
- "Module": {
-  "gesamt": 596,
-  "uebersprungen": 0
- },
- "App": {
-  "gesamt": 643,
-  "uebersprungen": 1
- },
- "Projektstamm": {
-  "gesamt": 41,
-  "uebersprungen": 0
- },
- "Kamera": {
-  "gesamt": 230,
-  "uebersprungen": 0
- },
- "Programmstart": {
-  "gesamt": 12,
-  "uebersprungen": 0
- },
- "Oberfläche": {
-  "gesamt": 64,
-  "uebersprungen": 0
- }
+  "Engine": 584,
+  "Module": 596,
+  "App": 649,
+  "Projektstamm": 41,
+  "Kamera": 230,
+  "Programmstart": 12,
+  "Oberfläche": 66
 }
