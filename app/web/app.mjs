@@ -341,11 +341,16 @@ function vbFreundAnlegen(name){
  if(VB.gegner(sv,db).length<VB.MAX_GEGNER)sv=VB.aendere(sv,'freund',id,db);
  vbSetze(sv,'#vb-neu');
 }
+// Gespeicherte Spiele ohne eigenen Matchbericht: Cricket und die übrigen Spiele sowie Doppel, neueste zuerst
+let spielBericht=null;
+const andereSpiele=()=>[...(db.modeMatches??[]),...(db.teamMatches??[])].sort((a,b)=>Date.parse(b.date)-Date.parse(a.date));
+const anderesSpielTitel=r=>r.kind==='team'?'Doppel '+r.options.mode+' · '+r.teams[r.winner].name:(V.GAMES[r.game]?.[0]??r.game)+' · '+(r.winner==null?(r.winners?.length?r.winners.map(i=>r.players[i].name).join(' / ')+' (geteilt)':'Unentschieden'):r.players[r.winner].name)+' · '+r.darts+' Darts';
+const anderesSpielBild=r=>r.kind==='team'?teamWuerfe(r):modusWuerfe(r,V.replayMode(r));
 function play(){
- const sv=vbStand(),letzte=(db.modeMatches??[]).slice(-10).reverse();
+ const sv=vbStand(),letzte=andereSpiele().slice(0,10);
  return header('Spiel vorbereiten')+(db.active?'<section class="vb-laeuft"><p><b>Es läuft noch eine Einheit.</b> Sie bleibt erhalten, solange du sie nicht verwirfst.</p><div class="row">'+nav('active','Fortsetzen','primary')+btn('discard','Einheit verwerfen (halten)','danger hold','data-hold="1"')+'</div></section>':'')+
  VB.ansicht(sv,db,{esc,btn,choices,suche:vbSuche,neu:vbNeu,estimate:db.sparringEstimate??40,referenz:SC.referenceLevels,empfehlung:P.botRecommendation(db.matches,db.profile.id,S.now()),spar:SC.sparringCenter(db.matches,{...opts(),type:sv.stil,estimate:db.sparringEstimate??40}),quelle:vbQuelle()})+
- '<div class="vb-fuss"><div class="row">'+nav('sparring','Sparringscenter')+nav('cups','Turniere')+'<a class="btn" href="../legacy/index.html">Bisherige App öffnen</a></div>'+(letzte.length?'<details><summary>Letzte Spiele außer X01</summary>'+letzte.map(r=>'<p>'+esc(V.GAMES[r.game]?.[0]??r.game)+' · '+esc(r.winner==null?(r.winners?.length?r.winners.map(i=>r.players[i].name).join(' / ')+' (geteilt)':'Unentschieden'):r.players[r.winner].name)+' · '+r.darts+' Darts</p>').join('')+'</details>':'')+'</div>';
+ '<div class="vb-fuss"><div class="row">'+nav('sparring','Sparringscenter')+nav('cups','Turniere')+'<a class="btn" href="../legacy/index.html">Bisherige App öffnen</a></div>'+(letzte.length?'<details id="andere-spiele"'+(spielBericht?' open':'')+'><summary>Letzte Spiele: Cricket, Doppel und andere</summary>'+letzte.map(r=>{const auf=r.id===spielBericht;return '<div class="row between spacer"><span>'+esc(r.date.slice(8,10)+'.'+r.date.slice(5,7)+'. · '+anderesSpielTitel(r))+'</span>'+btn('anderes-spiel:'+r.id,auf?'Schließen':'Auswertung','quiet','aria-expanded="'+auf+'"')+'</div>'+(auf?'<div class="bericht" id="alter-bericht">'+(anderesSpielBild(r)||'<p class="muted">Zu diesem Spiel gibt es keine eigenen Darts.</p>')+'</div>':'');}).join('')+'</details>':'')+'</div>';
 }
 function keypad(disabled=false){
  const lock=disabled?'disabled':'';
@@ -724,9 +729,11 @@ function spielWuerfe(p,{live=false}={}){
  return wahl+EA.bilder(d,wuerfe)+EA.felder(d)+(live?'':EA.spielVergleich(d,spielArtText(r.config)));
 }
 // Cricket, Shootout und die übrigen Spiele: gleiche Bilder, aber kein Average zum Vergleichen
-function modusWuerfe(a,m){
- const {i,wahl}=werWirft(m.players.map(x=>x.name),a.playerIds,m.players.map(x=>x.bot));if(i==null)return '';
- const hits=V.modeFelder(m,i);if(!hits.length)return '';
+const modusWuerfe=(a,m)=>felderBild(a,m.players.map(x=>x.name),m.players.map(x=>x.bot),i=>V.modeFelder(m,i));
+const teamWuerfe=a=>felderBild(a,a.teams.flatMap(t=>t.players),a.playerIds.map(()=>null),i=>T.teamFelder(a)[i]);
+function felderBild(a,namen,bots,felder){
+ const {i,wahl}=werWirft(namen,a.playerIds,bots);if(i==null)return '';
+ const hits=felder(i);if(!hits.length)return wahl;
  const wuerfe=M.loseWuerfe({wuerfe:einheitZeilen(a.id)},{playerId:a.playerIds[i],asOf:S.now()}),d={n:hits.length,ziel:null,felder:M.felderZaehlen(hits),karte:M.kartenKennzahlen(wuerfe)};
  return wahl+EA.bilder(d,wuerfe)+EA.felder(d);
 }
@@ -780,9 +787,9 @@ const vormerkKarte=()=>{const d=db.vorgemerkt?.[db.profile.id];return d?card('Vo
 function teamMatchView(a){
  const t=spielTeile(a),v=T.teamView(a),m=v.match;
  const einzel=card('Einzelstatistik · abgeschlossene Aufnahmen',v.rows.map(r=>'<div class="row between"><span>'+esc(r.name)+'</span><b>'+r.darts+' Darts · Ø '+fmt(r.average)+'</b></div>').join(''));
- if(m.finished)return seite(t,{unten:card('Sieger','<div class="metric accent">'+esc(m.players[m.winner].name)+'</div>'+btn('finish-team','Ergebnis speichern','primary')+btn('undo','Korrigieren')),neben:einzel});
+ if(m.finished)return seite(t,{unten:card('Sieger','<div class="metric accent">'+esc(m.players[m.winner].name)+'</div>'+btn('finish-team','Ergebnis speichern','primary')+btn('undo','Korrigieren')),neben:einzel})+(ZUSCHAUER?'':'<div class="bericht">'+teamWuerfe(a)+'</div>');
  const ein=card('Eingabe',manualOr(keypad()+btn('end','Aufnahme beenden','full',m.visitDarts?'':'disabled')));
- return seite(t,{neben:ein+wurfBoard()+fixPanel(a)+einzel,analyse:einzel});
+ return seite(t,{unten:t.ansicht==='analyse'&&!ZUSCHAUER?teamWuerfe(a):'',neben:ein+wurfBoard()+fixPanel(a)+einzel,analyse:einzel});
 }
 function modeView(a){
  const t=spielTeile(a),m=V.replayMode(a),shoot=a.game==='shootout170',bot=t.o.wurf?.bot;
@@ -910,10 +917,10 @@ function analyseZentrum(){
  return card('Analyse',filter+kopf+(leg.length>1?'<h3>Average je Leg</h3>'+CH.lineChart({h:220,max:Math.max(60,20*Math.ceil(Math.max(...leg.map(x=>x.w))/20)),labels:leg.map(x=>x.t.slice(8,10)+'.'+x.t.slice(5,7)+'.'),series:[{name:'Average',color:'var(--accent)',points:leg.map((x,i)=>({x:i,y:x.w,tip:x.t.slice(0,10)+': '+BA.n1(x.w)+' in '+x.d+' Darts'+(x.won?', gewonnen':'')}))}]}):'')+brett+(an.ziel&&an.quelle==='alle'&&an.modus==='alle'?BA.gegen(M.uebungGegenMatch(d.wuerfe,an.ziel,an.dart)):'')+liste+klassen+'<h3>Doppel</h3>'+BA.matrix(mat,an.ziel)+(k.darts?BA.situationen(M.situationen(d.legs)):''),'breit')+BA.abend(M.abendBericht(db.matches,{asOf:S.now()}))+eloKarte();
 }
 function eloKarte(){const l=M.eloListe(db.matches);return l.length<2?'':card('Elo unter Freunden','<table><tr><th>#</th><th>Spieler</th><th>Wert</th><th>Duelle</th><th>Siege</th></tr>'+l.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(x.name)+'</td><td><b>'+Math.round(x.wert)+'</b></td><td>'+x.spiele+'</td><td>'+x.siege+'</td></tr>').join('')+'</table><p class="muted">Nur beendete X01-Duelle zwischen zwei Menschen. Start 1500, höchstens 24 Punkte je Duell. Nach Korrekturen neu gerechnet.</p>');}
-const trainingGroups=[['Scoring',['100-20','100-19','100-18','high-score','count-up','scoring-consistency']],['Präzision',['segment','double-clock','triple-clock','double-elimination','target-switch']],['Finish',['checkout-121','checkout-random','matchdart']],['Trainingsspiele',['shanghai','halve-it','bobs-27']]];
-for(const [id,info] of Object.entries(M.ADVANCED_INFO))trainingGroups[info.category==='scoring'?0:info.category==='precision'?1:2][1].push(id);
+const trainingGroups=[['Scoring',['100-20','100-19','100-18','high-score','scoring-consistency']],['Präzision',['segment','double-clock','triple-clock','double-elimination','target-switch']],['Finish',['checkout-121','checkout-random','matchdart']],['Trainingsspiele',['shanghai','halve-it','bobs-27']]];
+for(const [id,info] of Object.entries(M.ADVANCED_INFO))trainingGroups[info.category==='scoring'?0:info.category==='precision'?1:info.category==='spiel'?3:2][1].push(id);
 /* 0.27.1 AP05: Jede Übung hat eine Startkachel. Übungen ohne Gruppe landen in „Weitere Übungen“. */
-{const listed=new Set(trainingGroups.flatMap(g=>g[1]));const rest=Object.keys(M.MODES).filter(k=>!listed.has(k));if(rest.length)trainingGroups.push(['Weitere Übungen',rest]);}
+{const listed=new Set([...M.DOPPELTE_UEBUNGEN,...trainingGroups.flatMap(g=>g[1])]);const rest=Object.keys(M.MODES).filter(k=>!listed.has(k));if(rest.length)trainingGroups.push(['Weitere Übungen',rest]);}
 function dailyPanel(compact=false){
  const r=M.dailyCoach(db.trainingSessionsV1,opts()),next=r.blocks.find(b=>!b.done);
  return card('Dein Tagestraining','<div class="row between"><b>'+r.completed+' / '+r.total+' Übungen</b><small>'+r.darts+' Darts erfasst</small></div>'+bar(r.completed,r.total)+(compact?(next?'<p>'+esc(next.title)+' · '+esc(next.options.target??'Rest 40')+'</p>'+nav('training','Tagesplan öffnen','primary'):'<p>Alle Übungen abgeschlossen.</p>'):r.blocks.map(b=>'<div class="row between spacer"><div><b>'+esc(b.title)+'</b><br><small>'+esc(b.options.target??'Rest 40')+(b.evidence?' · bisher '+pct(100*b.evidence.rate)+' aus '+b.evidence.attempts+' Würfen':'')+(b.done?' · '+b.hits+'/'+b.attempts+' Treffer / Abschlüsse':'')+'</small></div>'+(b.done?'<b>✓</b>':btn('daily-block:'+b.id,'Starten'))+'</div>').join('')+'<p class="muted">'+esc(r.notice)+'</p>'));
@@ -1032,7 +1039,8 @@ function coachKarte(){
  return CA.ohnePlan(v,k);
 }
 const uebungsKarten=()=>CA.uebersicht(coachDaten(coachWochen),{wochen:coachWochen,alle:uebungenAlle});
-const ganzeAuswertung=s=>{const {d,wuerfe}=auswertung(s);return '<details class="ea-ganz"><summary>Ganze Auswertung</summary><div class="bericht">'+EA.bilder(d,wuerfe)+EA.tendenz(d)+EA.felder(d)+EA.verlauf(d)+'</div></details>';};
+const punkteKarte=s=>EA.punkte(M.punkteUebung(s,db.trainingSessionsV1??[]),s.mode);
+const ganzeAuswertung=s=>{const {d,wuerfe}=auswertung(s);return '<details class="ea-ganz"><summary>Ganze Auswertung</summary><div class="bericht">'+punkteKarte(s)+EA.bilder(d,wuerfe)+EA.tendenz(d)+EA.felder(d)+EA.verlauf(d)+'</div></details>';};
 function abschlussKarte(){
  if(!letzteEinheit)return '';const s=(db.trainingSessionsV1??[]).find(x=>x.id===letzteEinheit.id&&x.playerId===db.profile.id);if(!s)return '';
  const mass=M.uebungsMass(s,M.evaluate(s));if(!mass.nenner)return '';
@@ -1045,13 +1053,13 @@ function auftragErgebnis(s,mass){
  const offen=offenerAuftrag();if(!a&&!neu)return offen?{offen}:null;const punkte=a?coachWuerfe().filter(w=>w.sitzung===s.id&&w.ziel===a.ziel&&w.pos).map(w=>w.pos):[],b=punkte.length>=M.AUFTRAG_REGELN.minJeEinheit?M.streuung(punkte,a.ziel):null;
  return {offen,auftrag:a,beendet,neu,stand:a&&a.status==='offen'?auftragLage(a):null,einheit:b?{n:punkte.length,radius:b.radius,abstand:b.versatz?.abstand}:null};
 }
-const TAUSCH=()=>[...coachDaten().uebungen.map(u=>['k:'+u.key,u.titel]),...Object.keys(M.MODES).filter(m=>!['checkout-streak','checkout-sudden'].includes(m)).map(m=>['m:'+m,M.MODES[m]])];
+const TAUSCH=()=>[...coachDaten().uebungen.map(u=>['k:'+u.key,u.titel]),...Object.keys(M.MODES).filter(m=>!['checkout-streak','checkout-sudden','catch-40','jdc-challenge',...M.DOPPELTE_UEBUNGEN].includes(m)).map(m=>['m:'+m,M.MODES[m]])];
 function planUebung(v){const [art,x]=[v.slice(0,1),v.slice(2)];if(art==='k'){const u=coachDaten().uebungen.find(u=>u.key===x);if(!u)throw Error('Übung nicht gefunden');return u.start;}return {mode:x,options:{...M.createSession(x,{id:'x',playerId:db.profile.id,startedAt:S.now()}).config}};}
 const planRechnen=p=>M.aktualisierePlan(p,{training:db.trainingSessionsV1??[],wuerfe:coachWuerfe(),programme:eigenePlaene().map(x=>x.id===p.id?p:x)},{playerId:p.playerId,asOf:S.now(),ziele:uebungsZiele(),setups:dartWechsel(),auftrag:offenerAuftrag(),gewichte:gewichtung()?.aktuell??null,erzwinge:true,activeBlockId:db.active?.programLink?.blockId??null}).program;
 function planAendern(id,fn){const p=eigenePlaene().find(p=>p.id===id);if(!p)throw Error('Programm fehlt');const neu=fn(p);commit({...db,trainingPrograms:db.trainingPrograms.map(x=>x===p?neu:x)});return neu;}
 const planMitBlock=id=>{const p=eigenePlaene().find(p=>p.sessions.some(s=>s.blocks.some(b=>b.id===id)));if(!p)throw Error('Übung nicht mehr im Plan. Bitte den aktuellen Plan ansehen.');return p;};
 function training(){
- return header('Trainingscenter',Object.keys(M.MODES).length+' Übungen · von Scoring bis Matchdart.')+abschlussKarte()+(db.active?card('Laufende Einheit',nav('active','Fortsetzen','primary')):'')+vormerkKarte()+auftragKarte()+coachKarte()+uebungsKarten()+'<details class="mehr-start section breit" data-merken="training-mehr"'+(pref('training-mehr',false)?' open':'')+'><summary>Trainingsleiter, Tagesplan und Langzeitauswertung</summary>'+formCoachPanel()+ladderPanel()+sequenceCard()+followupPanel()+dailyPanel()+longTrainingPanel()+weekPanel()+checkoutDiagnosisPanel()+targetPracticePanel()+card('Persönlicher Coach',`<div class="row"><label>Minuten<select id="coach-min">${choices([5,10,20,30,45,60].map(x=>[x,x]),20)}</select></label><label>Schwerpunkt<select id="coach-goal">${choices([['auto','Automatisch'],['balanced','Ausgewogen'],['scoring','Scoring'],['doubles','Doppel'],['checkout','Checkout'],['precision','Präzision']],'auto')}</select></label>${btn('plan','Plan erstellen','primary')}${btn('four-week','4-Wochen-Plan')}${btn('warmup','Aufwärmen')}${btn('matchprep','Matchvorbereitung')}</div>${coachPlan?'<p class="muted">'+esc(coachPlan.diagnosis?.skill??'')+'</p>':''}${coachPlan?coachPlan.blocks.map((b,i)=>`<div class="row between spacer"><div><b>${esc(M.MODES[b.mode])}</b><br><small>${esc(b.reason)} · ca. ${b.estimatedMinutes} Min.</small></div>${btn('block:'+i,'Start')}</div>`).join(''):''}${plan4?'<h3>Vier Wochen · '+plan4.plans.length+' Einheiten</h3>'+plan4.plans.map((p,i)=>'<details><summary>'+p.day+' · '+esc(p.phase)+' · '+p.estimatedMinutes+' Min.</summary>'+p.blocks.map((b,j)=>'<div class="row between spacer"><span>'+esc(M.MODES[b.mode])+'</span>'+btn('week-block:'+i+':'+j,'Start')+'</div>').join('')+'</details>').join(''):''}`)+card('Standardisierte Leistungstests',M.diagnosticComparison(db.trainingSessionsV1,opts()).map((p,i)=>'<div class="row between spacer"><div>'+esc(M.MODES[p.mode])+' <small>'+esc(p.options.target??'')+' · '+fmt(p.latest?.value)+' · Δ '+fmt(p.delta)+'</small></div>'+btn('diagnostic:'+i,'Test starten')+'</div>').join(''))+'</details>'+trainingGroups.map(([t,modes])=>`<h2 class="section">${t}</h2><div class="grid">${modes.map(m=>`<button class="tile" data-action="train-setup:${m}"><span class="accent">◎</span><b>${esc(M.MODES[m])}</b><small>Übung starten ›</small></button>`).join('')}</div>`).join('')+'<div id="training-config" class="section"></div>';
+ return header('Trainingscenter',Object.keys(M.MODES).length-M.DOPPELTE_UEBUNGEN.length+' Übungen · von Scoring bis Matchdart.')+abschlussKarte()+(db.active?card('Laufende Einheit',nav('active','Fortsetzen','primary')):'')+vormerkKarte()+auftragKarte()+coachKarte()+uebungsKarten()+'<details class="mehr-start section breit" data-merken="training-mehr"'+(pref('training-mehr',false)?' open':'')+'><summary>Trainingsleiter, Tagesplan und Langzeitauswertung</summary>'+formCoachPanel()+ladderPanel()+sequenceCard()+followupPanel()+dailyPanel()+longTrainingPanel()+weekPanel()+checkoutDiagnosisPanel()+targetPracticePanel()+card('Persönlicher Coach',`<div class="row"><label>Minuten<select id="coach-min">${choices([5,10,20,30,45,60].map(x=>[x,x]),20)}</select></label><label>Schwerpunkt<select id="coach-goal">${choices([['auto','Automatisch'],['balanced','Ausgewogen'],['scoring','Scoring'],['doubles','Doppel'],['checkout','Checkout'],['precision','Präzision']],'auto')}</select></label>${btn('plan','Plan erstellen','primary')}${btn('four-week','4-Wochen-Plan')}${btn('warmup','Aufwärmen')}${btn('matchprep','Matchvorbereitung')}</div>${coachPlan?'<p class="muted">'+esc(coachPlan.diagnosis?.skill??'')+'</p>':''}${coachPlan?coachPlan.blocks.map((b,i)=>`<div class="row between spacer"><div><b>${esc(M.MODES[b.mode])}</b><br><small>${esc(b.reason)} · ca. ${b.estimatedMinutes} Min.</small></div>${btn('block:'+i,'Start')}</div>`).join(''):''}${plan4?'<h3>Vier Wochen · '+plan4.plans.length+' Einheiten</h3>'+plan4.plans.map((p,i)=>'<details><summary>'+p.day+' · '+esc(p.phase)+' · '+p.estimatedMinutes+' Min.</summary>'+p.blocks.map((b,j)=>'<div class="row between spacer"><span>'+esc(M.MODES[b.mode])+'</span>'+btn('week-block:'+i+':'+j,'Start')+'</div>').join('')+'</details>').join(''):''}`)+card('Standardisierte Leistungstests',M.diagnosticComparison(db.trainingSessionsV1,opts()).map((p,i)=>'<div class="row between spacer"><div>'+esc(M.MODES[p.mode])+' <small>'+esc(p.options.target??'')+' · '+fmt(p.latest?.value)+' · Δ '+fmt(p.delta)+'</small></div>'+btn('diagnostic:'+i,'Test starten')+'</div>').join(''))+'</details>'+trainingGroups.map(([t,modes])=>`<h2 class="section">${t}</h2><div class="grid">${modes.map(m=>`<button class="tile" data-action="train-setup:${m}"><span class="accent">◎</span><b>${esc(M.MODES[m])}</b><small>Übung starten ›</small></button>`).join('')}</div>`).join('')+'<div id="training-config" class="section"></div>';
 }
 /* 0.27.1 AP05: Offener Schritt im Trainingsplan für diese Übung (erste Fundstelle, nicht verknüpft). */
 function openPlanStep(mode){
@@ -1066,7 +1074,7 @@ function configTraining(mode){
  const step=openPlanStep(mode);
  const stepNote=step?'<div class="notice">Passt zu deinem Trainingsplan (Termin '+esc(step.day)+'). <button data-action="plan-step:'+esc(step.program.id)+'|'+esc(step.block.id)+'">Als Plan-Schritt starten</button></div>':'';
  const s=M.createSession(mode,{id:'preview',playerId:db.profile.id,startedAt:S.now()});
- const fixed=['finish-170','finish-40','finish-32','pressure-9'].includes(mode);const options=Object.entries(s.config).filter(([k])=>(!fixed||!['min','max'].includes(k))&&!(k==='target'&&/^100-/.test(mode))).map(([k,v])=>TRAINING_WAHL[k]?`<label>${esc(TRAINING_WAHL[k].name)}<select name="${k}">${choices(TRAINING_WAHL[k].werte,v)}</select></label>`:typeof v==='boolean'?`<label>${esc(k)}<select name="${k}"><option value="true" ${v?'selected':''}>Ja</option><option value="false" ${!v?'selected':''}>Nein</option></select></label>`:`<label>${esc(({limit:'Anzahl Darts',rounds:'Aufnahmen',target:'Ziel (z. B. D20)',min:'Rest von',max:'Rest bis',start:'Startrest',darts:'Darts je Aufgabe',attempts:'Aufgaben',pool:'Zielgruppe',targetScore:'Zielpunkte',tolerance:'Toleranz',threshold:'Mindestpunkte',step:'Zielschritt',goalPoints:'Punkteziel',hitsPerTarget:'Treffer je Ziel',segment:'Segment',streakGoal:'Serienziel',includeBull:'Bull einschließen',a:'Erste Zahl',b:'Zweite Zahl'})[k]??k)}<input name="${k}" value="${esc(v)}"></label>`).join('');
+ const fixed=['finish-170','finish-40','finish-32','pressure-9'].includes(mode);const options=Object.entries(mode==='catch-40'?{}:s.config).filter(([k])=>(!fixed||!['min','max'].includes(k))&&!(k==='target'&&/^100-/.test(mode))).map(([k,v])=>TRAINING_WAHL[k]?`<label>${esc(TRAINING_WAHL[k].name)}<select name="${k}">${choices(TRAINING_WAHL[k].werte,v)}</select></label>`:typeof v==='boolean'?`<label>${esc(k)}<select name="${k}"><option value="true" ${v?'selected':''}>Ja</option><option value="false" ${!v?'selected':''}>Nein</option></select></label>`:`<label>${esc(({limit:'Anzahl Darts',rounds:'Aufnahmen',target:'Ziel (z. B. D20)',min:'Rest von',max:'Rest bis',start:'Startrest',darts:'Darts je Aufgabe',attempts:'Aufgaben',pool:'Zielgruppe',targetScore:'Zielpunkte',tolerance:'Toleranz',threshold:'Mindestpunkte',step:'Zielschritt',goalPoints:'Punkteziel',hitsPerTarget:'Treffer je Ziel',segment:'Segment',streakGoal:'Serienziel',includeBull:'Bull einschließen',a:'Erste Zahl',b:'Zweite Zahl'})[k]??k)}<input name="${k}" value="${esc(v)}"></label>`).join('');
  $('#training-config').innerHTML=stepNote+card(M.MODES[mode],`<p>${esc(uebungsRegel(mode))}</p><form id="training-form" data-mode="${mode}"><div class="form">${options}</div>${s.config.limit&&(mode==='segment'||/^100-/.test(mode))?'<div class="row dartzahl" role="group" aria-label="Anzahl Darts">'+[30,60,100].map(n=>btn('dartzahl:'+n,n+' Darts','quiet','type="button"')).join('')+'</div>':''}<button class="primary full" type="submit">Training starten</button></form>`);$('#training-config').scrollIntoView({block:'center'});
 }
 function startTraining(mode,options={},link=null){active();
@@ -1358,7 +1366,7 @@ function trainingView(a){
  const vor=(mitAuftrag?CA.auftragLaeuft(auf):'')+(zusatz?card('',zusatz):'');
  if(r.done){
   if(ZUSCHAUER)return seite(t);const {d,wuerfe}=auswertung(s);
-  return seite(t,{unten:vor+EA.bilder(d,wuerfe)+EA.verlauf(d),neben:trainingTail(a,s,r)+EA.tendenz(d)+EA.felder(d)+trainingStatsCard(s)});
+  return seite(t,{unten:vor+punkteKarte(s)+EA.bilder(d,wuerfe)+EA.verlauf(d),neben:trainingTail(a,s,r)+EA.tendenz(d)+EA.felder(d)+trainingStatsCard(s)});
  }
  const regel=r.darts?'':card('So geht’s','<p>'+esc(uebungsRegel(s.mode,s.config))+'</p>'),analyse=()=>{if(!r.darts)return trainingTail(a,s,r);const {d,wuerfe}=auswertung(s);return (adOn?'':card('Treffer eingeben',keypad()))+EA.bilder(d,wuerfe)+EA.tendenz(d)+EA.felder(d)+trainingStatsCard(s);};
  return seite(fragtEinwerfen(a,r)?{...t,stand:einwurfFrage(r)+t.stand}:t,{unten:vor+regel,neben:trainingTail(a,s,r)+fixPanel(a),analyse:t.ansicht==='analyse'&&!ZUSCHAUER?analyse():'',extra:kuerzbar(a)&&r.darts>=9?'<div class="row">'+btn('frueher-beenden','Hier aufhören und '+r.darts+' Darts werten','quiet')+'</div>':''});
@@ -1676,7 +1684,7 @@ const adLog=[];
 // adTrail sammelt alle Autodarts-Würfe seit Beginn der laufenden Übung (für die Trefferkarte der Übung).
 let adTrail=[];
 // Geht der nächste Dart auf ein Doppel? Dann ist ein Dart knapp außen normal.
-function aufDoppel(){const a=db.active,l=W.lage(a);if(!l)return false;return a.kind==='training'?/^D(\d|$)/.test(a.session.config?.target??'')||/^D\d/.test(l.ziel??'')||/double|bobs|d16|d20|checkout|matchdart/.test(a.session.mode):l.rest!=null?l.rest<=50&&a.options?.end!=='straight':/killer|double/.test(a.mode??a.options?.mode??'');}
+function aufDoppel(){const a=db.active,l=W.lage(a);if(!l)return false;return a.kind==='training'?/^D(\d|$)/.test(a.session.config?.target??'')||/^D\d/.test(l.ziel??'')||/double|bobs|d16|d20|checkout|matchdart|catch/.test(a.session.mode):l.rest!=null?l.rest<=50&&a.options?.end!=='straight':/killer|double/.test(a.mode??a.options?.mode??'');}
 function adLogPush(ev,pm){const e={id:ev.id,hit:ev.hit,pos:pm,at:ev.at,note:'',doppel:aufDoppel()};adLog.unshift(e);if(adLog.length>15)adLog.pop();if(pm||ev.hit)adTrail.push(e);return e;}
 const adTime=at=>{try{return new Date(at).toLocaleTimeString('de-DE');}catch(e){return '';}};
 const adPosTxt=p=>p?Math.round(p.x)+' / '+Math.round(p.y)+' mm':'keine Position';
@@ -2697,6 +2705,7 @@ function doAction(a){
  if(k==='vb-sparring'){sparSettings={...sparSettings,type:vbStand().stil};return go('sparring');}
  if(k==='ansicht'){if(!x)return;setProfilWert('ansicht',{...profilWert('ansicht',{}),[ansichtSchluessel(x)]:v});render();document.querySelector('[data-action="ansicht:'+v+'"]')?.focus?.();return;}
  if(k==='zuschauer'){window.open(location.pathname+'?zuschauer','bullseye-zuschauer');return;}
+ if(k==='anderes-spiel'){spielBericht=spielBericht===v?null:v;berichtNeu();render();document.querySelector('[data-action="anderes-spiel:'+v+'"]')?.focus?.();return;}
  if(k==='bericht-wer'){berichtWer=+v;render();document.querySelector('[data-action="bericht-wer:'+v+'"]')?.focus?.();return;}
  if(k==='bericht-schritt'){berichtSchritt=v==='aus'?null:Math.max(0,+v);return render();}
  if(k==='revanche'){const o=x;if(o?.kind!=='match'||!S.replay(o).finished)throw Error('Spiel noch nicht beendet');const erster=(o.options.starter?.first??0)+1;commit(S.finishMatch(db,S.now()));const n=S.newMatch({...o.options,starter:{...o.options.starter,first:erster%o.playerIds.length},seed:S.seed()},o.playerIds);commit({...db,active:n});berichtSchritt=null;berichtLeg=null;notice('Ergebnis gespeichert. Revanche läuft.');return go('active');}

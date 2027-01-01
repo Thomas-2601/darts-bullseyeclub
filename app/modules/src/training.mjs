@@ -10,6 +10,8 @@ const freezeModes={
   'double-elimination':'Doppel-Elimination','target-switch':'Zielwechsel','scoring-consistency':'Konstanztraining'
 };
 export const MODES=Object.freeze({...freezeModes,...ADVANCED_MODES});
+/** Gleiche Aufgabe unter zwei Namen: „Count Up“ steht nicht mehr zur Wahl, alte Einheiten bleiben lesbar und zählen bei High Score mit. */
+export const DOPPELTE_UEBUNGEN=Object.freeze(['count-up']);
 /** Spielregel in einem Satz, für Übungen ohne Eintrag in ADVANCED_INFO. */
 export const UEBUNG_REGEL=Object.freeze({
  '100-20':'Alle Darts auf die 20. Single, Doppel und Triple zählen als Treffer.','100-19':'Alle Darts auf die 19. Single, Doppel und Triple zählen als Treffer.','100-18':'Alle Darts auf die 18. Single, Doppel und Triple zählen als Treffer.',

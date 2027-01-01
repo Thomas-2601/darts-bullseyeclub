@@ -1,6 +1,6 @@
 import {completedTraining,calendarDay,shiftDay} from './player-history.mjs';
 import {field,outAllowed} from './darts.mjs';
-const MODES=new Set(['checkout-121','checkout-random','matchdart','finish-170','finish-40','finish-32','checkout-sudden','checkout-streak','pressure-9']);
+const MODES=new Set(['checkout-121','checkout-random','matchdart','finish-170','finish-40','finish-32','checkout-sudden','checkout-streak','pressure-9','catch-40']);
 const brackets=[[2,40],[41,80],[81,120],[121,170]];
 const pct=(n,d)=>d?100*n/d:null;
 const empty=()=>({attempts:0,successes:0,darts:0,bustedAttempts:0,bustedVisits:0,atDoubleRest:0,finishedAtDoubleRest:0});

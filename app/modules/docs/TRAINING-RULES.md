@@ -9,7 +9,9 @@ Bewusst definierte Varianten; Bezeichnungen allein legen keine weltweit einheitl
 | 100-18 | 100 | analog 18 |
 | segment | target: 20, limit: 30 (1–1000) | Ziel Zahl 1–20/25 oder konkretes S/D/T/SB/DB; nur Zielpunkte |
 | high-score | rounds: 10 (1–100) | 3 Darts je Runde; maximale Gesamtsumme |
-| count-up | rounds: 10 (1–100) | additive Gesamtsumme; bewusst dieselbe Basismathematik wie High Score; separate Mode-ID für spätere UI-Varianten |
+| count-up | rounds: 10 (1–100) | additive Gesamtsumme; dieselbe Aufgabe wie High Score. Seit 01.01.2027 nicht mehr zur Wahl (`DOPPELTE_UEBUNGEN`), alte Einheiten bleiben lesbar |
+| jdc-challenge | fest, 57 Darts | je 3 Darts auf 10–15, je 1 Dart auf D1–D20 und DB, je 3 Darts auf 15–20. Teil 1 und 3: Feldwert, S+D+T in einer Aufnahme +100. Teil 2: Doppel 50, DB 100, SB 0 (Quellen legen SB nicht fest, hier zählt nur DB). Höchstens 3380 |
+| catch-40 | fest, Reste 61–100, 6 Darts je Rest | Double-Out der Reihe nach; 2 Darts 3 Punkte, 3 Darts 2, 4–6 Darts 1; 99 mit 3 Darts 3 Punkte. Bust: Rest vom Beginn der Aufnahme, übrige Darts der Aufnahme entfallen (Hausregel wie bei allen Checkout-Übungen). Höchstens 120 |
 | double-clock | limit: 300 (1–1000), includeBull: true | D1–D20 (+DB optional), Treffer rückt genau ein Feld weiter; kleinste Dartzahl bei Abschluss |
 | triple-clock | limit: 300 (1–1000) | T1–T20, Treffer rückt weiter |
 | checkout-121 | min 101, max 170, start 121, darts 9, attempts 10 | Double-Out Ladder; Erfolg +1, Misserfolg -1 (überspringt nicht finishbare Werte; am Rand bleibt Ziel). Bis 9 Slots, Bust verwirft aktuelle Aufnahme, nicht vorherige |

@@ -6,7 +6,7 @@ const date='2026-12-20T12:00:00Z';
 const make=(mode,options={},seed=12)=>M.createSession(mode,{id:'s',playerId:'p',startedAt:date,seed,options});
 const play=(s,arr)=>arr.reduce((a,h)=>M.recordDart(a,h),s);
 const ev=(mode,options,arr)=>M.evaluate(play(make(mode,options),arr));
-test('36 modes without changing previous IDs',()=>{assert.equal(Object.keys(M.MODES).length,36);assert.equal(Object.keys(M.ADVANCED_MODES).length,19);assert.ok(M.MODES['scoring-duel']);assert.ok(M.MODES['bobs-27']);});
+test('38 modes without changing previous IDs',()=>{assert.equal(Object.keys(M.MODES).length,38);assert.equal(Object.keys(M.ADVANCED_MODES).length,21);assert.ok(M.MODES['scoring-duel']);assert.ok(M.MODES['bobs-27']);});
 for(const mode of Object.keys(M.ADVANCED_MODES))test(mode+' terminates deterministically, actual dart count and undo',()=>{
  for(const seed of [12,98765]){
   let s=make(mode,{},seed),n=0;

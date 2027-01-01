@@ -1,6 +1,6 @@
 // Auswertung einer Trainingseinheit: Trefferkarte, Heatmap, Tendenz, getroffene Felder und Vergleich.
 // Alle Zahlen kommen aus modules/src/einheit-auswertung.mjs, hier wird nur dargestellt.
-import {trifft} from '../modules/src/index.mjs';
+import {trifft,MODES} from '../modules/src/index.mjs';
 import {felderListe,heatSaetze,HEAT_LEGENDE} from './trefferkarte-ansicht.mjs';
 const z1=n=>n==null?'–':(Math.round(n*10)/10).toLocaleString('de-DE'),z0=n=>n==null?'–':Math.round(n).toLocaleString('de-DE');
 const TRIPLE=103;
@@ -49,5 +49,13 @@ export function einheitAnsicht({esc,card,CH,TK,TK_START}){
   return card('Gegenüber früher','<p class="ea-satz">'+(Math.abs(g.differenz)<.05?'Genau dein Schnitt.':'<b class="'+(g.differenz>0?'accent':'')+'">'+z1(Math.abs(g.differenz))+' Punkte '+(g.differenz>0?'mehr':'weniger')+'</b> je Aufnahme als im Schnitt davor.')+' '+satz+'</p><table class="tk-werte">'+zeile('Average in diesem Spiel',z1(d.average))+zeile('Average davor',z1(g.schnitt),g.spiele+(g.spiele===1?' Spiel ':' Spiele ')+esc(art)+' in den letzten 28 Tagen')+zeile('Letztes Spiel',z1(g.letztes))+zeile('Bisher bestes Spiel',z1(g.bestes))+zeile('Checkouts',co(d.checkout),'Aufnahmen mit Finishchance, davor '+co(g.checkout))+'</table>'+
    CH.lineChart({w:560,h:180,labels:lab,unit:'',series:[{name:'Average',color:'var(--accent)',points:l.map((x,i)=>({x:i,y:x.wert,tip:lab[i]+': '+z1(x.wert)+' aus '+x.n+' Darts'}))}]}));
  }
- return {spielVergleich,bilder,tendenz,felder,verlauf,tendenzSaetze,zielName};
+ /** Übung mit Gesamtpunktzahl: Ergebnis, Teile und die eigenen früheren Ergebnisse. p: aus punkteUebung. */
+ function punkte(p,mode){
+  if(!p)return '';const g=n=>n.toLocaleString('de-DE'),l=[...p.reihe,{t:null,score:p.score}],lab=l.map(x=>x.t?x.t.slice(8,10)+'.'+x.t.slice(5,7)+'.':'jetzt'),teil=(t,w,s)=>zeile(t,g(w),s);
+  return card('Dein Ergebnis','<div class="metric accent">'+g(p.score)+(p.score===1?' Punkt':' Punkte')+'</div><p class="muted">'+esc(MODES[mode])+(p.max?', höchstens '+g(p.max)+' möglich':'')+'</p><p class="ea-satz">'+(!p.anzahl?'Das ist dein erstes Ergebnis in dieser Übung. Ab dem nächsten siehst du hier den Vergleich.':p.neu?'<b class="accent">Neuer Bestwert.</b> Bisher waren es '+g(p.bestes.score)+' am '+tag(p.bestes.t)+'.':p.score===p.bestes.score?'Bestwert eingestellt, zuerst geschafft am '+tag(p.bestes.t)+'.':'Dein Bestwert bleibt '+g(p.bestes.score)+' vom '+tag(p.bestes.t)+'.')+(p.letztes?' Beim letzten Mal waren es '+g(p.letztes.score)+'.':'')+'</p>'+
+   (p.teile?'<table class="tk-werte">'+teil('Teil 1, 10 bis 15',p.teile[0],'höchstens 1.050')+teil('Teil 2, Doppel',p.teile[1],p.doppel+' von 21 getroffen')+teil('Teil 3, 15 bis 20',p.teile[2],'höchstens 1.230')+teil('Single, Doppel und Triple in einer Aufnahme',p.shanghais,'von 12 möglichen, je 100 Punkte extra')+'</table>':'')+
+   (p.je?'<table class="tk-werte">'+['3 Punkte','2 Punkte','1 Punkt','Nicht geschafft'].map((t,i)=>teil(t,p.je[i],['mit 2 Darts, bei der 99 mit 3','mit 3 Darts','mit 4 bis 6 Darts','in sechs Darts'][i])).join('')+'</table>'+(p.offen.length?'<p class="muted">Offen geblieben: '+p.offen.join(', ')+'.</p>':''):'')+
+   (p.anzahl?CH.lineChart({w:560,h:180,labels:lab,unit:'',series:[{name:'Punkte',color:'var(--accent)',points:l.map((x,i)=>({x:i,y:x.score,tip:lab[i]+': '+g(x.score)}))}]}):''));
+ }
+ return {punkte,spielVergleich,bilder,tendenz,felder,verlauf,tendenzSaetze,zielName};
 }

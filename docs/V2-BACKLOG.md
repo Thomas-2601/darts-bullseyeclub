@@ -93,7 +93,8 @@ Fehlgeschlagene Punkte gibt es derzeit keine.
 Nur Ideen und öffentliche Spielregeln, kein fremder Code. HomeDarts steht unter AGPL-3.0, Tools for Autodarts unter CC BY-NC 4.0, mehrere andere nennen keine Lizenz.
 - [x] Zielkarte „Wohin zielen“ aus der eigenen Streuung (Idee: HomeDarts, Grundlage: Tibshirani, Price, Taylor 2011), eigene Umsetzung in `wohin-zielen.mjs`
 - [x] Format von Autodarts 2.1 gegengeprüft: wird gelesen. Ergänzt: nicht zugeordnete Darts ohne Position, Zustand „Stopped“ in beiden Schreibweisen
-- [ ] Übungen JDC Challenge (57 Darts, höchstens 3.380 Punkte) und Catch 40 (61 bis 100 auschecken, höchstens 120 Punkte)
+- [x] Übungen JDC Challenge (57 Darts, höchstens 3.380 Punkte) und Catch 40 (61 bis 100 auschecken, höchstens 120 Punkte), Ergebnis mit Bestwert in `punkte-uebung.mjs`
+- [x] Count Up und High Score zusammengelegt, Auswertung auch für Doppel und gespeicherte Spiele außer X01
 - [ ] Partyspiele, zum Beispiel Gotcha, Golf, Baseball, Bermuda
 - [ ] Ansage mit eigenen Tonaufnahmen, Einlaufmusik je Spieler
 - Bewusst nicht: WLED und Hausautomation, Online-Spiele, alles mit Autodarts-Anmeldung, Kamera-Firmware

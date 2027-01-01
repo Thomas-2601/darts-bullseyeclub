@@ -17,6 +17,12 @@ function apply(tm,x){
  else if(x.type==='end'){if(!tm.match.visitDarts)throw Error('Keine laufende Aufnahme');T.endTeamVisit(tm);}
  else throw Error('Ungültige Teamaktion');
 }
+/** Alle Darts je Mitspieler als Felder, in der Reihenfolge von playerIds. Erst das Team, dann die Person, die laut Reihenfolge dran war. */
+export function teamFelder(a){
+ const tm=T.createTeamMatch({...a.options,teams:a.teams}),namen=a.teams.flatMap(t=>t.players),l=namen.map(()=>[]);
+ for(const x of a.actions){if(x.type==='dart')l[namen.indexOf(T.currentThrower(tm))].push(field(x.hit).field);apply(tm,x);}
+ return l;
+}
 export function teamLaeufer(a){const tm=T.createTeamMatch({...a.options,teams:a.teams});return {stand:()=>tm.match,tu:x=>apply(tm,x)};}
 export function teamAction(a,x){const tm=replayTeam(a);apply(tm,x);return {...a,actions:[...a.actions,x]};}
 export function undoTeam(a){const n={...a,actions:a.actions.slice(0,-1)};replayTeam(n);return n;}

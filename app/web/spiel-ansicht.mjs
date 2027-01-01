@@ -69,16 +69,23 @@ function modus(a){
  }
  if(!m.finished)o.wurf=wurf;return o;
 }
+/** Was gerade gilt, für Übungen mit mehreren Teilen. */
+function uebungsHinweis(s,r){
+ if(s.mode!=='jdc-challenge'||r.done)return '';
+ const teil='Teil '+r.teil+' von 3 · ';if(r.teil===2)return teil+(r.target==='DB'?'nur Bull 50 zählt, 100 Punkte':'ein Dart je Doppel, 50 Punkte je Treffer');
+ const da=s.events.slice(r.darts-r.roundDarts).map(e=>M.field(e.hit)).filter(d=>d.segment===r.target).map(d=>d.multiplier),fehlt=[1,2,3].filter(k=>!da.includes(k));
+ return teil+(fehlt.length<=3-r.roundDarts?(r.roundDarts?'noch ':'')+fehlt.map(k=>'SDT'[k-1]+r.target).join(', ').replace(/, (\S+)$/,' und $1')+': 100 Punkte extra':'jeder Treffer auf die '+r.target+' zählt');
+}
 /** Ergebnis: {art,titel,stand,fertig,spieler:[{name,gross,klein,schnitt,aktiv,sieger}],wurf:{name,darts,summe,uebrig,ziel,weg,hinweis},zuletzt,marken?} */
 export function spielModell(a,{titel=null,name=''}={}){
  if(a.kind==='match'){const [m,akt]=mitAktionen(S.replay,a);return x01(a,m,{entwurf:(a.pendingVisit??[]).map(d=>d.hit),akt});}
  if(a.kind==='team'){const t=T.teamView(a);let akt=[];[,akt]=mitAktionen(T.replayTeam,a);return {...x01(a,t.match,{team:{thrower:t.thrower},akt}),titel:'Doppel · '+t.match.config.mode};}
  if(a.kind==='mode')return modus(a);
- const s=a.session,r=M.evaluate(s),n=s.events.length,ein=a.einwerfen,inAufnahme=r.done?0:n%3,rest=r.visitDartsLeft??Math.min(3-(r.roundDarts%3),s.config.darts-r.roundDarts),gesamt=s.config.limit??s.config.attempts??s.config.rounds??null,ist=s.config.limit?r.darts:s.config.attempts?r.attempts:r.round;
+ const s=a.session,r=M.evaluate(s),n=s.events.length,ein=a.einwerfen,inAufnahme=r.done?0:n%3,rest=r.visitDartsLeft??Math.min(3-(r.roundDarts%3),s.config.darts-r.roundDarts),gesamt=s.config.limit??s.config.attempts??s.config.rounds??r.gesamtDarts??null,ist=s.config.limit||r.gesamtDarts?r.darts:s.config.attempts?r.attempts:r.round;
  const mass=M.uebungsMass(s,r);
- return {art:'training',titel:ein?'Einwerfen':titel??M.MODES[s.mode],lob:ein?null:M.lobText(M.trefferSerie(s)),stand:ein?'Diese Darts zählen nicht':gesamt?Math.min(ist,gesamt)+' von '+gesamt+(s.config.limit?' Darts':s.config.attempts?' Versuchen':' Aufnahmen'):r.darts+' Darts',fertig:!ein&&r.done,fortschritt:!ein&&gesamt?Math.min(1,ist/gesamt):null,
-  spieler:[],training:ein?{ziel:null,art:'Geworfen',wert:r.darts,danach:M.uebungsName(ein.danach.mode,ein.danach.options)}:{ziel:r.rest??r.target??null,art:r.rest!=null?'Rest':r.target!=null?'Ziel':'Punkte',wert:r.rest??(r.target===25?'Bull':r.target)??r.score,score:r.score,einheit:r.scoreUnit??'Punkte',zaehler:mass.nenner?(mass.einheit==='%'?mass.zaehler+' von '+mass.nenner:(Math.round(10*mass.zaehler/mass.nenner)/10).toLocaleString('de-DE')+' Ø'):'–',darts:r.darts,runden:r.round,quote:mass.einheit==='%'&&mass.nenner?Math.round(100*mass.zaehler/mass.nenner):null,uebrig:s.config.limit?Math.max(0,s.config.limit-r.darts):null},
-  wurf:r.done?null:{name,bot:false,darts:s.events.slice(n-inAufnahme).map(e=>e.hit),aktionen:s.events.slice(n-inAufnahme).map((_,i)=>n-inAufnahme+i),summe:null,uebrig:Number.isFinite(rest)?Math.max(1,rest):3-inAufnahme,hinweis:'',weg:r.rest!=null?weg(r.rest,Number.isFinite(rest)&&rest>0?Math.min(3,rest):3,'double'):null},
+ return {art:'training',titel:ein?'Einwerfen':titel??M.MODES[s.mode],lob:ein?null:M.lobText(M.trefferSerie(s)),stand:ein?'Diese Darts zählen nicht':gesamt?Math.min(ist,gesamt)+' von '+gesamt+(s.config.limit||r.gesamtDarts?' Darts':s.config.attempts?' Versuchen':' Aufnahmen'):r.darts+' Darts',fertig:!ein&&r.done,fortschritt:!ein&&gesamt?Math.min(1,ist/gesamt):null,
+  spieler:[],training:ein?{ziel:null,art:'Geworfen',wert:r.darts,danach:M.uebungsName(ein.danach.mode,ein.danach.options)}:{ziel:r.rest??r.target??null,art:r.rest!=null?'Rest':r.target!=null?'Ziel':'Punkte',wert:r.rest??(r.target===25?'Bull':r.target)??r.score,score:r.score,einheit:r.scoreUnit??'Punkte',zaehler:mass.nenner?(mass.einheit==='%'?mass.zaehler+' von '+mass.nenner:(Math.round(10*mass.zaehler/mass.nenner)/10).toLocaleString('de-DE')+' Ø'):'–',darts:r.darts,runden:r.round,quote:mass.einheit==='%'&&mass.nenner?Math.round(100*mass.zaehler/mass.nenner):null,uebrig:s.config.limit||r.gesamtDarts?Math.max(0,gesamt-r.darts):null},
+  wurf:r.done?null:{name,bot:false,darts:s.events.slice(n-inAufnahme).map(e=>e.hit),aktionen:s.events.slice(n-inAufnahme).map((_,i)=>n-inAufnahme+i),summe:null,uebrig:Number.isFinite(rest)?Math.max(1,rest):3-inAufnahme,hinweis:uebungsHinweis(s,r),weg:r.rest!=null?weg(r.rest,Number.isFinite(rest)&&rest>0?Math.min(3,rest):3,'double'):null},
   zuletzt:!r.done&&n&&!inAufnahme?{name,darts:s.events.slice(-3).map(e=>e.hit),summe:null}:null,
   zuletztMensch:n-inAufnahme>0?(()=>{const bis=n-inAufnahme,von=Math.max(0,bis-(bis%3||3));return {name,darts:s.events.slice(von,bis).map(e=>e.hit),aktionen:s.events.slice(von,bis).map((_,i)=>von+i),summe:null};})():null};
 }

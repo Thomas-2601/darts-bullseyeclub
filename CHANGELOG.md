@@ -1,7 +1,11 @@
 # Unveröffentlicht
 - Nach dem Spiel: Trefferkarte, Heatmap und wie oft du welche Zahl getroffen hast, für jeden Spieler einzeln. Auch in gespeicherten Partien und in der Ansicht „Analyse“ während des Spiels.
 - Vergleich mit deinen früheren Spielen derselben Art: besser, schwächer oder normale Schwankung.
-- Cricket und die übrigen Spiele zeigen Trefferbild und getroffene Zahlen ebenfalls.
+- Cricket, Doppel und die übrigen Spiele zeigen Trefferbild und getroffene Zahlen ebenfalls, im Doppel für jeden der vier Spieler. Gespeicherte Spiele öffnest du unter „Spielen“ bei den letzten Spielen.
+- Neue Übung JDC Challenge: 57 Darts in drei Teilen, höchstens 3.380 Punkte.
+- Neue Übung Catch 40: alle Reste von 61 bis 100 auschecken, höchstens 120 Punkte.
+- JDC Challenge, Catch 40, Bob's 27, Halve It und Shanghai zeigen am Ende dein Ergebnis neben deinem Bestwert.
+- Count Up und High Score waren dieselbe Übung. Es gibt nur noch High Score, deine alten Einheiten zählen dort mit. Als Spiel wählst du bei High Score 20 oder 8 Runden.
 - Trefferbild, neue Ansicht „Wohin zielen“: Sie rechnet aus deiner eigenen Streuung aus, welches Feld dir beim Punkten am meisten bringt.
 - Praxistest: Der Schritt „Korrigieren“ geht jetzt in BullseyeClub statt in Autodarts.
 - Training: Nach einer längeren Pause stand fälschlich „deine erste Einheit dieser Art“. Jetzt steht dort, wann die letzte war.

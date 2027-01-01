@@ -18,7 +18,7 @@ test('Jede Übung hat eine Startkachel und startet über die Oberfläche', async
  sel('nav','training');
  const html=node('#app').innerHTML;
  const missing=Object.keys(M.MODES).filter(k=>!html.includes('data-action="train-setup:'+k+'"'));
- assert.deepEqual(missing,[],'Übungen ohne Startkachel');
+ assert.deepEqual(missing,[...M.DOPPELTE_UEBUNGEN],'Übungen ohne Startkachel'); // „Count Up“ ist dieselbe Aufgabe wie „High Score“ und steht deshalb nicht mehr zur Wahl
  // Eine Übung aus der Gruppe „Weitere Übungen“ über Einstellungen starten.
  const last=Object.keys(M.MODES).find(k=>k==='pressure-9');
  sel('action','train-setup:'+last);

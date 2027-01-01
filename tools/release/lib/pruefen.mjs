@@ -7,7 +7,7 @@ export const GRUPPEN=[
  {name:'Projektstamm',ordner:'.',args:['--test','--test-concurrency=3','tests/*.test.mjs']},
  {name:'Kamera',ordner:'camera',args:['--test','--test-concurrency=2','tests/*.test.mjs']},
  {name:'Programmstart',ordner:'desktop',args:['--test','--test-concurrency=1','test/*.test.mjs']},
- {name:'Oberfläche',ordner:'desktop',args:['--test','test/ui/*.test.mjs']}
+ {name:'Oberfläche',ordner:'desktop',args:['--test','--test-concurrency=3','test/ui/*.test.mjs']}
 ];
 export function lesen(text){
  const z=n=>{const m=[...text.matchAll(new RegExp('^(?:#|ℹ) '+n+' (\\d+)','gm'))].at(-1);return m?+m[1]:null;};

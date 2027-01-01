@@ -36,8 +36,8 @@ export async function browser(){
    const js=async a=>{const e=await r('Runtime.evaluate',{expression:a,awaitPromise:true,returnByValue:true});if(e.exceptionDetails)throw Error((e.exceptionDetails.exception?.description??e.exceptionDetails.text)+'\n'+a);return e.result.value;};
    const warte=async(a,was=a,ms=8000)=>{const t=Date.now();for(;;){let v=null;try{v=await js(a);}catch(e){if(Date.now()-t>ms)throw e;}if(v)return v;if(Date.now()-t>ms)throw Error('Nicht eingetreten: '+was+'\nKlärung: '+await js("document.querySelector('#klaerung')?.innerText")+'\nSeite: '+String(await js("document.querySelector('#app')?.innerText")).slice(0,600));await pause(40);}};
    const s={js,warte,groesse,fehler,ruf:r,
-    lade:async u=>{await r('Page.navigate',{url:u});await pause(150);await warte("document.readyState==='complete'&&!!document.querySelector('#app')?.innerHTML",'Seite geladen');},
-    neuLaden:async()=>{await js("window.__alt=1");await r('Page.reload');await warte("!window.__alt&&!!document.querySelector('#app')?.innerHTML",'neu geladen');},
+    lade:async u=>{await r('Page.navigate',{url:u});await pause(150);await warte("document.readyState==='complete'&&!!document.querySelector('#app')?.innerHTML",'Seite geladen',20000);},
+    neuLaden:async()=>{await js("window.__alt=1");await r('Page.reload');await warte("!window.__alt&&!!document.querySelector('#app')?.innerHTML",'neu geladen',20000);},
     text:sel=>js(`document.querySelector(${JSON.stringify(sel)})?.innerText??''`),
     klick:async sel=>{const p=await warte(`(()=>{const e=document.querySelector(${JSON.stringify(sel)});if(!e||e.disabled)return null;e.scrollIntoView({block:'center'});const b=e.getBoundingClientRect();return b.width?{x:b.x+b.width/2,y:b.y+b.height/2}:null;})()`,'klickbar: '+sel);for(const type of ['mousePressed','mouseReleased'])await r('Input.dispatchMouseEvent',{type,...p,button:'left',clickCount:1});},
     aktion:a=>s.klick(`[data-action="${a}"]`),

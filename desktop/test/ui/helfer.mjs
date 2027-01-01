@@ -10,7 +10,7 @@ export async function start(B,t,active,{extra={},hash='active',ls={},fenster={}}
  t.after(async()=>{await s.zu().catch(()=>{});await a.zu();});
  await s.ruf('Page.navigate',{url:a.url+'style.css'});await s.warte("location.pathname.endsWith('style.css')&&document.readyState==='complete'");
  await s.js(`(()=>{localStorage.clear();localStorage.setItem(${JSON.stringify(S.KEY)},${JSON.stringify(JSON.stringify(stand(active,extra)))});localStorage.setItem('bullseyeclub.welcomed','1');for(const [k,v] of Object.entries(${JSON.stringify(ls)}))localStorage.setItem(k,v);})()`);
- await s.lade(a.url+'#'+hash);await s.warte("document.querySelector('#topinfo').innerText.includes('Verbunden')",'Autodarts verbunden');
+ await s.lade(a.url+'#'+hash);await s.warte("document.querySelector('#topinfo').innerText.includes('Verbunden')",'Autodarts verbunden',20000);
  return {a,s,k,rest:()=>s.js("[...document.querySelectorAll('.scoreboard .big')].map(e=>+e.innerText)"),punkte:(...r)=>s.warte(`JSON.stringify([...document.querySelectorAll('.scoreboard .big')].map(e=>+e.innerText))===${JSON.stringify(JSON.stringify(r))}`,'Stand '+r)};
 }
 // Vier erzeugte Einheiten auf D16: 12 von 60 getroffen, enge Gruppe 10 mm links vom Ziel

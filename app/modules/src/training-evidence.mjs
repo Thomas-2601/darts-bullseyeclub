@@ -19,7 +19,7 @@ export const EVIDENZ_REGELN=Object.freeze({
 });
 const FEST=new Set(['100-20','100-19','100-18','segment','bull-practice','d16-marathon','d20-marathon']);
 const RUNDEN=new Set(['ton-hunt','180-hunt','scoring-consistency','scoring-ladder']);
-const CHECKOUT=new Set(['checkout-121','checkout-random','matchdart','finish-170','finish-40','finish-32','checkout-sudden','checkout-streak','pressure-9']);
+const CHECKOUT=new Set(['checkout-121','checkout-random','matchdart','finish-170','finish-40','finish-32','checkout-sudden','checkout-streak','pressure-9','catch-40']);
 const PUNKTE=new Set(['high-score','count-up','score-race']);
 const feldText=t=>typeof t==='number'?(t===25?'Bull (25 und 50)':'Zahl '+t):t==='DB'?'Bull 50':t==='SB'?'Bull 25':t;
 const kategorieVon=t=>typeof t==='number'?'scoring':t.startsWith('D')?'doppel':t.startsWith('T')?'scoring':'praezision';
@@ -42,9 +42,9 @@ export function uebungsMass(session,result){
  if(m==='ton-hunt'||m==='180-hunt'){const s=m==='180-hunt'?180:c.threshold;return {key:'aufnahme|'+s,titel:s+(s===180?'er':'+ je Aufnahme'),kategorie:'scoring',ziel:null,einheit:'%',zaehler:r.score,nenner:r.round,start:{mode:'ton-hunt',options:{threshold:s,rounds:10}}};}
  if(RUNDEN.has(m)){const {rounds,...k}=c;return {key:m+'|'+Object.values(k).join('|'),titel:MODES[m],kategorie:'scoring',ziel:null,einheit:'%',zaehler:r.score,nenner:r.round,start:{mode:m,options:{...k,rounds:10}}};}
  if(CHECKOUT.has(m)){
-  const fest=c.min===c.max,eigen=['checkout-121','checkout-sudden','checkout-streak'].includes(m)&&!fest,{attempts,streakGoal,...k}=c;
+  const fest=c.min===c.max,eigen=['checkout-121','checkout-sudden','checkout-streak','catch-40'].includes(m)&&!fest,{attempts,streakGoal,...k}=c;
   return {key:eigen?m+'|'+c.min+'-'+c.max+'|'+c.darts:'rest|'+c.min+'-'+c.max+'|'+c.darts,titel:eigen?MODES[m]:'Rest '+(fest?c.min:c.min+' bis '+c.max)+' mit '+c.darts+(c.darts===1?' Dart':' Darts'),kategorie:'checkout',ziel:null,einheit:'%',zaehler:r.successes,nenner:r.attempts,
-   start:eigen?{mode:m,options:{...c}}:{mode:'checkout-random',options:{min:k.min,max:k.max,darts:k.darts,attempts:10}}};
+   start:eigen?{mode:m,options:m==='catch-40'?{}:{...c}}:{mode:'checkout-random',options:{min:k.min,max:k.max,darts:k.darts,attempts:10}}};
  }
  if(PUNKTE.has(m))return {key:m==='score-race'?'punkte|score-race':'punkte|aufnahme',titel:m==='score-race'?MODES[m]:'Punkte je Aufnahme',kategorie:'scoring',ziel:null,einheit:'Punkte',zaehler:3*r.score,nenner:r.darts,start:{mode:m==='score-race'?m:'high-score',options:m==='score-race'?{...c}:{rounds:10}}};
  if(m==='scoring-duel')return {key:'wechsel|'+c.wechsel+'|'+c.ring+'|'+c.a+'-'+c.b,titel:c.a+' gegen '+c.b+(c.wechsel==='dart'?', Wechsel je Dart':''),kategorie:'scoring',ziel:null,einheit:'Punkte',zaehler:3*r.score,nenner:r.darts,wechselnd:true,start:{mode:m,options:{...c}}};

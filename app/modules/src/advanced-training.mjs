@@ -22,10 +22,15 @@ const definitions={
  'finish-32':['D16 Finish-Training','checkout','Rest 32, Double-Out, mit neuem Rest nach jedem Wurf.','Checkouts'],
  'checkout-sudden':['Sudden Death Checkout','checkout','Zufällige finishbare Reste. Der erste nicht gelöste Versuch beendet die Serie.','Checkouts'],
  'checkout-streak':['Checkout-Serie','checkout','Zufällige finishbare Reste. Erreiche eine ununterbrochene Erfolgsserie.','Checkouts'],
+ 'catch-40':['Catch 40','checkout','Checke der Reihe nach alle Reste von 61 bis 100 aus, sechs Darts je Rest, mit einem Doppel am Ende. Mit 2 Darts gibt es 3 Punkte, mit 3 Darts 2, mit 4 bis 6 Darts 1. Die 99 geht erst mit 3 Darts und bringt dann 3 Punkte. Höchstens 120 Punkte.','Punkte'],
+ 'jdc-challenge':['JDC Challenge','spiel','57 Darts in drei Teilen. Teil 1: je drei Darts auf 10 bis 15. Teil 2: je ein Dart auf D1 bis D20 und aufs Bull 50. Teil 3: je drei Darts auf 15 bis 20. In Teil 1 und 3 zählt das getroffene Feld, Single, Doppel und Triple in einer Aufnahme bringen 100 Punkte extra. In Teil 2 bringt jedes Doppel 50 Punkte, das Bull 100. Höchstens 3.380 Punkte.','Punkte'],
  'pressure-9':['9-Dart Finish-Druck','checkout','Rest 121 in höchstens neun Darts. Bust setzt die jeweilige Aufnahme zurück.','Checkouts']
 };
 export const ADVANCED_MODES=Object.freeze(Object.fromEntries(Object.entries(definitions).map(([k,[name]])=>[k,name])));
 export const ADVANCED_INFO=Object.freeze(Object.fromEntries(Object.entries(definitions).map(([k,[name,category,rules,unit]])=>[k,Object.freeze({name,category,rules,unit})])));
+/** JDC Challenge: Ziel und Teil je Dart. */
+export const JDC_ZIELE=Object.freeze([...[10,11,12,13,14,15].flatMap(n=>[n,n,n]),...n20.map(n=>'D'+n),'DB',...[15,16,17,18,19,20].flatMap(n=>[n,n,n])]);
+const jdcTeil=i=>i<18?1:i<39?2:3;
 export const isAdvanced=m=>Object.hasOwn(ADVANCED_MODES,m);
 const goal=(o,d)=>b(o.limit??d,1,1000,'Dartlimit');
 const rounds=(o,d=10)=>b(o.rounds??d,1,100,'Runden');
@@ -33,6 +38,8 @@ const targetBull=o=>['SB','DB'].includes(o.target??'DB')?(o.target??'DB'):(()=>{
 export function advancedConfig(m,o={}){
  if(!isAdvanced(m))throw new RangeError('Unknown advanced mode');
  switch(m){
+ case 'jdc-challenge':return {};
+ case 'catch-40':return {min:61,max:100,darts:6,attempts:40};
  case '180-hunt':return {rounds:rounds(o,20)};
  case 'ton-hunt':return {rounds:rounds(o,20),threshold:b(o.threshold??100,1,180,'threshold')};
  case 'scoring-ladder':return {rounds:rounds(o,15),start:b(o.start??60,20,180,'start'),step:b(o.step??20,1,100,'step')};
@@ -57,9 +64,11 @@ export function evaluateAdvanced(session,c,rng){
  const end=reason=>{s.done=true;s.reason=reason;};
  const close=()=>{s.round++;s.roundDarts=0;s.roundScore=0;s.roundHits=0;};
  const checkout=info.category==='checkout',scoreRound=['180-hunt','ton-hunt','scoring-ladder'].includes(m);
+ const reihe=m==='catch-40',jdc=m==='jdc-challenge';
  let queue=[],step=0,streak=0,used=0,actual=0,visitStart=null,threshold=c.start;
+ const ringe=new Set();let jdcAufnahme=0;
  let candidates=[];
- if(checkout){candidates=Array.from({length:c.max-c.min+1},(_,i)=>c.min+i).filter(x=>canFinish(x,Math.min(3,c.darts)));s.target=candidates[Math.floor(rng()*candidates.length)];s.rest=s.target;s.dartsLeft=c.darts;s.visitDartsLeft=Math.min(3,c.darts);}
+ if(checkout){candidates=Array.from({length:c.max-c.min+1},(_,i)=>c.min+i).filter(x=>canFinish(x,Math.min(3,c.darts)));s.target=reihe?candidates[0]:candidates[Math.floor(rng()*candidates.length)];s.rest=s.target;s.dartsLeft=c.darts;s.visitDartsLeft=Math.min(3,c.darts);}
  else if(m==='single-clock')queue=[...n20.map(x=>'S'+x),...(c.includeBull?['SB']:[])];
  else if(m==='double-ladder')queue=[...preferred];
  else if(m==='triple-ladder')queue=[...n20.slice().reverse().map(x=>'T'+x)];
@@ -68,6 +77,7 @@ export function evaluateAdvanced(session,c,rng){
  else if(m==='bull-practice')s.target=c.target;
  else if(m==='d16-marathon')s.target='D16';
  else if(m==='d20-marathon')s.target='D20';
+ else if(jdc){s.target=JDC_ZIELE[0];s.teil=1;s.teile=[0,0,0];s.shanghais=0;s.gesamtDarts=JDC_ZIELE.length;}
  if(queue.length)s.target=queue[0];
  if(scoreRound)s.targetScore=m==='180-hunt'?180:m==='ton-hunt'?c.threshold:threshold;
  if(m==='score-race')s.goalPoints=c.goalPoints;
@@ -82,13 +92,13 @@ export function evaluateAdvanced(session,c,rng){
     if(bust){s.rest=visitStart;used=Math.min(c.darts,Math.ceil(used/3)*3);}else s.rest=r;
     s.roundDarts=used;
     if(finish||used>=c.darts){
-      s.attempts++;s.successes+=Number(finish);s.score=s.successes;streak=finish?streak+1:0;
-      s.history.push({target,success:finish,usedSlots:used,actualDarts:actual,streak});
+      s.attempts++;s.successes+=Number(finish);const punkte=!reihe?Number(finish):!finish?0:used===2||used===3&&!canFinish(target,2)?3:used===3?2:1;s.score+=punkte;streak=finish?streak+1:0;
+      s.history.push({target,success:finish,usedSlots:used,actualDarts:actual,streak,...(reihe?{punkte}:{})});
       s.streak=streak;s.bestStreak=Math.max(s.bestStreak??0,streak);close();used=actual=0;
       if(m==='checkout-sudden'&&!finish)end('streak-ended');
       else if(m==='checkout-streak'&&streak>=c.streakGoal)end('goal');
       else if(s.attempts>=c.attempts)end('complete');
-      else{s.target=candidates[Math.floor(rng()*candidates.length)];s.rest=s.target;}
+      else{s.target=reihe?candidates[s.attempts]:candidates[Math.floor(rng()*candidates.length)];s.rest=s.target;}
     }
     s.dartsLeft=s.done?0:c.darts-used;s.visitDartsLeft=s.done?0:Math.min(3-used%3,c.darts-used);
   }else if(scoreRound){
@@ -102,6 +112,12 @@ export function evaluateAdvanced(session,c,rng){
     const hit=typeof target==='number'?d.segment===target:d.field===target,t=s.targets[String(target)]??={attempts:0,hits:0};t.attempts++;t.hits+=Number(hit);s.hits+=Number(hit);
     s.score+=d.points;if(s.roundDarts===3){s.history.push({round:s.round+1,score:s.roundScore});close();}
     if(s.round>=c.rounds)end('complete');else s.target=duell(s.darts);
+  }else if(jdc){
+    const i=s.darts-1,teil=jdcTeil(i),hit=typeof target==='number'?d.segment===target:d.field===target,t=s.targets[String(target)]??={attempts:0,hits:0};t.attempts++;t.hits+=Number(hit);s.hits+=Number(hit);
+    let p=!hit?0:teil!==2?d.points:target==='DB'?100:50;if(hit&&teil!==2)ringe.add(d.multiplier);
+    if(ringe.size===3){p+=100;s.shanghais++;ringe.clear();}
+    s.score+=p;s.teile[teil-1]+=p;jdcAufnahme+=p;if(s.roundDarts===3){s.history.push({round:s.round+1,teil,score:jdcAufnahme});close();ringe.clear();jdcAufnahme=0;}
+    s.target=JDC_ZIELE[s.darts]??null;if(s.target==null)end('complete');else s.teil=jdcTeil(s.darts);
   }else if(m==='score-race'){
     s.score+=d.points;if(s.roundDarts===3)close();
     if(s.score>=c.goalPoints)end('goal');
