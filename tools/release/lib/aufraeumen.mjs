@@ -8,7 +8,7 @@ export async function aufGithub({gh,repo}){return paketListe((await lauf(gh[0],[
 const groesse=f=>{let n=0;const s=fs.lstatSync(f);if(!s.isDirectory())return s.size;for(const x of fs.readdirSync(f))n+=groesse(path.join(f,x));return n;};
 /** Installer, die hier liegen dürften: Bauordner und veröffentlichte Versionen. Eine nur vorbereitete Version gehört nie dazu. */
 function pakete(projekt,temp,jetzt){
- const r=path.join(projekt,'release'),da=d=>fs.existsSync(d)?fs.readdirSync(d):[],ordner=[path.join(projekt,'desktop','dist'),...da(r).flatMap(n=>/^\d+\.\d+\.\d+-dateien$/.test(n)?[path.join(r,n)]:liesJson(path.join(r,n,'veroeffentlicht.json'))?[path.join(r,n,'dateien')]:[])];
+ const r=path.join(projekt,'release'),da=d=>fs.existsSync(d)?fs.readdirSync(d):[],ordner=[path.join(projekt,'desktop','dist'),path.join(projekt,'android','dist'),...da(r).flatMap(n=>/^\d+\.\d+\.\d+-dateien$/.test(n)?[path.join(r,n)]:liesJson(path.join(r,n,'veroeffentlicht.json'))?[path.join(r,n,'dateien')]:[])];
  // Dort legt die installierte App ihr geladenes Update ab. Eine Stunde später ist es längst installiert.
  const update=path.join(temp,'BullseyeClub-Update'),geladen=da(update).filter(n=>/^BullseyeClub-Setup-[\d.]+\.exe$/.test(n)).map(n=>path.join(update,n)).filter(f=>jetzt-fs.statSync(f).mtimeMs>STUNDE);
  return geladen.concat(ordner.flatMap(o=>da(o).filter(n=>/^BullseyeClub-.*\d+\.\d+\.\d+.*\.(exe|blockmap|zip|html|apk)$/.test(n)).map(n=>path.join(o,n))));
