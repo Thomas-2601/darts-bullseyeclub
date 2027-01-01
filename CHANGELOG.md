@@ -1,4 +1,4 @@
-# Unveröffentlicht
+# 2.3.0 – 01.01.2027
 - Neu: Partyspiele unter „Spielen“, für bis zu vier Spieler, auch gegen den Computer.
 - Gotcha: Von 0 auf genau 301. Triffst du genau den Stand eines Gegners, fällt er auf 0. Die App zeigt dir das passende Feld.
 - Golf mit 9 oder 18 Löchern: Jede Zahl ist ein Loch, der beste von drei Darts zählt, die wenigsten Schläge gewinnen.
