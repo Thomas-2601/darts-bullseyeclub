@@ -10,6 +10,7 @@ Du brauchst zwei Schritte: vorbereiten und freigeben. Sag Claude „Bereite eine
 | Was käme in die nächste Version? | `npm run release:status` |
 | Nach dem Lesen der Vorschau veröffentlichen | `npm run release:freigeben -- <Freigabecode>` |
 | Alles gefahrlos durchspielen, mit simuliertem Release und Update | `npm run release:probe` |
+| Alte Installer und Testreste löschen (läuft nach jeder Veröffentlichung von selbst) | `npm run release:aufraeumen` |
 | Vorbereitung wegwerfen | `npm run release:verwerfen -- 2.0.1` |
 
 ## Was die Vorbereitung macht

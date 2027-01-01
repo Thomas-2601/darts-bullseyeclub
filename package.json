@@ -14,6 +14,7 @@
     "test:geraet": "node app/tools/geraete-check.mjs",
     "bump": "node tools/bump-version.mjs",
     "release": "node tools/release/release.mjs vorbereiten",
+    "release:aufraeumen": "node tools/release/release.mjs aufraeumen",
     "release:testversion": "node tools/release/release.mjs testversion",
     "release:status": "node tools/release/release.mjs status",
     "release:freigeben": "node tools/release/release.mjs freigeben",

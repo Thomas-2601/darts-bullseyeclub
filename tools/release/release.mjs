@@ -4,6 +4,7 @@ import {gitOk,git,liesJson,mb,zeit} from './lib/werkzeug.mjs';import {planung,re
 const projekt=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..','..'),[befehl='vorbereiten',...rest]=process.argv.slice(2),flags=rest.filter(x=>x.startsWith('--')),[wert]=rest.filter(x=>!x.startsWith('--'));
 const melde=x=>{const z={läuft:'  …','fertig':'  ✓','übernommen':'  =','fehler':'  ✗'}[x.status];console.log(z+' '+x.titel+(x.status==='fertig'?' ('+zeit(x.sekunden)+')':x.status==='übernommen'?' (unverändert übernommen)':''));};
 const sperre=()=>{const f=path.join(projekt,'release','laeuft.pid');fs.mkdirSync(path.dirname(f),{recursive:true});const alt=Number(fs.existsSync(f)&&fs.readFileSync(f,'utf8'));if(alt){let lebt=false;try{process.kill(alt,0);lebt=true;}catch{}if(lebt)throw Error('Es läuft schon ein Release-Befehl (Prozess '+alt+').');}fs.writeFileSync(f,String(process.pid));process.on('exit',()=>{try{fs.unlinkSync(f);}catch{}});};
+const raeume=async ziel=>{const {aufGithub,aufraeumen}=await import('./lib/aufraeumen.mjs'),r=await aufraeumen(projekt,{github:await aufGithub(ziel)});console.log('Aufgeräumt: '+r.weg.length+' alte Dateien und Testordner, '+mb(r.bytes)+' frei.');for(const x of r.bleibt)console.log('  bleibt: '+x.datei+'  '+mb(x.groesse));};
 const befehle={
  async vorbereiten(){
   sperre();const {m,vorschau}=await vorbereiten(projekt,{version:wert,neu:flags.includes('--neu'),melde}),su=k=>m.tests.reduce((a,t)=>a+t[k],0);
@@ -27,7 +28,9 @@ const befehle={
   if(!wert)throw Error('Freigabecode angeben, zum Beispiel: npm run release:freigeben -- 2.0.0-ABCD-1234');sperre();
   const {echtesZiel,veroeffentlichen}=await import('./lib/veroeffentlichen.mjs'),e=await veroeffentlichen(projekt,wert,{ziel:echtesZiel(),melde});
   console.log(`\nBullseyeClub ${e.version} ist veröffentlicht (${zeit(e.sekunden)}): ${e.url}`);for(const h of e.hinweise)console.log('Hinweis: '+h);
+  await raeume(echtesZiel()).catch(x=>console.log('Hinweis: Aufräumen hat nicht geklappt: '+x.message)); // die Veröffentlichung steht schon
  },
+ async aufraeumen(){sperre();await raeume((await import('./lib/veroeffentlichen.mjs')).echtesZiel());},
  async probe(){sperre();const {probelauf}=await import('./probe/probelauf.mjs');await probelauf(projekt,{melde,version:wert,behalten:flags.includes('--behalten')});},
  async verwerfen(){
   if(!/^\d+\.\d+\.\d+$/.test(wert??''))throw Error('Version angeben, zum Beispiel: npm run release:verwerfen -- 2.0.1');sperre();const o=releaseOrdner(projekt,wert);if(!fs.existsSync(o))throw Error('Version '+wert+' ist nicht vorbereitet.');
