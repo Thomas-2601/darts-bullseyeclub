@@ -1,5 +1,9 @@
 # Unveröffentlicht
-- Neu: Partyspiele Gotcha, Golf mit 9 oder 18 Löchern, Baseball und Bermuda, mit Freunden oder gegen den Computer. Du findest sie unter „Spielen“.
+- Neu: Partyspiele unter „Spielen“, für bis zu vier Spieler, auch gegen den Computer.
+- Gotcha: Von 0 auf genau 301. Triffst du genau den Stand eines Gegners, fällt er auf 0. Die App zeigt dir das passende Feld.
+- Golf mit 9 oder 18 Löchern: Jede Zahl ist ein Loch, der beste von drei Darts zählt, die wenigsten Schläge gewinnen.
+- Baseball: Neun Runden auf die Zahlen 1 bis 9, bei Gleichstand geht es in die Verlängerung.
+- Bermuda: 13 feste Ziele. Triffst du in einer Runde nichts, halbieren sich deine Punkte.
 
 # 2.2.0 – 01.01.2027
 - Nach dem Spiel: Trefferkarte, Heatmap und wie oft du welche Zahl getroffen hast, für jeden Spieler einzeln. Auch in gespeicherten Partien und in der Ansicht „Analyse“ während des Spiels.
