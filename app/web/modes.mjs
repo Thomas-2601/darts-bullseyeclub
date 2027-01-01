@@ -49,6 +49,8 @@ export function replayMode(a,schritt=null){
  if(!Array.isArray(a.actions)||a.actions.length>20000)throw Error('Ungültiger Spielverlauf');
  let s=create(a);a.actions.forEach((x,i)=>{s=apply(a,s,x);schritt?.(x,i,s);});return s;
 }
+/** Alle Darts einer Person als Felder (T20, SB, MISS), in Wurfreihenfolge. */
+export const modeFelder=(s,i)=>s.log.filter(d=>d.player===i).map(d=>d.num===0?'MISS':d.num===25?(d.mult===2?'DB':'SB'):'SDT'[d.mult-1]+d.num);
 export function newMode({id,game,players,playerIds,seed,slots=9}){
  const a={kind:'mode',id,game,players,playerIds,seed,engineVersion:MODE_VERSION,...(game==='shootout170'?{slots}:{}),actions:[]};replayMode(a);return a;
 }

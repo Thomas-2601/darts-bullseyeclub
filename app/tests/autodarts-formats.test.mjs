@@ -98,3 +98,11 @@ test('Autodarts Desktop (echtes Format): segmentName, segmentNumber, coordsX/coo
  const p=extractPos(real[1][0]);
  assert.equal(p.unit,'norm');assert.ok(Math.abs(p.x-7.7)<.1&&Math.abs(p.y-130.4)<.2,JSON.stringify(p)); // 20 liegt oben: y positiv
 });
+test('Autodarts 2.1: nicht zugeordneter Dart an der Stelle 0/0 bekommt keine Position',()=>{
+ const dart={bed:'singleOuter',multiplier:1,segmentName:'S20',segmentNumber:20,coordsX:0,coordsY:0};
+ assert.equal(extractPos({...dart,failed:true}),null);assert.equal(normalizeThrow({...dart,failed:true}),'S20');
+ assert.deepEqual(extractPos({bed:'double',multiplier:2,segmentName:'Bull',segmentNumber:25,coordsX:0,coordsY:0,failed:false}),{x:0,y:0,unit:'norm'},'ein echter Treffer genau in der Mitte bleibt');
+});
+test('Zustand „Stopped“ und „stopped“ bedeuten dasselbe',async()=>{
+ for(const status of ['Stopped','stopped']){const s=createAutodartsSource({fetcher:async()=>({ok:true,json:async()=>({status,throws:[]})})});await s.pollOnce();assert.equal(s.status().state,'stopped');}
+});

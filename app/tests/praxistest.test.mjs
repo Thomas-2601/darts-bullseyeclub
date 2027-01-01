@@ -5,6 +5,7 @@ import fs from 'node:fs';import os from 'node:os';import path from 'node:path';
 import * as S from '../web/store.mjs';
 import * as W from '../web/wurf-eingang.mjs';
 import * as PT from '../web/praxistest.mjs';
+import {neuRechnen} from '../web/zugfolge.mjs';
 import {createAutodartsSource} from '../tools/autodarts-source.mjs';
 import {servicesHandler} from '../tools/desktop-services.mjs';
 const spieler=['Spieler 1','Spieler 2'].map(name=>({name,bot:null}));
@@ -23,6 +24,8 @@ function stand(){
   async zug(...l){await x.wirf(...l);x.ja();await x.takt([]);}};
  return x;
 }
+// Korrektur wie im Dialog: letzten Dart ändern, neuen Stand übernehmen, Test benachrichtigen
+function stelle(x,zu){const a=x.db.active,i=a.actions.findLastIndex(y=>y.type==='dart'),von=a.actions[i].hit,id=PT.dartId(a,i);x.db={...x.db,active:neuRechnen(a,i,zu).active};x.p=PT.korrigiert(x.p,x.db.active,{id,von,zu});}
 async function bisNeustart(x){
  await x.takt([]);await x.wirf('S20','S5');x.start();await x.takt([]);
  await x.zug('S20','S20','S20');await x.zug('MISS','S1','S5');await x.zug('S20','S20','S1');await x.zug('S1','S1','S1');
@@ -34,7 +37,7 @@ test('Ganzer Test: alle Schritte, 50 bestätigte Darts, Ergebnis bestanden',asyn
  await x.zug('T20','S20','S20');if(!x.p.ziele.gewonnen)await x.zug('S1','S1','S1');
  for(let i=0;i<12&&!x.p.ziele.gewonnen;i++){const r=W.lage(x.db.active).rest;await x.zug(...(r<=20?['S'+r]:r<=40?['S20','S'+(r-20)]:['S20','S20','S1']));}
  assert.ok(x.p.ziele.gewonnen,'gewonnen');assert.equal(PT.naechster(x.p,x.db.active).id,'korrektur');
- await x.takt(['S2']);await x.takt(['S3']);await x.takt(['S2']);await x.takt(['S2','S1']);await x.takt(['S2','S1','S1']);x.ja();await x.takt([]);assert.ok(x.p.ziele.korrektur);
+ await x.takt(['S2']);await x.takt(['S3']);await x.takt(['S2']);assert.ok(!x.p.ziele.korrektur,'eine Änderung durch Autodarts ist nicht dieser Schritt');stelle(x,'S17');assert.ok(!x.p.ziele.korrektur,'erst wenn er wieder stimmt');stelle(x,'S2');assert.deepEqual(x.p.ziele.korrektur,{ok:true});await x.takt(['S2','S1']);await x.takt(['S2','S1','S1']);x.ja();await x.takt([]);assert.ok(x.p.ziele.korrektur);
  assert.equal(PT.naechster(x.p,x.db.active).id,'aussen');await x.zug('M20','M5','M1');assert.deepEqual(x.p.ziele.aussen,{ok:true});
  assert.equal(PT.naechster(x.p,x.db.active).id,'neustart');
  await x.wirf('S1','S2');x.neu();await x.takt(['S1','S2']);await x.takt(['S1','S2']);assert.deepEqual(x.p.ziele.neustart,{ok:true});await x.takt(['S1','S2','S3']);x.ja();await x.takt([]);
@@ -56,6 +59,11 @@ test('Fehler werden der richtigen Seite zugeordnet und eine Korrektur stellt die
  // verschluckter Dart
  const ohne={...x.db.active,actions:x.db.active.actions.slice(0,-1)};assert.equal(PT.ergebnis(x.p,ohne).zahlen.ungewertet,1);
  q=PT.antworte(x.p,x.db.active,l[0].key,{wahr:['S20','S20',PT.KEIN],spielerFalsch:true});r=PT.ergebnis(q,x.db.active);assert.equal(r.zahlen.doppelt,1);assert.equal(r.zahlen.falscherSpieler,1);
+});
+test('Korrektur in BullseyeClub: von Hand Geändertes ist keine Abweichung, falsch Gezähltes fällt auf',async()=>{
+ const x=stand();await bisNeustart(x);await x.takt(['S4']);stelle(x,'S18');await x.takt(['S4','S1']);await x.takt(['S4','S1','S1']);x.ja();await x.takt([]);
+ let r=PT.ergebnis(x.p,x.db.active);assert.deepEqual(PT.aufnahmen(x.db.active).at(-1).darts.map(d=>d.hit),['S18','S1','S1']);assert.equal(r.zahlen.abweichungAutomatisch,0);assert.ok(!x.p.ziele.korrektur);
+ const a=x.db.active,i=a.actions.findLastIndex(y=>y.type==='dart'),kaputt=PT.korrigiert(x.p,a,{id:PT.dartId(a,i),von:'S1',zu:'S20'});assert.equal(kaputt.ziele.korrektur.ok,false);assert.equal(PT.ergebnis(kaputt,a).urteil,'auffällig');
 });
 test('Abpraller in anderer Reihenfolge und Fehlerkennung rund um einen Neustart sind keine Fehler von BullseyeClub',async()=>{
  const x=stand();await bisNeustart(x);let l=PT.aufnahmen(x.db.active);

@@ -78,7 +78,7 @@ Fehlgeschlagene Punkte gibt es derzeit keine.
 
 | Nr. | Vorhaben | Nutzen | Priorität | Aufwand | Hängt ab von | Betroffene Dateien | Fertig, wenn |
 |---|---|---|---|---|---|---|---|
-| B1 | **Praxistest auf dem neuen Stand** mit „In Autodarts korrigiert“ und drei Außenwürfen | einzige Prüfung mit echten Würfen, wird nach 2.0 nachgeholt | hoch | ein Abend am Board | Board, Testversion | `app/web/praxistest.mjs` | Ergebnisdatei ohne Abweichung oder jede Abweichung erklärt |
+| B1 | **Praxistest auf dem neuen Stand** mit „In BullseyeClub korrigiert“ (seit 01.01.2027 statt „In Autodarts korrigiert“, das ging dort nicht) und drei Außenwürfen | einzige Prüfung mit echten Würfen, wird nach 2.0 nachgeholt | hoch | ein Abend am Board | Board, Testversion | `app/web/praxistest.mjs` | Ergebnisdatei ohne Abweichung oder jede Abweichung erklärt |
 | B2 | **Einheitliche Statistikfilter:** Statistik, Trefferbild und Leistungscenter haben je eigene Filter für Zeitraum und Quelle | gleiche Auswahl beim Wechsel der Seite | hoch | mittel | – | `app.mjs`, `leistung-daten.mjs`, `trefferkarte-ansicht.mjs`, `analyse.mjs` | Zeitraum, Spieler und Quelle bleiben beim Seitenwechsel erhalten, Zahlen aller drei Seiten stimmen überein |
 | B3 | **Verbleibende Trainingszeit heute** auf der Startseite. Vorhanden ist nur die Dauer der nächsten Übung | bessere Planung am Abend | mittel | klein | Trainingsprogramm | `app.mjs` (Startseite), `coach-ansicht.mjs` | Startseite nennt die restlichen Minuten aller offenen Übungen des Tages |
 | B4 | **Matchende klarer:** Ergebnis, bester Moment und nächste Aktion ohne Scrollen, auch vom Oche lesbar | schneller zum nächsten Spiel | mittel | klein bis mittel | – | `spiel-ansicht.mjs`, `bericht-ansicht.mjs`, `style.css` | Sieger, Legs, Average und Revanche stehen bei 1366×768 vollständig im Bild |
@@ -88,6 +88,16 @@ Fehlgeschlagene Punkte gibt es derzeit keine.
 | B8 | **Bezeichnung von Außenwürfen bei Autodarts** nach B1 festhalten und die Erkennung daran anpassen | sichere Sektoren | mittel | klein | B1 | `aussenwurf.mjs`, `autodarts-source.mjs` | die echte Bezeichnung steht als Prüfung im Projekt |
 | B9 | **Schwellen mit echten Trainingsdaten prüfen:** 30 Positionen, 90 Darts je Ziel, 5 Punkte je 14 Tage | passende Empfehlungen | mittel | klein, nach einigen Wochen Training | echte Daten auf dem Rechner von Thomas | `training-evidence.mjs`, `scoring.mjs`, `gewichtung.mjs` | Schwellen bestätigt oder begründet geändert |
 | B10 | **Große Bestände weiter beschleunigen:** erster Aufruf des Leistungscenters 0,7 s bei 7.500 Würfen | flüssigere Bedienung | niedrig | mittel | – | `leistung-daten.mjs`, `entwicklung.mjs` | unter 0,3 s bei 7.500 Würfen |
+
+## Ideen aus anderen Autodarts-Projekten (gesichtet am 01.01.2027)
+Nur Ideen und öffentliche Spielregeln, kein fremder Code. HomeDarts steht unter AGPL-3.0, Tools for Autodarts unter CC BY-NC 4.0, mehrere andere nennen keine Lizenz.
+- [x] Zielkarte „Wohin zielen“ aus der eigenen Streuung (Idee: HomeDarts, Grundlage: Tibshirani, Price, Taylor 2011), eigene Umsetzung in `wohin-zielen.mjs`
+- [x] Format von Autodarts 2.1 gegengeprüft: wird gelesen. Ergänzt: nicht zugeordnete Darts ohne Position, Zustand „Stopped“ in beiden Schreibweisen
+- [ ] Übungen JDC Challenge (57 Darts, höchstens 3.380 Punkte) und Catch 40 (61 bis 100 auschecken, höchstens 120 Punkte)
+- [ ] Partyspiele, zum Beispiel Gotcha, Golf, Baseball, Bermuda
+- [ ] Ansage mit eigenen Tonaufnahmen, Einlaufmusik je Spieler
+- Bewusst nicht: WLED und Hausautomation, Online-Spiele, alles mit Autodarts-Anmeldung, Kamera-Firmware
+- Offen: Das ioBroker-Projekt meldet, dass die lokale Schnittstelle ab Autodarts 2 keine Würfe mehr liefert. HomeDarts meldet das Gegenteil bis 3.0.2. Auf diesem Rechner nicht geprüft.
 
 ## Vor einem Release
 - [H] Praxistest dokumentiert bestanden

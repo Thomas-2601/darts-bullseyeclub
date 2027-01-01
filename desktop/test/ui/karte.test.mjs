@@ -3,6 +3,7 @@ import test,{after,before} from 'node:test';
 import assert from 'node:assert/strict';
 import {browser,pause} from './stand.mjs';
 import * as H from './helfer.mjs';
+import * as M from '../../../app/modules/src/index.mjs';
 import {kuenstlich} from '../../../app/tests/kuenstlich.mjs';
 const KEY="JSON.parse(localStorage.getItem('darts-tracker-next-v1'))",nur=process.env.NUR;
 let B;before(async()=>{B=await browser();});after(async()=>{await B?.zu();});
@@ -33,6 +34,14 @@ test('Trefferkarte',{concurrency:3},async T=>{
   await setze(s,'[data-tk=umfang]','30');await s.aktion('tk-play');await s.warte("/Dart [2-9] von 30/.test(document.querySelector('.tk-play').innerText)",'läuft');await s.aktion('tk-play');await s.klick('[data-action="tk-schritt:alle"]');await s.warte("document.querySelector('.tk-play').innerText.includes('Dart 30 von 30')");
   await s.js("document.querySelectorAll('.tk-p')[3].dispatchEvent(new MouseEvent('click',{bubbles:true}))");await s.warte("document.querySelector('.tk-wahl')");await s.aktion('tk-nummern');await s.warte("document.querySelectorAll('.tk-links .tk-nr').length>20");await pause(400);await bild(s,'karte-nummern');
   assert.deepEqual(s.fehler,[]);
+ }),
+ fall('Wohin zielen: Karte und Empfehlung aus der eigenen Streuung, vorher die fehlende Zahl',async t=>{
+  let n=5;const r=()=>{n=n*16807%2147483647;return n/2147483647;},g=()=>Math.sqrt(-2*Math.log(r()))*Math.cos(2*Math.PI*r()),training=[],wuerfe=[];
+  for(let e=0;e<4;e++){const at=new Date(Date.now()-(4-e)*864e5),id='w'+e,hits=Array.from({length:60},(_,i)=>{const pos={x:28*g(),y:103+28*g()},hit=Math.hypot(pos.x,pos.y)>170?'MISS':M.fieldAtPoint({x:pos.x,y:-pos.y});wuerfe.push({id:id+':'+i,t:new Date(+at+i*3000).toISOString(),hit,pos,spieler:'ich',art:'training',sitzung:id,spiel:'segment',nr:i+1});return {hit};});
+   training.push(M.completeSession({...M.createSession('segment',{id,playerId:'ich',startedAt:at.toISOString(),options:{target:'T20',limit:60}}),events:hits},new Date(+at+3e5).toISOString()));}
+  const {s}=await H.start(B,t,null,{hash:'camera',extra:{trainingSessionsV1:training},ls:ls({wuerfe})});await app(s,'Trefferquote');await s.aktion('tk-ansicht:wohin');await app(s,'Gerechnet, nicht geworfen');await app(s,'aus 240 Darts in 4 Einheiten');
+  assert.equal(await s.js("document.querySelectorAll('.tk-heat path').length"),10);assert.equal(await s.js("document.querySelectorAll('.tk-best').length"),1);await pause(500);await bild(s,'karte-wohin');
+  await setze(s,'[data-tk=umfang]','50');await app(s,'es fehlen also noch 10');await s.aktion('tk-ansicht:karte');await app(s,'50 von 50 Positionen');assert.deepEqual(s.fehler,[]);
  }),
  fall('Training auf D20 mit M20, M5, Position ohne Namen und Fehlwurf ohne Position, dann Neustart',async t=>{
   const {a,s}=await H.start(B,t,null,{hash:'training'});

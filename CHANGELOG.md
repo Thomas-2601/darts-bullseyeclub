@@ -1,3 +1,12 @@
+# Unveröffentlicht
+- Nach dem Spiel: Trefferkarte, Heatmap und wie oft du welche Zahl getroffen hast, für jeden Spieler einzeln. Auch in gespeicherten Partien und in der Ansicht „Analyse“ während des Spiels.
+- Vergleich mit deinen früheren Spielen derselben Art: besser, schwächer oder normale Schwankung.
+- Cricket und die übrigen Spiele zeigen Trefferbild und getroffene Zahlen ebenfalls.
+- Trefferbild, neue Ansicht „Wohin zielen“: Sie rechnet aus deiner eigenen Streuung aus, welches Feld dir beim Punkten am meisten bringt.
+- Praxistest: Der Schritt „Korrigieren“ geht jetzt in BullseyeClub statt in Autodarts.
+- Training: Nach einer längeren Pause stand fälschlich „deine erste Einheit dieser Art“. Jetzt steht dort, wann die letzte war.
+- Autodarts 2.1: Darts, die Autodarts nicht zuordnen konnte, erscheinen nicht mehr als Punkt in der Mitte der Scheibe.
+
 # 2.1.0 – 01.01.2027
 - Training: Nach dem letzten Dart bleibt alles stehen. Du siehst Trefferkarte, Heatmap, Streuung, Tendenz und wie oft du welche Zahl getroffen hast.
 - Vergleich mit deinen früheren Einheiten derselben Aufgabe: besser, schwächer oder normale Schwankung. Dazu Anfang, Mitte und Ende der Einheit.

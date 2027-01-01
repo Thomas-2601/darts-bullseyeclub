@@ -84,6 +84,8 @@ export * from './analyse.mjs';
 export * from './aussenwurf.mjs';
 export * from './trefferkarte.mjs';
 export * from './einheit-auswertung.mjs';
+export * from './partie-auswertung.mjs';
+export * from './wohin-zielen.mjs';
 export * from './scoring.mjs';
 export * from './doppel-analyse.mjs';
 export * from './spielphasen.mjs';

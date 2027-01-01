@@ -63,6 +63,6 @@ Chromium schreibt den Spielstand von selbst nur etwa einmal je Minute auf die Pl
 
 ## Nächster Schritt
 
-1. Installierte App schließen, Testversion starten, „Praxistest öffnen“, alle Schritte machen, auch „In Autodarts korrigiert“ und „Drei Außenwürfe mit Sektor“.
+1. Installierte App schließen, Testversion starten, „Praxistest öffnen“, alle Schritte machen, auch „In BullseyeClub korrigiert“ und „Drei Außenwürfe mit Sektor“.
 2. Abweichungen führen nach `app/tools/autodarts-source.mjs` und `app/web/wurf-eingang.mjs`.
 3. Abweichungen beheben und als 2.0.1 veröffentlichen, wenn Thomas das freigibt.

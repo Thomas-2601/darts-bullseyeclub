@@ -95,7 +95,7 @@ test('Oberfläche',nebeneinander,async t=>{
   const rest=()=>s.js("import('./wurf-eingang.mjs').then(m=>m.lage(JSON.parse(localStorage.getItem('darts-tracker-next-v1')).active).rest)");
   for(let i=0;i<8&&!await s.js("!!JSON.parse(localStorage.getItem('bullseyeclub.praxistest')).ziele.gewonnen");i++){await dran();const r=await rest();await zug(r<=20?['S'+r]:r<=40?['S20','S'+(r-20)]:r===41?['S20','S20','S1']:['T20','S1','S1']);}
   await ziel('gewonnen');await dran();
-  await a.board(['S2']);await a.board(['S3']);await a.board(['S2']);await ziel('korrektur');
+  await a.board(['S2']);for(const f of ['S17','S2']){await s.warte("document.querySelector('.sp-wurf [data-action^=\"wk:\"]')?.innerText==='"+(f==='S2'?'S17':'S2')+"'",'Dart sichtbar');await s.klick('.sp-wurf [data-action^="wk:"]');await s.warte("document.querySelector('#korrektur').open");await s.klick('.kor-nah [data-action="kf:'+f+'"]');await s.aktion('kor-ja');await s.warte("!document.querySelector('#korrektur').open");}await ziel('korrektur');
   // „Nein“: was wirklich steckte, wird festgehalten
   await a.board(['S2','S1','S5']);await frage();await s.aktion('praxis:nein');await s.js("(()=>{const e=document.querySelector('#pt-feld-2');e.value='S12';e.dispatchEvent(new Event('change',{bubbles:true}));})()");if(process.env.BILDER)await s.bild(process.env.BILDER+'/3-nein.png');
   await s.aktion('praxis:so');await s.warte("!document.querySelector('.pt-frage')");await a.board([],'Takeout');

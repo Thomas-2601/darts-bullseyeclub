@@ -845,3 +845,4 @@ small{font-size:max(12px,.8334em)}
 /* Breite Bildschirme: Tabellen und Diagramme im Leistungscenter bleiben als Zeile lesbar */
 .ls-tab{max-width:1200px}.card:has(>.scroll>.ls-tab) .ch,.card:has(.ls-kopf)~.card .ch{max-width:1200px;margin-left:0}
 .tk-mass{paint-order:stroke;stroke:var(--bg,#0d120d);stroke-linejoin:round}
+.tk-svg .tk-best{fill:none;stroke:var(--text);stroke-width:2.5}.tk-legende .tk-ring{width:12px;height:12px;border-radius:50%;border:2.5px solid var(--text);background:none}

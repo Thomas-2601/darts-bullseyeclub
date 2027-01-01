@@ -8,7 +8,8 @@ export const KARTE_REGELN=Object.freeze({nahMm:10,ausreisserFaktor:3,ausreisserM
 export const KARTE_FILTER=Object.freeze({umfang:'alle',ziel:null,dart:0,feld:null,art:'alle',setup:null,kal:'alle',einheit:null});
 export const UMFANG=Object.freeze([['alle','Alle Darts'],['aufnahme','Letzte Aufnahme'],['einheit','Letzte Einheit'],['10','Letzte 10 Darts'],['30','Letzte 30 Darts'],['50','Letzte 50 Darts'],['100','Letzte 100 Darts']]);
 const median=a=>{const s=Float64Array.from(a).sort(),n=s.length;return n?n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2:null;};
-const anteil=(k,n)=>n?100*k/n:null,istOrt=p=>!!p&&Number.isFinite(p.x)&&Number.isFinite(p.y);
+export const istOrt=p=>!!p&&Number.isFinite(p.x)&&Number.isFinite(p.y);
+const anteil=(k,n)=>n?100*k/n:null;
 const zeit=w=>w.um??w.t;
 /** Nach Wurfzeit. Darts ohne eigene Zeit bleiben an ihrer Stelle in der Einheit. */
 export function chronologisch(l){
@@ -96,7 +97,7 @@ export function heatFlaechen(l){
  return {n,breite:h,stufen,einzeln:alle.filter(w=>!drin.has(w)),spitze:{...spitze,zahl:sektorAnStelle(spitze).zahl,ring,n:nah.filter(w=>Math.hypot(w.pos.x-spitze.x,w.pos.y-spitze.y)<=HEAT.umkreisMm).length}};
 }
 /** Geschlossene Höhenlinien eines Gitters, dessen Rand unter dem Wert liegt. Punkte in Gitterschritten. */
-function linien(g,N,ab){
+export function linien(g,N,ab){
  const weiter=new Map(),ort=new Map(),pt=(i,j,quer)=>{const a=j*N+i,b=quer?a+1:a+N,k=2*a+(quer?0:1);if(!ort.has(k)){const t=(ab-g[a])/(g[b]-g[a]);ort.set(k,quer?[i+t,j]:[i,j+t]);}return k;};
  // Die Fläche liegt immer links der Linie, deshalb passen Ende und Anfang benachbarter Stücke zusammen.
  for(let j=0;j<N-1;j++)for(let i=0;i<N-1;i++){

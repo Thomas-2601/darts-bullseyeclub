@@ -73,7 +73,7 @@ export function normalizeThrow(t){
 // Kleine Werte (alle bis 2) gelten als normiert auf den Boardradius (170 mm). coordsX/coordsY sind es immer. Ein Fehlwurf liegt nie
 // wenige Millimeter neben dem Bull: Auch Werte über 2 sind dann normiert (weit neben dem Board), sonst stünde er in der Mitte.
 export function extractPos(t){
-  if(!t||typeof t!=='object')return null;
+  if(!t||typeof t!=='object'||t.failed===true)return null; // Autodarts 2.1 meldet Darts, die es nicht zuordnen konnte, an der Stelle 0/0. Das ist keine Messung.
   let c=[t.coords,t.coordinates,t.position,t.pos,t.point,t.location,t.segment?.coords,t.segment?.coordinates].find(v=>v&&typeof v==='object')??t;
   if(Array.isArray(c))c={x:c[0],y:c[1]};
   if(c===t&&Number.isFinite(Number(t.coordsX))&&Number.isFinite(Number(t.coordsY)))c={x:t.coordsX,y:t.coordsY,fest:t.coordsX!=null&&Math.max(Math.abs(t.coordsX),Math.abs(t.coordsY))<=8}; // Autodarts Desktop: coordsX/coordsY, normiert auf den Boardradius, y nach oben
@@ -227,7 +227,7 @@ export function createAutodartsSource({fetcher=globalThis.fetch,base='http://127
         if(d&&typeof d==='object')for(const k of Object.keys(d).slice(0,40))diag.topKeys.add(SENSITIVE.test(k)?'(entfernt)':k);
         const sc={};for(const [k,v] of Object.entries(d??{})){if(!SENSITIVE.test(k)&&SCALAR_OK.test(k)&&(typeof v!=='object'))sc[k]=typeof v==='string'?v.slice(0,40):v;}diag.lastScalars=sc;
       }catch{}
-      state=String(d.status??d.event??'');
+      state=String(d.status??d.event??'');if(/^stopped$/i.test(state))state='stopped';
       const found=findThrows(d);if(found.path)throwsPath=found.path;const list=found.list??[];
       if(list.length){diag.withThrows++;for(const t of list.slice(0,3)){const r=redactThrow(t),k=JSON.stringify(r);if(!diag.sampleKeys.has(k)&&diag.samples.length<8){diag.sampleKeys.add(k);diag.samples.push(r);}}}
       for(const t of list)if(normalizeThrow(t)==='MISS'){const r=redactThrow(t),k=JSON.stringify(r);if(!diag.aussenKeys.has(k)&&diag.aussen.length<40){diag.aussenKeys.add(k);diag.aussen.push({roh:r,sektor:aussenSektor(t),pos:extractPos(t)});}} // eigene Liste, damit Außenwürfe nicht hinter den ersten Treffern verschwinden

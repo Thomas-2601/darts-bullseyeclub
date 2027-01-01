@@ -8,7 +8,7 @@ import {aussenwurf} from '../modules/src/index.mjs';
 export const SOLL=50,SCHEMA='bullseyeclub.praxistest.v1',KEIN='-';
 export const ZIELE=[
  ['steckend','Steckende Darts zählen nicht'],['gleich','Dreimal dasselbe Feld'],['daneben','Ein Dart daneben'],['ueberworfen','Überworfen'],
- ['gewonnen','Eine Runde gewonnen'],['korrektur','In Autodarts korrigiert'],['aussen','Drei Außenwürfe mit Sektor'],['neustart','BullseyeClub mitten in der Aufnahme neu gestartet'],['ausfall','Autodarts beendet und neu gestartet']
+ ['gewonnen','Eine Runde gewonnen'],['korrektur','In BullseyeClub korrigiert'],['aussen','Drei Außenwürfe mit Sektor'],['neustart','BullseyeClub mitten in der Aufnahme neu gestartet'],['ausfall','Autodarts beendet und neu gestartet']
 ];
 const ANWEISUNG={
  steckend:['Zieh jetzt die Darts vom Board.','Im Spiel muss noch 101 stehen. Danach beginnt Spieler 1.'],
@@ -16,7 +16,7 @@ const ANWEISUNG={
  daneben:['Wirf einen Dart absichtlich neben die Punktefelder.','Er soll im schwarzen Rand stecken bleiben, damit Autodarts ihn sieht.'],
  ueberworfen:['Überwirf dich einmal.','Spiel weiter, bis wenig Rest da ist, und wirf dann mehr Punkte als übrig sind. Danach die Darts ziehen.'],
  gewonnen:['Gewinne eine Runde.','Bring den Rest genau auf 0. Ein Doppel ist nicht nötig.'],
- korrektur:['Korrigiere einen Dart in Autodarts.','Wirf einen Dart. Ändere ihn in Autodarts auf ein falsches Feld und danach wieder auf das richtige. BullseyeClub muss beides mitmachen.'],
+ korrektur:['Korrigiere einen Dart in BullseyeClub.','1. Wirf einen Dart, der richtig erkannt wird, und lass ihn stecken. 2. Tippe ihn im Spiel an und wähle ein falsches Feld, am besten die Nachbarzahl. 3. Tippe ihn noch einmal an und stell ihn wieder richtig.'],
  aussen:['Wirf Darts knapp neben die Punktefelder.','Zum Beispiel über die 20, die 5 und die 1. Lass sie stecken. BullseyeClub zeigt dann M20, M5 und M1. Prüfe bei der Frage, ob die Zahl stimmt.'],
  neustart:['Starte diese Testversion mitten in der Aufnahme neu.','1. Wirf genau 2 Darts und lass sie stecken. 2. Schließ dieses Fenster. 3. Öffne die Testversion wieder. 4. Wirf den dritten Dart.'],
  ausfall:['Beende Autodarts und starte es wieder.','1. Wirf 1 Dart und lass ihn stecken. 2. Beende Autodarts ganz. 3. Warte, bis hier „Autodarts ist weg“ steht. 4. Starte Autodarts wieder und drücke dort auf Start. 5. Fragt BullseyeClub nach, antworte so, wie es wirklich war. 6. Spiel noch eine ganze Aufnahme.']
@@ -70,7 +70,6 @@ export function beobachte(p,{status=null,events=[],meldungen=[],active=null,fall
  if(darts.filter(d=>d.id&&d.hit==='MISS'&&sektor(n,d.id)?.sektor).length>=3)n=ziel(n,'aussen',true);
  if(l.some(a=>a.ueberworfen))n=ziel(n,'ueberworfen',true);
  if(l.some(a=>a.gewonnen))n=ziel(n,'gewonnen',true);
- if(n.ereignisse.filter(e=>e.typ==='korrektur').length>=2)n=ziel(n,'korrektur',true);
  if(status?.epoch&&status.basis&&status.epoch!==n.epoch){
   const steckt=status.basis.liste.length;
   n=notiere({...n,epoch:status.epoch,rohNr:0},{at:jetzt,typ:'neustart',darts:steckt});
@@ -84,6 +83,13 @@ export function beobachte(p,{status=null,events=[],meldungen=[],active=null,fall
  return n;
 }
 export function rohDazu(p,l){if(!l?.length)return p;return {...p,roh:[...p.roh,...l.map(({nr,...r})=>r)].slice(-3000),rohNr:l.at(-1).nr};}
+export const dartId=(a,aktion)=>{const k=a?.actions?.[aktion]?.cameraEvent;return k?refId(k):null;};
+/** Ein Dart wurde in BullseyeClub von Hand geändert. Der Schritt ist geschafft, wenn derselbe Dart danach wieder so zählt, wie Autodarts ihn gemeldet hat. */
+export function korrigiert(p,active,{id,von,zu,jetzt=new Date().toISOString()}){
+ if(!p||p.ende||!id)return p;const n=notiere(p,{at:jetzt,typ:'korrektur-bullseye',id,von,zu}),d=aufnahmen(active).flatMap(a=>a.darts).find(d=>d.id===id);
+ if(d?.hit!==zu)return ziel(n,'korrektur',false,'Auf '+zu+' gestellt, gezählt wird '+(d?.hit??'nichts'));
+ return n.ereignisse.filter(e=>e.typ==='korrektur-bullseye'&&e.id===id).length>=2&&zu===p.wuerfe[id]?.hit?ziel(n,'korrektur',true):n;
+}
 export const ueberspringe=(p,k)=>ZIELE.some(([z])=>z===k)&&!p.ziele[k]?{...p,ziele:{...p.ziele,[k]:{ok:false,uebersprungen:true}},...(k==='ausfall'?{weg:null}:{})}:p;
 /** wahr: Felder, die wirklich steckten. Ohne Angabe stimmt die Wertung. */
 export function antworte(p,active,key,{wahr=null,spielerFalsch=false,sektorFalsch=false}={}){
@@ -117,16 +123,16 @@ function gemeldet(p,a,bis){
  const at=a.darts.map(d=>d.id&&p.wuerfe[d.id]?.at).filter(Boolean).sort()[0];if(!at)return new Set();
  const vor=p.roh.filter(r=>r.at<=at&&r.hits).at(-1);return new Set([vor,...p.roh.filter(r=>r.at>at&&(!bis||r.at<bis))].flatMap(r=>r?.hits??[]));
 }
-/** Auswertung. „nurBullseye“ sind Fehler, bei denen Autodarts richtig lag. */
+/** Auswertung. Was der Tester selbst in BullseyeClub geändert hat, ist keine Abweichung. „nurBullseye“ sind Fehler, bei denen Autodarts richtig lag. */
 export function ergebnis(p,active,{sicherung=null,archiv=null}={}){
- const l=aufnahmen(active),nachEnde=p.ereignisse.filter(e=>e.typ==='wertung'&&e.art==='nach-zugende'),z={darts:0,bestaetigt:0,fehlend:0,doppelt:0,falscherSpieler:0,feldAutodarts:0,feldNurBullseye:0,feldUnklar:0,vonHand:0,klaerungen:p.ereignisse.filter(e=>e.typ==='klaerung').length,abweichungAutomatisch:0,ungewertet:0,doppeltGebucht:0,nachEnde:0,handUndAutodarts:0,aussen:0,aussenMitSektor:0,aussenOhneSektor:0,aussenWiderspruch:0,sektorFalsch:0,sektorNichtGespeichert:0},aussen=[],liste=[],ids=new Set();
+ const l=aufnahmen(active),vonHandGeaendert=new Set(p.ereignisse.filter(e=>e.typ==='korrektur-bullseye').map(e=>e.id)),nachEnde=p.ereignisse.filter(e=>e.typ==='wertung'&&e.art==='nach-zugende'),z={darts:0,bestaetigt:0,fehlend:0,doppelt:0,falscherSpieler:0,feldAutodarts:0,feldNurBullseye:0,feldUnklar:0,vonHand:0,klaerungen:p.ereignisse.filter(e=>e.typ==='klaerung').length,abweichungAutomatisch:0,ungewertet:0,doppeltGebucht:0,nachEnde:0,handUndAutodarts:0,aussen:0,aussenMitSektor:0,aussenOhneSektor:0,aussenWiderspruch:0,sektorFalsch:0,sektorNichtGespeichert:0},aussen=[],liste=[],ids=new Set();
  l.forEach((a,i)=>{
   const h=hits(a),r=antwortVon(p,a),w=r?.wahr??null,naechste=l.slice(i+1).flatMap(x=>x.darts).find(d=>d.id&&p.wuerfe[d.id]),bis=naechste?p.wuerfe[naechste.id].at:null,roh=rohStand(p,a,bis);
   z.darts+=h.length;z.vonHand+=a.darts.filter(d=>!d.id).length;for(const d of a.darts)if(d.id){if(ids.has(d.id))z.doppeltGebucht++;ids.add(d.id);}
   // Von Hand eingetragen und gleich danach noch einmal von Autodarts gemeldet: derselbe Dart steht vermutlich zweimal da.
   const hand=a.darts.slice(a.darts.findLastIndex(d=>d.id)+1).map(d=>d.hit).filter(x=>x!=='MISS'),dann=l.slice(i+1).find(x=>x.darts.length);
   if(hand.length&&dann&&hand.every((x,k)=>dann.darts[k]?.id&&dann.darts[k].hit===x))z.handUndAutodarts+=hand.length;
-  const auto=!roh||gleich(roh,h);if(!auto)z.abweichungAutomatisch++;
+  const auto=!roh||gleich(roh,h)||gleich(roh,a.darts.map(d=>vonHandGeaendert.has(d.id)?p.wuerfe[d.id]?.hit??d.hit:d.hit));if(!auto)z.abweichungAutomatisch++;
   if(w){
    // Nach Überwerfen oder Finish zählen weitere Darts nicht. Hat der Tester sie trotzdem eingetragen, fehlt nichts.
    const erster=a.darts.map(d=>d.id&&p.wuerfe[d.id]?.at).filter(Boolean).sort()[0],zuviel=a.ueberworfen||a.gewonnen?Math.min(Math.max(0,w.length-h.length),nachEnde.filter(e=>erster&&e.at>=erster&&(!bis||e.at<bis)).length):0;z.nachEnde+=zuviel;

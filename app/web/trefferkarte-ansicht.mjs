@@ -1,6 +1,6 @@
 // Trefferkarte: Darstellung. Alle Zahlen kommen aus modules/src/trefferkarte.mjs, hier wird nur gezeichnet.
-import {BOARD_ORDER,UMFANG,KARTE_REGELN,SEKTOR_TEXT,kartenKennzahlen,jeDart,kartenVerlauf,heatFlaechen,HEAT,felderZaehlen,ausschnitt,lageZumZiel,targetCenterMm,feldName,zielVon,trifft,MODES} from '../modules/src/index.mjs';
-export const ANSICHTEN=[['karte','Trefferkarte'],['heat','Heatmap'],['ziel','Zielgenauigkeit'],['gruppe','Gruppierung'],['fehl','Fehlwürfe'],['verlauf','Verlauf'],['vergleich','Vergleich']];
+import {BOARD_ORDER,UMFANG,KARTE_REGELN,SEKTOR_TEXT,kartenKennzahlen,jeDart,kartenVerlauf,heatFlaechen,HEAT,felderZaehlen,wohinZielen,ausschnitt,lageZumZiel,targetCenterMm,feldName,zielVon,trifft,MODES} from '../modules/src/index.mjs';
+export const ANSICHTEN=[['karte','Trefferkarte'],['heat','Heatmap'],['ziel','Zielgenauigkeit'],['gruppe','Gruppierung'],['fehl','Fehlwürfe'],['wohin','Wohin zielen'],['verlauf','Verlauf'],['vergleich','Vergleich']];
 export const TK_START={ansicht:'karte',zoom:'auto',nummern:false,tage:30,spieler:null,quelle:'alle',filter:{umfang:'alle',ziel:null,dart:0,feld:null,art:'alle',setup:null,kal:'alle',einheit:null},schritt:null,laeuft:false,wahl:null,a:null,b:null};
 const f=n=>n.toFixed(1),r0=n=>n==null?'–':Math.round(n).toLocaleString('de-DE'),mm=n=>n==null?'–':(n<10?(Math.round(n*10)/10).toLocaleString('de-DE'):r0(n))+' mm',pz=(k,n)=>n?Math.round(100*k/n)+' %':'–';
 const P=(r,g)=>[r*Math.sin(g*Math.PI/180),-r*Math.cos(g*Math.PI/180)];
@@ -81,6 +81,16 @@ export function trefferkarteAnsicht({esc,btn,card,CH,choices}){
   if(k.versatz?.n>=5)s+='<circle class="tk-kreis" cx="'+f(k.versatz.x)+'" cy="'+f(-k.versatz.y)+'" r="'+f(k.versatz.radius)+'"/><path class="tk-mitte" d="M'+f(k.versatz.x-5*q)+' '+f(-k.versatz.y)+'h'+f(10*q)+'M'+f(k.versatz.x)+' '+f(-k.versatz.y-5*q)+'v'+f(10*q)+'"/>';
   return {html:s+'</svg>',gezeigt:drin.length,fern:p.length-drin.length,orte:k.positionen,hinweis:'Mitte des Bildes = Mittelpunkt des jeweiligen Ziels'};
  }
+ /** Zielkarte: helle Stellen bringen mit der eigenen Streuung die meisten Punkte. */
+ let wohinMerk=null;
+ function wohinBild(l){
+  const key=l.length+'|'+(l[0]?.id??'')+'|'+(l.at(-1)?.id??'')+'|'+l[0]?.t+'|'+l.at(-1)?.t;if(wohinMerk?.key!==key)wohinMerk={key,z:wohinZielen(l)};const z=wohinMerk.z;
+  if(!z.genug)return '<p class="muted">Dafür braucht es 60 Darts mit Position aus Übungen auf eine feste Zahl, ein Triple oder das Bull, mindestens 9 je Einheit. In dieser Auswahl '+(z.n===1?'ist es':'sind es')+' '+z.n+', es fehlen also noch '+z.fehlen+'.</p>';
+  const z1=n=>n.toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1}),name=x=>x==='DB'?'Bull':x,e=z.empfehlung,t20=z.felder.find(x=>x.feld==='T20'),b=z.beste,zeigen=[...new Set([...z.felder.slice(0,3),...['T20','T19','T18','DB'].map(k=>z.felder.find(x=>x.feld===k))])].sort((a,b)=>b.punkte-a.punkte);
+  const bild='<svg class="tk-svg" xmlns="http://www.w3.org/2000/svg" viewBox="-205 -205 410 410" role="img" aria-label="Zielkarte: Punkte je Aufnahme für jede Stelle der Scheibe">'+brett()+'<clipPath id="tk-scheibe"><circle r="170"/></clipPath><g class="tk-heat" clip-path="url(#tk-scheibe)">'+z.stufen.map((x,i)=>'<path fill-rule="evenodd" style="--t:'+Math.round(100*i/(z.stufen.length-1))+'%" d="'+x.ringe.map(r=>'M'+r.map(([x,y])=>f(x)+' '+f(-y)).join('L')+'Z').join('')+'" data-tip="Mindestens '+z1(b.punkte*x.anteil)+' Punkte je Aufnahme"/>').join('')+'</g>'+netz()+zahlen(null)+'<circle class="tk-best" cx="'+f(b.x)+'" cy="'+f(-b.y)+'" r="9"/></svg>';
+  const satz=e.feld==='T20'?'Bleib auf der <b class="accent">T20</b>. Kein anderes Feld bringt dir beim Punkten mehr.':e.klar?'Ziel beim Punkten auf <b class="accent">'+name(e.feld)+'</b>. Das bringt dir etwa '+z1(e.mehr)+' Punkte mehr je Aufnahme als die T20.':'Zwischen '+name(e.feld)+' und T20 ist bei dir kein klarer Unterschied. Wirf auf das Feld, das dir mehr liegt.';
+  return '<div class="tk-haupt"><div class="tk-links">'+bild+'<div class="tk-legende"><span>wenig<i class="tk-skala"></i>viele Punkte</span><span><i class="tk-ring"></i>Beste Stelle</span></div></div><div class="tk-rechts"><p class="ea-satz">'+satz+'</p><table class="tk-werte">'+zeigen.map(x=>zeile(name(x.feld),z1(x.punkte),x.feld==='T20'?'Punkte je Aufnahme':(x.punkte>=t20.punkte?'+':'−')+z1(Math.abs(x.punkte-t20.punkte))+' gegenüber T20')).join('')+zeile('Beste Stelle',z1(b.punkte),STELLE[b.ring](b.zahl))+zeile('Deine Streuung',mm(z.breite)+' × '+mm(z.hoehe),'seitlich × Höhe, aus '+z.n+' Darts in '+z.einheiten+(z.einheiten===1?' Einheit':' Einheiten'))+'</table><p class="muted">Gerechnet, nicht geworfen: Die Karte verschiebt deine gemessene Streuung auf jede Stelle der Scheibe. Sie nimmt an, dass du überall gleich gut wirfst und deine Gruppe dort sitzt, wohin du zielst. Gilt nur zum Punkten, nicht fürs Auschecken.</p></div></div>';
+ }
  function verlaufBild(l){
   const v=kartenVerlauf(l).filter(x=>x.n);if(v.length<2)return '<p class="muted">Für einen Verlauf braucht es mindestens zwei Einheiten in der Auswahl.</p>';const L=v.slice(-40),lab=L.map(x=>x.t.slice(8,10)+'.'+x.t.slice(5,7)+'.');
   const reihe=(name,w,unit,farbe)=>{const p=L.map((x,i)=>({x:i,y:w(x),tip:lab[i]+' '+name+': '+(w(x)==null?'–':(Math.round(w(x)*10)/10).toLocaleString('de-DE')+unit)+' aus '+x.n+' Darts'})).filter(x=>x.y!=null);return p.length<2?'':'<h3>'+name+'</h3>'+CH.lineChart({w:560,h:190,labels:lab,unit,series:[{name,color:farbe,points:p}]});};
@@ -104,6 +114,7 @@ export function trefferkarteAnsicht({esc,btn,card,CH,choices}){
    (d.setups.length?sel('setup','Dart-Setup',[['','Alle Setups'],...d.setups],F.setup):'')+sel('kal','Kalibrierung',[['alle','Alle'],['gleich','Wie beim letzten Wurf']],F.kal)+btn('tk-weg','Filter zurücksetzen','quiet')+'</div></details>'+(F.einheit?'<p class="notice">Nur diese Einheit: '+esc(d.einheit??'')+' '+btn('tk-einheit:','Alle Einheiten','quiet')+'</p>':'');
   const wahlZeile='<div class="tk-ansichten" role="group" aria-label="Ansicht">'+ANSICHTEN.map(([id,t])=>'<button type="button" class="quiet'+(st.ansicht===id?' on':'')+'" data-action="tk-ansicht:'+id+'" aria-pressed="'+(st.ansicht===id)+'">'+t+'</button>').join('')+'</div>';
   if(!d.auswahl.length)return card('',wahlZeile+filter+'<p class="muted">Keine Würfe in dieser Auswahl.</p>','breit tk');
+  if(st.ansicht==='wohin')return card('',wahlZeile+filter+wohinBild(l),'breit tk');
   let links='',rechts=werte(k),b=null;const a=st.ansicht;
   if(a==='verlauf')links=verlaufBild(l);else if(a==='vergleich')return card('',wahlZeile+filter+vergleichBild(l,st,ziel),'breit tk');
   else if(a==='ziel'){b=zielbild(l,k);links=b.html;rechts+=balken(k)+dartTabelle(l);}

@@ -710,8 +710,26 @@ function bullApply(a,m,winner,why){
 // ---- Laufendes Spiel: Spielstand aus spiel-ansicht.mjs, daneben Eingabe oder Auswertung ----
 const BA=berichtAnsicht({esc,btn,card,CH});
 const TK=trefferkarteAnsicht({esc,btn,card,CH,choices}),EA=einheitAnsicht({esc,card,CH,TK,TK_START}),LS=leistungAnsicht({esc,btn,nav,card,CH,BA,choices});
-let berichtLeg=null,berichtSchritt=null;
-const berichtNeu=()=>{berichtLeg=null;berichtSchritt=null;};
+let berichtLeg=null,berichtSchritt=null,berichtWer=null;
+const berichtNeu=()=>{berichtLeg=null;berichtSchritt=null;berichtWer=null;};
+// Würfe einer Person in einem Spiel: Trefferkarte, Heatmap und getroffene Zahlen. Der Computer hat keine echten Würfe und fehlt deshalb.
+let paCache=null;
+const spielArtText=c=>c.mode+(c.start==='double'?' mit Double In':'')+({double:' mit Double Out',master:' mit Master Out'}[c.end]??'');
+function werWirft(namen,ids,bots){const l=ids.map((_,i)=>i).filter(i=>bots[i]==null),i=l.includes(berichtWer)?berichtWer:l.find(i=>ids[i]===db.profile.id)??l[0];return {i,wahl:l.length<2?'':'<div class="row tk-ansichten" role="group" aria-label="Spieler">'+l.map(j=>btn('bericht-wer:'+j,esc(namen[j]),'quiet'+(j===i?' on':''),'aria-pressed="'+(j===i)+'"')).join('')+'</div>'};}
+function spielWuerfe(p,{live=false}={}){
+ const r=p.record,{i,wahl}=werWirft(r.players.map(x=>x.name),p.playerIds,r.players.map(x=>x.bot));if(i==null)return '';
+ const key=[p.quelle??r,i,live,db.matches,archiv?.rows(),W.eingang(db).archiv];
+ if(!paCache?.key.every((x,n)=>x===key[n])){const wuerfe=M.wurfliste({partien:[p],wuerfe:einheitZeilen(p.id).filter(x=>!x.zurueck)},{playerId:p.playerIds[i],asOf:S.now()}).wuerfe;paCache={key,wuerfe,d:M.partieAuswertung(p,i,wuerfe,live?[]:db.matches)};}
+ const {d,wuerfe}=paCache;if(!d.n)return '';
+ return wahl+EA.bilder(d,wuerfe)+EA.felder(d)+(live?'':EA.spielVergleich(d,spielArtText(r.config)));
+}
+// Cricket, Shootout und die übrigen Spiele: gleiche Bilder, aber kein Average zum Vergleichen
+function modusWuerfe(a,m){
+ const {i,wahl}=werWirft(m.players.map(x=>x.name),a.playerIds,m.players.map(x=>x.bot));if(i==null)return '';
+ const hits=V.modeFelder(m,i);if(!hits.length)return '';
+ const wuerfe=M.loseWuerfe({wuerfe:einheitZeilen(a.id)},{playerId:a.playerIds[i],asOf:S.now()}),d={n:hits.length,ziel:null,felder:M.felderZaehlen(hits),karte:M.kartenKennzahlen(wuerfe)};
+ return wahl+EA.bilder(d,wuerfe)+EA.felder(d);
+}
 // Gespeicherte Partie zum Matchbericht: freies Spiel oder Partie aus Liga und Pokal
 const gespeichert=id=>db.matches.find(x=>x.id===id)?.record??db.competitions.flatMap(c=>c.fixtures??[]).find(f=>f.id===id&&f.result)?.result.record;
 const ansichtVon=a=>ZUSCHAUER?'tv':profilWert('ansicht',{})[ansichtSchluessel(a)]??(pref('tvView',false)&&a.kind==='match'?'tv':'standard');
@@ -738,7 +756,7 @@ const wurfBoard=()=>{const l=adLog.filter(e=>e.pos).slice(0,3).reverse().map(e=>
 function zielKnopf(rest,regel){const f=rest===50?'DB':rest>=2&&rest<=40&&rest%2===0?'D'+rest/2:null;return f&&(regel==='double'||regel==='master')?' '+btn('ziel:'+f,'Ich ziele auf '+(f==='DB'?'Bull 50':f),aim===f?'selected':'','aria-pressed="'+(aim===f)+'"')+' ':'';}
 function matchView(a){
  const m=S.replay(a),t=spielTeile(a),p=E.currentPlayer(m),bot=!m.finished&&p.bot!=null;
- if(m.finished)return seite(t,{unten:matchEnde(a,m),neben:''})+(ZUSCHAUER?'':'<div class="bericht">'+BA.bericht(M.matchBericht(E.toRecord(m)),{leg:berichtLeg,schritt:berichtSchritt})+'<details class="card"><summary>Persönliche Matchanalyse und Trainingsvorschlag</summary>'+reviewPanel([...S.getAdaptedMatches(db),M.adaptEngineMatch(E.toRecord(m),{matchId:a.id,date:S.now(),playerIds:a.playerIds})],a.id,false)+'</details></div>');
+ if(m.finished)return seite(t,{unten:matchEnde(a,m),neben:''})+(ZUSCHAUER?'':'<div class="bericht">'+spielWuerfe({id:a.id,date:S.now(),playerIds:a.playerIds,record:E.toRecord(m),positions:a.positions??[],quelle:a})+BA.bericht(M.matchBericht(E.toRecord(m)),{leg:berichtLeg,schritt:berichtSchritt})+'<details class="card"><summary>Persönliche Matchanalyse und Trainingsvorschlag</summary>'+reviewPanel([...S.getAdaptedMatches(db),M.adaptEngineMatch(E.toRecord(m),{matchId:a.id,date:S.now(),playerIds:a.playerIds})],a.id,false)+'</details></div>');
  const bullWhy=E.bullOffDue(m)?'leg':startBullOpen(a,m)?'start':'';
  if(bullWhy)return seite({...t,ansicht:'standard'},{neben:bullCard(a,m,bullWhy)+'<div class="row">'+btn('undo','Korrigieren')+'</div>'});
  const draftMode=a.inputMode==='visit',draft=a.pendingVisit??[],preview=draftMode&&!bot?I.previewDraft(a):null,draftScore=draft.reduce((n,x)=>n+M.field(x.hit).points,0);
@@ -749,8 +767,8 @@ function matchView(a){
  const wege=weg&&(weg.alternativen.length||weg.fehl.length)?'<details class="card"><summary>Andere Wege</summary>'+weg.alternativen.map(r=>'<p class="route klein">'+esc(r)+'</p>').join('')+weg.fehl.map(x=>'<div class="row between"><span>'+esc(x.hit)+' · '+esc(x.kind)+'</span><b>'+esc(x.text)+'</b></div>').join('')+'</details>':'';
  const zahlen='<details class="card"><summary>Kennzahlen und letzte Aufnahmen</summary>'+BA.kennTabelle(M.matchBericht(E.toRecord(m)).spieler)+recentVisitsList(m,E.currentIndex(m))+'</details>';
  const werkzeug=(!bot&&adOn?'<details class="card"><summary>Autodarts</summary>'+adPanel(a)+'</details>':'')+(bot||adOn?'':'<div class="mode-cam">'+livePanel(a)+'</div><div class="mode-ad">'+adPanel(a)+'</div>');
- const analyse=()=>{const b=M.matchBericht(E.toRecord(m)),pos=(a.positions??[]).filter(p=>!p.unpassend).slice(-60);return card('Restverlauf',b.legs.length?CH.lineChart({max:b.start,labels:[],series:b.legs.at(-1).kurven.map((k,j)=>({name:b.spieler[j].name,color:['var(--accent)','var(--series-2)','var(--series-3)','var(--muted)'][j],points:k.map((y,x)=>({x,y}))}))}):'<p class="muted">Noch keine Aufnahme.</p>')+card('Vergleich',BA.kennTabelle(b.spieler))+(pos.length?card('Trefferbild','<div class="ad-board zoomable">'+gvBoardSvg(pos.map(p=>({token:p.hit,pos:{x:p.x,y:p.y}})),[],{cls:'ad-svg'})+'<small class="muted">'+pos.length+' Darts mit Position</small></div>'):'')+card('Letzte Aufnahmen',recentVisitsList(m,E.currentIndex(m))||'<p class="muted">Noch keine.</p>')+wege;};
- return seite(t,{unten:cam,neben:eingabe+wurfBoard()+wege+zahlen+fixPanel(a)+werkzeug,analyse:t.ansicht==='analyse'?analyse():''});
+ const analyse=()=>{const b=M.matchBericht(E.toRecord(m));return card('Restverlauf',b.legs.length?CH.lineChart({max:b.start,labels:[],series:b.legs.at(-1).kurven.map((k,j)=>({name:b.spieler[j].name,color:['var(--accent)','var(--series-2)','var(--series-3)','var(--muted)'][j],points:k.map((y,x)=>({x,y}))}))}):'<p class="muted">Noch keine Aufnahme.</p>')+card('Vergleich',BA.kennTabelle(b.spieler))+card('Letzte Aufnahmen',recentVisitsList(m,E.currentIndex(m))||'<p class="muted">Noch keine.</p>')+wege;};
+ return seite(t,{unten:cam+(t.ansicht==='analyse'&&!ZUSCHAUER?spielWuerfe({id:a.id,date:S.now(),playerIds:a.playerIds,record:E.toRecord(m),positions:a.positions??[],quelle:a},{live:true}):''),neben:eingabe+wurfBoard()+wege+zahlen+fixPanel(a)+werkzeug,analyse:t.ansicht==='analyse'?analyse():''});
 }
 /** Übungsvorschlag nach einem Match: aus der bestehenden Matchanalyse, sonst Standardtest. */
 function matchUebung(a,m){try{const d=M.matchReview([...S.getAdaptedMatches(db),M.adaptEngineMatch(E.toRecord(m),{matchId:a.id,date:S.now(),playerIds:a.playerIds})],{matchId:a.id,playerId:db.profile.id})?.drill;return d?{mode:d.mode,options:d.options,grund:d.evidence?d.evidence.successes+' von '+d.evidence.opportunities+' Gelegenheiten im letzten Match genutzt.':'Standortbestimmung nach dem Match.'}:null;}catch(e){return null;}}
@@ -770,10 +788,10 @@ function modeView(a){
  const t=spielTeile(a),m=V.replayMode(a),shoot=a.game==='shootout170',bot=t.o.wurf?.bot;
  const verlauf=()=>{const l=m.log.slice(-18),z=[];for(const d of l){const v=z.at(-1);if(v&&v.p===d.player&&d.visitDart>v.n)v.d.push(d),v.n=d.visitDart;else z.push({p:d.player,n:d.visitDart,d:[d]});}const w=d=>d.num===0?'Fehl':d.num===25?(d.mult===2?'DB':'SB'):'SDT'[d.mult-1]+d.num;return card('Letzte Aufnahmen',z.reverse().map(v=>'<div class="row between"><span>'+esc(m.players[v.p].name)+'</span><b>'+v.d.map(w).join(' · ')+'</b></div>').join('')||'<p class="muted">Noch keine.</p>');};
  if(m.finished){const rows=shoot?Shoot.standings(m).rows:[],w=shoot?m.winners.map(i=>m.players[i].name).join(' / '):m.winner==null?'Unentschieden':m.players[m.winner].name;
-  return seite(t,{unten:card('Ergebnis','<div class="metric accent">'+esc(w)+'</div>'+(shoot&&m.winners.length>1?'<p>Geteilter Platz</p>':'')+(shoot?rows.map(r=>'<p>'+esc(r.name)+' · '+r.successes+'/10 · '+r.dartsInSuccesses+' Darts in erfolgreichen Versuchen</p>').join(''):'<p>'+m.log.length+' Darts insgesamt</p>')+'<div class="row">'+btn('finish-mode','Ergebnis speichern','primary')+btn('undo','Korrigieren')+'</div>'),neben:verlauf()});}
+  return seite(t,{unten:card('Ergebnis','<div class="metric accent">'+esc(w)+'</div>'+(shoot&&m.winners.length>1?'<p>Geteilter Platz</p>':'')+(shoot?rows.map(r=>'<p>'+esc(r.name)+' · '+r.successes+'/10 · '+r.dartsInSuccesses+' Darts in erfolgreichen Versuchen</p>').join(''):'<p>'+m.log.length+' Darts insgesamt</p>')+'<div class="row">'+btn('finish-mode','Ergebnis speichern','primary')+btn('undo','Korrigieren')+'</div>'),neben:verlauf()})+(ZUSCHAUER?'':'<div class="bericht">'+modusWuerfe(a,m)+'</div>');}
  const regel=shoot&&m.log.at(-1)?.bust?'<p class="notice">Bust: Rest auf Aufnahmestart zurückgesetzt, Darts zählen.</p>':'';
  const ein=bot?card('Computer','<p>Computer wirft automatisch …</p>'+btn('bot','Computer jetzt werfen')):card('Eingabe',manualOr(keypad()));
- return seite(t,{unten:regel,neben:ein+wurfBoard()+verlauf()+fixPanel(a),analyse:verlauf()+wurfBoard()});
+ return seite(t,{unten:regel+(t.ansicht==='analyse'&&!ZUSCHAUER?modusWuerfe(a,m):''),neben:ein+wurfBoard()+verlauf()+fixPanel(a),analyse:verlauf()});
 }
 // ---- Trefferkarte ----
 let tk={...TK_START,filter:{...TK_START.filter}},tkCache=null,tkTimer=null;
@@ -1116,7 +1134,7 @@ function korrBestaetigen(){
  if(!kor)return;const a=db.active;if(KO.merkmal(a,kor.aktion)!==kor.marke)return korrZeigen(); // Stand hat sich geändert: erst neue Folgen zeigen
  if(kor.hit==null||kor.hit===kor.alt)return;const v=KO.vorschau(a,kor.aktion,kor.hit);if(!v.ok)return korrZeigen();
  dlog('wurf-korrigiert',{von:kor.alt,zu:kor.hit,art:a.kind,gestrichen:v.streicht});
- updateActive(v.active);const t=(v.dart.spieler?v.dart.spieler+': ':'')+KO.klar(v.dart.hit)+' zu '+KO.klar(kor.hit)+' korrigiert.';korrZu();notice(t);stilleAb=Date.now();
+ const praxisId=praxisLaeuft()?PT.dartId(a,kor.aktion):null;updateActive(v.active);if(praxisId){praxisMerke(PT.korrigiert(pt,db.active,{id:praxisId,von:kor.alt,zu:kor.hit}));praxisZeigen();}const t=(v.dart.spieler?v.dart.spieler+': ':'')+KO.klar(v.dart.hit)+' zu '+KO.klar(kor.hit)+' korrigiert.';korrZu();notice(t);stilleAb=Date.now();
 }
 document.addEventListener('cancel',e=>{if(e.target.id==='korrektur'){e.preventDefault();korrZu();}},true);
 // Der Browser meldet „close“ verspätet. Ist der Dialog inzwischen für den nächsten Dart offen, gilt die alte Meldung nicht mehr.
@@ -1401,7 +1419,7 @@ function performancePanel(legs,chosen,people){
  card('Letzte Ergebnisberichte',(lastMatch?'<p>Letztes Match: Ø '+fmt(lastMatch.metrics.average3.value)+' · '+lastMatch.metrics.wins.value+' gewonnene Legs · '+lastMatch.metrics.finishes.value+' Checkouts</p>':'<p class="muted">Noch kein Matchbericht.</p>')+(lastTraining?'<p>Letztes Training: '+esc(M.MODES[lastTraining.session.mode])+' · '+M.trainingReport(lastTraining.session).darts+' Darts · Score '+M.trainingReport(lastTraining.session).score+'</p>':'<p class="muted">Noch kein Trainingsbericht.</p>'))+
  card('Erfolge & Trophäen',`<p>${mot.unlocked} / ${mot.total} neue Meilensteine</p><details><summary>Erfolge anzeigen</summary>${mot.achievements.map(a=>'<div class="row between spacer"><span>'+esc(a.title)+'</span><b>'+ (a.unlocked?'✓':a.actual+'/'+a.target)+'</b></div>').join('')}</details>`);
 }
-function gespeicherterBericht(id){const r=gespeichert(id);return r?'<div class="bericht" id="alter-bericht">'+BA.bericht(M.matchBericht(r),{leg:berichtLeg,schritt:berichtSchritt})+'</div>':'';}
+function gespeicherterBericht(id){const r=gespeichert(id);return r?'<div class="bericht" id="alter-bericht">'+(p=>p?spielWuerfe(p):'')(db.matches.find(x=>x.id===id))+BA.bericht(M.matchBericht(r),{leg:berichtLeg,schritt:berichtSchritt})+'</div>':'';}
 function reviewPanel(matches,id='',interactive=true){
  const list=M.reviewMatches(matches,db.profile.id),selected=list.find(x=>x.match.matchId===id)??list[0];
  if(!selected)return interactive?card('Matchanalyse PRO','<p class="muted">Beende ein X01-Match für deine persönliche Nachanalyse.</p>'):'';
@@ -2679,6 +2697,7 @@ function doAction(a){
  if(k==='vb-sparring'){sparSettings={...sparSettings,type:vbStand().stil};return go('sparring');}
  if(k==='ansicht'){if(!x)return;setProfilWert('ansicht',{...profilWert('ansicht',{}),[ansichtSchluessel(x)]:v});render();document.querySelector('[data-action="ansicht:'+v+'"]')?.focus?.();return;}
  if(k==='zuschauer'){window.open(location.pathname+'?zuschauer','bullseye-zuschauer');return;}
+ if(k==='bericht-wer'){berichtWer=+v;render();document.querySelector('[data-action="bericht-wer:'+v+'"]')?.focus?.();return;}
  if(k==='bericht-schritt'){berichtSchritt=v==='aus'?null:Math.max(0,+v);return render();}
  if(k==='revanche'){const o=x;if(o?.kind!=='match'||!S.replay(o).finished)throw Error('Spiel noch nicht beendet');const erster=(o.options.starter?.first??0)+1;commit(S.finishMatch(db,S.now()));const n=S.newMatch({...o.options,starter:{...o.options.starter,first:erster%o.playerIds.length},seed:S.seed()},o.playerIds);commit({...db,active:n});berichtSchritt=null;berichtLeg=null;notice('Ergebnis gespeichert. Revanche läuft.');return go('active');}
  if(k==='spieler-wechseln'){if(x?.kind!=='match'||!S.replay(x).finished)throw Error('Spiel noch nicht beendet');commit(S.finishMatch(db,S.now()));notice('Ergebnis gespeichert. Wähle die nächsten Spieler.');return go('play');}
