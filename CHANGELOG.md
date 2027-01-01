@@ -1,4 +1,4 @@
-# Unveröffentlicht
+# 2.4.0 – 01.01.2027
 - Neu: Bestenliste für Cricket, Killer, Partyspiele, Doppel und alle anderen Spiele außer X01, mit Siegen und Bestwert je Person. Sie steht unter „Freunde-Rangliste“.
 - Neu: Warteliste für Abende mit mehr Leuten als Plätzen. Nach dem Spiel startet ein Knopf die nächste Runde, wahlweise bleibt der Gewinner oder alle wechseln.
 - Neu: Gegen dein früheres Leg spielen. Allein bei X01 läuft dein bestes, ein typisches oder dein letztes Leg mit, und du siehst nach jeder Aufnahme, ob du vorn liegst.
