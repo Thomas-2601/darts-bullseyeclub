@@ -846,3 +846,14 @@ small{font-size:max(12px,.8334em)}
 .ls-tab{max-width:1200px}.card:has(>.scroll>.ls-tab) .ch,.card:has(.ls-kopf)~.card .ch{max-width:1200px;margin-left:0}
 .tk-mass{paint-order:stroke;stroke:var(--bg,#0d120d);stroke-linejoin:round}
 .tk-svg .tk-best{fill:none;stroke:var(--text);stroke-width:2.5}.tk-legende .tk-ring{width:12px;height:12px;border-radius:50%;border:2.5px solid var(--text);background:none}
+
+/* Spieleabend: Spielende, früheres Leg, Warteliste, Bestenliste */
+.ende-titel{font-size:clamp(26px,3vw,44px);line-height:1.15;margin:0 0 10px;color:var(--accent);overflow-wrap:anywhere}
+.ende-fakten{display:flex;flex-wrap:wrap;gap:8px 28px;margin:0 0 14px}.ende-fakten div{min-width:0}.ende-fakten dt{color:var(--muted);font-size:14px;overflow-wrap:anywhere}.ende-fakten dd{margin:0;font-size:20px;font-weight:700}
+.ende-warte{font-size:18px;margin:0 0 12px;overflow-wrap:anywhere}
+.geist{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 20px;border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:12px;padding:12px 16px;background:var(--surface)}
+.geist.zurueck{border-left-color:var(--series-2)}.geist small{flex-basis:100%;color:var(--muted);font-size:14px}.geist b{font-size:clamp(24px,2.6vw,40px);line-height:1.15}.geist span{font-size:clamp(16px,1.5vw,24px)}
+.v-tv .geist{padding:6px 16px}.v-tv .geist small{flex-basis:auto}.v-tv .geist b{font-size:clamp(30px,3.4vw,90px)}.v-tv .geist span{font-size:clamp(20px,2vw,54px)}.v-tv .geist small{font-size:clamp(16px,1.2vw,30px)}
+.warteliste ol{margin:0 0 12px;padding-left:28px}.warteliste li{padding:4px 0}.warteliste li span{display:inline-block;min-width:140px;margin-right:12px;font-weight:650;overflow-wrap:anywhere}.warteliste .vb-segment{margin-bottom:10px}.warteliste .vb-chips{margin-top:12px}
+.bestenliste{width:100%;max-width:none;border-top:1px solid var(--line);padding:10px 0}.bestenliste table{width:100%}.bestenliste th,.bestenliste td{width:25%}.bestenliste summary{font-weight:700;min-height:32px}.bestenliste td:nth-child(2){overflow-wrap:anywhere}
+#rest-heute{margin:4px 0 0}

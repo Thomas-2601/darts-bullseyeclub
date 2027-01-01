@@ -79,16 +79,10 @@ Fehlgeschlagene Punkte gibt es derzeit keine.
 | Nr. | Vorhaben | Nutzen | Priorität | Aufwand | Hängt ab von | Betroffene Dateien | Fertig, wenn |
 |---|---|---|---|---|---|---|---|
 | B1 | **Praxistest auf dem neuen Stand** mit „In BullseyeClub korrigiert“ (seit 01.01.2027 statt „In Autodarts korrigiert“, das ging dort nicht) und drei Außenwürfen | einzige Prüfung mit echten Würfen, wird nach 2.0 nachgeholt | hoch | ein Abend am Board | Board, Testversion | `app/web/praxistest.mjs` | Ergebnisdatei ohne Abweichung oder jede Abweichung erklärt |
-| B2 | **Einheitliche Statistikfilter:** Statistik, Trefferbild und Leistungscenter haben je eigene Filter für Zeitraum und Quelle | gleiche Auswahl beim Wechsel der Seite | hoch | mittel | – | `app.mjs`, `leistung-daten.mjs`, `trefferkarte-ansicht.mjs`, `analyse.mjs` | Zeitraum, Spieler und Quelle bleiben beim Seitenwechsel erhalten, Zahlen aller drei Seiten stimmen überein |
-| B3 | **Verbleibende Trainingszeit heute** auf der Startseite. Vorhanden ist nur die Dauer der nächsten Übung | bessere Planung am Abend | mittel | klein | Trainingsprogramm | `app.mjs` (Startseite), `coach-ansicht.mjs` | Startseite nennt die restlichen Minuten aller offenen Übungen des Tages |
-| B4 | **Matchende klarer:** Ergebnis, bester Moment und nächste Aktion ohne Scrollen, auch vom Oche lesbar | schneller zum nächsten Spiel | mittel | klein bis mittel | – | `spiel-ansicht.mjs`, `bericht-ansicht.mjs`, `style.css` | Sieger, Legs, Average und Revanche stehen bei 1366×768 vollständig im Bild |
 | B5 | **Trendaussagen überall gleich absichern:** Die neuen Bereiche verlangen fünf Einheiten und eine Zufallsprüfung. „Formcheck PRO“ nutzt noch die ältere Regel mit drei Spieltagen | keine widersprüchlichen Aussagen auf einer Seite | mittel | mittel | – | `app.mjs`, `player-history.mjs`, `training-evidence.mjs` | alle Trends nutzen dieselbe Regel und denselben Wortlaut |
-| B6 | **Gegen das eigene frühere Leg spielen** | Motivation, direkter Vergleich | mittel | mittel | gespeicherte Partien | `store.mjs`, `spiel-ansicht.mjs`, `vorbereitung.mjs` | ein altes Leg läuft als Gegner mit, zählt nie als neue Partie |
-| B7 | **Automatischer Spielerwechsel am offenen Abend** (Warteliste) | mehr als vier Leute ohne Zettel | niedrig | mittel | Spielvorbereitung | `vorbereitung.mjs`, `club`-Seite | nach dem Match schlägt die App die nächste Paarung vor |
 | B8 | **Bezeichnung von Außenwürfen bei Autodarts** nach B1 festhalten und die Erkennung daran anpassen | sichere Sektoren | mittel | klein | B1 | `aussenwurf.mjs`, `autodarts-source.mjs` | die echte Bezeichnung steht als Prüfung im Projekt |
 | B9 | **Schwellen mit echten Trainingsdaten prüfen:** 30 Positionen, 90 Darts je Ziel, 5 Punkte je 14 Tage | passende Empfehlungen | mittel | klein, nach einigen Wochen Training | echte Daten auf dem Rechner von Thomas | `training-evidence.mjs`, `scoring.mjs`, `gewichtung.mjs` | Schwellen bestätigt oder begründet geändert |
 | B10 | **Große Bestände weiter beschleunigen:** erster Aufruf des Leistungscenters 0,7 s bei 7.500 Würfen | flüssigere Bedienung | niedrig | mittel | – | `leistung-daten.mjs`, `entwicklung.mjs` | unter 0,3 s bei 7.500 Würfen |
-| B11 | **Bestenliste für Spiele außer X01:** Cricket, Killer und Partyspiele stehen nur in der Liste der letzten Spiele, ohne Siege und Bestwerte je Person | Anreiz für Runden mit Freunden | mittel | mittel | – | `app.mjs`, `modes.mjs` | Siege, Spiele und Bestwert je Spiel und Person, nur aus gespeicherten Spielen |
 | B12 | **Partyspiele am echten Board** einmal durchspielen, vor allem Golf (Doppel beendet das Loch) und Gotcha (Überwerfen) | bisher nur simuliertes Autodarts | mittel | ein Abend am Board | Board | – | je eine Partie ohne falschen oder fehlenden Dart |
 
 ## Ideen aus anderen Autodarts-Projekten (gesichtet am 01.01.2027)
@@ -98,6 +92,7 @@ Nur Ideen und öffentliche Spielregeln, kein fremder Code. HomeDarts steht unter
 - [x] Übungen JDC Challenge (57 Darts, höchstens 3.380 Punkte) und Catch 40 (61 bis 100 auschecken, höchstens 120 Punkte), Ergebnis mit Bestwert in `punkte-uebung.mjs`
 - [x] Count Up und High Score zusammengelegt, Auswertung auch für Doppel und gespeicherte Spiele außer X01
 - [x] Partyspiele Gotcha, Golf (9 und 18 Löcher), Baseball und Bermuda, Regeln in `app/engine/docs/GAME-RULES.md`
+- [x] B2, B3, B4, B6, B7, B11: gemeinsame Filter, restliche Trainingszeit, klareres Spielende, früheres Leg, Warteliste, Bestenliste (`app/web/spielabend.mjs`, Tests in `app/tests` und `desktop/test/ui`). Am echten Board noch nicht geprüft
 - [ ] Ansage mit eigenen Tonaufnahmen, Einlaufmusik je Spieler
 - Bewusst nicht: WLED und Hausautomation, Online-Spiele, alles mit Autodarts-Anmeldung, Kamera-Firmware
 - Offen: Das ioBroker-Projekt meldet, dass die lokale Schnittstelle ab Autodarts 2 keine Würfe mehr liefert. HomeDarts meldet das Gegenteil bis 3.0.2. Auf diesem Rechner nicht geprüft.

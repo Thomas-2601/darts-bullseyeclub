@@ -1,7 +1,7 @@
 // Bereitet eine Version vollständig vor, in einem eigenen Arbeitsbaum. Der Projektordner und GitHub bleiben unverändert.
 import fs from 'node:fs';import path from 'node:path';import {fileURLToPath,pathToFileURL} from 'node:url';
 import {ablauf,git,gitOk,lauf,lies,liesJson,schreib,schreibJson,sha,shaDatei} from './werkzeug.mjs';
-import {plane} from './notizen.mjs';import {GRUPPEN,gruppe} from './pruefen.mjs';import {unterschied} from './png.mjs';import {handbuchDatei,handbuchPruefen} from './handbuch.mjs';
+import {plane} from './notizen.mjs';import {GRUPPEN,gruppe,hoechsterStand} from './pruefen.mjs';import {unterschied} from './png.mjs';import {handbuchDatei,handbuchPruefen} from './handbuch.mjs';
 import * as Bau from './bauen.mjs';import {rundgang} from './probefassung.mjs';import {vorschau} from './vorschau.mjs';
 const HIER=path.dirname(fileURLToPath(import.meta.url));
 const PROGRAMM=/^(app\/(web|engine|engine-compat|modules|legacy|tools)|camera\/(src|web|tools)|desktop\/(src|build|build-res)|pwa)\/(?!.*tests?\/)|^desktop\/electron-builder\.yml$/;
@@ -38,7 +38,7 @@ export async function vorbereiten(projekt,{version,neu=false,melde=()=>{},werkze
   await arbeitsbaumWeg(projekt,quelle);fs.rmSync(dateien,{recursive:true,force:true});fs.mkdirSync(ziel,{recursive:true});await git(projekt,'worktree','add','--detach',quelle,p.kopf);
   const {bumpFiles}=await import(pathToFileURL(path.join(HIER,'..','..','bump-version.mjs')).href);
   bumpFiles(quelle,p.version,datum,p.punkte.map(x=>'- '+x).join('\n'));
-  const pn=liesJson(path.join(projekt,'release','pruefstand-neu.json'));if(pn)schreibJson(path.join(quelle,'tools','release','pruefstand.json'),pn);
+  const pn=liesJson(path.join(projekt,'release','pruefstand-neu.json'));if(pn){const f=path.join(quelle,'tools','release','pruefstand.json');schreibJson(f,hoechsterStand(liesJson(f,{}),pn));}
   const auf=path.join(ziel,'bilder'),alt=path.join(quelle,'app','web','handbuch');fs.rmSync(auf,{recursive:true,force:true});
   const t=performance.now();await lauf(process.execPath,['tools/release/bilder.mjs',path.join(auf,'neu')],{cwd:quelle,log:path.join(protokoll,'bilder.txt'),frist:120000});const bildzeit=(performance.now()-t)/1000;
   const bilder=fs.readdirSync(path.join(auf,'neu')).sort().map(n=>{const f=path.join(auf,'neu',n),a=path.join(alt,n),da=fs.existsSync(a),d=da?unterschied(fs.readFileSync(a),fs.readFileSync(f)):1,status=!da?'neu':d>.0002?'geändert ('+(d*100).toFixed(1).replace('.',',')+' % der Bildpunkte)':'gleich';let kopie=null;

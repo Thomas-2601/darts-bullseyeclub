@@ -9,6 +9,8 @@ export const GRUPPEN=[
  {name:'Programmstart',ordner:'desktop',args:['--test','--test-concurrency=1','test/*.test.mjs']},
  {name:'Oberfläche',ordner:'desktop',args:['--test','--test-concurrency=3','test/ui/*.test.mjs'],erstNach:['Engine','App','Projektstamm']}
 ];
+/** Mindestzahlen dürfen mit einer älteren Messung nie sinken: je Gruppe gilt der höhere Stand. */
+export const hoechsterStand=(a={},b={})=>Object.fromEntries([...new Set([...Object.keys(a),...Object.keys(b)])].map(k=>[k,(b[k]?.gesamt??-1)>=(a[k]?.gesamt??-1)?b[k]:a[k]]));
 export function lesen(text){
  const z=n=>{const m=[...text.matchAll(new RegExp('^(?:#|ℹ) '+n+' (\\d+)','gm'))].at(-1);return m?+m[1]:null;};
  return {bestanden:z('pass'),fehler:z('fail'),uebersprungen:(z('skipped')??0)+(z('todo')??0),abgebrochen:z('cancelled')??0,namen:[...new Set([...text.matchAll(/^\s*(?:✖|not ok \d+ -) (.+?)(?: \([\d.]+ms\))?$/gm)].map(m=>m[1]))].filter(n=>n!=='failing tests:').slice(0,20)};

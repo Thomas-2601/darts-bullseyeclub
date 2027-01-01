@@ -50,3 +50,7 @@ test('Bildvergleich zählt sichtbare Unterschiede',()=>{
  const png=(w,h,f)=>{const k=Buffer.alloc(13);k.writeUInt32BE(w);k.writeUInt32BE(h,4);k[8]=8;k[9]=2;const r=Buffer.concat(Array.from({length:h},(_,y)=>Buffer.from([0,...Array.from({length:w},(_,x)=>f(x,y)).flat()])));return Buffer.concat([Buffer.from('89504e470d0a1a0a','hex'),st('IHDR',k),st('IDAT',zlib.deflateSync(r)),st('IEND',Buffer.alloc(0))]);};
  const a=png(10,10,()=>[9,9,9]);assert.equal(unterschied(a,png(10,10,()=>[20,9,9])),0,'kaum sichtbar');assert.equal(unterschied(a,png(10,10,x=>x?[9,9,9]:[200,9,9])),.1);assert.equal(unterschied(a,png(5,10,()=>[9,9,9])),1);
 });
+test('Mindestzahlen der Tests sinken durch eine ältere Messung nicht',async()=>{
+ const {hoechsterStand}=await import('../tools/release/lib/pruefen.mjs'),z=(gesamt,uebersprungen=0)=>({gesamt,uebersprungen});
+ assert.deepEqual(hoechsterStand({App:z(650,1),Neu:z(3)},{App:z(643,1),Engine:z(584)}),{App:z(650,1),Neu:z(3),Engine:z(584)});assert.deepEqual(hoechsterStand({App:z(5,2)},{App:z(6,1)}),{App:z(6,1)});
+});

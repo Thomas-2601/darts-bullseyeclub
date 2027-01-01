@@ -153,6 +153,7 @@ Jeder Wurf steht genau einmal in der Liste. Die Partie oder Einheit liefert Feld
 | Trefferkarte und Außenwürfe | `app/modules/src/trefferkarte.mjs`, `aussenwurf.mjs`, `app/web/trefferkarte-ansicht.mjs` |
 | Leistungscenter | `app/modules/src/scoring.mjs`, `doppel-analyse.mjs`, `spielphasen.mjs`, `gewichtung.mjs`, `entwicklung.mjs`, `app/web/leistung-daten.mjs`, `leistung-ansicht.mjs` |
 | Spielvorbereitung und Korrektur | `app/web/vorbereitung.mjs`, `korrektur.mjs`, `zugfolge.mjs` |
+| Bestenliste, Warteliste, früheres Leg, gemeinsame Filter | `app/web/spielabend.mjs` (rein), Warteliste in `localStorage` unter `bullseyeclub.warteliste.<Profil>`, früheres Leg nur in `active.geist`, nie im gespeicherten Match |
 | Ansichten | `app/web/spiel-ansicht.mjs`, `bericht-ansicht.mjs`, `coach-ansicht.mjs`, `navigation.mjs` |
 | Computer 4 | `app/engine/src/engine/bot4.js`, `bot4-kalibrierung.js`, `app/tools/bots4.mjs` |
 | Echte Oberfläche prüfen | `desktop/test/ui/` |

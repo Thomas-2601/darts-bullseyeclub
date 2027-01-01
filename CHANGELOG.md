@@ -1,3 +1,11 @@
+# Unveröffentlicht
+- Neu: Bestenliste für Cricket, Killer, Partyspiele, Doppel und alle anderen Spiele außer X01, mit Siegen und Bestwert je Person. Sie steht unter „Freunde-Rangliste“.
+- Neu: Warteliste für Abende mit mehr Leuten als Plätzen. Nach dem Spiel startet ein Knopf die nächste Runde, wahlweise bleibt der Gewinner oder alle wechseln.
+- Neu: Gegen dein früheres Leg spielen. Allein bei X01 läuft dein bestes, ein typisches oder dein letztes Leg mit, und du siehst nach jeder Aufnahme, ob du vorn liegst.
+- Nach dem Spiel stehen Ergebnis, Average, höchste Aufnahme, höchstes Finish und die nächsten Schritte ganz oben. Revanche gibt es jetzt auch bei Cricket, Partyspielen und den übrigen Spielen.
+- Zeitraum, Spieler und Quelle gelten gemeinsam für Statistik und Trefferbild, der Zeitraum auch im Leistungscenter.
+- Die Startseite zeigt, wie viel Trainingszeit heute noch ansteht.
+
 # 2.3.0 – 01.01.2027
 - Neu: Partyspiele unter „Spielen“, für bis zu vier Spieler, auch gegen den Computer.
 - Gotcha: Von 0 auf genau 301. Triffst du genau den Stand eines Gegners, fällt er auf 0. Die App zeigt dir das passende Feld.

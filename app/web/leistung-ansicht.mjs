@@ -1,7 +1,7 @@
 // Leistungsansicht: führt Scoring, Doppel, Checkout, Spielphasen, Genauigkeit und Training zusammen. Rechnet nichts selbst.
 import * as M from '../modules/src/index.mjs';
 export const LEISTUNG_TABS=[['ueberblick','Überblick'],['scoring','Scoring'],['doppel','Doppel'],['checkout','Checkout'],['phasen','Spielphasen'],['genau','Genauigkeit'],['entwicklung','Entwicklung'],['training','Trainingsanteile'],['match','Training und Match'],['setups','Dart-Setups']];
-export const ZEITRAEUME=[['einheit','Letzte Einheit'],['7','7 Tage'],['30','30 Tage'],['90','90 Tage'],['programm','Aktuelles Programm'],['alles','Alles']];
+export const ZEITRAEUME=[['einheit','Letzte Einheit'],['7','7 Tage'],['30','30 Tage'],['90','90 Tage'],['365','1 Jahr'],['programm','Aktuelles Programm'],['alles','Alles']];
 const z=(n,d=1)=>n==null||!Number.isFinite(n)?'–':(Math.round(n*10**d)/10**d).toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d}),pz=(n,d=0)=>n==null?'–':z(n,d)+' %',feld=f=>f==='DB'?'Bull 50':f==='SB'?'Bull 25':f;
 const mm=n=>n==null?'–':z(n,n<10?1:0)+' mm',mz=(n,e,m)=>n.toLocaleString('de-DE')+' '+(n===1?e:m);
 export function leistungAnsicht({esc,btn,nav,card,CH,BA,choices}){
