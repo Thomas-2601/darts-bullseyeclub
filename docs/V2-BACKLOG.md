@@ -88,6 +88,8 @@ Fehlgeschlagene Punkte gibt es derzeit keine.
 | B8 | **Bezeichnung von Außenwürfen bei Autodarts** nach B1 festhalten und die Erkennung daran anpassen | sichere Sektoren | mittel | klein | B1 | `aussenwurf.mjs`, `autodarts-source.mjs` | die echte Bezeichnung steht als Prüfung im Projekt |
 | B9 | **Schwellen mit echten Trainingsdaten prüfen:** 30 Positionen, 90 Darts je Ziel, 5 Punkte je 14 Tage | passende Empfehlungen | mittel | klein, nach einigen Wochen Training | echte Daten auf dem Rechner von Thomas | `training-evidence.mjs`, `scoring.mjs`, `gewichtung.mjs` | Schwellen bestätigt oder begründet geändert |
 | B10 | **Große Bestände weiter beschleunigen:** erster Aufruf des Leistungscenters 0,7 s bei 7.500 Würfen | flüssigere Bedienung | niedrig | mittel | – | `leistung-daten.mjs`, `entwicklung.mjs` | unter 0,3 s bei 7.500 Würfen |
+| B11 | **Bestenliste für Spiele außer X01:** Cricket, Killer und Partyspiele stehen nur in der Liste der letzten Spiele, ohne Siege und Bestwerte je Person | Anreiz für Runden mit Freunden | mittel | mittel | – | `app.mjs`, `modes.mjs` | Siege, Spiele und Bestwert je Spiel und Person, nur aus gespeicherten Spielen |
+| B12 | **Partyspiele am echten Board** einmal durchspielen, vor allem Golf (Doppel beendet das Loch) und Gotcha (Überwerfen) | bisher nur simuliertes Autodarts | mittel | ein Abend am Board | Board | – | je eine Partie ohne falschen oder fehlenden Dart |
 
 ## Ideen aus anderen Autodarts-Projekten (gesichtet am 01.01.2027)
 Nur Ideen und öffentliche Spielregeln, kein fremder Code. HomeDarts steht unter AGPL-3.0, Tools for Autodarts unter CC BY-NC 4.0, mehrere andere nennen keine Lizenz.
@@ -116,3 +118,6 @@ Nur Ideen und öffentliche Spielregeln, kein fremder Code. HomeDarts steht unter
 
 - Fällt Autodarts länger als 2,5 s aus und stecken danach weniger Darts am selben Platz, fragt die App. Vorher hat sie den neuen Wurf für den alten gehalten.
 - Es bleibt ein Restfall: Alle Darts werden im Ausfall gezogen und danach gleich viele wieder höchstens 3 mm neben die alten geworfen. Das ist vom alten Stand nicht zu unterscheiden und sehr unwahrscheinlich.
+
+## Bekannte Grenze beim Zurückgehen
+- Versionen vor 2.3.0 kennen die Partyspiele nicht. Geprüft am 01.01.2027: 2.2.0 lehnt ein gespeichertes Partyspiel beim Einlesen einer Sicherung ab.
