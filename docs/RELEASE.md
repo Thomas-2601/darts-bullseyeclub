@@ -58,7 +58,7 @@ Grundlage ist der oberste Abschnitt in `CHANGELOG.md`:
 
 ## Probelauf
 
-`npm run release:probe` spielt alles in `release/probe` durch: Kopie des Projekts, Vorbereitung, Veröffentlichung in ein nachgebautes GitHub, dann ein echtes Update. Dafür wird die letzte veröffentlichte Version als „BullseyeClub Probe“ installiert, mit eigener Kennung, eigenem Datenordner und eigenen Ports, ohne sichtbares Fenster. Sie findet das Update, lädt es, prüft die Signatur, installiert still und startet neu. Danach werden die Daten verglichen. Dann kommt der Rückweg: die alte Version darüber, Bestand öffnen und den „Stand vor Version 2.0“ einlesen. Zum Schluss wird die Probefassung entfernt.
+`npm run release:probe` spielt alles in `release/probe` durch: Kopie des Projekts, Vorbereitung, Veröffentlichung in ein nachgebautes GitHub, dann ein echtes Update. Dafür wird die letzte veröffentlichte Version als „BullseyeClub Probe“ installiert, mit eigener Kennung, eigenem Datenordner und eigenen Ports, ohne sichtbares Fenster. Sie findet das Update, lädt es, prüft die Signatur, installiert still und startet neu. Danach werden die Daten verglichen. Dann kommt der Rückweg: die alte Version darüber, Bestand öffnen und eine Vollsicherung einlesen (beim Wechsel von 1.18 den „Stand vor Version 2.0“). Zum Schluss wird die Probefassung entfernt.
 
 **Grenzen des Probelaufs**
 - Das echte GitHub ist nicht beteiligt. Rechte, Netzausfälle und Laufzeiten dort zeigt erst das erste echte Release.
