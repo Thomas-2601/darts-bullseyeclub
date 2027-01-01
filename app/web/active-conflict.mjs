@@ -8,7 +8,7 @@ export class ActiveConflict extends Error {
 export function requireIdle(db){if(db.active)throw new ActiveConflict();}
 export function activeSummary(a){
  if(!a)throw Error('Keine laufende Einheit');
- if(a.kind==='training'){const r=M.evaluate(a.session);return {title:M.MODES[a.session.mode],detail:r.darts+' Darts · '+r.score+' Score',finished:r.done};}
+ if(a.kind==='training'){const r=M.evaluate(a.session);if(a.einwerfen)return {title:'Einwerfen',detail:'Danach '+M.uebungsName(a.einwerfen.danach.mode,a.einwerfen.danach.options),finished:false};return {title:M.uebungsName(a.session.mode,a.session.config),detail:r.darts+' Darts · '+r.score+' Score',finished:r.done};}
  if(a.kind==='match'){const m=S.replay(a);return {title:'X01 · '+m.config.mode,detail:'Set '+m.setNo+' · Leg '+m.legNo+' · '+m.players.map(p=>p.name+': '+p.remaining).join(' / '),finished:m.finished};}
  if(a.kind==='team'){const m=T.teamView(a).match;return {title:'Doppel · '+m.config.mode,detail:'Leg '+m.legNo+' · '+m.players.map(p=>p.name+': '+p.remaining).join(' / '),finished:m.finished};}
  if(a.kind==='mode'){const m=V.replayMode(a);return {title:V.GAMES[a.game][0],detail:m.players.map(p=>p.name).join(' / ')+' · '+m.log.length+' Darts',finished:m.finished};}
@@ -20,6 +20,7 @@ export function finishActive(db,endedAt){
  if(a.kind==='mode')return V.finishMode(db,endedAt);
  if(a.kind==='team')return T.finishTeam(db,endedAt);
  if(a.kind!=='training')throw Error('Unbekannte Einheit');
+ if(a.einwerfen)throw Error('Einwerfen wird nicht gespeichert.');
  let next=M.appendTraining(db,a.session,endedAt);
  if(a.programLink&&a.followupLink)throw Error('Training mehrfach zugeordnet');
  if(a.programLink){

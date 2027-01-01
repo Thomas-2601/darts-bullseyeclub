@@ -25,7 +25,7 @@ export function lage(a){
  if(!a)return null;
  if(a.kind==='training'){
   const r=M.evaluate(a.session);
-  return {art:'training',id:a.session.id,fertig:r.done,spielerId:a.session.playerId,name:'',bot:false,zug:0,darts:r.darts,rest:null,ziel:trainingsZiel(r),spiel:a.session.mode,
+  return {art:'training',id:a.session.id,fertig:r.done,spielerId:a.session.playerId,name:'',bot:false,zug:0,darts:r.darts,rest:null,ziel:trainingsZiel(r),spiel:a.einwerfen?'einwerfen':a.session.mode,
    eintraege:a.session.events.map((e,i)=>({aktion:i,zug:0,nr:i+1,spielerId:a.session.playerId,hit:e.hit,ref:null}))};
  }
  const eintraege=[];let vorher=0;

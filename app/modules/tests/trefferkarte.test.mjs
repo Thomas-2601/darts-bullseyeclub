@@ -38,6 +38,21 @@ test('Ausschnitt: normale Außenwürfe sind ganz sichtbar, extreme machen die An
  const z=M.ausschnitt([{x:0,y:160},{x:0,y:-160}],{zoom:'feld',ziel:'D20'});assert.equal(z.cy,166);assert.equal(z.fern.length,1);
 });
 test('Dichte zählt jede Stelle, auch bei 1000 Darts und außerhalb der Scheibe',()=>{const l=Array.from({length:1000},(_,i)=>w('MISS',i%40-20,180+i%50)),d=M.dichte(l);assert.equal(d.n,1000);assert.equal(d.zellen.reduce((a,z)=>a+z.n,0),1000);assert.equal(Math.max(...d.zellen.map(z=>z.wert)),1);});
+const streu=(n,mx,my,sd)=>{let s=11;const r=()=>(s=s*16807%2147483647)/2147483647,g=()=>Math.sqrt(-2*Math.log(r()))*Math.cos(2*Math.PI*r());return Array.from({length:n},()=>{const x=mx+sd*g(),y=my+sd*g();return w(Math.hypot(x,y)>170?'MISS':'S20',x,y);});};
+// Liegt der Punkt innerhalb der Linien? Gerade-ungerade-Regel wie beim Zeichnen
+const drin=(ringe,x,y)=>ringe.reduce((n,r)=>n+r.reduce((m,[x1,y1],i)=>{const [x2,y2]=r[(i+1)%r.length];return m+((y1>y)!==(y2>y)&&x<(x2-x1)*(y-y1)/(y2-y1)+x1?1:0);},0),0)%2===1;
+test('Heatmap: jede Fläche enthält wirklich so viele Darts wie angegeben und liegt in der nächstgrößeren',()=>{
+ for(const l of [streu(100,14,88,42),streu(1000,0,0,60),[...streu(40,0,103,9),...streu(40,0,-103,9)]]){
+  const h=M.heatFlaechen(l);assert.equal(h.stufen.length,10);assert.equal(h.stufen[0].n+h.einzeln.length,l.length,'kein Dart fehlt');
+  for(const [i,s] of h.stufen.entries()){assert.ok(s.n>=s.anteil*l.length-1e-9);const g=l.filter(x=>drin(s.ringe,x.pos.x,x.pos.y)).length;assert.ok(Math.abs(g-s.n)<=Math.max(2,.03*l.length),s.anteil+': '+g+' statt '+s.n);if(i)assert.ok(s.n<=h.stufen[i-1].n);for(const r of s.ringe){const [a,b]=[r[0],r.at(-1)];assert.ok(Math.hypot(a[0]-b[0],a[1]-b[1])<6,'Linie ist geschlossen');}}
+ }
+ assert.equal(M.heatFlaechen([...streu(40,0,103,9),...streu(40,0,-103,9)]).stufen.find(s=>s.anteil===.5).ringe.length,2,'zwei Gruppen bleiben zwei Flächen');
+});
+test('Heatmap: dichteste Stelle, Ausreißer und zu wenige Darts',()=>{
+ const h=M.heatFlaechen(streu(200,0,130,8));assert.ok(Math.hypot(h.spitze.x,h.spitze.y-130)<8);assert.deepEqual([h.spitze.zahl,h.spitze.ring],[20,'aussen']);assert.ok(h.spitze.n>150);
+ const weit=w('MISS',900,0);assert.ok(M.heatFlaechen([...streu(100,0,130,8),weit]).einzeln.includes(weit));
+ assert.equal(M.heatFlaechen(streu(9,0,0,5)),null);assert.equal(M.heatFlaechen([]),null);assert.ok(M.heatFlaechen(Array.from({length:12},()=>w('T20',0,103))).stufen[0].n===12,'alle auf einer Stelle');
+});
 test('30, 100, 300 und 1000 Darts: Summen stimmen in jeder Sicht überein',()=>{for(const n of [30,100,300,1000]){const l=Array.from({length:n},(_,i)=>lang[i%120]),k=M.kartenKennzahlen(l);assert.equal(k.n,n);assert.equal(k.treffer+k.kante.n+k.kante.ohnePosition,k.versuche);assert.equal(k.kante.klassen.reduce((a,x)=>a+x.n,0),k.kante.n);assert.equal(k.aussen.sektoren.reduce((a,x)=>a+x.n,0),k.aussen.mitSektor);}});
 test('Ausschnitt um das Ziel: jeder nahe Wurf sichtbar, so groß wie möglich, bei weiter Streuung die ganze Scheibe',()=>{
  const eng=M.ausschnitt([{x:5,y:170},{x:-40,y:200}],{zoom:'ziel',ziel:'D20'});assert.equal(eng.fern.length,0);assert.ok(eng.halb>=50&&eng.halb<60);assert.equal(eng.cy,166);

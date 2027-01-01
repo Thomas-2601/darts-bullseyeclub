@@ -812,6 +812,22 @@ body[data-page="play"] main>header{margin-bottom:14px}
 .tk:fullscreen{overflow:auto;background:var(--bg);padding:24px}.tk:fullscreen .tk-svg{max-width:min(100%,82vh)}
 .gv-fern{fill:var(--bad);stroke:var(--text);stroke-width:1}
 .einheit-karte .ad-board{max-width:460px}.tk-voll{margin:10px 0}.tk-export{position:fixed;left:-3000px;top:0;width:1200px}.tk-export .tk-svg{width:1200px;max-width:none}
+/* Heatmap: eine Farbe, von dunkel nach hell. --t ist die Dichte von 0 bis 100 %. */
+.tk-heat path{fill:color-mix(in srgb,color-mix(in srgb,var(--accent) calc(18% + 1.15*var(--t)),var(--surface-deep)),var(--text) calc(1.8*var(--t) - 125%));stroke:none}
+.tk-linie{fill:none;stroke:var(--text);stroke-width:calc(.7px*var(--e,1));opacity:.3;pointer-events:none}.tk-e,.tk-legende .tk-einzeln{fill:color-mix(in srgb,var(--accent) 60%,var(--text));background:color-mix(in srgb,var(--accent) 60%,var(--text))}.tk-e{stroke:var(--surface-deep);stroke-width:calc(.8px*var(--e,1))}
+.tk-legende .tk-skala{width:84px;height:12px;border-radius:6px;margin:0 8px;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 18%,var(--surface-deep)),var(--accent) 72%,color-mix(in srgb,var(--accent) 45%,var(--text)))}
+.tk-legende .tk-strich{width:22px;height:0;border-radius:0;border-top:2px dashed var(--text);vertical-align:4px}.tk-legende .tk-einzeln{width:8px;height:8px;vertical-align:1px}
+/* Auswertung einer Einheit */
+.ea-paar{gap:16px}.ea-paar figure{margin:0;min-width:0}.ea-paar figcaption{font-weight:650;margin:0 0 8px}.ea-satz{margin:0 0 12px;line-height:1.5;max-width:70ch}
+.ea-felder{list-style:none;margin:0;padding:0;display:grid;gap:2px;font-variant-numeric:tabular-nums}
+.ea-felder li{display:grid;grid-template-columns:96px minmax(60px,1fr) 108px;gap:2px 12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}.ea-felder li:last-child{border-bottom:0}
+.ea-felder li>b{font-size:18px}.ea-felder small{grid-column:2/-1;color:var(--muted)}.ea-felder small:empty{display:none}.ea-n{text-align:right;color:var(--muted)}.ea-n b{color:var(--text)}
+.ea-balken{height:10px;border-radius:5px;background:var(--surface-deep);overflow:hidden}.ea-balken i{display:block;height:100%;border-radius:5px;background:var(--series-2)}.ea-felder .ziel .ea-balken i{background:var(--accent)}
+.ea-marke{font-size:12px;font-weight:650;color:var(--accent);margin-left:8px}
+.sp-lob{margin:0;padding:12px 16px;border-radius:12px;background:var(--accent-soft);border:1px solid var(--accent);font-size:22px;font-weight:700}.v-tv .sp-lob{font-size:clamp(28px,4vw,56px)}
+.einwurf-frage{border:2px solid var(--accent)}.einwurf-frage h2{margin-top:0}.dartzahl{margin:12px 0}
+.tk-mehr{width:100%;max-width:none}.ea-ganz{margin-top:12px;width:100%;max-width:none}.ea-ganz>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--accent)}
+.spiel.fertig .sp-links{position:static}
 /* Leistungsansicht */
 .ls-tabs{margin-bottom:14px}.ls-kopf{align-items:end;gap:18px}.ls-kopf label{max-width:240px}.ls-kopf p{margin:0 0 10px}
 .ls-raster{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:26px 30px}.ls-raster.klein{margin-bottom:18px}

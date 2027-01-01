@@ -1,3 +1,15 @@
+# Unveröffentlicht
+- Training: Nach dem letzten Dart bleibt alles stehen. Du siehst Trefferkarte, Heatmap, Streuung, Tendenz und wie oft du welche Zahl getroffen hast.
+- Vergleich mit deinen früheren Einheiten derselben Aufgabe: besser, schwächer oder normale Schwankung. Dazu Anfang, Mitte und Ende der Einheit.
+- Die Ansicht „Analyse“ zeigt das schon während der Übung.
+- Drei Treffer hintereinander: „Gut gemacht!“, bei sechs und neun entsprechend mehr. Mit eingeschalteter Ansage auch gesprochen.
+- Vor der ersten Übung fragt die App, ob du schon eingeworfen bist. Darts beim Einwerfen zählen nirgends mit.
+- „100 Darts auf 20“ geht jetzt auch mit 30, 60 oder einer eigenen Zahl. Mittendrin kannst du aufhören und das Geworfene werten. Bisher wurde die Eingabe übergangen.
+- Trefferbild: Übungen auf eine ganze Zahl wie die 20 haben jetzt Quote, Abstand und Streuung. Bisher blieb die Seite „Zielgenauigkeit“ dort leer.
+- Heatmap neu: weiche Übergänge statt Kästchen, Zahlen und Felder bleiben lesbar. Eine Linie zeigt, wo die Hälfte deiner Darts steckt, daneben steht die dichteste Stelle in Worten.
+- Jede Übung erklärt vor dem Start in einem Satz, worum es geht.
+- Korrigieren: Tippst du gleich nach dem Schließen den nächsten Dart an, bleibt der Dialog jetzt offen. Vereinzelt ging er sofort wieder zu.
+
 # 2.0.0 – 27.12.2026
 - Autodarts: Würfe gehen bei kurzen Ausfällen nicht mehr verloren. Ist etwas unklar, fragt die App nach, statt zu raten. Die Frage übersteht auch einen Neustart.
 - Wurfarchiv ohne Obergrenze im großen Speicher des Programms, als Datei sicherbar.

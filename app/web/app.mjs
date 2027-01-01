@@ -8,6 +8,7 @@ import {coachAnsicht,aufgabeText} from './coach-ansicht.mjs';
 import {spielModell,spielHtml,ansichtSchluessel} from './spiel-ansicht.mjs';
 import {berichtAnsicht} from './bericht-ansicht.mjs';
 import {trefferkarteAnsicht,TK_START} from './trefferkarte-ansicht.mjs';
+import {einheitAnsicht} from './einheit-ansicht.mjs';
 import {leistungAnsicht,LEISTUNG_TABS} from './leistung-ansicht.mjs';
 import {leistungDaten,uebungStart} from './leistung-daten.mjs';
 import {CHANGELOG} from './changelog-data.mjs';
@@ -169,6 +170,7 @@ function go(p){ if(p!=='active')cancelLive();if(p!=='lab')stopLocalCamera(); clo
 function active(){A.requireIdle(db);}
 const NUMW={180:'Einhundertachtzig',0:'Null'};
 function announce(prev,next){
+ if(speechOn&&next?.kind==='training'&&prev?.kind==='training'&&!next.einwerfen&&next.session.events.length>prev.session.events.length){const n=M.trefferSerie(next.session);if(n&&n%3===0)speak(M.lobText(n),{rate:1.16,pitch:1.6});return;}
  if(!speechOn||next?.kind!=='match')return;
  try{
   const a=prev?.kind==='match'?S.replay(prev):null,b=S.replay(next),n0=a?a.visits.length:0;
@@ -220,7 +222,7 @@ function menueZeigen(){
 function laufendText(){
  const x=db.active;if(!x)return '';
  try{
-  if(x.kind==='training'){const r=M.evaluate(x.session);return M.MODES[x.session.mode]+(x.session.config?.target?' · '+x.session.config.target:'')+' · '+r.darts+' Darts geworfen';}
+  if(x.kind==='training'){const r=M.evaluate(x.session);if(x.einwerfen)return 'Einwerfen · '+r.darts+' Darts geworfen';return sessionTitle(x.session)+(typeof x.session.config?.target==='string'?' · '+x.session.config.target:'')+' · '+r.darts+' Darts geworfen';}
   const l=W.lage(x);
   if(l.namen&&l.reste)return (x.kind==='mode'?V.GAMES[x.game][0]+': ':'')+l.namen.map((n,i)=>n+' '+(l.reste[i]??'')).join(' – ')+(l.name&&!l.fertig?' · '+l.name+' ist dran':'');
   return (x.kind==='mode'?V.GAMES[x.game][0]:'Doppel')+(l.name?' · '+l.name+' ist dran':'');
@@ -707,7 +709,7 @@ function bullApply(a,m,winner,why){
 }
 // ---- Laufendes Spiel: Spielstand aus spiel-ansicht.mjs, daneben Eingabe oder Auswertung ----
 const BA=berichtAnsicht({esc,btn,card,CH});
-const TK=trefferkarteAnsicht({esc,btn,card,CH,choices}),LS=leistungAnsicht({esc,btn,nav,card,CH,BA,choices});
+const TK=trefferkarteAnsicht({esc,btn,card,CH,choices}),EA=einheitAnsicht({esc,card,CH,TK,TK_START}),LS=leistungAnsicht({esc,btn,nav,card,CH,BA,choices});
 let berichtLeg=null,berichtSchritt=null;
 const berichtNeu=()=>{berichtLeg=null;berichtSchritt=null;};
 // Gespeicherte Partie zum Matchbericht: freies Spiel oder Partie aus Liga und Pokal
@@ -775,7 +777,7 @@ function modeView(a){
 }
 // ---- Trefferkarte ----
 let tk={...TK_START,filter:{...TK_START.filter}},tkCache=null,tkTimer=null;
-const karteLaufend=()=>{const x=db.active;if(x?.kind==='match'&&S.replay(x).log.length)return {partien:[{id:x.id,date:S.now(),playerIds:x.playerIds,record:E.toRecord(S.replay(x)),positions:x.positions??[]}]};if(x?.kind==='training'&&x.session.events.length)return {training:[{...x.session,endedAt:S.now()}]};return {};};
+const karteLaufend=()=>{const x=db.active;if(x?.kind==='match'&&S.replay(x).log.length)return {partien:[{id:x.id,date:S.now(),playerIds:x.playerIds,record:E.toRecord(S.replay(x)),positions:x.positions??[]}]};if(x?.kind==='training'&&!x.einwerfen&&x.session.events.length)return {training:[{...x.session,endedAt:S.now()}]};return {};};
 // Alle Würfe eines Spielers einschließlich der laufenden Einheit. Die laufende zählt nur hier, nicht in den Statistiken.
 function karteDaten(){
  const leute=[db.profile,...db.friends],wer=leute.some(p=>p.id===tk.spieler)?tk.spieler:db.profile.id,rev=coachWuerfe(),key=[db.matches,db.trainingSessionsV1,db.active,wer,rev?.length,rev?.at(-1),tk.tage,tk.quelle,heuteTag()];
@@ -800,8 +802,44 @@ const einheitZeilen=id=>W.archivAnwenden(archiv?.rows()??[],W.eingang(db).archiv
 const einheitWuerfe=s=>M.wurfliste({training:[{...s,endedAt:s.endedAt??S.now()}],wuerfe:einheitZeilen(s.id).filter(r=>!r.zurueck)},{playerId:s.playerId,asOf:S.now()}).wuerfe;
 // Trefferkarte und Vollständigkeit einer Übung: alle Darts der Einheit, auch nach einem Neustart der App
 function einheitKarte(s,{gross=false}={}){
- const l=einheitWuerfe(s),orte=l.filter(w=>w.pos),ziel=typeof s.config.target==='string'?s.config.target:null,b=TK.bild(l,{st:{...TK_START,zoom:'auto',nummern:orte.length<=12},ziel,k:M.kartenKennzahlen(l),art:'karte'}),v=M.vollstaendigkeit({darts:s.events,zeilen:einheitZeilen(s.id),dargestellt:b.gezeigt});
+ const l=einheitWuerfe(s),orte=l.filter(w=>w.pos),ziel=s.config.target!=null?String(s.config.target):null,b=TK.bild(l,{st:{...TK_START,zoom:'auto',nummern:orte.length<=12},ziel,k:M.kartenKennzahlen(l),art:'karte'}),v=M.vollstaendigkeit({darts:s.events,zeilen:einheitZeilen(s.id),dargestellt:b.gezeigt});
  return (orte.length?'<div class="ad-board'+(gross?' big':'')+' zoomable" title="Anklicken zum Vergrößern">'+b.svg+'<small class="muted">'+b.gezeigt+' von '+l.length+' Darts sichtbar'+(b.fern?', '+b.fern+' weiter draußen':'')+(l.length-orte.length?', '+(l.length-orte.length)+' ohne Position':'')+'</small></div>':'')+TK.vollstaendig(v);
+}
+// Vollständige Auswertung einer Einheit, während des Werfens und danach. Verglichen wird mit früheren Einheiten derselben Aufgabe.
+let eaCache=null;
+function auswertung(s){
+ const key=[s,db.trainingSessionsV1,db.trainingPrograms,archiv?.rows(),W.eingang(db).archiv,db.profile.id];
+ if(!eaCache?.key.every((x,i)=>x===key[i])){
+  const ohne=new Set(M.einwerfenIds(eigenePlaene())),je=new Map(),wuerfe=einheitWuerfe(s);for(const w of bestand().wuerfe)if(w.quelle==='training')(je.get(w.partie)??je.set(w.partie,[]).get(w.partie)).push(w);
+  eaCache={key,wuerfe,d:M.einheitAuswertung(s,wuerfe,(db.trainingSessionsV1??[]).filter(x=>x.playerId===s.playerId&&!ohne.has(x.id)).map(session=>({session,wuerfe:je.get(session.id)??[]})))};
+ }
+ return eaCache;
+}
+// ---- Einwerfen: Darts davor, die nirgends zählen ----
+const EINWERFEN_PAUSE_MS=45*60000,EINWERFEN_FRAGE_BIS=9;
+const zuletztGespielt=()=>Math.max(0,...(db.trainingSessionsV1??[]).filter(s=>s.playerId===db.profile.id).map(s=>Date.parse(s.endedAt)||0),...[...(db.matches??[]),...(db.modeMatches??[]),...(db.teamMatches??[])].filter(m=>m.playerIds?.includes(db.profile.id)).map(m=>Date.parse(m.date)||0));
+const planEinwerfen=a=>!!a.programLink&&!!eigenePlaene().find(p=>p.id===a.programLink.programId)?.sessions.some(s=>s.blocks.some(b=>b.id===a.programLink.blockId&&b.zweck==='einwerfen'));
+/** Gefragt wird am Anfang einer Übung, wenn in den letzten 45 Minuten nichts gespielt wurde. */
+function fragtEinwerfen(a,r){return !ZUSCHAUER&&a.kind==='training'&&!a.einwerfen&&!a.eingeworfen&&!r.done&&r.darts<=EINWERFEN_FRAGE_BIS&&!planEinwerfen(a)&&Date.now()-zuletztGespielt()>EINWERFEN_PAUSE_MS;}
+function einwurfFrage(r){
+ const n=r.darts;return '<section class="card einwurf-frage" aria-labelledby="einwurf-titel"><h2 id="einwurf-titel">'+(n?(n===1?'Zählt dein erster Dart schon?':'Zählen deine ersten '+n+' Darts schon?'):'Bist du schon eingeworfen?')+'</h2><p>'+(n?'Waren sie zum Einwerfen, nimmt die App sie heraus und die Übung beginnt danach bei null.':'Darts beim Einwerfen zählen nicht, weder in der Übung noch in deinen Statistiken.')+'</p><div class="row">'+btn('einwerfen-ja',n?'Ja, sie zählen':'Ja, direkt starten','primary')+btn('einwerfen-nein',n?'Nein, das war Einwerfen':'Nein, erst einwerfen')+'</div></section>';
+}
+function starteEinwerfen(a){
+ const {mode,config}=a.session;if(a.session.events.length)updateActive({...a,session:{...a.session,events:[]}}); // nimmt sie auch aus dem Trefferbild
+ adTrail=[];updateActive({...db.active,einwerfen:{danach:{mode,options:{...config}}},session:M.createSession('count-up',{id:S.id(),playerId:a.session.playerId,seed:S.seed(),startedAt:S.now(),options:{rounds:100}})});
+}
+function einwerfenFertig(a){
+ const {einwerfen,...rest}=a,{mode,options}=einwerfen.danach;adTrail=[];updateActive({...rest,eingeworfen:true,session:M.createSession(mode,{id:S.id(),playerId:a.session.playerId,seed:S.seed(),startedAt:S.now(),options})});
+}
+function einwerfenAnsicht(a,t){
+ const d=a.einwerfen.danach,s=a.session,l=einheitWuerfe(s),orte=l.filter(w=>w.pos);
+ return seite(t,{unten:card('Wirf dich locker ein','<p>Zum Beispiel drei Aufnahmen auf die 20 und drei auf dein Ziel. Nichts davon wird gespeichert oder gewertet.</p>'+btn('einwerfen-fertig','Eingeworfen: '+M.uebungsName(d.mode,d.options)+' starten','primary gross')),neben:(adOn?'':card('Treffer eingeben',keypad()))+(orte.length?card('Trefferbild vom Einwerfen',TK.bild(l,{st:{...TK_START,zoom:'scheibe'},art:'karte'}).svg):'')+fixPanel(a)});
+}
+// Früher aufhören: Übungen mit festem Ziel und Dartzahl lassen sich an jeder Stelle werten. Aus 100 geplanten werden dann zum Beispiel 60.
+const kuerzbar=a=>!a.programLink&&!a.followupLink&&(a.session.mode==='segment'||/^100-/.test(a.session.mode));
+function beendeFrueher(a){
+ const s=a.session,n=s.events.length;if(!kuerzbar(a)||n<9||n>=s.config.limit)throw Error('Diese Übung lässt sich hier nicht vorzeitig werten.');
+ updateActive({...a,geplant:{mode:s.mode,config:s.config},session:{...s,mode:'segment',config:{limit:n,target:s.config.target}}});
 }
 // ---- Leistungsansicht ----
 let ls={tab:'ueberblick',zeit:'30',doppel:'D20'},lsAlles=null,lsCache=null;
@@ -976,11 +1014,12 @@ function coachKarte(){
  return CA.ohnePlan(v,k);
 }
 const uebungsKarten=()=>CA.uebersicht(coachDaten(coachWochen),{wochen:coachWochen,alle:uebungenAlle});
+const ganzeAuswertung=s=>{const {d,wuerfe}=auswertung(s);return '<details class="ea-ganz"><summary>Ganze Auswertung</summary><div class="bericht">'+EA.bilder(d,wuerfe)+EA.tendenz(d)+EA.felder(d)+EA.verlauf(d)+'</div></details>';};
 function abschlussKarte(){
  if(!letzteEinheit)return '';const s=(db.trainingSessionsV1??[]).find(x=>x.id===letzteEinheit.id&&x.playerId===db.profile.id);if(!s)return '';
  const mass=M.uebungsMass(s,M.evaluate(s));if(!mass.nenner)return '';
  const ohne=new Set(M.einwerfenIds(eigenePlaene())),frueher=(db.trainingSessionsV1??[]).filter(x=>x.playerId===db.profile.id&&x.id!==s.id&&!ohne.has(x.id)&&Date.parse(x.endedAt)<Date.parse(s.endedAt)&&Date.parse(x.endedAt)>=Date.parse(s.endedAt)-28*864e5).map(x=>M.uebungsMass(x,M.evaluate(x))).filter(x=>x.key===mass.key&&x.nenner),n=frueher.reduce((a,x)=>a+x.nenner,0),st=planStand();
- return CA.abschluss({session:s,mass,vorher:n?(mass.einheit==='%'?100:1)*frueher.reduce((a,x)=>a+x.zaehler,0)/n:null,kennzahl:coachDaten().uebungen.find(u=>u.key===mass.key),naechste:st&&!st.program.pause?st.naechste:null,planGrund:letzteEinheit.planGrund,auftrag:auftragErgebnis(s,mass),karte:einheitKarte(s)+btn('tk-einheit:'+s.id,'Trefferbild auswerten','quiet'),heute:heuteTag()});
+ return CA.abschluss({session:s,mass,vorher:n?(mass.einheit==='%'?100:1)*frueher.reduce((a,x)=>a+x.zaehler,0)/n:null,kennzahl:coachDaten().uebungen.find(u=>u.key===mass.key),naechste:st&&!st.program.pause?st.naechste:null,planGrund:letzteEinheit.planGrund,auftrag:auftragErgebnis(s,mass),karte:einheitKarte(s)+btn('tk-einheit:'+s.id,'Trefferbild auswerten','quiet')+ganzeAuswertung(s),heute:heuteTag()});
 }
 // Was die gerade beendete Einheit für den Auftrag bedeutet: Messwerte dieser einen Einheit, Stand seit dem Start, neuer oder beendeter Auftrag.
 function auftragErgebnis(s,mass){
@@ -1004,14 +1043,17 @@ function openPlanStep(mode){
  return null;
 }
 const TRAINING_WAHL={wechsel:{name:'Ziel wechselt',werte:[['aufnahme','mit jeder Aufnahme'],['dart','mit jedem Dart']]},ring:{name:'Ziel',werte:[['triple','Triple'],['sektor','Ganze Zahl']]}};
+const uebungsRegel=(mode,c=null)=>mode==='segment'&&c?'Alle Darts auf '+(typeof c.target==='number'?(c.target===25?'das Bull. Bull 25 und Bull 50 zählen als Treffer.':'die '+c.target+'. Single, Doppel und Triple zählen als Treffer.'):TK.feldText(c.target)+'.'):M.ADVANCED_INFO[mode]?.rules??M.UEBUNG_REGEL[mode]??'';
 function configTraining(mode){
  const step=openPlanStep(mode);
  const stepNote=step?'<div class="notice">Passt zu deinem Trainingsplan (Termin '+esc(step.day)+'). <button data-action="plan-step:'+esc(step.program.id)+'|'+esc(step.block.id)+'">Als Plan-Schritt starten</button></div>':'';
  const s=M.createSession(mode,{id:'preview',playerId:db.profile.id,startedAt:S.now()});
- const fixed=['finish-170','finish-40','finish-32','pressure-9'].includes(mode);const options=Object.entries(s.config).filter(([k])=>!fixed||!['min','max'].includes(k)).map(([k,v])=>TRAINING_WAHL[k]?`<label>${esc(TRAINING_WAHL[k].name)}<select name="${k}">${choices(TRAINING_WAHL[k].werte,v)}</select></label>`:typeof v==='boolean'?`<label>${esc(k)}<select name="${k}"><option value="true" ${v?'selected':''}>Ja</option><option value="false" ${!v?'selected':''}>Nein</option></select></label>`:`<label>${esc(({limit:'Dartlimit',rounds:'Aufnahmen',target:'Ziel (z. B. D20)',min:'Rest von',max:'Rest bis',start:'Startrest',darts:'Darts je Aufgabe',attempts:'Aufgaben',pool:'Zielgruppe',targetScore:'Zielpunkte',tolerance:'Toleranz',threshold:'Mindestpunkte',step:'Zielschritt',goalPoints:'Punkteziel',hitsPerTarget:'Treffer je Ziel',segment:'Segment',streakGoal:'Serienziel',includeBull:'Bull einschließen',a:'Erste Zahl',b:'Zweite Zahl'})[k]??k)}<input name="${k}" value="${esc(v)}"></label>`).join('');
- $('#training-config').innerHTML=stepNote+card(M.MODES[mode],`${M.ADVANCED_INFO[mode]?'<p>'+esc(M.ADVANCED_INFO[mode].rules)+'</p>':''}<form id="training-form" data-mode="${mode}"><div class="form">${options}</div><button class="primary full" type="submit">Training starten</button></form>`);$('#training-config').scrollIntoView({block:'center'});
+ const fixed=['finish-170','finish-40','finish-32','pressure-9'].includes(mode);const options=Object.entries(s.config).filter(([k])=>(!fixed||!['min','max'].includes(k))&&!(k==='target'&&/^100-/.test(mode))).map(([k,v])=>TRAINING_WAHL[k]?`<label>${esc(TRAINING_WAHL[k].name)}<select name="${k}">${choices(TRAINING_WAHL[k].werte,v)}</select></label>`:typeof v==='boolean'?`<label>${esc(k)}<select name="${k}"><option value="true" ${v?'selected':''}>Ja</option><option value="false" ${!v?'selected':''}>Nein</option></select></label>`:`<label>${esc(({limit:'Anzahl Darts',rounds:'Aufnahmen',target:'Ziel (z. B. D20)',min:'Rest von',max:'Rest bis',start:'Startrest',darts:'Darts je Aufgabe',attempts:'Aufgaben',pool:'Zielgruppe',targetScore:'Zielpunkte',tolerance:'Toleranz',threshold:'Mindestpunkte',step:'Zielschritt',goalPoints:'Punkteziel',hitsPerTarget:'Treffer je Ziel',segment:'Segment',streakGoal:'Serienziel',includeBull:'Bull einschließen',a:'Erste Zahl',b:'Zweite Zahl'})[k]??k)}<input name="${k}" value="${esc(v)}"></label>`).join('');
+ $('#training-config').innerHTML=stepNote+card(M.MODES[mode],`<p>${esc(uebungsRegel(mode))}</p><form id="training-form" data-mode="${mode}"><div class="form">${options}</div>${s.config.limit&&(mode==='segment'||/^100-/.test(mode))?'<div class="row dartzahl" role="group" aria-label="Anzahl Darts">'+[30,60,100].map(n=>btn('dartzahl:'+n,n+' Darts','quiet','type="button"')).join('')+'</div>':''}<button class="primary full" type="submit">Training starten</button></form>`);$('#training-config').scrollIntoView({block:'center'});
 }
-function startTraining(mode,options={},link=null){active();adTrail=[];updateActive({kind:'training',...(link?{programLink:link}:{}),session:M.createSession(mode,{id:S.id(),playerId:db.profile.id,seed:S.seed(),startedAt:S.now(),options})});mult='S';go('active');}
+function startTraining(mode,options={},link=null){active();
+ if(/^100-/.test(mode)&&!link&&options.limit!=null&&options.limit!==100){options={target:+mode.slice(4),limit:options.limit};mode='segment';} // „60 Darts auf 20“: gleiche Aufgabe, andere Dartzahl
+ adTrail=[];updateActive({kind:'training',...(link?{programLink:link}:{}),session:M.createSession(mode,{id:S.id(),playerId:db.profile.id,seed:S.seed(),startedAt:S.now(),options})});mult='S';go('active');}
 const dartPts=h=>{try{return M.field(h).points;}catch(e){return 0;}};
 function chunkRounds(hits){const out=[];for(let i=0;i<hits.length;i+=3)out.push(hits.slice(i,i+3));return out;}
 function roundsList(rounds,title){
@@ -1077,7 +1119,8 @@ function korrBestaetigen(){
  updateActive(v.active);const t=(v.dart.spieler?v.dart.spieler+': ':'')+KO.klar(v.dart.hit)+' zu '+KO.klar(kor.hit)+' korrigiert.';korrZu();notice(t);stilleAb=Date.now();
 }
 document.addEventListener('cancel',e=>{if(e.target.id==='korrektur'){e.preventDefault();korrZu();}},true);
-document.addEventListener('close',e=>{if(e.target.id==='korrektur'&&kor)korrZu();},true);
+// Der Browser meldet „close“ verspätet. Ist der Dialog inzwischen für den nächsten Dart offen, gilt die alte Meldung nicht mehr.
+document.addEventListener('close',e=>{if(e.target.id==='korrektur'&&kor&&!e.target.open)korrZu();},true);
 document.addEventListener('input',e=>{if(e.target.id!=='kor-text'||!kor)return;const h=KO.leseFeld(e.target.value);if(h&&h!==kor.alt)korrWaehle(h);});
 document.addEventListener('keydown',e=>{if(!kor||e.target.id!=='kor-text'||e.key!=='Enter')return;e.preventDefault();const h=KO.leseFeld(e.target.value);if(h&&h===kor.hit)korrBestaetigen();else if(h)korrWaehle(h);});
 function fixPanel(x){
@@ -1278,7 +1321,7 @@ function missPanel(legs,chosen){
 // Läuft Autodarts nicht, kommt eine klare Meldung mit Startknopf. Freies Segmenttraining zeigt zusätzlich den Treffer-Zähler.
 function trainingTail(a,s,r){
  const letzter=esc(s.events.at(-1)?.hit??'–');
- if(r.done)return card('Training beendet',`<p>${r.darts} Darts · Score ${r.score}</p><div class="row">${btn('finish-training','Training speichern','primary')}${btn('undo','Korrigieren')}</div>`)+trainingStatsCard(s);
+ if(r.done)return card('Training beendet',`<p>${r.darts} Darts · Score ${r.score}</p><div class="row">${btn('finish-training','Training speichern','primary')}${a.geplant?btn('weiterwerfen','Doch bis '+a.geplant.config.limit+' weiterwerfen'):''}${btn('undo','Korrigieren')}</div>`);
  const korr=card('Korrigieren','<div class="row">'+btn('undo','Letzten Wurf korrigieren','primary')+'</div><small class="muted">Nur bis zum nächsten Dart möglich.</small>');
  if(adOn){
   const board=s.events.length?einheitKarte(s,{gross:true}):'<p class="muted">Warte auf den ersten Wurf mit Position.</p>';
@@ -1290,11 +1333,17 @@ function trainingTail(a,s,r){
  return offline+card('Treffer eingeben',keypad()+`<small>Letzter Treffer: ${letzter}</small>`)+trainingStatsCard(s)+adPanel(a);
 }
 // Titel der Challenge folgt der eingestellten Schwelle (Trainingsleiter startet 30+, 45+ … ).
-function sessionTitle(s){return s.mode==='ton-hunt'&&s.config?.threshold!=null?s.config.threshold+'+ Challenge':M.MODES[s.mode];}
+const sessionTitle=s=>M.uebungsName(s.mode,s.config);
 function trainingView(a){
- const s=a.session,r=M.evaluate(s),t=spielTeile(a,{titel:sessionTitle(s)});
+ const s=a.session,r=M.evaluate(s),t=spielTeile(a,{titel:sessionTitle(s)});if(a.einwerfen)return einwerfenAnsicht(a,t);
  const zusatz=(a.followupLink?'<p class="muted">Match-Nachtraining · '+followupLabels[a.followupLink.phase]+'</p>':'')+(r.targetScore!=null?'<p>Zielpunkte je Aufnahme: '+r.targetScore+'</p>':'')+(r.goalPoints!=null?'<p>Punkteziel: '+r.goalPoints+'</p>':'')+(r.requiredTargetHits!=null?'<p>Treffer am Ziel: '+r.targetHits+'/'+r.requiredTargetHits+'</p>':'')+(r.dartsLeft!=null&&!r.done?'<p>Darts übrig: '+r.dartsLeft+'</p>':''),auf=offenerAuftrag(),mitAuftrag=auf&&!r.done&&M.uebungsMass(s,r).key===auf.key;
- return seite(t,{unten:(mitAuftrag?CA.auftragLaeuft(auf):'')+(zusatz?card('',zusatz):''),neben:trainingTail(a,s,r)+(r.done?'':fixPanel(a)),fokus:r.done?trainingTail(a,s,r):'',analyse:r.done?'':trainingTail(a,s,r)});
+ const vor=(mitAuftrag?CA.auftragLaeuft(auf):'')+(zusatz?card('',zusatz):'');
+ if(r.done){
+  if(ZUSCHAUER)return seite(t);const {d,wuerfe}=auswertung(s);
+  return seite(t,{unten:vor+EA.bilder(d,wuerfe)+EA.verlauf(d),neben:trainingTail(a,s,r)+EA.tendenz(d)+EA.felder(d)+trainingStatsCard(s)});
+ }
+ const regel=r.darts?'':card('So geht’s','<p>'+esc(uebungsRegel(s.mode,s.config))+'</p>'),analyse=()=>{if(!r.darts)return trainingTail(a,s,r);const {d,wuerfe}=auswertung(s);return (adOn?'':card('Treffer eingeben',keypad()))+EA.bilder(d,wuerfe)+EA.tendenz(d)+EA.felder(d)+trainingStatsCard(s);};
+ return seite(fragtEinwerfen(a,r)?{...t,stand:einwurfFrage(r)+t.stand}:t,{unten:vor+regel,neben:trainingTail(a,s,r)+fixPanel(a),analyse:t.ansicht==='analyse'&&!ZUSCHAUER?analyse():'',extra:kuerzbar(a)&&r.darts>=9?'<div class="row">'+btn('frueher-beenden','Hier aufhören und '+r.darts+' Darts werten','quiet')+'</div>':''});
 }
 let knowTag='all',knowQ='';
 function knowCard(k){return '<article class="know"><small class="muted">'+esc(KN.TAGS[k.tag])+'</small><h3>'+esc(k.t)+'</h3><p><b>'+esc(k.s)+'</b></p><p class="muted">'+esc(k.x)+'</p></article>';}
@@ -2663,6 +2712,12 @@ function doAction(a){
  }
  if(k==='hit'||k==='bot'||k==='end'){if(!x)throw Error('Keine laufende Einheit');if(k==='hit'){ding(v);if(autoSingle)mult='S';}if(x.kind==='team'){updateActive(T.teamAction(x,k==='hit'?{type:'dart',hit:v}:{type:k}));}else if(x.kind==='mode'){if(k==='end')return;updateActive(V.modeAction(x,k==='hit'?{type:'dart',hit:v}:{type:k}));}else if(x.kind==='training'){if(k!=='hit')return;updateActive({...x,session:M.recordDart(x.session,v)});}else if(x.inputMode==='visit'&&k==='hit'){updateActive(I.addDraft(x,v,aim.trim().toUpperCase()||null));aim='';}else{updateActive(S.matchAction(x,k==='hit'?{type:'dart',hit:v,aim:aim.trim().toUpperCase()||null}:{type:k}));aim='';}return render();}
  if(k==='undo'){if(x.kind==='match'&&x.pendingVisit?.length)updateActive(I.removeDraft(x));else if(x.kind==='team')updateActive(T.undoTeam(x));else if(x.kind==='mode')updateActive(V.undoMode(x));else if(x.kind==='training')updateActive({...x,session:M.undoDart(x.session)});else updateActive(S.undoAction(x));return render();}
+ if(k==='einwerfen-ja'){if(x?.kind==='training')updateActive({...x,eingeworfen:true});return render();}
+ if(k==='einwerfen-nein'){if(x?.kind==='training'&&!x.einwerfen)starteEinwerfen(x);return render();}
+ if(k==='einwerfen-fertig'){if(x?.einwerfen)einwerfenFertig(x);return render();}
+ if(k==='frueher-beenden'){if(x?.kind==='training')beendeFrueher(x);return render();}
+ if(k==='weiterwerfen'){if(x?.geplant){const {geplant,...rest}=x;updateActive({...rest,session:{...x.session,mode:geplant.mode,config:geplant.config}});}return render();}
+ if(k==='dartzahl'){const e=document.querySelector('#training-form [name=limit]');if(e)e.value=v;return;}
  if(k==='discard-direct'){updateActive(null);go('home');return;}
  if(k==='discard'){if(confirm('Laufende Einheit wirklich verwerfen?'))doAction('discard-direct');return;}
  if(['finish-team','finish-mode','finish-match','finish-training'].includes(k)){

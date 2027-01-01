@@ -10,6 +10,16 @@ const freezeModes={
   'double-elimination':'Doppel-Elimination','target-switch':'Zielwechsel','scoring-consistency':'Konstanztraining'
 };
 export const MODES=Object.freeze({...freezeModes,...ADVANCED_MODES});
+/** Spielregel in einem Satz, für Übungen ohne Eintrag in ADVANCED_INFO. */
+export const UEBUNG_REGEL=Object.freeze({
+ '100-20':'Alle Darts auf die 20. Single, Doppel und Triple zählen als Treffer.','100-19':'Alle Darts auf die 19. Single, Doppel und Triple zählen als Treffer.','100-18':'Alle Darts auf die 18. Single, Doppel und Triple zählen als Treffer.',
+ segment:'Alle Darts auf ein Ziel, das du selbst wählst.','high-score':'Reines Scoring ohne festes Ziel: Hol in deinen Aufnahmen so viele Punkte wie möglich. Alles wird zusammengezählt.','count-up':'Reines Scoring ohne festes Ziel: Hol in deinen Aufnahmen so viele Punkte wie möglich. Alles wird zusammengezählt, genau wie bei High Score.',
+ 'double-clock':'Der Reihe nach von D1 bis D20, zum Schluss Bull 50. Weiter geht es erst nach einem Treffer.','triple-clock':'Der Reihe nach von T1 bis T20. Weiter geht es erst nach einem Treffer.',
+ 'checkout-121':'Du startest bei 121. Geschafft: Der nächste Rest ist höher. Nicht geschafft: Er ist niedriger.','checkout-random':'Ausgeloste Reste ausmachen, mit einem Doppel am Ende.',matchdart:'Ausgeloste Reste mit sehr wenigen Darts ausmachen.',
+ shanghai:'Runde 1 auf die 1, Runde 2 auf die 2 und so weiter. Single, Doppel und Triple in einer Aufnahme beenden die Übung sofort.','halve-it':'Neun feste Ziele, eins je Aufnahme. Triffst du es gar nicht, halbieren sich deine Punkte.','bobs-27':'Du startest mit 27 Punkten und wirfst je drei Darts auf D1 bis Bull. Treffer bringen den Wert des Doppels, eine Aufnahme ohne Treffer kostet ihn.',
+ 'double-elimination':'Jedes Doppel einmal treffen. Verfehlte kommen später noch einmal dran.','target-switch':'Nach jedem Dart ein neues, ausgelostes Ziel.','scoring-consistency':'Triff in jeder Aufnahme die Zielpunkte so genau wie möglich.'});
+/** Name mit gewählter Dartzahl: „60 Darts auf 20“. */
+export const uebungsName=(mode,c={})=>mode==='segment'&&typeof c.target==='number'?(c.limit??30)+' Darts auf '+(c.target===25?'Bull':c.target):mode==='ton-hunt'&&c.threshold!=null?c.threshold+'+ Challenge':MODES[mode];
 const bounded=(x,min,max,name)=>{if(!Number.isInteger(x)||x<min||x>max)throw new RangeError(name);return x;};
 const copy=x=>JSON.parse(JSON.stringify(x));
 const doubles=[...range(20).map(n=>'D'+n),'DB'];
