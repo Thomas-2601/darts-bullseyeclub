@@ -1,4 +1,4 @@
-# Unveröffentlicht
+# 2.1.0 – 01.01.2027
 - Training: Nach dem letzten Dart bleibt alles stehen. Du siehst Trefferkarte, Heatmap, Streuung, Tendenz und wie oft du welche Zahl getroffen hast.
 - Vergleich mit deinen früheren Einheiten derselben Aufgabe: besser, schwächer oder normale Schwankung. Dazu Anfang, Mitte und Ende der Einheit.
 - Die Ansicht „Analyse“ zeigt das schon während der Übung.
