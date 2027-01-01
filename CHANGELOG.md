@@ -1,4 +1,4 @@
-# Unveröffentlicht
+# 2.2.0 – 01.01.2027
 - Nach dem Spiel: Trefferkarte, Heatmap und wie oft du welche Zahl getroffen hast, für jeden Spieler einzeln. Auch in gespeicherten Partien und in der Ansicht „Analyse“ während des Spiels.
 - Vergleich mit deinen früheren Spielen derselben Art: besser, schwächer oder normale Schwankung.
 - Cricket, Doppel und die übrigen Spiele zeigen Trefferbild und getroffene Zahlen ebenfalls, im Doppel für jeden der vier Spieler. Gespeicherte Spiele öffnest du unter „Spielen“ bei den letzten Spielen.
