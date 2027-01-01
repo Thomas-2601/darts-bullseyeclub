@@ -1,4 +1,4 @@
-// Alle Testgruppen gleichzeitig, Rechenkerne fest aufgeteilt. Jede Gruppe muss laufen und mindestens so viele Tests enthalten wie zuletzt festgehalten.
+// Testgruppen gleichzeitig, Rechenkerne fest aufgeteilt. Die Oberfläche wartet auf die großen Gruppen, weil ihre Zeitgrenzen sonst schon beim Start der Browser ablaufen. Jede Gruppe muss laufen und mindestens so viele Tests enthalten wie zuletzt festgehalten.
 import path from 'node:path';import {lauf} from './werkzeug.mjs';
 export const GRUPPEN=[
  {name:'Engine',ordner:'app',args:['--test','--test-concurrency=7','engine/tests/*.test.js']},
@@ -7,7 +7,7 @@ export const GRUPPEN=[
  {name:'Projektstamm',ordner:'.',args:['--test','--test-concurrency=3','tests/*.test.mjs']},
  {name:'Kamera',ordner:'camera',args:['--test','--test-concurrency=2','tests/*.test.mjs']},
  {name:'Programmstart',ordner:'desktop',args:['--test','--test-concurrency=1','test/*.test.mjs']},
- {name:'Oberfläche',ordner:'desktop',args:['--test','--test-concurrency=3','test/ui/*.test.mjs']}
+ {name:'Oberfläche',ordner:'desktop',args:['--test','--test-concurrency=3','test/ui/*.test.mjs'],erstNach:['Engine','App','Projektstamm']}
 ];
 export function lesen(text){
  const z=n=>{const m=[...text.matchAll(new RegExp('^(?:#|ℹ) '+n+' (\\d+)','gm'))].at(-1);return m?+m[1]:null;};

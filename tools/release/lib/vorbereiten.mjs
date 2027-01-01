@@ -52,7 +52,7 @@ export async function vorbereiten(projekt,{version,neu=false,melde=()=>{},werkze
   return {commit,bilder,hinweise:h.hinweise,summen,bildzeit};
  }};
  const nach=['stand'],k=w=>w.stand.commit,mindestens=liesJson(path.join(projekt,'tools','release','pruefstand.json'),{}),da=(...f)=>f.every(x=>fs.existsSync(x));
- const tests=GRUPPEN.map(g=>({name:'test:'+g.name,titel:'Tests '+g.name,nach,schluessel:k,tun:()=>gruppe(g,{wurzel:quelle,protokoll,mindestens:mindestens[g.name]})}));
+ const tests=GRUPPEN.map(g=>({name:'test:'+g.name,titel:'Tests '+g.name,nach:g.erstNach?[...nach,...g.erstNach.map(n=>'test:'+n)]:nach,schluessel:k,tun:()=>gruppe(g,{wurzel:quelle,protokoll,mindestens:mindestens[g.name]})}));
  const setup=path.join(dateien,'BullseyeClub-Setup-'+p.version+'.exe'),pwa=path.join(dateien,'BullseyeClub-PWA-'+p.version+'.zip'),hb=path.join(dateien,'BullseyeClub-Handbuch-'+p.version+'.html'),bau=path.join(ziel,'bau'),auspacken=path.join(ziel,'ausgepackt','programm');
  const fest=async f=>({sha:await shaDatei(f)}),gleich=f=>async w=>da(f)&&(await shaDatei(f))===w.sha;
  const {werte,stand:st}=await ablauf([stand,...tests,
